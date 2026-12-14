@@ -8,6 +8,7 @@ import type { RynkSession, SessionProvider, SessionTarget } from "./session/type
 import type { ConnectAttempt } from "./ui/ConnectScreen";
 import { ConnectScreen } from "./ui/ConnectScreen";
 import { SpinnerIcon } from "./ui/icons";
+import type { LayoutSource } from "./ui/transfer-actions";
 import { setLink } from "./ui/draft/link";
 import type { ConnectedBundle } from "./workbench";
 import { errorMessage } from "./session/errors";
@@ -122,8 +123,8 @@ export default function App() {
     setAttempt(null);
   }, []);
 
-  /** A layout file, or a new layout on a board, opened on its own board without a keyboard. */
-  const loadOffline = useCallback(async (source: File | MoErgoBoard): Promise<ConnectedBundle> => {
+  /** A layout file, downloaded layout, or a new layout on a board, opened on its own board without a keyboard. */
+  const loadOffline = useCallback(async (source: LayoutSource | MoErgoBoard): Promise<ConnectedBundle> => {
     void loadWorkbench();
     const [{ openOfflineLayout }, { initConfigWasm }, openBundle] = await Promise.all([
       import("./session/offline/document"),
@@ -131,7 +132,11 @@ export default function App() {
       loadOpenBundle(),
     ]);
     await initConfigWasm();
-    const opened = openOfflineLayout(typeof source === "string" ? source : { name: source.name, text: await source.text() });
+    const opened = openOfflineLayout(
+      typeof source === "string"
+        ? source
+        : { name: source.name, text: typeof source.text === "function" ? await source.text() : source.text },
+    );
     try {
       const loaded = await openBundle(opened.session);
       loaded.workspace = opened.workspace;
@@ -143,7 +148,7 @@ export default function App() {
   }, []);
 
   const openOffline = useCallback(
-    async (source: File | MoErgoBoard) => {
+    async (source: LayoutSource | MoErgoBoard) => {
       setNotice(null);
       setOfflineBusy(true);
       try {
@@ -161,9 +166,9 @@ export default function App() {
    *  start menu, so the open file's layers never limit the next one. A failure
    *  throws to the workbench, which reports it and keeps the open file. */
   const reopenOffline = useCallback(
-    async (file: File) => {
+    async (source: LayoutSource) => {
       const previous = bundleRef.current;
-      adopt(await loadOffline(file), null);
+      adopt(await loadOffline(source), null);
       await previous?.session.close().catch(() => {});
     },
     [adopt, loadOffline],
