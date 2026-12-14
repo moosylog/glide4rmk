@@ -30,7 +30,7 @@ Review & send window
 | Send, Discard, turning Live on | `src/ui/draft/useDraft.ts`, `src/workbench/draft/send.ts` |
 | The other half after a send that changed lights (ADR 0064) | `src/ui/draft/OtherHalfPill.tsx`, `src/workbench/draft/other-half.ts` |
 | Try-out lights left on the keyboard | `src/ui/draft/TryOutPill.tsx`, `src/ui/draft/useClearTryOutOnClose.ts` |
-| The kept draft, Live's send when the page is hidden, the question before closing the page | `src/ui/draft/DraftKeeper.tsx` |
+| The kept draft (saved and read by the workbench through the screen's storage, `src/workbench/keeping.ts`, ADR 0072), its offer, Live's send when the page is hidden, the question before closing the page | `src/ui/draft/DraftKeeper.tsx` |
 | The question before overwriting a change made on the keyboard | `src/ui/guard/words.ts` (`overwriteRequest`) |
 
 ## States
@@ -57,4 +57,4 @@ Groups appear only for what the keyboard has (encoders, lighting, pointing); a f
 
 ## Tests
 
-`src/ui/draft/ConnectionChip.test.tsx` (the sending words), `Send.click.test.tsx` (and the message when the keyboard stops answering), `ReviewWindow.click.test.tsx` (discarding a layer move), `DraftKeeper.click.test.tsx`, `later.test.ts`; `src/workbench/draft/send.test.ts`, `changes.test.ts`, `layer-change.test.ts`.
+`src/ui/draft/ConnectionChip.test.tsx` (the sending words), `Send.click.test.tsx` (and the message when the keyboard stops answering), `ReviewWindow.click.test.tsx` (discarding a layer move), `DraftKeeper.click.test.tsx`; `src/workbench/keeping.test.ts`, `later.test.ts`, `draft/send.test.ts`, `changes.test.ts`, `layer-change.test.ts`.

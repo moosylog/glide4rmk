@@ -16,7 +16,7 @@ import {
   type FlowChoice,
   type JqRunner,
 } from "../../operations/flows";
-import { flowBoard, type FlowRun } from "../../workbench/flows";
+import { flowEnvironmentOf, type FlowRun } from "../../workbench/flows";
 import { shippedFlows } from "../../workbench/flow-catalog";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
@@ -129,11 +129,9 @@ export function FlowsWindow() {
   const [busy, setBusy] = useState(false);
 
   const capabilityIds = useMemo(() => capabilities.list().map(({ id }) => id as string), [capabilities]);
-  const board = useMemo(
-    () => flowBoard(bundle, capabilityIds, state.notes.modules, state.notes.keyGroups),
-    [bundle, capabilityIds, state.notes.modules, state.notes.keyGroups],
-  );
-  const has = (capability: string) => capabilityIds.includes(capability);
+  // The environment the workbench gives a Flow (workbench/flows.ts), with the browser's jq.
+  const env = useMemo(() => flowEnvironmentOf(bundle, capabilityIds, state.notes, jqRunner()), [bundle, capabilityIds, state.notes]);
+  const { board, has } = env;
 
   useEffect(() => {
     let live = true;
@@ -160,7 +158,7 @@ export function FlowsWindow() {
   const apply = async (flow: Flow) => {
     setBusy(true);
     const chosen = Object.fromEntries(flow.choices.map((choice) => [choice.id, values[flow.uid]?.[choice.id] ?? choice.default]));
-    const result = await io.runFlow(flow, chosen, { jq: jqRunner(), board, has });
+    const result = await io.runFlow(flow, chosen, env);
     setRuns((current) => ({ ...current, [flow.uid]: result }));
     setBusy(false);
   };

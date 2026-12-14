@@ -1,6 +1,7 @@
 // One open workbench without a screen (todo 70): the state, the reducer, the io
 // with Guard, the keyboard's topics (and maintenance mode and the split link,
-// read again on them) and Live's own send after a pause. The
+// read again on them), Live's own send after a pause, the kept draft and
+// layout notes through the caller's storage, and the Flow environment (todo 81). The
 // screens (ui/Workbench.tsx), the test harness and later WebMCP open this same
 // one; a screen only renders its state and calls its io (ADR 0017).
 
@@ -12,6 +13,9 @@ import { makeWorkbenchReducer } from "./reducer";
 import { ledNodesOf } from "./apply";
 import { liveSendDue } from "./draft/selectors";
 import { UNATTENDED } from "./draft/send";
+import { keepWorkbench, notesOnOpen, type WorkbenchKeeping, type WorkbenchStorage } from "./keeping";
+import { flowEnvironmentOf, type FlowEnvironment } from "./flows";
+import type { JqRunner } from "../operations/flows";
 
 /** How long Live waits after the last change before it sends what waits (ADR 0022). */
 export const LIVE_PAUSE_MS = 600;
@@ -23,6 +27,9 @@ export interface HostOptions {
   io?: Partial<IoOptions>;
   /** Hears each action as it is dispatched, before the listeners (a test's log of them). */
   onDispatch?: (action: WorkbenchAction) => void;
+  /** Where the draft and the layout notes are kept for the keyboard (workbench/keeping.ts);
+   *  without it nothing is kept, and a layout file still brings its own notes. */
+  storage?: WorkbenchStorage;
 }
 
 export interface WorkbenchHost {
@@ -41,7 +48,11 @@ export interface WorkbenchHost {
    *  modifiers), a read of what they could have changed since the connect read,
    *  and its going away; returns how to stop hearing them. Safe to start again. */
   listen(onDisconnect?: () => void): () => void;
-  /** Stops the pause and the topics; the session stays open. */
+  /** The kept draft offered back, and saving what waits now. */
+  keeping: WorkbenchKeeping;
+  /** What a Flow runs in: this board with the layout's notes as they are now, and `jq`. */
+  flowEnvironment(jq: JqRunner): FlowEnvironment;
+  /** Stops the pause and the topics, and saves what waits to be kept; the session stays open. */
   end(): void;
 }
 
@@ -84,6 +95,7 @@ export function openWorkbench(bundle: ConnectedBundle, options: HostOptions = {}
     options.onDispatch?.(action);
     if (ended) return;
     schedule();
+    keeper?.changed();
     for (const listener of [...listeners]) listener();
   };
 
@@ -94,6 +106,13 @@ export function openWorkbench(bundle: ConnectedBundle, options: HostOptions = {}
     ledNodes: ledNodesOf(bundle),
     ...options.io,
   });
+
+  // The notes the layout opens with, then what is kept from here on.
+  let keeper: ReturnType<typeof keepWorkbench> | null = null;
+  const notes = notesOnOpen(bundle, options.storage);
+  if (Object.keys(notes).length > 0) dispatch({ type: "notesLoaded", notes });
+  keeper = keepWorkbench(bundle, options.storage, () => state);
+  const capabilityIds = capabilities.list().map(({ id }) => id as string);
 
   let listening = false;
   const listen = (onDisconnect?: () => void) => {
@@ -137,7 +156,10 @@ export function openWorkbench(bundle: ConnectedBundle, options: HostOptions = {}
     capabilities,
     flushLive,
     listen,
+    keeping: keeper,
+    flowEnvironment: (jq) => flowEnvironmentOf(bundle, capabilityIds, state.notes, jq),
     end() {
+      keeper?.flush();
       ended = true;
       if (pause) clearTimeout(pause);
       pause = null;

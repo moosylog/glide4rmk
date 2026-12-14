@@ -25,6 +25,7 @@ import { patchBetween } from "../sync";
 import { commitImage, factsOf } from "./apply";
 import type { IoContext } from "./io";
 import type { ConnectedBundle } from "../model/workbench-state";
+import type { LayoutNotes } from "../model/history";
 import { resolveBoardProfile } from "../model/boards/profiles";
 import { addOnKinds } from "../model/boards/add-ons";
 import { groupsFromMarks, type MarkedKeyGroups } from "../model/boards/marked-groups";
@@ -51,6 +52,17 @@ export function flowBoard(
     extras: profile?.addOns ? addOnKinds(profile.addOns, modules) : undefined,
     magicLayer: profile?.magicLayer !== undefined,
   };
+}
+
+/** What a Flow runs in: the board (with the layout's modules and marked key
+ *  groups), what the keyboard can do, and `jq`. The host gives it (workbench/host.ts). */
+export function flowEnvironmentOf(
+  bundle: ConnectedBundle,
+  capabilities: readonly string[],
+  notes: Pick<LayoutNotes, "modules" | "keyGroups">,
+  jq: JqRunner,
+): FlowEnvironment {
+  return { jq, board: flowBoard(bundle, capabilities, notes.modules, notes.keyGroups), has: (capability) => capabilities.includes(capability) };
 }
 
 export interface FlowEnvironment {

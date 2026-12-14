@@ -13,8 +13,6 @@ import { useCodeDockOpen } from "./keymap/codeDockStore";
 import { KeymapCenter } from "./keymap/KeymapCenter";
 import { KeymapInspector } from "./keymap/SideInspector";
 import { DraftKeeper } from "./draft/DraftKeeper";
-import { NotesKeeper } from "./properties/NotesKeeper";
-import { LabelKeeper } from "./behaviors/LabelKeeper";
 import { BehaviorEditorHost } from "./behaviors/editor/BehaviorEditorHost";
 import { confirmOverwriteOn, guardJudge } from "./guard/guardIo";
 import { useHistory } from "./draft/useHistory";
@@ -54,7 +52,7 @@ function SectionLoading() {
 }
 import { LIBRARY_ORDER } from "./behaviors/library";
 import { ResizeHandle, usePaneSize } from "./panes";
-import { SETTING_KEYS } from "./settings";
+import { browserStorage, SETTING_KEYS } from "./settings";
 import { InspectorShell, cx } from "./kit";
 import { historyShortcut } from "../model/history";
 import { busyOf } from "../model/busy-state";
@@ -223,6 +221,7 @@ export function Workbench({
           confirmOverwrite: confirmOverwriteOn(bundle),
           realtimeLighting: () => PREFERENCES.realtimeLighting.get(),
         },
+        storage: browserStorage,
       }),
     [bundle],
   );
@@ -299,16 +298,14 @@ export function Workbench({
   useEffect(() => host.listen(() => onUnexpectedDisconnect(bundle.session)), [host, bundle, onUnexpectedDisconnect]);
 
   const ctx = useMemo(
-    () => ({ bundle, state, dispatch, io, history }),
-    [bundle, state, dispatch, io, history],
+    () => ({ bundle, state, dispatch, io, keeping: host.keeping, history }),
+    [bundle, state, dispatch, io, host, history],
   );
 
   return (
     <WorkbenchContext value={ctx}>
       <DocumentTransferProvider openFile={onOpenFile}>
       <DraftKeeper />
-      <LabelKeeper />
-      <NotesKeeper />
       <BehaviorEditorHost />
       <div className="relative flex h-full flex-col" aria-busy={busyOf(state).layerBusy}>
         {busyOf(state).layerBusy && (

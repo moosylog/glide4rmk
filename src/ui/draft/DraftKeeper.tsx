@@ -1,58 +1,47 @@
-// What the draft does on its own, mounted once per workbench:
-// - keeps it in this browser for the keyboard (by serial), so closing the tab
-//   or losing the connection loses nothing, and offers it back next time;
+// What the draft does on its own around the screen, mounted once per workbench:
+// - offers back the draft kept from an earlier visit with this keyboard (the
+//   workbench keeps it, workbench/keeping.ts), until it is restored or forgotten;
+// - saves what waits to be kept at once when the page or the workbench goes away;
 // - asks before the page closes while changes are not on the keyboard;
 // - in Live mode, sends what waits in the draft at once when the page is
 //   hidden; once edits pause the workbench sends it itself (workbench/host.ts, ADR 0022).
 
-import { useEffect, useMemo, useRef } from "react";
-import { readSetting, SETTING_KEYS, writeSetting } from "../settings";
+import { useEffect, useRef } from "react";
 import { useWorkbench } from "../state";
-import { draftSnapshot, parseStoredDraft } from "../../workbench/draft/changes";
 import { liveSendDue } from "../../workbench/draft/selectors";
 import { earlierDraft, setEarlier } from "./earlier";
 import { useDraft } from "./useDraft";
 import { useLink } from "./link";
-import { later } from "./later";
 
 export function DraftKeeper() {
-  const { bundle, state, io } = useWorkbench();
+  const { state, io, keeping } = useWorkbench();
   const draft = useDraft();
-  const key = SETTING_KEYS.draft(bundle.info.serial_number);
-  const offered = useRef(false);
 
-  // On connect: offer a draft kept from before, unless this one already has changes.
+  // The draft from before, offered while this one has no changes; once the
+  // offer is settled (restored or forgotten) the workbench keeps this one again.
   useEffect(() => {
-    if (draft.offline || offered.current) return;
-    offered.current = true;
-    const kept = parseStoredDraft(readSetting(key));
-    setEarlier(kept && kept.size > 0 && draft.size === 0 ? kept : null);
-    return () => setEarlier(null);
-    // Once per keyboard.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-
-  // Keep the draft for this keyboard, a moment after each change. A reconnect
-  // remounts the workbench from a fresh read, so the draft crosses over only
-  // through the kept copy: a waiting save goes at once on unmount and pagehide.
-  const keep = useMemo(() => later(400), []);
-  useEffect(() => {
-    if (draft.offline || earlierDraft.get()) {
-      keep.cancel();
-      return;
-    }
-    keep.schedule(() => {
-      const snapshot = draftSnapshot(state);
-      writeSetting(key, snapshot ? JSON.stringify(snapshot) : "");
+    const kept = keeping.earlier();
+    setEarlier(kept && draft.size === 0 ? kept : null);
+    const settled = earlierDraft.subscribe(() => {
+      if (!earlierDraft.get()) keeping.settleEarlier();
     });
-  }, [state, key, draft.offline, keep]);
-  useEffect(() => {
-    window.addEventListener("pagehide", keep.flush);
     return () => {
-      window.removeEventListener("pagehide", keep.flush);
-      keep.flush();
+      settled();
+      setEarlier(null);
     };
-  }, [keep]);
+    // Once per workbench.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keeping]);
+
+  // A reconnect opens a new workbench from a fresh read, so the draft crosses
+  // over only through the kept copy: what waits goes at once on unmount and pagehide.
+  useEffect(() => {
+    window.addEventListener("pagehide", keeping.flush);
+    return () => {
+      window.removeEventListener("pagehide", keeping.flush);
+      keeping.flush();
+    };
+  }, [keeping]);
 
   // Without the keyboard, everything waits in the draft (ADR 0012).
   const { lost } = useLink();

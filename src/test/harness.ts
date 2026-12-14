@@ -13,7 +13,8 @@ import type { RynkSession } from "../session/types";
 import type { ConnectedBundle, WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import type { IoOptions, WorkbenchIo } from "../workbench/io";
 import { openWorkbench, type WorkbenchHost } from "../workbench/host";
-import { flowBoard, type FlowEnvironment } from "../workbench/flows";
+import type { FlowEnvironment } from "../workbench/flows";
+import type { WorkbenchStorage } from "../workbench/keeping";
 import { openBundle } from "../workbench/open";
 import { nodeJq } from "./jq";
 
@@ -52,6 +53,8 @@ export interface TestWorkbenchOptions {
   io?: Partial<IoOptions> | ((bundle: ConnectedBundle) => Partial<IoOptions>);
   /** What the connect-time read found, changed before the workbench opens. */
   connected?: (bundle: ConnectedBundle) => void;
+  /** Where the draft and the layout notes are kept (workbench/keeping.ts); none by default. */
+  storage?: WorkbenchStorage;
 }
 
 export interface TestWorkbench {
@@ -98,16 +101,13 @@ export async function openTestWorkbench(board: TestBoard, options: TestWorkbench
     // The same workbench the screens open (todo 70); not listening to topics, so
     // a test's own writes to the session do not read the keyboard again behind its back.
     const dispatched: WorkbenchAction[] = [];
-    const host = openWorkbench(bundle, { mode: options.mode, io: extra, onDispatch: (action) => dispatched.push(action) });
+    const host = openWorkbench(bundle, { mode: options.mode, io: extra, storage: options.storage, onDispatch: (action) => dispatched.push(action) });
     const dispatch = host.dispatch;
-    const ids = host.capabilities.list().map(({ id }) => id as string);
-    const has = (id: string) => ids.includes(id);
     return {
       session, bundle, io: host.io, state: host.state, dispatch, dispatched, subscribe: host.subscribe, capabilities: host.capabilities, host,
       // As the Flows window builds it: the board with the layout's modules and marked key groups now.
       get flows(): FlowEnvironment {
-        const state = host.state();
-        return { jq: nodeJq, board: flowBoard(bundle, ids, state.notes.modules, state.notes.keyGroups), has };
+        return host.flowEnvironment(nodeJq);
       },
       close: () => {
         host.end();

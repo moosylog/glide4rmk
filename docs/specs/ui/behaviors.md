@@ -31,7 +31,7 @@ Side panel                                  All your behaviors (a section)
 | The editor shell and each kind's editor; one picker | `src/ui/behaviors/editor/` (`BehaviorPicker.tsx`, `MacroEditor.tsx`, `MorseEditor.tsx`, `ForkEditor.tsx`, `ProfileEditor.tsx`, `HoldTriggerKeys.tsx`) |
 | Rows built from the usage report | `src/workbench/behavior-rows.ts` (which rows, how used, what they store; `behaviorRowsInputOf` for callers without a screen), worded by `src/ui/behaviors/library.ts` |
 | Behavior details window (Friendly, RMK, JSON) | `src/ui/details/RowDetails.tsx` (`BehaviorDetails`, `behavior-details`), `src/workbench/row-reports.ts`, `row-reports-file.ts` |
-| Names and descriptions kept per keyboard | `src/ui/behaviors/LabelKeeper.tsx`, `src/model/behavior-labels.ts` |
+| Names and descriptions kept per keyboard | `src/workbench/keeping.ts` (ADR 0072), `src/model/behavior-labels.ts` |
 
 ## States
 

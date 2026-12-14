@@ -17,6 +17,7 @@ import type { RynkSession } from "../session/types";
 import { ledNodesOf, type WorkbenchIo } from "../workbench";
 import { confirmOverwriteOn, guardJudge } from "../ui/guard/guardIo";
 import type { OpenFile } from "../ui/transfer-actions";
+import { browserStorage } from "../ui/settings";
 import { MountHost } from "./mount-host";
 import { openTestWorkbench, type TestFixture, type TestWorkbench, type TestWorkbenchOptions } from "./harness";
 
@@ -122,6 +123,8 @@ export async function mountWorkbench(node: ReactNode, options: MountOptions): Pr
   const bench = await openTestWorkbench(board, {
     mode: options.mode,
     connected: options.connected,
+    // As the app keeps them: in this (test) browser.
+    storage: browserStorage,
     io: (bundle) => ({ judge: guardJudge(bundle), confirmOverwrite: confirmOverwriteOn(bundle), ledNodes: ledNodesOf(bundle) }),
   });
   const io = bench.io;
