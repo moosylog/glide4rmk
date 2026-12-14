@@ -7,7 +7,7 @@ const none: FactSource = {
   lightingCaps: null,
   compiledSceneStatus: null,
   lightingExtension: null,
-  pointingConfig: null,
+  image: { pointing: null },
   lightingState: null,
   lightingOutputMode: null,
   overlayReadSupported: false,

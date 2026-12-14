@@ -1,8 +1,9 @@
 // Reading what a keyboard stores, as one image (ADR 0012). Reading costs no
 // flash, so every write is planned against a fresh read, never a kept copy.
 
-import type { LightingMutableState, LightingState, MorseProfileEntry } from "../model/wire";
+import type { DeviceCapabilities, LightingMutableState, LightingState, MorseProfileEntry } from "../model/wire";
 import type { RynkSession } from "../session/types";
+import { normalizePointingConfig } from "../model/pointing";
 import type { KeyboardImage } from "./image";
 
 /** Which parts this keyboard has. The workbench's io features fit this shape. */
@@ -49,29 +50,42 @@ export function partsOf(image: KeyboardImage): Partial<ImageFeatures> {
 
 /** The optional parts, each read only when asked for (a realtime write's read-back reads only these). */
 export async function readSettings(session: RynkSession, features: ImageFeatures): Promise<Partial<KeyboardImage>> {
-  const when = <T,>(wanted: boolean | undefined, read: () => Promise<T>) => (wanted ? read() : Promise.resolve(undefined));
+  return (await settingsOf(session, features, strict)).parts;
+}
+
+async function settingsOf(session: RynkSession, features: ImageFeatures, read: PartReader): Promise<{ parts: Partial<KeyboardImage>; sizes: ReadSizes }> {
+  const when = <T,>(part: ReadPart, wanted: boolean | undefined, run: () => Promise<T>) =>
+    wanted ? read<T | undefined>(part, run, undefined) : Promise.resolve(undefined);
   const [behavior, profiles, holdTriggers, sceneStatus, lighting, extension, layers, params, program] = await Promise.all([
-    when(features.behavior, () => session.behavior.get()),
-    when(features.morseProfiles, () => session.behavior.profiles()),
-    when(features.holdTriggerPositions, () => session.behavior.holdTriggerPositions()),
-    when(features.layerPolicy, () => session.lighting.scenes.sceneStatus()),
-    when(features.lightingState, () => session.lighting.state()),
-    when(features.extension, () => session.lighting.extension()),
-    when(features.extensionOverlay, () => session.lighting.extensionLayers()),
+    when("behavior", features.behavior, () => session.behavior.get()),
+    when("morseProfiles", features.morseProfiles, () => session.behavior.profiles()),
+    when("holdTriggerPositions", features.holdTriggerPositions, () => session.behavior.holdTriggerPositions()),
+    when("layerPolicy", features.layerPolicy, () => session.lighting.scenes.sceneStatus()),
+    when("lightingState", features.lightingState, () => session.lighting.state()),
+    when("extension", features.extension, () => session.lighting.extension()),
+    when("extensionOverlay", features.extensionOverlay, () => session.lighting.extensionLayers()),
     Promise.all((features.paramEffects ?? []).map(async (effect) => [effect, (await session.lighting.extensionParams(effect)).map((param) => param.value)] as const)),
-    when(features.program, () => session.lighting.readProgram()),
+    when("program", features.program, () => session.lighting.readProgram()),
   ]);
   const parts: Partial<KeyboardImage> = {};
+  const sizes: ReadSizes = {};
   if (behavior) parts.behavior = behavior;
-  if (profiles) parts.morseProfiles = profileSlots(profiles.capacity, profiles.entries);
-  if (holdTriggers) parts.holdTriggerPositions = holdTriggers.positions;
+  if (profiles) {
+    sizes.morseProfiles = profiles.capacity;
+    // No profile slots: nothing to compare or write.
+    if (profiles.capacity > 0) parts.morseProfiles = profileSlots(profiles.capacity, profiles.entries);
+  }
+  if (holdTriggers) {
+    sizes.holdTriggerPositions = holdTriggers.capacity;
+    parts.holdTriggerPositions = holdTriggers.positions;
+  }
   if (sceneStatus) parts.layerPolicy = sceneStatus.policy;
   if (lighting) parts.lightingState = mutableLighting(lighting);
   if (extension) parts.extension = extension.state;
   if (layers) parts.extensionOverlay = layers.overlay ?? null;
   if (params.length > 0) parts.effectParams = Object.fromEntries(params);
   if (program) parts.program = program;
-  return parts;
+  return { parts, sizes };
 }
 
 /** Profiles by slot, null where a slot is empty. */
@@ -91,39 +105,112 @@ export interface ReadImage extends KeyboardImage {
   activeLayers: number[];
   /** False only on old firmware without the full layer state. */
   layerStateComplete: boolean;
+  /** How many slots the read tables have, where the read learned it. */
+  sizes: ReadSizes;
+}
+
+/** Slot counts a read learns on the way; the capability set takes them from the connect read. */
+export interface ReadSizes {
+  morseProfiles?: number;
+  holdTriggerPositions?: number;
+  autoMouseLayers?: number;
+}
+
+/** The parts read one by one, each with the words a failed read is reported in
+ *  and whether the firmware may lack it (a failure that says so is no fault). */
+export const READ_PARTS = {
+  metadata: { label: "layer metadata", optional: true },
+  encoders: { label: "encoders", optional: false },
+  combos: { label: "combos", optional: false },
+  morse: { label: "morse table", optional: false },
+  forks: { label: "fork table", optional: false },
+  macroOps: { label: "macros", optional: false },
+  behaviorOptions: { label: "behavior options", optional: true },
+  autoMouseLayers: { label: "auto-mouse layers", optional: true },
+  pointing: { label: "pointing configuration", optional: true },
+  scenes: { label: "lighting scenes", optional: false },
+  runtimeConditionalScenes: { label: "conditional lighting scenes", optional: false },
+  wakeLayers: { label: "lighting output mode", optional: true },
+  behavior: { label: "behavior timing", optional: true },
+  morseProfiles: { label: "morse profiles", optional: true },
+  holdTriggerPositions: { label: "morse hold-trigger positions", optional: true },
+  layerPolicy: { label: "lighting scene status", optional: true },
+  lightingState: { label: "lighting state", optional: false },
+  extension: { label: "lighting extension", optional: true },
+  extensionOverlay: { label: "lighting extension layers", optional: true },
+  program: { label: "effect program", optional: false },
+} as const satisfies Record<string, { label: string; optional: boolean }>;
+
+export type ReadPart = keyof typeof READ_PARTS;
+
+/** A part's read that failed, handed to `ReadOptions.onFailedRead`. */
+export interface FailedRead {
+  part: ReadPart;
+  label: string;
+  optional: boolean;
+  error: unknown;
+}
+
+export interface ReadOptions {
+  /** The capability record, when the caller has read it already. */
+  caps?: DeviceCapabilities;
+  /** Keep reading when a part fails: the part takes its empty value and this
+   *  hears why (the connect read). Without it a failed part fails the read, as
+   *  Send and its read-back need. The keys and the layer state always do. */
+  onFailedRead?: (failure: FailedRead) => void;
+}
+
+type PartReader = <T>(part: ReadPart, run: () => Promise<T>, empty: T) => Promise<T>;
+
+const strict: PartReader = (_part, run) => run();
+
+function tolerant(onFailedRead: (failure: FailedRead) => void): PartReader {
+  return async (part, run, empty) => {
+    try {
+      return await run();
+    } catch (error) {
+      onFailedRead({ part, ...READ_PARTS[part], error });
+      return empty;
+    }
+  };
 }
 
 const none = <T,>(): Promise<T[]> => Promise.resolve([]);
 
-export async function readImage(session: RynkSession, features: ImageFeatures): Promise<ReadImage> {
-  const caps = await session.device.capabilities();
-  const each = <T,>(count: number, read: (index: number) => Promise<T>) =>
-    Promise.all(Array.from({ length: count }, (_, index) => read(index)));
+export async function readImage(session: RynkSession, features: ImageFeatures, options: ReadOptions = {}): Promise<ReadImage> {
+  const caps = options.caps ?? (await session.device.capabilities());
+  const read = options.onFailedRead ? tolerant(options.onFailedRead) : strict;
+  const each = <T,>(count: number, run: (index: number) => Promise<T>) =>
+    Promise.all(Array.from({ length: count }, (_, index) => run(index)));
   const [metadata, layerKeymaps, layerState, combos, morse, forks, behaviorOptions, autoMouse, pointing, macroOps] =
     await Promise.all([
-      features.layerMetadata ? each(caps.num_layers, (layer) => session.keymap.getLayerMetadata(layer)) : none<never>(),
+      features.layerMetadata ? read("metadata", () => each(caps.num_layers, (layer) => session.keymap.getLayerMetadata(layer)), []) : none<never>(),
       session.keymap.readAll(),
       session.keymap.layerState(),
-      caps.max_combos > 0 ? session.combos.readAll() : none<never>(),
-      caps.max_morses > 0 ? session.morse.readAll() : none<never>(),
-      caps.max_forks > 0 ? session.forks.readAll() : none<never>(),
-      session.behavior.options(),
-      session.behavior.autoMouseLayers(),
-      features.pointingSupported ? session.pointing.get() : Promise.resolve(null),
-      features.macros ? session.macros.read() : Promise.resolve(undefined),
+      caps.max_combos > 0 ? read("combos", () => session.combos.readAll(), []) : none<never>(),
+      caps.max_morses > 0 ? read("morse", () => session.morse.readAll(), []) : none<never>(),
+      caps.max_forks > 0 ? read("forks", () => session.forks.readAll(), []) : none<never>(),
+      read("behaviorOptions", () => session.behavior.options(), null),
+      read("autoMouseLayers", () => session.behavior.autoMouseLayers(), null),
+      // Read as the draft keeps it (`normalizePointingConfig`), so an unchanged configuration compares equal.
+      features.pointingSupported ? read("pointing", async () => normalizePointingConfig(await session.pointing.get()), null) : Promise.resolve(null),
+      // A keyboard without macro space holds an empty region.
+      features.macros ? (caps.macro_space_size > 0 ? read("macroOps", () => session.macros.read(), []) : none<never>()) : Promise.resolve(undefined),
     ]);
-  const encoders = await each(caps.num_layers, (layer) =>
+  const encoders = await read("encoders", () => each(caps.num_layers, (layer) =>
     each(caps.num_encoders, (encoder) => session.keymap.getEncoder(encoder, layer)),
-  );
+  ), Array.from({ length: caps.num_layers }, () => []));
   const [scenes, runtimeConditionalScenes, outputMode, settings] = await Promise.all([
-    features.scenesSupported ? session.lighting.scenes.readScenes() : none<never>(),
-    features.conditionalScenesSupported ? session.lighting.conditionalScenes.read() : none<never>(),
-    features.lightingOutputSupported ? session.lighting.outputMode() : Promise.resolve(null),
-    readSettings(session, features),
+    features.scenesSupported ? read("scenes", () => session.lighting.scenes.readScenes(), []) : none<never>(),
+    features.conditionalScenesSupported ? read("runtimeConditionalScenes", () => session.lighting.conditionalScenes.read(), []) : none<never>(),
+    features.lightingOutputSupported ? read("wakeLayers", () => session.lighting.outputMode(), null) : Promise.resolve(null),
+    settingsOf(session, features, read),
   ]);
+  const keys = caps.num_rows * caps.num_cols;
   const layers = Array.from({ length: caps.num_layers }, (_, layer) => {
     const found = layerKeymaps.find((candidate) => candidate.layer === layer);
     if (!found) throw new Error(`keymap read omitted layer ${layer}`);
+    if (found.actions.length !== keys) throw new Error(`keymap layer ${layer} returned ${found.actions.length} keys; expected ${keys}`);
     return found.actions;
   });
   return {
@@ -138,11 +225,12 @@ export async function readImage(session: RynkSession, features: ImageFeatures): 
     forks,
     ...(macroOps ? { macroOps } : {}),
     behaviorOptions,
-    autoMouseLayers: autoMouse.configs,
+    autoMouseLayers: autoMouse?.configs ?? [],
     scenes,
     runtimeConditionalScenes,
     wakeLayers: outputMode?.wake_layers ?? 0,
     pointing,
-    ...settings,
+    ...settings.parts,
+    sizes: { ...settings.sizes, ...(autoMouse ? { autoMouseLayers: autoMouse.capacity } : {}) },
   };
 }

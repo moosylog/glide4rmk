@@ -32,7 +32,7 @@ describe("Layer lights", () => {
   it.each(VOICES)("lists every layer with the keys it lights, and Clear and Copy only where it lights some (%s)", async (voice) => {
     speak(voice);
     await onBoard(glove80Board, (bundle) => {
-      const used = bundle.scenes.length;
+      const used = bundle.image.scenes.length;
       const html = draw(bundle);
       expect([...html.matchAll(/data-layer-lights="(\d+)"/g)]).toHaveLength(bundle.caps.num_layers);
       // The Glove80's stock lights are on Lower (layer 1).

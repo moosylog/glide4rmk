@@ -4,7 +4,7 @@ import { type ConnectedBundle } from "../model/workbench-state";
 
 /** The gating `ioFeaturesFor` had before it read the capability set. Kept here
  *  so the migration is proven to change nothing, for every combination. */
-function legacy(bundle: Pick<ConnectedBundle, "caps" | "sceneStatus" | "runtimeConditionalStatus" | "lightingExtension" | "pointingConfig" | "lightingState" | "lightingOutputMode">) {
+function legacy(bundle: Pick<ConnectedBundle, "caps" | "sceneStatus" | "runtimeConditionalStatus" | "lightingExtension" | "image" | "lightingState" | "lightingOutputMode">) {
   return {
     board: null,
     bleProfiles: bundle.caps.ble_enabled ? bundle.caps.num_ble_profiles : 0,
@@ -16,7 +16,7 @@ function legacy(bundle: Pick<ConnectedBundle, "caps" | "sceneStatus" | "runtimeC
     scenesSupported: bundle.sceneStatus !== null,
     conditionalScenesSupported: bundle.runtimeConditionalStatus !== null,
     extensionSupported: bundle.lightingExtension !== null,
-    pointingSupported: bundle.pointingConfig !== null,
+    pointingSupported: bundle.image.pointing !== null,
     lightingOutputSupported: bundle.lightingState !== null && bundle.lightingOutputMode !== null,
     macroSpace: null,
     holdTriggerCapacity: null,
@@ -40,7 +40,7 @@ describe("ioFeaturesFor", () => {
                   runtimeConditionalStatus,
                   compiledSceneStatus: null,
                   lightingExtension,
-                  pointingConfig,
+                  image: { pointing: pointingConfig },
                   lightingState,
                   lightingOutputMode,
                   caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 0, macro_space_size: 0, macros_writable: false, max_forks: 0 },
@@ -58,7 +58,7 @@ describe("ioFeaturesFor", () => {
       runtimeConditionalStatus: null,
       compiledSceneStatus: null,
       lightingExtension: null,
-      pointingConfig: null,
+      image: { pointing: null },
       lightingState: null,
       lightingOutputMode: null,
       caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 16, macro_space_size: 512, macros_writable: true, max_forks: 0 },
@@ -72,7 +72,7 @@ describe("ioFeaturesFor", () => {
       runtimeConditionalStatus: null,
       compiledSceneStatus: null,
       lightingExtension: null,
-      pointingConfig: null,
+      image: { pointing: null },
       lightingState: null,
       lightingOutputMode: null,
       caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 0, macro_space_size: 0, macros_writable: false, max_forks: 0 },

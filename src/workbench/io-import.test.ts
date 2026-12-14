@@ -210,7 +210,7 @@ describe("importing a layout file", () => {
       expect(layout.applied).toContain("pointing configuration");
       expect(pointingConfigsEqual(await session.pointing.get(), config)).toBe(true);
       expect(pointingConfigsEqual(state().base.pointing, config)).toBe(true);
-    }, { connected: (bundle) => { bundle.pointingConfig = null; } });
+    }, { connected: (bundle) => { bundle.image = { ...bundle.image, pointing: null }; } });
   });
 });
 
