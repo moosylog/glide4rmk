@@ -9,7 +9,7 @@ import { labelAt, type BehaviorKind, type BehaviorLabels } from "../../model/beh
 import type { LayerMetadata } from "../../session/types";
 import type { CheckCategory, CheckTarget, KeyOrEncoderPlace, LayoutFinding } from "../../workbench/layout-check";
 import { behaviorTitle, LIBRARY_KINDS } from "../behaviors/library";
-import { keyAtPosition, keyPlaceName, type AddressableKey } from "../key-address";
+import { keyAtPosition, keyPlaceName, type AddressableKey } from "../../model/key-address";
 import { layerName } from "../layer-names";
 import { termFor, type TermId, type Wording } from "../terms";
 
