@@ -6,18 +6,17 @@ import type {
   KeyAction,
   LightingConditionalSceneCell,
   LightingSceneCell,
-  MacroOp,
   Morse,
 } from "../model/wire";
-import type { LayerMetadata, RuntimeLightingRule } from "../session/types";
+import type { LayerMetadata } from "../session/types";
 import type { KeyboardImage } from "../sync/image";
 import { mapActionLayers, mapKeyActionLayers } from "../domain";
 import { layerName } from "../model/layer-names";
 import { EVERY_LAYER } from "../model/combos";
 import { mapLayer, remapMask, type LayerMapping } from "../model/layer-mapping";
-import { remapWholeItems, type WholeKind } from "../sync/kinds";
+import { remapWholeItems, type WholePart } from "../sync/kinds";
 
-export interface LayerRewriteSnapshot extends Pick<KeyboardImage, WholeKind> {
+export interface LayerRewriteSnapshot extends Pick<KeyboardImage, WholePart> {
   metadata: LayerMetadata[];
   layers: KeyAction[][];
   encoders: EncoderAction[][];
@@ -27,11 +26,8 @@ export interface LayerRewriteSnapshot extends Pick<KeyboardImage, WholeKind> {
   morse: Morse[];
   forks: Fork[];
   scenes: LightingSceneCell[];
-  runtimeConditionalScenes: RuntimeLightingRule[];
   compiledScenes: LightingSceneCell[];
   compiledConditionalScenes: LightingConditionalSceneCell[];
-  /** The macro region, one entry per macro; absent when it was not read. */
-  macroOps?: MacroOp[][];
 }
 
 export interface LayerRewrite extends LayerRewriteSnapshot {
@@ -53,8 +49,6 @@ function occupiedPrefix(metadata: LayerMetadata[]): number {
   }
   return occupied;
 }
-
-/** Where each layer goes: source slot to destination slot. A layer it lacks is gone. */
 
 function remapAction(action: Action, mapping: LayerMapping, path: string): Action {
   // The domain knows which actions carry a layer; this only says what to do with it.
@@ -147,21 +141,6 @@ function remapComboLayers(mask: number, mapping: LayerMapping, index: number): n
   return remapped >>> 0;
 }
 
-/** The macros with every layer their steps turn on or off moved: a step taps,
- *  presses or releases an action, which may be a layer's. */
-export function remapMacros(macros: readonly MacroOp[][], mapping: LayerMapping): MacroOp[][] {
-  return macros.map((ops, index) =>
-    ops.map((op, step) => {
-      const path = `macro ${index} step ${step}`;
-      if (typeof op === "string") return op;
-      if ("Tap" in op) return { Tap: remapAction(op.Tap, mapping, path) };
-      if ("Press" in op) return { Press: remapAction(op.Press, mapping, path) };
-      if ("Release" in op) return { Release: remapAction(op.Release, mapping, path) };
-      return structuredClone(op);
-    }),
-  );
-}
-
 export function remapMorse(morse: Morse, mapping: LayerMapping, index: number): Morse {
   return {
     ...structuredClone(morse),
@@ -177,25 +156,6 @@ export function remapFork(fork: Fork, mapping: LayerMapping, index: number): For
     negative_output: remapKeyAction(fork.negative_output, mapping, `fork ${index} negative`),
     positive_output: remapKeyAction(fork.positive_output, mapping, `fork ${index} positive`),
   };
-}
-
-export function remapRuntimeRules(rules: readonly RuntimeLightingRule[], mapping: LayerMapping): RuntimeLightingRule[] {
-  return rules.map((cell, index) => {
-    const condition = cell.cell.conditions.layer;
-    return {
-      ...structuredClone(cell),
-      cell: {
-        ...structuredClone(cell.cell),
-        conditions: {
-          ...structuredClone(cell.cell.conditions),
-          layer:
-            condition === undefined
-              ? undefined
-              : { ...condition, layer: mapLayer(condition.layer, mapping, `runtime lighting condition ${index}`) },
-        },
-      },
-    };
-  });
 }
 
 /** A layer's painted lights after the move; a painted layer that goes is refused. */
@@ -286,9 +246,7 @@ export function planLayerRewrite(
     combos: snapshot.combos.map((combo, index) => remapCombo(combo, mapping, index)),
     morse: snapshot.morse.map((morse, index) => remapMorse(morse, mapping, index)),
     forks: snapshot.forks.map((fork, index) => remapFork(fork, mapping, index)),
-    ...(snapshot.macroOps ? { macroOps: remapMacros(snapshot.macroOps, mapping) } : {}),
     ...remapWholeItems(snapshot, mapping),
     scenes: remapScenes(snapshot.scenes, mapping, snapshot.metadata),
-    runtimeConditionalScenes: remapRuntimeRules(snapshot.runtimeConditionalScenes, mapping),
   };
 }

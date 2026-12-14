@@ -133,7 +133,7 @@ describe("importing a layout file", () => {
 
       const { layout, written } = await importText(text);
       expect(written).toMatchObject({ ok: true });
-      expect(layout.applied).toEqual(["1 macro slots"]);
+      expect(layout.applied).toEqual(["1 macro slot"]);
       expect(draftOf(state()).changes.map(({ item }) => item.kind).sort()).toEqual(["behavior", "macros"]);
       expect(await session.macros.read()).not.toEqual(macros);
 

@@ -9,7 +9,7 @@
 import { sameValue } from "../model/deep-equal";
 import type { LightingSceneCell } from "../model/wire";
 import type { KeyboardImage, SlotTable } from "./image";
-import { bothHold, sameItem, WHOLE_ITEMS, type WholeKind } from "./kinds";
+import { bothHold, isWhole, partOf, recordOf, sameItem, WHOLE_ITEMS, type WholeKind } from "./kinds";
 
 /** One stored item, named the same way everywhere. */
 export type SyncItem =
@@ -19,8 +19,6 @@ export type SyncItem =
   | { kind: "layerMetadata"; layer: number }
   /** One layer's cells of the scene table. */
   | { kind: "lighting"; layer: number }
-  | { kind: "rules" }
-  | { kind: "macros" }
   | { kind: "defaultLayer" }
   /** A part stored whole, defined by its record (sync/kinds). */
   | { kind: WholeKind }
@@ -65,6 +63,7 @@ function layerCells(scenes: readonly LightingSceneCell[], layer: number): Lighti
 
 /** The value an item has in an image; undefined when the image does not hold it. */
 export function valueAt(image: KeyboardImage, item: SyncItem): unknown {
+  if (isWhole(item)) return image[partOf(recordOf(item.kind))];
   switch (item.kind) {
     case "key":
       return image.layers[item.layer]?.[item.offset];
@@ -76,10 +75,6 @@ export function valueAt(image: KeyboardImage, item: SyncItem): unknown {
       return image.metadata[item.layer];
     case "lighting":
       return layerCells(image.scenes, item.layer);
-    case "rules":
-      return image.runtimeConditionalScenes;
-    case "macros":
-      return image.macroOps;
     case "morseProfile":
       return image.morseProfiles?.[item.index];
     case "effectParam":
@@ -96,6 +91,7 @@ const replaced = <T,>(list: readonly T[], index: number, value: T): T[] => {
 };
 
 function withValue(image: KeyboardImage, item: SyncItem, value: unknown): KeyboardImage {
+  if (isWhole(item)) return { ...image, [partOf(recordOf(item.kind))]: value } as KeyboardImage;
   switch (item.kind) {
     case "key":
       return { ...image, layers: replaced(image.layers, item.layer, replaced(image.layers[item.layer] ?? [], item.offset, value as never)) };
@@ -107,10 +103,6 @@ function withValue(image: KeyboardImage, item: SyncItem, value: unknown): Keyboa
       return { ...image, metadata: replaced(image.metadata, item.layer, value as never) };
     case "lighting":
       return { ...image, scenes: [...image.scenes.filter((cell) => cell.layer !== item.layer), ...((value as LightingSceneCell[] | undefined) ?? [])] };
-    case "rules":
-      return { ...image, runtimeConditionalScenes: value as never };
-    case "macros":
-      return { ...image, macroOps: value as never };
     case "morseProfile":
       return { ...image, morseProfiles: replaced(image.morseProfiles ?? [], item.index, value as never) };
     case "effectParam": {
@@ -118,7 +110,7 @@ function withValue(image: KeyboardImage, item: SyncItem, value: unknown): Keyboa
       return { ...image, effectParams: { ...params, [item.effect]: replaced(params[item.effect] ?? [], item.index, value as number) } };
     }
     default:
-      return { ...image, [item.kind]: value };
+      return { ...image, [item.kind]: value as number };
   }
 }
 
@@ -155,10 +147,12 @@ export function differences(from: KeyboardImage, to: KeyboardImage): ItemChange[
   for (const layer of lightingLayers(from, to)) {
     check({ kind: "lighting", layer }, layerCells(from.scenes, layer), layerCells(to.scenes, layer));
   }
-  check({ kind: "rules" }, from.runtimeConditionalScenes, to.runtimeConditionalScenes);
-  if (to.macroOps && from.macroOps) check({ kind: "macros" }, from.macroOps, to.macroOps);
   check({ kind: "defaultLayer" }, from.defaultLayer, to.defaultLayer);
-  for (const { kind } of WHOLE_ITEMS) if (bothHold(from, to, kind)) check({ kind }, from[kind], to[kind], (a, b) => sameItem(kind, a, b));
+  for (const record of WHOLE_ITEMS) {
+    const { kind } = record;
+    const part = partOf(record);
+    if (bothHold(from, to, kind)) check({ kind }, from[part], to[part], (a, b) => sameItem(kind, a, b));
+  }
   // The parts a keyboard may lack: compared only when both images hold them.
   const both = <K extends keyof KeyboardImage>(part: K) => from[part] !== undefined && to[part] !== undefined;
   if (both("morseProfiles")) {

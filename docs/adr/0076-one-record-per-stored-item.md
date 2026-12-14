@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted (#185). Second step of todo 71 (`docs/plans/reviewer-points.md`); ADR 0075 was the first. Amended with the behavior settings (#186): parts read only when asked for, the comparison rule, the slot counts on the capability facts, the guard on the plumbing files. Amended with the lighting controls (#187): a null that is a value, parts the connect read takes from the reports, records without a file place. Amended with the pointing configuration and the wake layers (#188): a part read behind the flag that says the keyboard has it, a record's own comparison, the guard's item contexts.
+**History:** Accepted (#185). Second step of todo 71 (`docs/plans/reviewer-points.md`); ADR 0075 was the first. Amended with the behavior settings (#186): parts read only when asked for, the comparison rule, the slot counts on the capability facts, the guard on the plumbing files. Amended with the lighting controls (#187): a null that is a value, parts the connect read takes from the reports, records without a file place. Amended with the pointing configuration and the wake layers (#188): a part read behind the flag that says the keyboard has it, a record's own comparison, the guard's item contexts. Amended with the macros and the rules (#189): an item named apart from its part, a write phase that depends on the change, a count for Review & send, the keyboard's sizes for a read and a file check.
 
 ## Context
 
@@ -26,7 +26,10 @@ A kind of stored item was named wherever something happens to it: its field of t
 - **A part read behind the flag that says the keyboard has it** (`read.asked: "pointingSupported"`, `"lightingOutputSupported"`) is read with the image, and takes `empty` when the keyboard has none (no pointing configuration, no wake layers).
 - **A record can compare in its own way** (`same`; the pointing configuration without the revision the keyboard counts); the comparison and the planner ask `sameItem`. Its write can read first (the pointing configuration goes on top of the revision the keyboard holds).
 - **The guard matches an item where the plumbing names one:** its kind (`kind: "x"`, `case "x"`) or a part passed by name (`set(build, "x", …)`); a string naming something else of the same name (the Review & send area `"pointing"`) is not the item. The guard tests its own rule.
-- `autoMouseLayers` was the first record; the behavior settings (`behaviorOptions`, `behavior`, `holdTriggerPositions`), the lighting controls (`layerPolicy`, `lightingState`, `program`, `extension`, `extensionOverlay`), the pointing configuration and the wake layers followed. The rest follow by group (todo 71), each moving into `WHOLE_ITEMS` or, for items named by index (a key, a slot, a layer's lights, a profile, an effect's parameter), a record kind of its own.
+- **An item can be named apart from its part** (`macros` for `macroOps`, `rules` for `runtimeConditionalScenes`), as a kept draft from an earlier build names it: `part` says which, and `partOf` finds it.
+- **A write phase can depend on the change** (`phaseOf`: a macro region that only drops macros from its end goes after the keys), **a record can count a change for Review & send** (`count`: the rules, by the LEDs they change), and a part can take a value when unread that differs from its empty value (`read.unread`: the macro region is absent unread, empty when its read failed).
+- **A read and a file check get the keyboard's sizes** (`ReadCaps`: macro space and slots); the settings read-back fetches them only when a record asks.
+- `autoMouseLayers` was the first record; the behavior settings (`behaviorOptions`, `behavior`, `holdTriggerPositions`), the lighting controls (`layerPolicy`, `lightingState`, `program`, `extension`, `extensionOverlay`), the pointing configuration, the wake layers, the macros and the rules followed. The rest follow by group (todo 71), each moving into `WHOLE_ITEMS` or, for items named by index (a key, a slot, a layer's lights, a profile, an effect's parameter), a record kind of its own.
 
 ## Alternatives
 
@@ -36,7 +39,7 @@ A kind of stored item was named wherever something happens to it: its field of t
 ## Consequences
 
 - A new item stored whole is a field of `KeyboardImage`, a record and its session call.
-- Within the change phase, the records are written in their list's order: the behavior timing, the hold-trigger keys and the lighting controls now go before the pointing configuration, the wake layers and the layer lights, which reference none of them. The effect program still goes before the effect that runs it.
+- Within the change phase, the records are written in their list's order, after the layer lights (the rules go after the lights they sit over, as before); the layer lights now go before the behavior options, the auto-mouse layers, the pointing configuration and the wake layers, which reference none of them. The effect program still goes before the effect that runs it.
 - Its JSON Schema for WebMCP joins the record with todo 75.
 
 ## Kept true by

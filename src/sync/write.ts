@@ -32,8 +32,6 @@ async function writeStep(session: RynkSession, step: SyncStep, onCells: CellProg
       if (step.table === "combos") return session.combos.set(step.index, step.value);
       if (step.table === "morse") return session.morse.set(step.index, step.value);
       return session.forks.set(step.index, step.value);
-    case "macros":
-      return session.macros.write(step.value);
     case "layerMetadata":
       return session.keymap.setLayerMetadata(step.layer, step.value);
     case "keys":
@@ -44,9 +42,6 @@ async function writeStep(session: RynkSession, step: SyncStep, onCells: CellProg
       return session.keymap.setDefaultLayer(step.layer);
     case "scenes":
       await session.lighting.scenes.replaceScenes(step.value, onCells);
-      return;
-    case "rules":
-      await session.lighting.conditionalScenes.replace(step.value);
       return;
     case "morseProfile":
       return step.value ? session.behavior.setProfile(step.value) : session.behavior.deleteProfile(step.index);

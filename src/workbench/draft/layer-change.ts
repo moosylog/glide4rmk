@@ -8,8 +8,7 @@
 // Pure: state in, plain data out.
 
 import type { WorkbenchState } from "../../model/workbench-state";
-import type { ComboDefinition, EncoderAction, Fork, KeyAction, MacroOp, Morse } from "../../model/wire";
-import type { RuntimeLightingRule } from "../../session/types";
+import type { ComboDefinition, EncoderAction, Fork, KeyAction, Morse } from "../../model/wire";
 import { layerSlotMapping, layerStructure, type LayerStructure } from "../../model/layer-structure";
 import { sameValue } from "../../model/deep-equal";
 import {
@@ -17,9 +16,7 @@ import {
   remapEncoder,
   remapFork,
   remapKeyAction,
-  remapMacros,
   remapMorse,
-  remapRuntimeRules,
 } from "../../layers/management";
 import { mapLayer, type LayerMapping } from "../../model/layer-mapping";
 import type { SyncItem } from "../../sync";
@@ -71,10 +68,6 @@ function remapped(item: SyncItem, value: unknown, mapping: LayerMapping): unknow
       return remapFork(value as Fork, mapping, item.index);
     case "defaultLayer":
       return mapLayer(value as number, mapping, "default layer");
-    case "rules":
-      return remapRuntimeRules(value as RuntimeLightingRule[], mapping);
-    case "macros":
-      return remapMacros(value as MacroOp[][], mapping);
     default:
       return value;
   }

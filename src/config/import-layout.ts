@@ -4,11 +4,10 @@
 // left alone, so an older file never clears what it predates. A part this
 // keyboard cannot hold is reported as skipped rather than dropped. Pure.
 
-import { macroTableSize } from "../model/macros";
 import { sameValue } from "../model/deep-equal";
 import { normalizePointingConfig, pointingConfigsEqual } from "../model/pointing";
-import { profileSlots, type ReadSizes } from "../sync/read";
-import { WHOLE_ITEMS } from "../sync/kinds";
+import { profileSlots } from "../sync/read";
+import { partOf, WHOLE_ITEMS, type FileLimits } from "../sync/kinds";
 import type { KeyboardImage } from "../sync/image";
 import { ruleFromWire } from "../session/lighting-rules";
 import type { ConnectedBundle } from "../model/workbench-state";
@@ -65,19 +64,21 @@ function set<K extends keyof KeyboardImage>(build: Build, part: K, value: Keyboa
 /** The parts a record defines (sync/kinds) that a file's `section` holds, by
  *  their file keys. A sized part with more entries than the keyboard has slots
  *  is skipped whole. */
-function recordedOnto(build: Build, values: object | undefined, section: "behaviors", sizes: ReadSizes): void {
-  for (const { kind, file } of WHOLE_ITEMS) {
+function recordedOnto(build: Build, values: object | undefined, section: "behaviors", limits: FileLimits): void {
+  for (const record of WHOLE_ITEMS) {
+    const { kind, file } = record;
     if (file?.section !== section) continue;
     const value = (values as Record<string, unknown> | undefined)?.[file.key];
     if (value === undefined) continue;
+    const part = partOf(record);
     const list = Array.isArray(value);
-    const what = list ? `${file.noun}s` : file.noun;
-    const slots = sizes[kind] ?? 0;
-    const unfit = file.check?.(value as never, sizes);
-    if (build.image[kind] === undefined) build.skipped.push(`${what} (unsupported by this keyboard)`);
+    const what = list ? (file.title ?? `${file.noun}s`) : file.noun;
+    const slots = limits.sizes[kind] ?? 0;
+    const unfit = file.check?.(value as never, limits);
+    if (build.image[part] === undefined) build.skipped.push(`${what} (${file.unread ?? "unsupported by this keyboard"})`);
     else if (file.sized && list && value.length > slots) build.skipped.push(`${what} (${value.length}; this keyboard holds ${slots})`);
     else if (unfit) build.skipped.push(`${what} (${unfit})`);
-    else if (set(build, kind, value as KeyboardImage[typeof kind])) build.applied.push(list ? plural(value.length, file.noun) : file.noun);
+    else if (set(build, part, structuredClone(value) as KeyboardImage[typeof part])) build.applied.push(list ? plural(value.length, file.noun) : file.noun);
   }
 }
 
@@ -87,7 +88,7 @@ function recordedOnto(build: Build, values: object | undefined, section: "behavi
 function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, capacities }: LayoutLimits): void {
   const { applied, skipped } = build;
   // A document parsed by an older wasm build carries no `behaviors` at all.
-  const { morse_profiles, morses, combos, forks, macros } = snapshot.behaviors ?? {};
+  const { morse_profiles, morses, combos, forks } = snapshot.behaviors ?? {};
 
   if (morse_profiles !== undefined) {
     const invalid = morse_profiles.find((entry) => entry.index >= capacities.morseProfileCapacity);
@@ -105,18 +106,7 @@ function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, capaciti
   }
 
   // The parts a record defines, checked against the slots the keyboard has.
-  recordedOnto(build, snapshot.behaviors, "behaviors", { ...capacities.sizes, morseProfiles: capacities.morseProfileCapacity });
-
-  if (macros !== undefined) {
-    const size = macroTableSize(macros, caps.max_macros);
-    if (macros.length > caps.max_macros || size > caps.macro_space_size) {
-      skipped.push(`macros (${size} B; this keyboard holds ${caps.macro_space_size} B)`);
-    } else if (build.image.macroOps === undefined) {
-      skipped.push("macros (not read from this keyboard)");
-    } else if (set(build, "macroOps", structuredClone(macros))) {
-      applied.push(`${macros.length} macro slots`);
-    }
-  }
+  recordedOnto(build, snapshot.behaviors, "behaviors", { sizes: { ...capacities.sizes, morseProfiles: capacities.morseProfileCapacity }, caps });
 
   const table = <T extends "morse" | "combos" | "forks">(kind: T, wanted: KeyboardImage[T] | undefined, capacity: number, noun: string) => {
     if (wanted === undefined) return;

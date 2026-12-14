@@ -7,6 +7,7 @@
 
 import type { LayerMapping } from "../../model/layer-mapping";
 import type { RynkSession } from "../../session/types";
+import type { DeviceCapabilities } from "../../model/wire";
 import type { KeyboardImage } from "../image";
 
 /** Where Review & send counts a drafted item (workbench/draft/changes.ts). */
@@ -32,10 +33,21 @@ export type WritePhase = "create" | "change" | "remove";
 /** A part's value as a write takes it: null only where null is a value (`nullIsValue`). */
 export type Stored<K extends keyof KeyboardImage> = Exclude<KeyboardImage[K], undefined>;
 
-/** A part of the image stored as one item, written whole. */
-export interface WholeItem<K extends keyof KeyboardImage> {
-  /** Its part of the image, and its item's kind: one item, the part whole. */
-  kind: K;
+/** The keyboard's sizes a read or a file check needs. */
+export type ReadCaps = Pick<DeviceCapabilities, "macro_space_size" | "max_macros">;
+
+/** What a file's value is checked against: the slot counts the read found, and the keyboard's sizes. */
+export interface FileLimits {
+  sizes: Partial<Record<string, number>>;
+  caps: ReadCaps;
+}
+
+/** A part of the image stored as one item, written whole. `I` is its item's
+ *  kind, which is the part's name unless the item was named before it had a
+ *  record (`macros` for `macroOps`): a kept draft names items by kind. */
+export type WholeItem<K extends keyof KeyboardImage, I extends string = K> = WholeBody<K> & { kind: I } & ([I] extends [K] ? { part?: never } : { part: K });
+
+export interface WholeBody<K extends keyof KeyboardImage> {
   /** What it is, for a caller that lists what a keyboard stores. */
   description: string;
   read: {
@@ -44,13 +56,16 @@ export interface WholeItem<K extends keyof KeyboardImage> {
     /** Whether the firmware may lack it: a failure that says so is no fault. */
     optional: boolean;
     /** Its value, and how many slots the keyboard has for it where the read says. */
-    run(session: RynkSession): Promise<{ value: KeyboardImage[K]; size?: number }>;
+    run(session: RynkSession, caps: () => Promise<ReadCaps>): Promise<{ value: KeyboardImage[K]; size?: number }>;
     /** Its value when a tolerated read failed, or when it was not asked for. */
     empty: KeyboardImage[K];
+    /** Its value when it was not asked for, where that differs from `empty`
+     *  (the macro region: absent unread, empty when its read failed). */
+    unread?: KeyboardImage[K];
     /** Read only when the caller asks for it (`ImageFeatures`): by its kind
      *  (`true`; a part some firmware lacks, absent when not read), or by the
-     *  flag that says the keyboard has it (it then takes `empty` unread). */
-    asked?: true | "pointingSupported" | "lightingOutputSupported";
+     *  flag that says the keyboard has it (it then takes `unread`, or `empty`). */
+    asked?: true | "pointingSupported" | "lightingOutputSupported" | "conditionalScenesSupported" | "macros";
     /** Opening a keyboard takes it from the keyboard's reports (the lighting
      *  reports, the scene status), which it reads anyway: the connect read does
      *  not read it again (ADR 0075). */
@@ -59,12 +74,17 @@ export interface WholeItem<K extends keyof KeyboardImage> {
   write(session: RynkSession, value: Stored<K>): Promise<void>;
   /** Whether two values are the same item; by default the same value. */
   same?(a: KeyboardImage[K], b: KeyboardImage[K]): boolean;
+  /** When a send writes it. */
   phase: WritePhase;
+  /** When it depends on the change: a macro region that only drops macros from its end goes after the keys. */
+  phaseOf?(from: NonNullable<KeyboardImage[K]>, to: NonNullable<KeyboardImage[K]>): WritePhase;
   /** Null is a value to write (no overlay effect), not a part that could not be read. */
   nullIsValue?: true;
   /** Its value with every layer it names moved; throws naming it when one is deleted. */
   remapLayers?(value: NonNullable<KeyboardImage[K]>, mapping: LayerMapping): NonNullable<KeyboardImage[K]>;
   review: ReviewArea;
+  /** How much a change counts in Review & send; one by default (the rules: the LEDs they change). */
+  count?(before: KeyboardImage[K] | undefined, after: KeyboardImage[K] | undefined): number;
   /** What it works with: a layout for a board without it keeps none (a pointing
    *  device's settings on a board without trackpads). */
   needs?: "pointing";
@@ -74,6 +94,10 @@ export interface WholeItem<K extends keyof KeyboardImage> {
     key: string;
     /** What one entry is called (its plural adds an s), or the part when it is no list. */
     noun: string;
+    /** What the part is called in a skipped line, where its plural noun does not say it ("macros", for macro slots). */
+    title?: string;
+    /** Why a file's value is skipped when the keyboard's side was not read, where not "unsupported by this keyboard". */
+    unread?: string;
     /** What the part is called, for a person ("the …"). */
     name: string;
     /** The file's entries may not outnumber the slots the read found. */
@@ -81,6 +105,6 @@ export interface WholeItem<K extends keyof KeyboardImage> {
     /** Whether MoErgo JSON keeps it: that format holds the behaviors keys name, not keyboard settings. */
     moergoJson: boolean;
     /** Why a file's value does not fit this keyboard, beyond its slots; null when it does. */
-    check?(value: NonNullable<KeyboardImage[K]>, sizes: Partial<Record<string, number>>): string | null;
+    check?(value: NonNullable<KeyboardImage[K]>, limits: FileLimits): string | null;
   };
 }

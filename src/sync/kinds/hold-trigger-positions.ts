@@ -27,7 +27,7 @@ export const holdTriggerPositions = {
     name: "the hold-trigger keys",
     sized: true,
     moergoJson: false,
-    check(positions, sizes) {
+    check(positions, { sizes }) {
       const profiles = sizes.morseProfiles ?? 0;
       const invalid = positions.find((position) => position.profile !== DEFAULT_TAP_HOLD_PROFILE && position.profile >= profiles);
       return invalid ? `profile ${invalid.profile}; this keyboard holds ${profiles} profile slots` : null;

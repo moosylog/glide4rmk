@@ -16,6 +16,7 @@ import { layerSceneCells, lightingBaseFor } from "../lighting-drafts";
 import type { LayerStructure } from "../../model/layer-structure";
 import { draftOf, draftWithBasis } from "./base";
 import { layerChangeOf, mappedValue, onlyRewritten, type LayerChange } from "./layer-change";
+import { rules } from "../../sync/kinds";
 
 /** Where Review & send counts a drafted item; an item's record says its own (sync/kinds). */
 export type DraftArea = ReviewArea;
@@ -33,18 +34,6 @@ export interface DraftGroup {
   structure?: LayerStructure;
   /** The groups counted in this one. */
   folded?: Array<Omit<DraftGroup, "count" | "folded" | "structure">>;
-}
-
-/** LEDs whose lock or battery rules differ between two rule tables. */
-export function changedRuleLeds(draft: Rules, stored: Rules): Set<number> {
-  const byLed = (table: Rules) => {
-    const out = new Map<number, string>();
-    for (const rule of table) out.set(rule.cell.led_id, (out.get(rule.cell.led_id) ?? "") + JSON.stringify(rule));
-    return out;
-  };
-  const now = byLed(draft);
-  const before = byLed(stored);
-  return new Set([...now.keys(), ...before.keys()].filter((led) => now.get(led) !== before.get(led)));
 }
 
 /** The LEDs one layer's lighting change touches. */
@@ -66,10 +55,6 @@ function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
       return { area: item.table };
     case "lighting":
       return { area: "lighting", layer: item.layer };
-    case "rules":
-      return { area: "lightRules" };
-    case "macros":
-      return { area: "macros" };
     case "layerMetadata":
     case "defaultLayer":
       return { area: "layers" };
@@ -86,10 +71,10 @@ const AREA_ORDER: DraftArea[] = [
 ];
 const sameGroup = (a: Omit<DraftGroup, "count">, b: Omit<DraftGroup, "count">) => a.area === b.area && a.layer === b.layer;
 
-/** How much one drafted item counts: LEDs for lights, one for anything else. */
+/** How much one drafted item counts: LEDs for lights, what its record says, or one. */
 function countOf(change: PatchEntry): number {
   if (change.item.kind === "lighting") return changedLeds(change);
-  if (change.item.kind === "rules") return changedRuleLeds(change.after as Rules, change.before as Rules).size;
+  if (isWhole(change.item)) return recordOf(change.item.kind).count?.(change.before as never, change.after as never) ?? 1;
   return 1;
 }
 
@@ -243,7 +228,7 @@ export function keptPatch(kept: KeptDraft, base: KeyboardImage, cols: number): P
       const after = cells.map(({ led_id, effect }) => ({ layer, led_id, effect })).sort((a, b) => a.led_id - b.led_id);
       return entry({ kind: "lighting", layer }, after);
     }),
-    ...(kept.rules ? [entry({ kind: "rules" }, kept.rules)] : []),
+    ...(kept.rules ? [entry({ kind: rules.kind }, kept.rules)] : []),
   ];
 }
 
