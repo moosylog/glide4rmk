@@ -3,7 +3,7 @@
 // are one region with a slot per macro; morse and forks are fixed tables;
 // profiles are slots that hold a named entry or nothing. Pure.
 
-import type { Fork, MacroOp, Morse, MorseProfile, MorseProfileEntry } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Fork, MacroOp, Morse, MorseProfile, MorseProfileEntry } from "../model/wire";
 import type { BehaviorKind } from "../model/behavior-labels";
 import { emptyFork, emptyMorse, forkIsEmpty, morseIsEmpty } from "../model/slots";
 import { macroTableSize } from "../model/macros";

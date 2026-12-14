@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Fork, KeyAction, Morse, MorseProfile } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Fork, KeyAction, Morse, MorseProfile } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import { noLabels, withLabel, type BehaviorLabels } from "../model/behavior-labels";
 import { emptyFork, emptyMorse, emptyMorseProfile } from "../model/slots";

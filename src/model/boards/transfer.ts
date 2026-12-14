@@ -1,8 +1,8 @@
 import type { ImportNote, RuntimeSnapshot } from "../../config/document";
 import type { KeyboardModel } from "../keyboard";
 import { profileById, resolveBoardProfile } from "./profiles";
-import type { DeviceInfo } from "../../vendor/rynk-wasm/rynk_wasm";
-import type { KeyAction } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { DeviceInfo } from "../wire";
+import type { KeyAction } from "../wire";
 import {
   GLOVE80_BOARD_KEYS,
   GLOVE80_COLS,

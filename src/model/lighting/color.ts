@@ -1,6 +1,6 @@
 // Small HSV/RGB/hex color kit for the lighting brush. No dependencies.
 
-import type { LightingRgb8 } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { LightingRgb8 } from "../wire";
 
 export interface Hsv {
   /** 0..360 */

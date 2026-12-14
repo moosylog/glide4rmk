@@ -1,9 +1,6 @@
 import { withTestWorkbench } from "../test/harness";
-import { readFileSync } from "node:fs";
-import { beforeAll, describe, expect, it, vi } from "vitest";
-import { initSync } from "../vendor/moergo-config-wasm/moergo_config_wasm";
-import { initSync as initRynkSync } from "../vendor/rynk-wasm/rynk_wasm";
-import type { KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import { describe, expect, it, vi } from "vitest";
+import type { KeyAction, Morse } from "../model/wire";
 import { parseDocument, renderDocument, snapshotFromState, type RuntimeSnapshot } from "../config/document";
 import { exportDocument, readImport } from "../config/transfer";
 import { storedSegmentsOf } from "../session/mock/board";
@@ -20,11 +17,6 @@ import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 import { type IoOptions, type WorkbenchIo } from "./io";
 import { draftOf } from "./draft/base";
 import { behaviorOf, layerMetadataOf } from "../model/wanted";
-
-beforeAll(() => {
-  initSync({ module: readFileSync("src/vendor/moergo-config-wasm/moergo_config_wasm_bg.wasm") });
-  initRynkSync({ module: readFileSync("src/vendor/rynk-wasm/rynk_wasm_bg.wasm") });
-});
 
 const catalog = offlineGlove80Catalog();
 const letter = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;

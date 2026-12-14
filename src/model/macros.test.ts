@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
+import type { MacroOp } from "./wire";
 import { decodeMacros, encodeMacros, hidStep, macroByteCost, macroPreview, macroTableSize } from "./macros";
 
 describe("typed macro editing", () => {

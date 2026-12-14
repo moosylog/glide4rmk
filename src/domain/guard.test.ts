@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ComboDefinition, KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, KeyAction, Morse } from "../model/wire";
 import { cellRef, judgeChange, layerRef, slotRef } from "./index";
 import type { GraphSource, GuardInput } from "./index";
 

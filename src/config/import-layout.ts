@@ -12,7 +12,7 @@ import type { KeyboardImage } from "../sync/image";
 import { ruleFromWire } from "../session/lighting-rules";
 import type { ConnectedBundle } from "../model/workbench-state";
 import type { LightingReports } from "../model/reports";
-import type { DeviceCapabilities, LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
+import type { DeviceCapabilities, LightingSceneCell } from "../model/wire";
 import type { RuntimeSnapshot } from "./document";
 
 export interface ImportedLayout {

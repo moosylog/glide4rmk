@@ -7,7 +7,7 @@
 // and every behavior has its kind's shape, so nothing malformed reaches the
 // layout. Pure.
 
-import type { KeyAction, LightingEffect } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, LightingEffect } from "./wire";
 import { isFork, isKeyAction, isLightingEffect, isMacroOps, isMorse, isMorseProfile } from "./key-action-shape";
 import { BEHAVIOR_KINDS, type BehaviorKind } from "./behavior-labels";
 import type { RelativePlace } from "./key-grid";

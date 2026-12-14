@@ -2,7 +2,7 @@
 // Ctrl/⌘/Alt held the dropped key is copied. Pure: the writes, in order. The
 // destination is written first, so a write that fails never loses the source.
 
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "./wire";
 
 export interface KeyPlace {
   row: number;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ComboDefinition, KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, KeyAction } from "./wire";
 import {
   EVERY_LAYER,
   actionThrough,

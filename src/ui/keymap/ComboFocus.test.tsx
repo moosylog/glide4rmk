@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { ComboDefinition, KeyAction } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, KeyAction } from "../../model/wire";
 import { testWorkbench } from "../../test/workbench";
 import { mockProvider } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";

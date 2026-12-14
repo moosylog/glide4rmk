@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ComboDefinition, Fork, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, Fork, Morse } from "../model/wire";
 import { encodeMacros, hidStep } from "../model/macros";
 import { emptyMorse, emptyMorseProfile, noStateBits } from "../model/slots";
 import { withTestWorkbench } from "../test/harness";

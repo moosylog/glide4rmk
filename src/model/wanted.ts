@@ -19,7 +19,7 @@ import type {
   MacroOp,
   MorseHoldTriggerPosition,
   MorseProfileEntry,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "./wire";
 
 type State = Pick<WorkbenchState, "want">;
 

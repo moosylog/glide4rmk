@@ -5,7 +5,7 @@
 // so a paste points a reference at the copied layer's copy, or at the layer
 // here with the same name, or empties the key when there is none. Pure.
 
-import type { ComboDefinition, KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, KeyAction } from "../model/wire";
 import { mapKeyActionLayers, mapKeyActionSlots, type SlotChange } from "../domain";
 import { comboTitle, isMadeUpComboTitle, type BehaviorLabels } from "../model/behavior-labels";
 import type { ClipCombo, ComboClip, LayerClip } from "../model/clip-groups";

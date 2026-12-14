@@ -5,7 +5,7 @@
 // set to fall through to the layer below, bound to a morse entry with other
 // patterns, or bound some other way (LayerModTap) has no slots here. Pure.
 
-import type { Action, Fork, KeyAction, Morse, MorseProfile } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Action, Fork, KeyAction, Morse, MorseProfile } from "./wire";
 import { same } from "./deep-equal";
 import { DEFAULT_TAP_HOLD_PROFILE, elementsToPattern } from "./morse";
 import { emptyMorseProfile, forkIsEmpty } from "./slots";

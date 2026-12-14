@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Fork, KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Fork, KeyAction } from "./wire";
 import { emptyFork, noModifiers } from "./slots";
 import { forkProblem, heldGroups, withHeldGroup, withOutputsSwapped } from "./fork-draft";
 

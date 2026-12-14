@@ -1,4 +1,4 @@
-import type { DeviceCapabilities, DeviceInfo } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { DeviceCapabilities, DeviceInfo } from "../wire";
 import type { BoardProfile } from "./profile";
 import { MOERGO_PROFILES } from "./profiles/moergo";
 

@@ -8,7 +8,7 @@
 // protocol's actions; the rest of the layer is free of it, and a test keeps it
 // that way. When the domain gets types of its own, this file is what changes.
 
-import type { Action, ComboDefinition, EncoderAction, Fork, KeyAction, MacroOp, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Action, ComboDefinition, EncoderAction, Fork, KeyAction, MacroOp, Morse } from "../model/wire";
 import { comboIsEmpty, comboLayers } from "../model/combos";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../model/morse";
 import { forkIsEmpty } from "../model/slots";

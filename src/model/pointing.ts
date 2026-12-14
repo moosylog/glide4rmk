@@ -5,7 +5,7 @@ import type {
   PointingDeviceConfig,
   PointingLayerOverride,
   PointingMode,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "./wire";
 
 export const POINTING_DEVICE_CAPACITY = 4;
 export const POINTING_OVERRIDE_CAPACITY = 16;

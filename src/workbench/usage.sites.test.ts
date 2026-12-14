@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ComboDefinition, KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, KeyAction, Morse } from "../model/wire";
 import { analyzeUsage, type UsageInput } from "./usage";
 
 const fakeDecode = ((ops: unknown[][]) => ops.map((steps) => ({ steps }))) as never;

@@ -45,6 +45,11 @@ export function layerOf(path: string): string {
 const BELOW_WORKBENCH = ["session", "config", "model", "layers", "firmware", "capabilities", "domain", "sync", "operations"];
 /** The pure parts of the write path: what an image is and how two compare. */
 const PURE_SYNC = ["src/sync/image", "src/sync/items", "src/sync/patch", "src/sync/plan"];
+/** The one file outside src/session that takes the Rynk wire types from the
+ *  generated package (todo 72); everything else takes them from it. */
+export const WIRE_SEAM = "src/model/wire";
+/** The test loader that compiles the WASM for Node (src/test/setup.ts). */
+const WASM_LOADER = "src/test/wasm.ts";
 const CORE_LAYERS = new Set([...BELOW_WORKBENCH, "workbench"]);
 const BACKENDS = ["webhid", "webserial", "webbluetooth", "native", "native-ble", "offline", "mock"];
 
@@ -63,18 +68,25 @@ export const BOUNDARY_RULES: BoundaryRule[] = [
   {
     id: "domain-imports-only-model",
     why: "The domain layer reads from the model and nothing above or beside it: not the session, config, capabilities or screens.",
-    breaks: (from, to) => layerOf(from) === "domain" && !["domain", "model", "vendor"].includes(layerOf(to)),
+    breaks: (from, to) => layerOf(from) === "domain" && !["domain", "model"].includes(layerOf(to)),
   },
   {
     id: "domain-wire-only-in-sources",
     why: "Only the edge table (src/domain/sources.ts) knows the protocol's action shapes; the rest of the domain is free of the wire package.",
     breaks: (from, to) =>
-      layerOf(from) === "domain" && from !== "src/domain/sources.ts" && to.startsWith("src/vendor/"),
+      layerOf(from) === "domain" && from !== "src/domain/sources.ts" && (to.startsWith("src/vendor/") || to === WIRE_SEAM),
   },
   {
     id: "ui-never-imports-wire-types",
-    why: "Screens speak domain types, not one protocol's wire types: nothing under src/ui imports the generated Rynk package.",
-    breaks: (from, to) => layerOf(from) === "ui" && to.startsWith("src/vendor/rynk-wasm"),
+    why: "Screens speak domain types, not one protocol's wire types: nothing under src/ui imports the generated Rynk package or its seam (model/action-types.ts, model/lighting-types.ts and model/device-state.ts name what screens use).",
+    breaks: (from, to) => layerOf(from) === "ui" && (to.startsWith("src/vendor/rynk-wasm") || to === WIRE_SEAM),
+  },
+  {
+    id: "wire-types-through-the-seam",
+    why: "Rynk changes with RMK: only src/session (which speaks the protocol) and src/model/wire.ts import the generated package, so a renamed wire type is one edit; tests too, but for the WASM loader.",
+    breaks: (from, to) =>
+      to.startsWith("src/vendor/rynk-wasm") && layerOf(from) !== "session" && from.replace(/\.tsx?$/, "") !== WIRE_SEAM && from !== WASM_LOADER,
+    tests: true,
   },
   {
     id: "sync-uses-the-session-interface",
@@ -87,7 +99,7 @@ export const BOUNDARY_RULES: BoundaryRule[] = [
     why: "An operation (ADR 0019) is image in, image out: it builds only on the model, the reference graph, the layer planners and the image's pure parts, never on a session, a reader or a writer.",
     breaks: (from, to) =>
       layerOf(from) === "operations" &&
-      !["operations", "model", "domain", "layers", "vendor"].includes(layerOf(to)) &&
+      !["operations", "model", "domain", "layers"].includes(layerOf(to)) &&
       !PURE_SYNC.includes(to),
   },
   {

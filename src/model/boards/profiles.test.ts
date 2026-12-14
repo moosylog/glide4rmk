@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DeviceInfo } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { DeviceInfo } from "../wire";
 import { resolveBoardProfile } from "./profiles";
 
 const info = (product_name: string): DeviceInfo => ({

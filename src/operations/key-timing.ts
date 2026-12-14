@@ -5,7 +5,7 @@
 // copied with it, so the key keeps doing what it did (TailorKey's shiftdance
 // keeps its double tap). One change, judged once, one Undo step. Pure.
 
-import type { KeyAction, MorseProfile } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, MorseProfile } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import { copyName, keyForks, keyTiming, type TimingSource } from "../model/key-behavior";
 import { labelAt, namesOf, type BehaviorKind, type BehaviorLabels } from "../model/behavior-labels";

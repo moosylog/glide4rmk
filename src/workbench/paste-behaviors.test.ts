@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Action, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Action, Morse } from "../model/wire";
 import { behaviorsAsText, valueOf, type CopiedBehavior } from "../operations";
 import type { BehaviorKind } from "../model/behavior-labels";
 import type { KeyboardImage } from "../sync/image";

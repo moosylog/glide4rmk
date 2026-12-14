@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyAction, ModifierCombination } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, ModifierCombination } from "../../model/wire";
 import {
   keyActionHoldsShift,
   liveKeyActionGlyph,

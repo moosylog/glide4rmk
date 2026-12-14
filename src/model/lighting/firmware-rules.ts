@@ -8,7 +8,7 @@ import type {
   LightingOutputMode,
   LightingSceneCell,
   SplitTransportState,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../wire";
 import type { RuntimeLightingRule } from "../../session/types";
 import type { TableCapability } from "../../capabilities";
 import { selectedBle, type DeviceReports } from "../device-state";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "./wire";
 import { noModifiers } from "./slots";
 import { parseKeyClip, sameClip, serializeKeyAction, serializeKeyClip, type KeyClip } from "./clip";
 

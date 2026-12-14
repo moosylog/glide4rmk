@@ -12,7 +12,7 @@ import type {
   MorseProfile,
   MouseButtons,
   StateBits,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "./wire";
 import { EVERY_LAYER } from "./combos";
 
 export function noModifiers(): ModifierCombination {

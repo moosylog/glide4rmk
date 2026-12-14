@@ -1,7 +1,7 @@
 // Editing a tap pattern (a morse entry) in its editor (ADR 0020): add, change
 // and remove its patterns, and what stops it from being applied. Pure.
 
-import type { Action, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Action, Morse } from "./wire";
 import { MAX_MORSE_ELEMENTS, elementsToPattern, morsePatternGlyph, patternElements, type MorseElement } from "./morse";
 
 /** The patterns a new one is chosen from, most useful first: tap, hold, double tap, tap then hold. */

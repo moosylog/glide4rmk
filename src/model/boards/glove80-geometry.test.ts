@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LayoutInfo } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { LayoutInfo } from "../wire";
 import type { LightingTopology } from "../../session/types";
 import { buildKeyboardModel } from "../keyboard";
 import { GLOVE80_ADDRESSES, glove80Enrichment } from "./glove80";

@@ -57,7 +57,7 @@ The full description, with what goes through this path and what does not yet: [s
 | `workbench/` | The open workbench without a screen (`host.ts`: the screens, the tests and later WebMCP open the same one): opening a keyboard (`open.ts`), state (`initial-state.ts`), `reducer.ts`, `io.ts` and its parts (`io-keys`, `io-layers`, `io-lighting`, `io-settings`, `io-import`, `io-try-out`, `io-drafts`, `io-device`), committing (`apply.ts`), the draft (`draft/`), the usage report (`usage.ts`), key details (`key-report.ts`) | every core layer; never `ui/` |
 | `operations/` | Named changes, the catalog (`catalog.ts`), the description Flows read (`describe.ts`), the `.flows` runner (`flows/`) | `model/`, `domain/`, `layers/`, the pure parts of `sync/`; never a session, `config/`, `workbench/` or `ui/` |
 | `sync/` | The write path: `image`, `items`, `patch`, `plan`, `read`, `write`, `conflicts` | `model/`, the session interface |
-| `domain/` | The reference graph (`sources.ts`, the edge table; `graph.ts`; `queries.ts`) and Guard's rules (`guard.ts`) | `model/`; the wire package only in `sources.ts` |
+| `domain/` | The reference graph (`sources.ts`, the edge table; `graph.ts`; `queries.ts`) and Guard's rules (`guard.ts`) | `model/`; the wire types (`model/wire.ts`) only in `sources.ts` |
 | `layers/` | Layer move and delete rewrites | below `operations/` |
 | `config/` | Layout files in and out: TOML, MoErgo JSON, the import (`transfer.ts`, `import-layout.ts`), the saved-file check | below `operations/` |
 | `model/` | Plain data and pure rules: key slots, selection, combos, macros, morse, history, lighting, board profiles (`boards/`), the state's types | below `operations/` |
@@ -71,7 +71,7 @@ Below `sync/` the layers are a set, not a stack: `model/` uses types from `sessi
 
 | Test | Keeps |
 |---|---|
-| `src/architecture/boundaries.test.ts` | The import rules above; `boundaries.baseline.json` (empty: no screen imports the wire package) |
+| `src/architecture/boundaries.test.ts` | The import rules above, among them that only `session/` and `model/wire.ts` import the wire package (ADR 0071); `boundaries.baseline.json` (empty) |
 | `src/architecture/dispatching.test.ts` | Screens dispatch no edits; `dispatching.baseline.json` |
 | `src/architecture/probing.test.ts` | Screens read no raw firmware field; `probing.baseline.json` |
 | `src/architecture/live-writes.test.ts` | The io's parts write the keyboard only through the write path (try-out lights and device settings excepted, ADR 0056); no baseline |

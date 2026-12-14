@@ -5,7 +5,7 @@
 //
 // Everything not given is empty: no behaviors, no lighting, no pointing.
 
-import type { ComboDefinition, Fork, KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, Fork, KeyAction, Morse } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 
 /** A plain key by its HID name: `key("A")`, `key("LShift")`. */

@@ -6,7 +6,7 @@
 // reference at where it landed, with the domain's slot mappers. A copied
 // profile brings its hold-trigger positions. All or nothing. Pure.
 
-import type { KeyAction, MacroOp, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, MacroOp, Morse } from "../model/wire";
 import { mapKeyActionSlots, mapMacroSlots, mapMorseSlots, type SlotChange, type SlotRefKind } from "../domain";
 import { labelAt, type BehaviorLabels } from "../model/behavior-labels";
 import type { ClipBehavior } from "../model/clip";

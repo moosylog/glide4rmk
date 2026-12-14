@@ -5,7 +5,7 @@
 // as what was pasted.
 
 import { describe, expect, it } from "vitest";
-import type { KeyAction } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../../model/wire";
 import { behaviorFits, serializeKeyAction, serializeKeyClip, type KeyClip } from "../../model/clip";
 import { BEHAVIOR_KINDS } from "../../model/behavior-labels";
 import { copyKeys, slotsOf } from "../../operations";

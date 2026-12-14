@@ -7,7 +7,7 @@
 // combo already here just gains the new layer; one whose keys already do
 // something else there is skipped. All or nothing, as one change. Pure.
 
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import type { SlotChange } from "../domain";
 import type { BehaviorLabels } from "../model/behavior-labels";
 import { withPastedName } from "./combos";

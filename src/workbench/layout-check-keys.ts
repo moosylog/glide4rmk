@@ -3,7 +3,7 @@
 // empty tap-hold/tap, unconfigured profile slot, vacant layer target) and combo
 // issues (incomplete, unbound triggers, unreachable layers, duplicates, empty output).
 
-import type { ComboDefinition, KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, KeyAction, Morse } from "../model/wire";
 import { keyActionIsBound, keyActionReferences } from "../domain";
 import { comboIsEmpty, comboLayers, comboNeeds, comboOutput, comboTwins } from "../model/combos";
 import { isSendStep, type DecodedMacro } from "../model/macros";

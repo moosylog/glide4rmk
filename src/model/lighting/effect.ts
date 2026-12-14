@@ -3,7 +3,7 @@
 // this module reads an effect apart and puts one back together without losing
 // the fields the current variant does not carry.
 
-import type { LightingEffect, LightingRgb8 } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { LightingEffect, LightingRgb8 } from "../wire";
 
 export type EffectKind = "Solid" | "Blink" | "Breathe";
 

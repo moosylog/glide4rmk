@@ -2,7 +2,7 @@
 // them (`base.scenes`), each as an overlay-shaped record, and the edit that
 // sets one layer's (ADR 0058).
 
-import type { LightingOverlayCell, LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
+import type { LightingOverlayCell, LightingSceneCell } from "../model/wire";
 import type { WorkbenchState } from "../model/workbench-state";
 import { sceneTableWithLayer } from "../model/lighting/preview";
 import { withWant } from "./draft/base";

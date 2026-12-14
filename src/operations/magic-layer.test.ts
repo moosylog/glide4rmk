@@ -2,7 +2,7 @@
 // MoErgo's layout holds it down with, or adds one: no layer number is assumed.
 
 import { describe, expect, it } from "vitest";
-import type { BehaviorOptions, KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { BehaviorOptions, KeyAction } from "../model/wire";
 import { noLabels } from "../model/behavior-labels";
 import { layout, mo } from "../test/image";
 import { runOperation, type OperationFacts } from ".";

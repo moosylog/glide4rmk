@@ -7,7 +7,7 @@
 // item has in one, and an image with some items set. Pure.
 
 import { sameValue } from "../model/deep-equal";
-import type { LightingSceneCell, PointingConfig } from "../vendor/rynk-wasm/rynk_wasm";
+import type { LightingSceneCell, PointingConfig } from "../model/wire";
 import type { KeyboardImage, SlotTable } from "./image";
 
 /** One stored item, named the same way everywhere. */

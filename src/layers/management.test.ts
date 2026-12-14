@@ -3,7 +3,7 @@ import type {
   BehaviorOptions,
   MorseProfile,
   PointingConfig,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "../model/wire";
 import {
   planLayerRewrite,
   type LayerRewriteSnapshot,

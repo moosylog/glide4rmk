@@ -1,4 +1,4 @@
-import type { DeviceInfo } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { DeviceInfo } from "../wire";
 import type { BoardEnrichment } from "../keyboard";
 import { profileForIdentity } from "./profiles";
 

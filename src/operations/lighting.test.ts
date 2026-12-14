@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BehaviorOptions, LightingEffect, LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
+import type { BehaviorOptions, LightingEffect, LightingSceneCell } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import { noLabels } from "../model/behavior-labels";
 import { newRule, type Rule } from "../model/lighting/rules";

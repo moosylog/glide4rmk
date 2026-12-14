@@ -1,7 +1,7 @@
 // The io's keys and encoders: one key drafted (Draft) or committed and sent at
 // once through Send's path (Live), Send, Undo and Redo, encoders.
 
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import { sendStaged } from "./draft/send";
 import { canTravel } from "./draft/selectors";
 import { draftGroups, draftSize } from "./draft/changes";

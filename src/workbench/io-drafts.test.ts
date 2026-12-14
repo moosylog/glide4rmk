@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LightingOverlayCell } from "../vendor/rynk-wasm/rynk_wasm";
+import type { LightingOverlayCell } from "../model/wire";
 import { withTestWorkbench, type TestBoard } from "../test/harness";
 import { plain36Board } from "../session/mock/plain36";
 import { draftGroups, draftSize } from "./draft/changes";

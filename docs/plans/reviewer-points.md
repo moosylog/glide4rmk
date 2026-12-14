@@ -121,7 +121,7 @@ Eight fields and about 20 action kinds. `base`, `want`, `basedOn` and `history` 
 - The converter loads when a file is opened or saved (todo 77): macro sizes from Rynk's own count or a small pure function, the build name from `rynk-wasm`.
 - The clients from a release (todo 79): CI publishes them as release assets named by `WASM_KEY`; the setup takes them from there and keeps the branch as the fallback, so a fork or a contributor without the branch can still run a test.
 
-**Cost:** M, S, S. **Items:** todo 72, 77, 79 (new).
+**Cost:** M, S, S. **Items:** todo 72 (done in #179: `model/wire.ts`, ADR 0071), 77, 79 (new).
 
 ### 7. Wording coverage
 
@@ -203,7 +203,7 @@ Flows change only what you want (ADR 0025): they never Send or switch Draft and 
 2. **Todo 69: Guard on every write, in `makeIo`; findings as data.** S–M. No caller may come before it; it also judges the default layer and encoders, which nothing judges today.
 3. **Todo 70: One workbench without the screens.** M. The screens, the harness and later WebMCP open it; Draft and Live through `io.setLive`, Live's pause, the kept draft and notes through a storage the caller gives. With S5.
 4. **Todo 74 S1 and S2.** S each. Capacities from capabilities; notes as one value.
-5. **Todo 72: the wire-type seam.** M. Before the item records, which would otherwise import the package again.
+5. **Todo 72: the wire-type seam.** M. Before the item records, which would otherwise import the package again. Done in #179.
 6. **Todo 71: each keyboard item once.** L, in steps: the connect read as an image; one item (`autoMouseLayers`) as the pattern; the rest by group. Then S6.
 7. **Todo 74 S3, S4, S7.** M, S, M.
 8. **Todo 75, then 76.** M each, with todo 50's rows that they need.

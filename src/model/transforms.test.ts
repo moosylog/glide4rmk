@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyAction, ModifierCombination } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, ModifierCombination } from "./wire";
 import { decodeMacros, encodeMacros, hidStep } from "./macros";
 import { emptyFork, noStateBits } from "./slots";
 import {

@@ -23,7 +23,7 @@ import type {
   ModifierCombination,
   PointingCapabilities,
   PointingConfig,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "../model/wire";
 import { buildKeyboardModel } from "../model/keyboard";
 import { resolveBoardProfile } from "../model/boards";
 import type { LayerMetadata, LightingTopology, RuntimeLightingRule, RynkSession } from "../session/types";

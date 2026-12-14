@@ -1,18 +1,11 @@
 import { readFileSync } from "node:fs";
-import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "../../vendor/moergo-config-wasm/moergo_config_wasm";
-import { initSync as initRynkSync } from "../../vendor/rynk-wasm/rynk_wasm";
+import { describe, expect, it } from "vitest";
 import { parseDocument } from "../../config/document";
 import { offlineGlove80Catalog, openOfflineGlove80 } from "../../session/offline/glove80";
 import { renderInWorkbench } from "../../test/workbench";
 import { openBundle } from "../../workbench/open";
 import { initialWorkbenchState } from "../../workbench";
 import { BehaviorLibrary, LibraryEntry } from "./BehaviorLibrary";
-
-beforeAll(() => {
-  initSync({ module: readFileSync("src/vendor/moergo-config-wasm/moergo_config_wasm_bg.wasm") });
-  initRynkSync({ module: readFileSync("src/vendor/rynk-wasm/rynk_wasm_bg.wasm") });
-});
 
 /** A real Glove80 layout (Moosy's test file): six macros, two morse entries, seven timing profiles. */
 async function testLayout() {

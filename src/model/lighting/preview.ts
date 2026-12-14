@@ -4,7 +4,7 @@ import type {
   LightingOutputModeState,
   LightingOverlayCell,
   LightingSceneCell,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../wire";
 import type { RuntimeLightingRule } from "../../session/types";
 import type { LightingTarget } from "../workbench-state";
 import type { FirmwareLightingPreview } from "./firmware-rules";

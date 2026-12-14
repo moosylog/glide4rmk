@@ -1,4 +1,4 @@
-import type { MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
+import type { MacroOp } from "./wire";
 // Keymap-wide transforms: the dual-OS Ctrl↔GUI swap. Pure planning logic; the
 // apply_transform operation applies a plan. Switching typing layouts is a
 // Flow (flows/shared/alternative-layouts.flows, ADR 0025).
@@ -12,7 +12,7 @@ import type {
   KeyCode,
   ModifierCombination,
   Morse,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "./wire";
 import { decodeMacros, encodeMacros, isSendStep } from "./macros";
 import { same } from "./deep-equal";
 

@@ -4,7 +4,7 @@
 // keys), its status lights, the left half dark and the layer waking the lights.
 // Pure.
 
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import { profileById } from "../model/boards/profiles";
 import type { MagicLayerTable } from "../model/boards/magic-layer";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ComboDefinition, Fork, KeyAction, Morse } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, Fork, KeyAction, Morse } from "../../model/wire";
 import { withTestWorkbench, type TestBoard, type TestWorkbench } from "../../test/harness";
 import { plain36Board } from "../../session/mock/plain36";
 import { draftGroups } from "./changes";

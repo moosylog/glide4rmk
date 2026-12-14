@@ -5,7 +5,7 @@
 // lands the keys the same way but gives each only the copied key's light
 // (its scene cell, or none), leaving what the keys do. Pure.
 
-import type { LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
+import type { LightingSceneCell } from "../model/wire";
 import { mapKeyActionSlots } from "../domain";
 import { canTransferBetween, transferPosition } from "../model/boards/transfer";
 import { parseKeyClip, type KeyClip } from "../model/clip";

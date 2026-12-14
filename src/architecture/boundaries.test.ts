@@ -52,8 +52,8 @@ describe("the rules themselves", () => {
       "src/ui/ok.tsx": 'import { t } from "../session/types";',
       "src/ui/y.test.tsx": 'import { m } from "../session/webhid";',
       "src/capabilities/a.ts": 'import type { T } from "../model/keyboard";\nimport { u } from "./b";',
-      "src/domain/graph.ts": 'import type { K } from "../vendor/rynk-wasm/rynk_wasm";\nimport { s } from "../session/types";',
-      "src/domain/sources.ts": 'import type { K } from "../vendor/rynk-wasm/rynk_wasm";\nimport { c } from "../model/combos";',
+      "src/domain/graph.ts": 'import type { K } from "../model/wire";\nimport { s } from "../session/types";',
+      "src/domain/sources.ts": 'import type { K } from "../model/wire";\nimport { c } from "../model/combos";',
     });
     expect(violations.map((v) => v.rule).sort()).toEqual([
       "capabilities-are-self-contained",
@@ -62,6 +62,25 @@ describe("the rules themselves", () => {
       "domain-wire-only-in-sources",
       "ui-never-imports-backends",
       "ui-never-imports-wire-types",
+      "wire-types-through-the-seam",
+    ]);
+  });
+
+  it("lets only the session and the seam import the wire package", () => {
+    const wire = 'import type { K } from "../vendor/rynk-wasm/rynk_wasm";';
+    const violations = findViolations({
+      "src/session/a.ts": wire,
+      "src/model/wire.ts": 'export type * from "../vendor/rynk-wasm/rynk_wasm";',
+      "src/model/b.ts": wire,
+      "src/sync/c.ts": wire,
+      "src/workbench/d.test.ts": wire,
+      "src/test/wasm.ts": 'import { initSync } from "../vendor/rynk-wasm/rynk_wasm";',
+      "src/sync/ok.ts": 'import type { K } from "../model/wire";',
+    });
+    expect(violations.map((v) => `${v.rule} ${v.from}`).sort()).toEqual([
+      "wire-types-through-the-seam src/model/b.ts",
+      "wire-types-through-the-seam src/sync/c.ts",
+      "wire-types-through-the-seam src/workbench/d.test.ts",
     ]);
   });
 
@@ -85,7 +104,7 @@ describe("tests", () => {
     const violations = findViolations({
       "src/workbench/a.test.ts": 'import { openBundle } from "../ui/bundle";\nimport { m } from "../session/mock/board";',
       "src/config/b.test.ts": 'import { h } from "../test/harness";',
-      "src/ui/c.test.tsx": 'import type { K } from "../vendor/rynk-wasm/rynk_wasm";',
+      "src/ui/c.test.tsx": 'import type { K } from "../model/wire";',
     });
     expect(violations.map((v) => `${v.rule} ${v.from}`)).toEqual(["core-never-imports-ui src/workbench/a.test.ts"]);
   });

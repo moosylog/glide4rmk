@@ -5,7 +5,7 @@
 // so a script asks for `home_row` instead of keeping a table of rows and
 // columns per board. It grows with the first reader that needs more. Pure.
 
-import type { KeyAction, MorseProfile } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, MorseProfile } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import { layerName } from "../model/layer-names";
 import type { KeyGroups } from "../model/boards/key-groups";

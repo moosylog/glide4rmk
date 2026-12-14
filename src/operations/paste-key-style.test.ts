@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { KeyboardImage } from "../sync/image";
-import type { LightingEffect } from "../vendor/rynk-wasm/rynk_wasm";
+import type { LightingEffect } from "../model/wire";
 import { noLabels } from "../model/behavior-labels";
 import { serializeKeyClip } from "../model/clip";
 import { key, layout, row } from "../test/image";

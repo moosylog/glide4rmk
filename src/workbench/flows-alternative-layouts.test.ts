@@ -3,7 +3,7 @@
 // layer without them and an Autoshift layer. Real jq, real import.
 
 import { beforeAll, describe, expect, it } from "vitest";
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import { flowProgram, readFlowOutput, type Flow } from "../operations/flows";
 import { nodeJq } from "../test/jq";
 import { withTailorKey } from "../test/tailorkey";

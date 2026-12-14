@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LightingEffect } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { LightingEffect } from "../wire";
 import { DEFAULT_TIMING } from "./effect";
 import { barFits, colorsInUse, keyLightOf, planLight, recolorCells, recolorRules, SPEEDS, speedOf, speedTiming, withColor, type KeyLight } from "./key-light";
 import { statusLightOf, withStatusLight } from "./status-light";

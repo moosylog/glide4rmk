@@ -1,7 +1,4 @@
-import { readFileSync } from "node:fs";
-import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "../vendor/moergo-config-wasm/moergo_config_wasm";
-import { initSync as initRynkSync } from "../vendor/rynk-wasm/rynk_wasm";
+import { describe, expect, it } from "vitest";
 import { loadCatalog, parseDocument } from "../config/document";
 import { exportChecked, readImport } from "../config/transfer";
 import { mockProvider, storedSegmentsOf } from "../session/mock/board";
@@ -11,11 +8,6 @@ import { openOfflineGlove80 } from "../session/offline/glove80";
 import type { RynkSession } from "../session/types";
 import { fixtureText, withTestWorkbench } from "../test/harness";
 import { behaviorOf } from "../model/wanted";
-
-beforeAll(() => {
-  initSync({ module: readFileSync("src/vendor/moergo-config-wasm/moergo_config_wasm_bg.wasm") });
-  initRynkSync({ module: readFileSync("src/vendor/rynk-wasm/rynk_wasm_bg.wasm") });
-});
 
 // The keyboard reports its prior-idle time twice, in the timing and in the
 // options; a TOML file keeps it once. A time of 0 (off) must come back as 0.
