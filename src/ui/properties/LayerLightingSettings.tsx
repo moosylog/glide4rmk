@@ -48,7 +48,7 @@ export function LayerLightingSettings() {
   const copyKept = () => {
     for (const layer of keptLayers) {
       const cells = kept[layer].cells.map((cell) => ({ ...cell, ttl_ms: undefined }));
-      io.setLayerLights(layer, cells);
+      void io.setLayerLights(layer, cells);
     }
     setKept({});
   };

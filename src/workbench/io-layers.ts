@@ -6,7 +6,6 @@
 
 import { refused, type RefusalReason } from "./io-result";
 import type { WorkbenchState } from "../model/workbench-state";
-import { judgeValues } from "./guard-io";
 import { partsOf, readImage, type KeyboardImage } from "../sync";
 import { runOperation, type OperationFacts, type OperationResult } from "../operations";
 import { errorMessage } from "../session/errors";
@@ -98,11 +97,9 @@ export function layerIo(context: IoContext): LayerIo {
 
   return {
     // The default layer decides which layers are reached, so it is judged too.
-    async setDefaultLayer(layer) {
+    setDefaultLayer(layer) {
       const values = [{ item: { kind: "defaultLayer" as const }, value: layer }];
-      if (!inDraft(getState())) return commitValues(context, values);
-      const pass = await judgeValues(context, values);
-      if (!pass.ok) return pass;
+      // In Draft, `draft` judges it (judgedEdit); in Live the commit does.
       return draft(values) ?? commitValues(context, values);
     },
     // A name is part of what you want: the operation, judged and undone as

@@ -45,7 +45,7 @@ describe("Send's progress", () => {
   ] as const) {
     it(`counts the layer lights down to the keyboard storing them, on ${name}`, async () => {
       await withTestWorkbench(board, { mode: "draft" }, async (bench) => {
-        expect(bench.io.setLayerLights(0, lights(30)).ok).toBe(true);
+        expect(await bench.io.setLayerLights(0, lights(30))).toMatchObject({ ok: true });
         const total = bench.state().want.scenes.length;
         expect(await bench.io.applyBatch()).toMatchObject({ ok: true });
         const cells = progressOf(bench).flatMap((progress) => (progress.cells ? [progress.cells] : []));
@@ -78,7 +78,7 @@ describe("A keyboard that does not answer while storing the layer lights", () =>
 
   it("says nothing was saved, and keeps the draft", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async (bench) => {
-      bench.io.setLayerLights(0, lights(30));
+      await bench.io.setLayerLights(0, lights(30));
       const cells = bench.state().want.scenes.length;
       const drafted = draftOf(bench.state()).changes;
       stallsWhileStoring(bench);
@@ -92,7 +92,7 @@ describe("A keyboard that does not answer while storing the layer lights", () =>
   it("says only part was saved when keys went first, and keeps the draft", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async (bench) => {
       await bench.io.setKey(0, 0, 0, key("F13"));
-      bench.io.setLayerLights(0, lights(30));
+      await bench.io.setLayerLights(0, lights(30));
       const cells = bench.state().want.scenes.length;
       stallsWhileStoring(bench);
       const sent = await bench.io.applyBatch();

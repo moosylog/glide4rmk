@@ -7,7 +7,7 @@ import { lightingReport } from "./lighting-report";
 describe("the lighting report for the firmware team", () => {
   it("names the board, the firmware, its effects, the cell limit and use, and each half's LEDs and cells", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async ({ bundle, state, io }) => {
-      io.setLayerLights(0, [{ led_id: 0, effect: { Solid: { color: { r: 0, g: 0, b: 255 } } }, ttl_ms: undefined }]);
+      await io.setLayerLights(0, [{ led_id: 0, effect: { Solid: { color: { r: 0, g: 0, b: 255 } } }, ttl_ms: undefined }]);
       const stored = state().base.scenes.length;
       const line = lightingReport(bundle, state());
       expect(line).toMatch(/^GLIDE4RMK lighting: board Glove80 \(glove80\); transport mock; firmware "[^"]+"; RMK \d+\.\d+\.\d+; Rynk \d+\.\d+; /);

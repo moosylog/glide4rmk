@@ -148,7 +148,7 @@ export function ConnectionChip() {
       ) : earlier ? (
         <span className="flex h-8 items-center gap-1 rounded-full border border-warn/60 bg-warn/10 pr-1 pl-3 text-body text-ink">
           {plural(earlier.size, "change")} from before, not on the keyboard
-          <button type="button" onClick={() => restore(earlier)} className="cursor-pointer rounded-full bg-accent-fill px-2.5 py-0.5 font-semibold text-on-accent">
+          <button type="button" onClick={() => void restore(earlier)} className="cursor-pointer rounded-full bg-accent-fill px-2.5 py-0.5 font-semibold text-on-accent">
             Restore
           </button>
           <button type="button" onClick={forget} className="cursor-pointer rounded-full px-2 py-0.5 text-mute hover:text-ink">

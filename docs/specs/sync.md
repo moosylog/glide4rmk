@@ -125,7 +125,7 @@ Reads cost no flash, but take time over Bluetooth: every send through the write 
 | `src/workbench/host.ts` | The open workbench: state, io, topics and Live's own send after the pause |
 | `src/ui/draft/DraftKeeper.tsx` | The kept draft, and Live's send when the page is hidden |
 | `src/ui/draft/link.ts` | Whether the keyboard can be reached |
-| `src/workbench/guard-io.ts` | Guard at the io: every single write and Undo judged by the io's judge, and Send's check (`src/ui/guard/guardIo.ts` gives the judge the screen's voice and Send's overwrite question) |
+| `src/workbench/guard-io.ts` | Guard at the io: every single write, Undo and draft-only edit (`judgedEdit`) judged by the io's judge, and Send's check (`src/ui/guard/guardIo.ts` gives the judge the screen's voice and Send's overwrite question) |
 
 `src/sync/` uses the model and the session interface, never a transport or a screen (`boundaries.ts`: `core-never-imports-ui`, `sync-uses-the-session-interface`).
 

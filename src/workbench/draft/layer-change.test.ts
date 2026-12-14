@@ -28,10 +28,10 @@ const BOARDS: Array<[string, TestBoard]> = [
 type Bench = TestWorkbench & { io: WorkbenchIo };
 
 /** The review window's layer change, discarded. */
-function discardLayerChange({ io, state }: Bench) {
+async function discardLayerChange({ io, state }: Bench) {
   const group = draftGroups(state()).find((g) => g.area === "layers" && g.structure);
   expect(group, "a layer change in the review window").toBeDefined();
-  io.discard(group);
+  await io.discard(group);
 }
 
 /** A board whose last two layers turn on through a combo, a tap pattern and a fork, as the keyboard holds them. */
@@ -60,7 +60,7 @@ describe.each(BOARDS)("discarding a layer change on %s", (_, board) => {
       expect(state().want.combos[0]).toEqual(combo(layerOn(1)));
       // One line in the review window: the rewritten slots have no group of their own.
       expect(draftGroups(state()).map((g) => g.area)).toEqual(["layers"]);
-      discardLayerChange(bench);
+      await discardLayerChange(bench);
       expect([state().want.combos[0], state().want.morse[0], state().want.forks[0]]).toEqual([base.combos[0], base.morse[0], base.forks[0]]);
       expect(draftOf(state()).changes).toEqual([]);
     });
@@ -72,7 +72,7 @@ describe.each(BOARDS)("discarding a layer change on %s", (_, board) => {
       expect(await io.moveLayer(top, 1)).toMatchObject({ ok: true });
       // After the move, slot 1 is the moved layer; a new combo turns it on.
       expect(await io.setSlot("combos", 1, combo(layerOn(1), [key("E"), key("R")]))).toMatchObject({ ok: true });
-      discardLayerChange(bench);
+      await discardLayerChange(bench);
       expect(state().want.combos[1]).toEqual(combo(layerOn(top), [key("E"), key("R")]));
       expect(draftOf(state()).changes.map(({ item }) => item)).toEqual([{ kind: "slot", table: "combos", index: 1 }]);
     });
@@ -84,7 +84,7 @@ describe.each(BOARDS)("discarding a layer change on %s", (_, board) => {
       expect(await io.moveLayer(top, 1)).toMatchObject({ ok: true });
       expect(await io.setSlot("combos", 0, combo(key("X")))).toMatchObject({ ok: true });
       const combos = draftGroups(state()).find((g) => g.area === "combos")!;
-      io.discard(combos);
+      await io.discard(combos);
       // The keyboard's combo turns the moved layer on, which sits in slot 1 now.
       expect(state().want.combos[0]).toEqual(combo(layerOn(1)));
       expect(draftGroups(state()).map((g) => g.area)).toEqual(["layers"]);

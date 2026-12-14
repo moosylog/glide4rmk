@@ -187,7 +187,7 @@ describe("Send", () => {
       await session.lighting.setWakeLayers(theirs); // changed elsewhere meanwhile
       io.refreshLighting();
       await seen("reported", "lighting");
-      io.discard({ area: "lightingControls", count: 1 });
+      await io.discard({ area: "lightingControls", count: 1 });
       expect(outputModeOf(state())?.wake_layers).toBe(theirs);
       expect(draftOf(state()).changes).toEqual([]);
     });

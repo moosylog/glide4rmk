@@ -97,8 +97,8 @@ export function useKeyLights() {
         return;
       }
       const plan = planLight(light, [led], layer, rules, (each) => nodes[each] ?? 0);
-      io.paintLights(layer, plan.paint, plan.erase);
-      if (plan.rules) io.setRules(plan.rules);
+      void io.paintLights(layer, plan.paint, plan.erase);
+      if (plan.rules) void io.setRules(plan.rules);
     },
     /** Your colours: those lit in the layout's scenes and rules, most used first. */
     yours: colorsInUse([...everyCell().map((cell) => cell.effect), ...coloured.map((rule) => rule.cell.effect)]),
@@ -117,11 +117,11 @@ export function useKeyLights() {
       for (const index of layers) {
         const cells = recolorCells(Object.values(lightingDraftFor(state, index)), from, to);
         count += cells.length;
-        if (cells.length) io.paintLights(index, cells);
+        if (cells.length) void io.paintLights(index, cells);
       }
       const recolored = recolorRules(rules, from, to);
       const ruleCount = recolored.filter((rule, i) => rule !== rules[i]).length;
-      if (ruleCount) io.setRules(recolored);
+      if (ruleCount) void io.setRules(recolored);
       return count + ruleCount;
     },
   };

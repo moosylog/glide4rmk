@@ -2,8 +2,8 @@
 // the session. An operation, an import, Undo, Send and a single edit commit to
 // what you want and go through the one write path: in Draft the commit waits for
 // Send, in Live it is sent at once (ADR 0055). Paint, the rules and pointing
-// being edited, and dropping or restoring the draft change what you want only
-// (io-drafts). Try-out lights and device settings are never drafted (io-try-out,
+// being edited, and dropping or restoring the draft change what you want only,
+// judged by Guard as a key is (io-drafts, `judgedEdit` in guard-io). Try-out lights and device settings are never drafted (io-try-out,
 // io-device, ADR 0056). Its parts are by job (io-keys, io-layers, io-lighting,
 // io-settings, io-import, io-try-out, io-drafts, io-device); this file is the
 // contract and puts them together.
@@ -50,8 +50,9 @@ import { settingsIo } from "./io-settings";
 import { deviceIo, type SplitLatencyResult } from "./io-device";
 import { realtimeWriter, type RealtimeWriter } from "./realtime";
 import { busyOf } from "../model/busy-state";
-import { destinationOf, refused, SENDING, type IoResult, type IoWriteResult } from "./io-result";
+import { refused, SENDING, type IoResult, type IoWriteResult } from "./io-result";
 import { inDraft } from "../model/link-state";
+import { judgedEdit } from "./guard-io";
 
 /** How the workbench narrates a change: React's dispatch has this type, and so
  *  can anything else that keeps a workbench. */
@@ -125,22 +126,24 @@ export interface WorkbenchIo {
   clearTryOut(): Promise<IoWriteResult>;
   /** Stores the try-out lights on `layer` as one change and one Undo step, then clears them. */
   keepTryOut(layer: number): Promise<IoWriteResult>;
+  /* Edits of what you want that are not operations (io-drafts): each is judged by
+   * Guard as a key is, and refused while Send runs (todo 82). */
   /** Paint and erase on a layer's lights, in what you want; refused without layer lighting. */
-  paintLights(layer: number, paint: readonly LightingOverlayCell[], erase?: readonly number[]): IoWriteResult;
+  paintLights(layer: number, paint: readonly LightingOverlayCell[], erase?: readonly number[]): Promise<IoWriteResult>;
   /** A layer's lights made exactly `cells`, in what you want; refused without layer lighting. */
-  setLayerLights(layer: number, cells: readonly LightingOverlayCell[]): IoWriteResult;
+  setLayerLights(layer: number, cells: readonly LightingOverlayCell[]): Promise<IoWriteResult>;
   /** The condition rules being edited, whole, in what you want; refused without a rule table. */
-  setRules(cells: readonly RuntimeLightingRule[]): IoWriteResult;
+  setRules(cells: readonly RuntimeLightingRule[]): Promise<IoWriteResult>;
   /** The condition rules back to what the keyboard holds. */
-  resetRules(): void;
+  resetRules(): Promise<IoWriteResult>;
   /** The pointing settings being edited, in what you want; refused without pointing. */
-  setPointing(config: PointingConfig): IoWriteResult;
+  setPointing(config: PointingConfig): Promise<IoWriteResult>;
   /** The pointing settings back to what the keyboard holds. */
-  resetPointing(): void;
+  resetPointing(): Promise<IoWriteResult>;
   /** Drops one group of Review & send (a layer change whole, with what it rewrote; ADR 0062), or all of the draft. */
-  discard(group?: DraftGroup): void;
+  discard(group?: DraftGroup): Promise<IoWriteResult>;
   /** Puts a draft kept from an earlier visit back over what the keyboard has now. */
-  restoreDraft(kept: KeptDraft): void;
+  restoreDraft(kept: KeptDraft): Promise<IoWriteResult>;
   /** Single edits: one commit each, sent at once in Live (ADR 0055); each
    *  resolves once it is in what you want, or on the keyboard. */
   setSlot<K extends SlotKind>(kind: K, index: number, value: SlotValueOf<K>): Promise<IoWriteResult>;
@@ -269,8 +272,9 @@ export interface IoContext {
   features: IoFeatures;
   judge: Judge;
   ledNodes: Readonly<Record<number, number>>;
-  /** In Draft, puts these items in what you want and answers; in Live, answers null and the caller writes. */
-  draft(values: Array<{ item: SyncItem; value: unknown }>): IoWriteResult | null;
+  /** In Draft, puts these items in what you want, judged and refused while Send
+   *  runs (`judgedEdit`), and answers; in Live, answers null and the caller writes. */
+  draft(values: Array<{ item: SyncItem; value: unknown }>): Promise<IoWriteResult> | null;
   /** Realtime lighting's writer (ADR 0019). */
   realtime: RealtimeWriter;
   confirmOverwrite?: IoOptions["confirmOverwrite"];
@@ -283,13 +287,7 @@ export function makeIo(
   dispatch: WorkbenchDispatch,
   { cols, onDisconnect, features = NO_IO_FEATURES, judge, ledNodes = {}, realtimeLighting = () => false, confirmOverwrite }: IoOptions,
 ): WorkbenchIo {
-  const draft: IoContext["draft"] = (values) => {
-    const state = getState();
-    if (!inDraft(state)) return null;
-    if (busyOf(state).batchBusy) return SENDING;
-    dispatch({ type: "wantSet", values });
-    return { ok: true, went: destinationOf(session.kind === "offline", true) };
-  };
+  const draft: IoContext["draft"] = (values) => (inDraft(getState()) ? judgedEdit(context, [{ type: "wantSet", values }]) : null);
   const realtime = realtimeWriter({ session, getState, dispatch, cols }, realtimeLighting);
   const context: IoContext = { session, getState, dispatch, cols, features, judge: judge ?? guardOf(cols), ledNodes, draft, realtime, confirmOverwrite };
   return {

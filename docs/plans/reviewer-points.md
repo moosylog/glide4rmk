@@ -8,15 +8,14 @@ The aim behind every step: RMK and Rynk will keep changing and more boards will 
 
 Done since the plan was read (#171–#189): Send asks nobody and overwrites nothing (todo 68, #171); Guard on every key, slot, encoder, default-layer and history write in `makeIo`, its answer as data (todo 69, #173); one workbench without the screens (todo 70, #174; todo 81, #180); every refusal with a reason and every change with where it went (todo 80, #181); one seam for the wire types (todo 72, #179); the state's first five groups (todo 74 S1–S5, #175–#178, #182); the connect read as an image and a record per part stored whole (todo 71, #183, #185–#189). Before that, the chunk was split (todo 21, #160) and every screen's words put in the table (todo 42, #167).
 
-Left, in this order, one PR per step (see [Order](#order)):
+Left, in this order, one PR per step (see [Order](#order)); the draft-only edits through Guard and the busy check (todo 82) are done (#192):
 
-1. The draft-only edits through Guard and the busy check (todo 82).
-2. The items named by index as records, in three steps (todo 71).
-3. The state's last two groups (todo 74 S6, S7).
-4. `model/` as the bottom layer (todo 83).
-5. What a caller reads and calls: inputs as JSON Schema (todo 75), read-only queries (todo 76), then WebMCP (todo 48).
-6. Each board once (todo 73), before more boards (todo 49).
-7. Any time: the converter only for files (todo 77), the WASM from a release (todo 79), a real keyboard replayed (todo 78, with 22).
+1. The items named by index as records, in three steps (todo 71).
+2. The state's last two groups (todo 74 S6, S7).
+3. `model/` as the bottom layer (todo 83).
+4. What a caller reads and calls: inputs as JSON Schema (todo 75), read-only queries (todo 76), then WebMCP (todo 48).
+5. Each board once (todo 73), before more boards (todo 49).
+6. Any time: the converter only for files (todo 77), the WASM from a release (todo 79), a real keyboard replayed (todo 78, with 22).
 
 ## What the code says that the pages did not
 
@@ -104,11 +103,13 @@ The rest is presentation, gestures over `model/` and the io, or words, each sayi
 
 **Items:** 71. The schema per record comes with todo 75, which reads it.
 
-### 12. The draft-only edits skip Guard and the busy check — open (new)
+### 12. The draft-only edits skip Guard and the busy check — done (#192)
 
 **Still true.** `workbench/io-drafts.ts` dispatches Paint, erase, a layer's lights, the rules and pointing being edited, a group's discard and a kept draft's restore without the judge, and without the `batchBusy` check every other edit has (`SENDING`). The lighting controls in Draft go through the io's `draft`, which checks busy but asks no judge. Guard has no lighting or pointing rule, so today only a discard or a restore can leave a broken reference, which Send's check stops later rather than when it is made.
 
-**What fixing it means.** Each of these io calls is judged as `judgeValues` judges a key (one path: compute the values, judge, then set them), and refused with `SENDING` while Send runs; `ARCHITECTURE.md`'s "the io judges every write" is then true without exception, and a test in `src/architecture/` or the headless test says so (a discard that would break a key is asked about, or refused with findings with nobody to ask). **Cost:** S. **Items:** 82 (new).
+**What fixing it means.** Each of these io calls is judged as `judgeValues` judges a key (one path: compute the values, judge, then set them), and refused with `SENDING` while Send runs; `ARCHITECTURE.md`'s "the io judges every write" is then true without exception, and a test in `src/architecture/` or the headless test says so (a discard that would break a key is asked about, or refused with findings with nobody to ask). **Cost:** S. **Items:** 82.
+
+**Done (#192).** One path, `judgedEdit` (`workbench/guard-io.ts`): refused with `SENDING` while Send runs, what the reducer would make of the edit judged by the io's judge, then the edit made. The draft-only edits in `workbench/io-drafts.ts` and the io's `draft` (the lighting controls, behavior timing and the default layer in Draft) go through it. Dropping the whole draft is refused while Send runs but not judged: it goes back to what the keyboard holds, and a stop there would leave a draft that cannot be dropped. Tests: `workbench/io-drafts.test.ts` (a discard that cuts a layer off is refused with findings with nobody to ask, asked through a voice; every draft edit refused while Send runs) and `ui/draft/ReviewWindow.click.test.tsx` (Review & send asks before that discard).
 
 ### 13. A board is defined three times — open
 
@@ -140,7 +141,7 @@ One PR per step, each from `master`.
 
 | # | Step | Todo | Size | Why here |
 |---|---|---|---|---|
-| 1 | The draft-only edits judged and refused while sending | 82 | S | Makes "every write is judged" true before anything else builds on it |
+| 1 | ~~The draft-only edits judged and refused while sending~~ #192 | 82 | S | Makes "every write is judged" true before anything else builds on it |
 | 2 | Indexed records: items tied to a layer; capability as an id | 71a | M | The record shape the next two follow |
 | 3 | Indexed records: morse profiles, effect parameters; the lighting controls' file place | 71b | M | |
 | 4 | Indexed records: keys, encoders, slots | 71c | M | Strikes 71 |
@@ -153,4 +154,4 @@ One PR per step, each from `master`.
 | 11 | Each board once | 73 | M | Before todo 49 |
 | — | Any time, in parallel: the converter only for files (77, S); the WASM from a release (79, S); a real keyboard replayed (78, M, with 22) | | | Independent of the rest |
 
-**The next three PRs:** todo 82, todo 71a, todo 71b.
+**The next three PRs:** todo 71a, todo 71b, todo 71c.

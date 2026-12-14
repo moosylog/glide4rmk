@@ -332,10 +332,11 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
   const keypadSupported = modeSupported(POINTING_MODE_KEYPAD, "Keypad");
   const cursorRemapSupported = modeSupported(POINTING_MODE_CURSOR_REMAP, "CursorRemap");
   const name = layerName(layerMetadataOf(state), state.uiLayer);
-  const edit = (change: () => PointingConfig): boolean => {
+  // Guard speaks for itself; any other refusal (a Send running) is said here.
+  const edit = async (change: () => PointingConfig): Promise<boolean> => {
     try {
-      const result = io.setPointing(change());
-      setLocalError(result.ok ? null : result.message);
+      const result = await io.setPointing(change());
+      setLocalError(result.ok || result.guarded ? null : result.message);
       return result.ok;
     } catch (error) {
       setLocalError(error instanceof Error ? error.message : String(error));
@@ -343,9 +344,9 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
     }
   };
 
-  const addDevice = () => {
+  const addDevice = async () => {
     const id = Number(newDeviceId);
-    if (edit(() => addPointingDevice(draft, id))) {
+    if (await edit(() => addPointingDevice(draft, id))) {
       const used = new Set([...devices.map((device) => device.device_id), id]);
       setNewDeviceId(String(Array.from({ length: 256 }, (_, candidate) => candidate).find((candidate) => !used.has(candidate)) ?? 0));
     }
@@ -399,20 +400,20 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
                           confirmLabel: "Remove device",
                           danger: true,
                         }).then((yes) => {
-                          if (yes) edit(() => removePointingDevice(draft, device.device_id));
+                          if (yes) void edit(() => removePointingDevice(draft, device.device_id));
                         });
                       }}
                     >
                       <TrashIcon size={12} />
                     </button>
                   </div>
-                  <PointingModeEditor value={device.mode} allowKeypad={keypadSupported} allowCursorRemap={cursorRemapSupported} onChange={(mode) => edit(() => updatePointingDeviceMode(draft, device.device_id, mode))} />
+                  <PointingModeEditor value={device.mode} allowKeypad={keypadSupported} allowCursorRemap={cursorRemapSupported} onChange={(mode) => void edit(() => updatePointingDeviceMode(draft, device.device_id, mode))} />
                 </div>
               ))}
             </div>
             <div className="mt-2 flex items-center gap-2">
               <TextInput aria-label="New pointing device ID" type="number" min={0} max={255} value={newDeviceId} onChange={(event) => setNewDeviceId(event.target.value)} className="w-24 py-1" />
-              <Button variant="outline" className="flex-1 py-1" disabled={devices.length >= POINTING_DEVICE_CAPACITY} onClick={addDevice}>
+              <Button variant="outline" className="flex-1 py-1" disabled={devices.length >= POINTING_DEVICE_CAPACITY} onClick={() => void addDevice()}>
                 <PlusIcon size={11} /> Add device
               </Button>
             </div>
@@ -438,11 +439,11 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
                 >
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-body font-medium text-ink">{deviceLabel(entry.device_id)}</span>
-                    <button type="button" title="Remove this layer override" className="cursor-pointer text-faint hover:text-danger" onClick={() => edit(() => removePointingOverride(draft, state.uiLayer, entry.device_id))}>
+                    <button type="button" title="Remove this layer override" className="cursor-pointer text-faint hover:text-danger" onClick={() => void edit(() => removePointingOverride(draft, state.uiLayer, entry.device_id))}>
                       <TrashIcon size={12} />
                     </button>
                   </div>
-                  <PointingModeEditor value={entry.mode} allowKeypad={keypadSupported} allowCursorRemap={cursorRemapSupported} onChange={(mode) => edit(() => setPointingOverride(draft, state.uiLayer, entry.device_id, mode))} />
+                  <PointingModeEditor value={entry.mode} allowKeypad={keypadSupported} allowCursorRemap={cursorRemapSupported} onChange={(mode) => void edit(() => setPointingOverride(draft, state.uiLayer, entry.device_id, mode))} />
                 </div>
               ))}
             </div>
@@ -456,7 +457,7 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
               >
                 {availableDevices.map((device) => <option key={device.device_id} value={device.device_id}>{deviceLabel(device.device_id)} · {pointingModeKind(device.mode)}</option>)}
               </select>
-              <Button variant="outline" className="py-1" disabled={effectiveOverrideDevice === "" || draft.override_count >= POINTING_OVERRIDE_CAPACITY} onClick={() => edit(() => setPointingOverride(draft, state.uiLayer, Number(effectiveOverrideDevice)))}>
+              <Button variant="outline" className="py-1" disabled={effectiveOverrideDevice === "" || draft.override_count >= POINTING_OVERRIDE_CAPACITY} onClick={() => void edit(() => setPointingOverride(draft, state.uiLayer, Number(effectiveOverrideDevice)))}>
                 <PlusIcon size={11} /> Override
               </Button>
             </div>
@@ -471,7 +472,7 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
 
           {/* Staged pointing is in the draft: Review & send writes it in Draft, Live after a pause (ADR 0018). */}
           {staged && (
-            <Button variant="ghost" disabled={busy.pointingBusy} onClick={() => io.resetPointing()}>
+            <Button variant="ghost" disabled={busy.pointingBusy} onClick={() => void io.resetPointing()}>
               Discard pointing changes
             </Button>
           )}

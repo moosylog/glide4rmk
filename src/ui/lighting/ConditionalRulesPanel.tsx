@@ -155,7 +155,7 @@ export function ConditionalRulesPanel() {
       {/* The rules being edited are in the draft: Send writes them with everything else, Live after a pause. */}
       {dirty && (
         <div className="mt-2 flex justify-end">
-          <Button variant="ghost" disabled={busyOf(state).lightingBusy} onClick={() => io.resetRules()}>
+          <Button variant="ghost" disabled={busyOf(state).lightingBusy} onClick={() => void io.resetRules()}>
             {term("lighting.revert")}
           </Button>
         </div>

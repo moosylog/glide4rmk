@@ -10,7 +10,7 @@ describe("the condition rules reach the keyboard only through the write path (to
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, session }) => {
       const before = await session.lighting.conditionalScenes.read();
       const rules = [...before, rule(5)];
-      expect(io.setRules(rules)).toMatchObject({ ok: true });
+      expect(await io.setRules(rules)).toMatchObject({ ok: true });
       expect(await session.lighting.conditionalScenes.read()).toEqual(before);
       expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(await session.lighting.conditionalScenes.read()).toHaveLength(rules.length);
@@ -32,7 +32,7 @@ describe("the condition rules reach the keyboard only through the write path (to
     ["the plain 36", plain36Board],
   ])("on %s, there are no rules to set", async (_, board) => {
     await withTestWorkbench(board, { mode: "draft" }, async ({ io }) => {
-      expect(io.setRules([rule(1)])).toMatchObject({ ok: false });
+      expect(await io.setRules([rule(1)])).toMatchObject({ ok: false });
       expect(await io.apply("set_rules", { rules: [rule(1)] })).toMatchObject({ ok: false });
     });
   });
