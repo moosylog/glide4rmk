@@ -17,7 +17,7 @@ describe("the Behavior Library's rows", () => {
           morse: [runs(0), runs(1)],
           macroOps: [[{ Delay: 5 }], [{ Delay: 5 }]] as MacroOp[][],
         },
-        labels: withLabel(noLabels(), "macros", 0, { name: "Greeting", description: "says hi" }),
+        notes: { labels: withLabel(noLabels(), "macros", 0, { name: "Greeting", description: "says hi" }) },
       },
     });
     for (const text of ["Greeting", "says hi", "only unused use it", "Macro 1", "1×", "Create macro", "All your behaviors"]) expect(html).toContain(text);

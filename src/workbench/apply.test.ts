@@ -140,13 +140,13 @@ describe("behavior operations (ADR 0020)", () => {
       const slot = state().want.morse.findIndex((morse) => morse.actions.length === 0);
       expect(await io.apply("create_behavior", { kind: "morse", value: tapA, name: "Home" })).toEqual({ ok: true });
       expect(state().want.morse[slot]).toEqual(tapA);
-      expect(state().labels.morse[slot]?.name).toBe("Home");
+      expect(state().notes.labels.morse[slot]?.name).toBe("Home");
       expect(state().history.past).toHaveLength(1);
       expect(await io.travel("undo")).toEqual({ ok: true });
-      expect(state().labels.morse).toEqual({});
+      expect(state().notes.labels.morse).toEqual({});
       expect(state().want.morse[slot]).toEqual(emptyMorse());
       expect(await io.travel("redo")).toEqual({ ok: true });
-      expect(state().labels.morse[slot]?.name).toBe("Home");
+      expect(state().notes.labels.morse[slot]?.name).toBe("Home");
     });
   });
 
@@ -159,7 +159,7 @@ describe("behavior operations (ADR 0020)", () => {
       expect(write).not.toHaveBeenCalled();
       expect(state().history.past).toHaveLength(2);
       expect(await io.travel("undo")).toEqual({ ok: true });
-      expect(state().labels.morse).toEqual({});
+      expect(state().notes.labels.morse).toEqual({});
     });
   });
 
@@ -169,7 +169,7 @@ describe("behavior operations (ADR 0020)", () => {
       expect(await io.apply("create_behavior", { kind: "morse", value: tapA })).toEqual({ ok: true });
       const labels = withLabel(withLabel(noLabels(), "morse", free, { name: "Kept", description: "" }), "morse", free + 1, { name: "Gone", description: "" });
       const reducer = makeWorkbenchReducer(2);
-      expect(reducer(state(), { type: "notesLoaded", notes: { labels } }).labels.morse).toEqual({ [free]: { name: "Kept", description: "" } });
+      expect(reducer(state(), { type: "notesLoaded", notes: { labels } }).notes.labels.morse).toEqual({ [free]: { name: "Kept", description: "" } });
     });
   });
 

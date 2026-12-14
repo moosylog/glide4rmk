@@ -18,13 +18,13 @@ describe("the Glove80's touchpad modules", () => {
     await onGlove80(async ({ io, state }) => {
       const keys = state().want.layers;
       io.setModules(["lh-cirque", "rh-cirque"]);
-      expect(state().modules).toEqual(["lh-cirque", "rh-cirque"]);
+      expect(state().notes.modules).toEqual(["lh-cirque", "rh-cirque"]);
       expect(state().history.past).toHaveLength(1);
       expect(state().want.layers).toBe(keys);
       await io.travel("undo");
-      expect(state().modules).toEqual([]);
+      expect(state().notes.modules).toEqual([]);
       await io.travel("redo");
-      expect(state().modules).toEqual(["lh-cirque", "rh-cirque"]);
+      expect(state().notes.modules).toEqual(["lh-cirque", "rh-cirque"]);
     });
   });
 

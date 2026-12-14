@@ -1,21 +1,24 @@
 // The layout's notes (model/history.ts, `LayoutNotes`): what a layout keeps that
 // the keyboard does not. Commits, imports, loads and the history carry them as
-// one value; this is the one place that maps them onto the state's fields, so a
-// new note is a field of `LayoutNotes`, of the state, and a line in each below.
+// one value, and so does the state (`state.notes`, todo 74 S2): a new note is a
+// field of `LayoutNotes` and a line in `withNotes`.
 
 import type { LayoutNotes } from "../model/history";
 import type { WorkbenchState } from "../model/workbench-state";
 import { sameValue } from "../model/deep-equal";
 
-export const notesOf = (state: WorkbenchState): LayoutNotes => ({ labels: state.labels, modules: state.modules, keyGroups: state.keyGroups });
+export const notesOf = (state: WorkbenchState): LayoutNotes => state.notes;
 
 /** The state with the notes given; the rest kept. */
 export function withNotes(state: WorkbenchState, notes: Partial<LayoutNotes>): WorkbenchState {
+  const now = state.notes;
   return {
     ...state,
-    labels: notes.labels ?? state.labels,
-    modules: notes.modules ? [...notes.modules] : state.modules,
-    keyGroups: notes.keyGroups ?? state.keyGroups,
+    notes: {
+      labels: notes.labels ?? now.labels,
+      modules: notes.modules ? [...notes.modules] : now.modules,
+      keyGroups: notes.keyGroups ?? now.keyGroups,
+    },
   };
 }
 

@@ -50,8 +50,8 @@ describe("renaming a combo", () => {
     const steps = page.state().history.past.length;
     await rename(page, cards(page)[0], "Function keys");
     expect(page.state().history.past).toHaveLength(steps + 1);
-    const slot = Number(Object.keys(page.state().labels.combos)[0]);
-    expect(page.state().labels.combos[slot]).toEqual({ name: "Function keys", description: "" });
+    const slot = Number(Object.keys(page.state().notes.labels.combos)[0]);
+    expect(page.state().notes.labels.combos[slot]).toEqual({ name: "Function keys", description: "" });
 
     const saved = exportDocument(page.state(), offlineGlove80Catalog(), "toml");
     expect(saved).toContain('name = "Function keys"');
@@ -64,7 +64,7 @@ describe("renaming a combo", () => {
     expect(held?.kind === "combos" && held.names).toEqual(["Function keys"]);
 
     await page.bench.io.travel("undo");
-    expect(page.state().labels.combos).toEqual({});
+    expect(page.state().notes.labels.combos).toEqual({});
     expect(cards(page)[0].textContent).not.toContain("Function keys");
   });
 
@@ -77,13 +77,13 @@ describe("renaming a combo", () => {
       { fixture: "tailorkey", mode: "draft" },
     );
     await rename(page, cards(page)[0], "Function keys");
-    const named = page.state().labels.combos;
+    const named = page.state().notes.labels.combos;
     await openMenu(page, cards(page)[0]);
     await page.click(page.button(/^Delete $/));
-    expect(page.state().labels.combos).toEqual({});
+    expect(page.state().notes.labels.combos).toEqual({});
     expect(page.shows("Combo Function keys deleted")).toBe(true);
     await page.click(page.button(/^Undo/));
-    await page.until(() => Object.keys(page.state().labels.combos).length > 0, "the name back");
-    expect(page.state().labels.combos).toEqual(named);
+    await page.until(() => Object.keys(page.state().notes.labels.combos).length > 0, "the name back");
+    expect(page.state().notes.labels.combos).toEqual(named);
   });
 });

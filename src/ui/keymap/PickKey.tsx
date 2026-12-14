@@ -73,7 +73,7 @@ function withArmed(action: Pick, mods: ModifierCombination): Pick {
 function useBehaviorEntries() {
   const { state } = useWorkbench();
   const wording = useWording();
-  const { labels } = state;
+  const { notes: { labels } } = state;
   const { morse } = state.want;
   const macroOps = macroOpsOf(state);
   const morseProfiles = morseProfilesOf(state);

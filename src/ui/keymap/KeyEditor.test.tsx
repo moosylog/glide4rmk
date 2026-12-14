@@ -61,7 +61,7 @@ function editor(binding: KeyAction | null, { morse = [] as Morse[], forks = [] a
         morse,
         forks,
       },
-      labels: LABELS,
+      notes: { labels: LABELS },
     },
     dispatch: () => {},
     io: {},

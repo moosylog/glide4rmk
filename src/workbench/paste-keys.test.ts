@@ -15,7 +15,7 @@ const at = (state: WorkbenchState, layer: number, row: number, col: number) => s
 // The left home row, A to G, and X below it.
 const LEFT_HOME = [1, 2, 3, 4, 5].map((col) => ({ row: 3, col }));
 const copied = (state: WorkbenchState) =>
-  serializeKeyClip(copyKeys(state.want, { board: "glove80", cols: COLS, labels: state.labels }, 0, [...LEFT_HOME, { row: 4, col: 2 }]));
+  serializeKeyClip(copyKeys(state.want, { board: "glove80", cols: COLS, labels: state.notes.labels }, 0, [...LEFT_HOME, { row: 4, col: 2 }]));
 
 describe("paste_keys on TailorKey", () => {
   it("keeps the shape and the keys' own profiles in their own layout, as one Undo step", async () => {

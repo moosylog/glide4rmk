@@ -25,7 +25,7 @@ async function tailorKeyClip(): Promise<KeyClip> {
   let copied: KeyClip | null = null;
   await withTailorKey(async (_io, state) => {
     const keys = [1, 2, 3, 4].map((col) => ({ row: 3, col }));
-    copied = copyKeys(state().want, { board: "glove80", cols: COLS, labels: state().labels }, 0, keys);
+    copied = copyKeys(state().want, { board: "glove80", cols: COLS, labels: state().notes.labels }, 0, keys);
   });
   return copied!;
 }

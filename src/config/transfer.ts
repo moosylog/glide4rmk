@@ -206,8 +206,8 @@ function rendered(
   // What the keyboard does not store: the behaviors' names and descriptions
   // (ADR 0020), the add-on modules the layout turns on (ADR 0028) and the key
   // groups the person marked (ADR 0057).
-  const labelled = format === "toml" ? withTomlLabels(text, state.labels) : text;
-  return { text: withKeyGroups(withModules(labelled, format, state.modules), format, state.keyGroups), snapshot };
+  const labelled = format === "toml" ? withTomlLabels(text, state.notes.labels) : text;
+  return { text: withKeyGroups(withModules(labelled, format, state.notes.modules), format, state.notes.keyGroups), snapshot };
 }
 
 /** A file lists the layers in use: vacant slots after the last one are left out,

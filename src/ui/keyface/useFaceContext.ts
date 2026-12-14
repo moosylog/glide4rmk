@@ -16,7 +16,7 @@ import type { KeyIconName } from "./keyIconData";
 export function useFaceContext(): FaceContext {
   const os = useOs();
   const { bundle, state } = useWorkbench();
-  const labels = state.labels;
+  const labels = state.notes.labels;
   const bleProfiles = bleProfilesOf(useCapabilities());
   const userActions = bundle.boardProfile?.userActions;
   const layerNames = useLayerNames();

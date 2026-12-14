@@ -34,7 +34,7 @@ export function factsOf(state: WorkbenchState, context: Pick<IoContext, "cols" |
     compiledScenes: state.compiledScenes,
     compiledRules: state.conditionalScenes,
     ledNodes: context.ledNodes,
-    labels: state.labels,
+    labels: state.notes.labels,
     macroSpace: context.features.macroSpace,
     holdTriggerCapacity: context.features.holdTriggerCapacity,
   };

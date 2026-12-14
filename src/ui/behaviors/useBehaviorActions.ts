@@ -51,7 +51,7 @@ export function useBehaviorActions() {
       const value = valueOf(image, row.kind, row.index);
       if (!value) return [];
       const name = row.named ? row.name : "";
-      const description = labelAt(state.labels, row.kind, row.index)?.description ?? "";
+      const description = labelAt(state.notes.labels, row.kind, row.index)?.description ?? "";
       return [{ kind: row.kind, value, name, description, slot: row.index } as CopiedBehavior];
     });
   };

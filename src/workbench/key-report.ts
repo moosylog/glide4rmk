@@ -54,7 +54,7 @@ export interface KeyReport {
   light: LightingOverlayCell | null;
 }
 
-type ReportState = Pick<WorkbenchState, "want" | "labels">;
+type ReportState = Pick<WorkbenchState, "want" | "notes">;
 
 const name = (label: { name: string } | undefined) => label?.name || null;
 
@@ -88,15 +88,15 @@ export function buildKeyReport(state: ReportState, cols: number, place: KeyPlace
   for (const ref of targets) {
     if (!once(ref) || ref.kind === "cell") continue;
     if (ref.kind === "layer") layers.push(ref.index);
-    else if (ref.kind === "morse" && morse[ref.index]) behaviors.push({ kind: "morse", index: ref.index, name: name(labelAt(state.labels, "morse", ref.index)), morse: morse[ref.index] });
-    else if (ref.kind === "macro") behaviors.push({ kind: "macro", index: ref.index, name: name(labelAt(state.labels, "macros", ref.index)) });
+    else if (ref.kind === "morse" && morse[ref.index]) behaviors.push({ kind: "morse", index: ref.index, name: name(labelAt(state.notes.labels, "morse", ref.index)), morse: morse[ref.index] });
+    else if (ref.kind === "macro") behaviors.push({ kind: "macro", index: ref.index, name: name(labelAt(state.notes.labels, "macros", ref.index)) });
     else if (ref.kind === "profile") {
       const entry = morseProfiles.find((candidate) => candidate.index === ref.index);
       behaviors.push({ kind: "profile", index: ref.index, name: entry?.name || null, profile: entry?.profile ?? null });
     }
   }
   for (const index of keyForks(action, forks)) {
-    behaviors.push({ kind: "fork", index, name: name(labelAt(state.labels, "forks", index)), fork: forks[index] });
+    behaviors.push({ kind: "fork", index, name: name(labelAt(state.notes.labels, "forks", index)), fork: forks[index] });
   }
 
   const combos = comboTable.flatMap((combo, index) => {

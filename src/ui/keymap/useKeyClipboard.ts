@@ -85,7 +85,7 @@ export function useKeyClipboard(
     const { layer, row, col } = target;
 
     if (plan.kind === "copy") {
-      const clip = copyKeys(snapshot.want, { board, cols, labels: snapshot.labels }, layer, plan.keys, leds);
+      const clip = copyKeys(snapshot.want, { board, cols, labels: snapshot.notes.labels }, layer, plan.keys, leds);
       const text = serializeKeyClip(clip);
       magicClipboard.copied(heldKeys(clip, text, plan.keys.map(({ row, col }) => ({ row, col }))));
       putOnClipboard(text);
@@ -156,7 +156,7 @@ export function useKeyClipboard(
   const selectionCopied =
     held?.kind === "keys" &&
     selection !== null &&
-    sameClip(copyKeys(state.want, { board, cols, labels: state.labels }, state.uiLayer, selectedKeys(selection), leds), held.clip);
+    sameClip(copyKeys(state.want, { board, cols, labels: state.notes.labels }, state.uiLayer, selectedKeys(selection), leds), held.clip);
   const pasteTargets = (): MatrixPlace[] => {
     if (held?.kind !== "keys" || !selection || !clipFits(held.clip, board)) return [];
     const landed = clipLanding(held.clip, boardGrid(board, state.want, cols), selection, board);

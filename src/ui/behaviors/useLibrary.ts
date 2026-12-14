@@ -15,5 +15,5 @@ export function useLibraryInput(): LibraryInput {
   const wording = useWording();
   const text = useTextContext();
   const { morse, forks } = state.want;
-  return { usage, macroOps: macroOpsOf(state), morse, forks, profiles: morseProfilesOf(state), labels: state.labels, wording, text };
+  return { usage, macroOps: macroOpsOf(state), morse, forks, profiles: morseProfilesOf(state), labels: state.notes.labels, wording, text };
 }

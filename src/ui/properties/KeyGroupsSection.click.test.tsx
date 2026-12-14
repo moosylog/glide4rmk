@@ -15,10 +15,10 @@ describe("the Key groups section", () => {
     expect(page.button("Mark", 0).getAttribute("aria-disabled")).toBe("true");
     await page.run(() => page.bench.dispatch({ type: "select", selection: { type: "key", row: 2, col: 5, more: [{ row: 2, col: 6 }] } }));
     await page.click(page.button("Mark 2 keys", 2));
-    expect(page.state().keyGroups).toEqual({ thumbs: [{ row: 2, col: 6 }, { row: 2, col: 5 }] });
+    expect(page.state().notes.keyGroups).toEqual({ thumbs: [{ row: 2, col: 6 }, { row: 2, col: 5 }] });
     expect(page.shows("2 keys")).toBe(true);
     await page.click(page.button("Clear"));
-    expect(page.state().keyGroups).toEqual({});
+    expect(page.state().notes.keyGroups).toEqual({});
   });
 
   it("is not offered on a board whose profile has its groups", async () => {

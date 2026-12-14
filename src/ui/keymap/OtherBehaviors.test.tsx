@@ -9,7 +9,7 @@ describe("Other Behaviors", () => {
   it("lists your macros by the name you gave them, and the one-shot modifiers", () => {
     const html = renderInWorkbench(<OtherBehaviors onPick={() => {}} current={{ Single: { TriggerMacro: 0 } } as never} />, {
       bundle: { caps: { macro_space_size: 64 } },
-      state: { want: { macroOps: [macro] }, labels: { macros: { 0: { name: "Greeting", description: "" } }, morse: {}, forks: {}, profiles: {} } },
+      state: { want: { macroOps: [macro] }, notes: { labels: { macros: { 0: { name: "Greeting", description: "" } }, morse: {}, forks: {}, profiles: {} } } },
     });
     expect(html).toContain(">Greeting<");
     expect(html).toMatch(/aria-pressed="true"[^>]*>.*?>Greeting</);

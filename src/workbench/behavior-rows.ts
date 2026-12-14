@@ -144,6 +144,6 @@ export function behaviorRowsInputOf(state: WorkbenchState, cols: number): Behavi
     morse: state.want.morse,
     forks: state.want.forks,
     profiles: morseProfilesOf(state),
-    labels: state.labels,
+    labels: state.notes.labels,
   };
 }

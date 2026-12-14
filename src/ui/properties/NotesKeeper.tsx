@@ -51,7 +51,7 @@ function useKeptNote<K extends "modules" | "keyGroups">({ note, setting, fromFil
     dispatch({ type: "notesLoaded", notes: { [note]: value } });
   }, [key, offline, workspace, dispatch, note, fromFile, read, write]);
 
-  const text = write(state[note]);
+  const text = write(state.notes[note]);
   useEffect(() => {
     if (arriving.current !== null) {
       if (text === arriving.current) arriving.current = null;
