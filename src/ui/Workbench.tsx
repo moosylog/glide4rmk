@@ -22,7 +22,7 @@ import { DraftKeeper } from "./draft/DraftKeeper";
 import { NotesKeeper } from "./properties/NotesKeeper";
 import { LabelKeeper } from "./behaviors/LabelKeeper";
 import { BehaviorEditorHost } from "./behaviors/editor/BehaviorEditorHost";
-import { guardIo, guardJudge } from "./guard/guardIo";
+import { confirmOverwriteOn, guardJudge } from "./guard/guardIo";
 import { useHistory } from "./draft/useHistory";
 import { ComboEditor } from "./keymap/ComboEditor";
 import { ComboFocusCanvas } from "./keymap/ComboFocusCanvas";
@@ -272,22 +272,19 @@ export function Workbench({
   const ioDispatch = useMemo(() => keepingCurrent(stateRef, reducer, dispatch), [reducer]);
 
   // The bundle is an immutable connect-time snapshot, so it is the whole
-  // dependency: every feature flag derives from it. Guard stands in front of
-  // every key write (ADR 0011).
+  // dependency: every feature flag derives from it. Guard judges every
+  // write in the io (ADR 0011).
   const io = useMemo(
     () =>
-      guardIo(
-        makeIo(bundle.session, () => stateRef.current, ioDispatch, {
-          cols: bundle.caps.num_cols,
-          onDisconnect: onClose,
-          features: ioFeaturesFor(bundle),
-          judge: guardJudge(bundle),
-          ledNodes: ledNodesOf(bundle),
-          realtimeLighting: () => PREFERENCES.realtimeLighting.get(),
-        }),
-        bundle,
-        () => stateRef.current,
-      ),
+      makeIo(bundle.session, () => stateRef.current, ioDispatch, {
+        cols: bundle.caps.num_cols,
+        onDisconnect: onClose,
+        features: ioFeaturesFor(bundle),
+        judge: guardJudge(bundle),
+        confirmOverwrite: confirmOverwriteOn(bundle),
+        ledNodes: ledNodesOf(bundle),
+        realtimeLighting: () => PREFERENCES.realtimeLighting.get(),
+      }),
     [bundle, onClose, ioDispatch],
   );
 

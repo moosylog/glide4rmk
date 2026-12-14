@@ -121,7 +121,7 @@ Reads cost no flash, but take time over Bluetooth: every send through the write 
 | `src/workbench/draft/selectors.ts` | `liveSendDue`, `sendWaits` |
 | `src/ui/draft/DraftKeeper.tsx` | The kept draft and Live's own send |
 | `src/ui/draft/link.ts` | Whether the keyboard can be reached |
-| `src/workbench/guard-io.ts` | Guard at the io; unchanged keys are not sent (`src/ui/guard/guardIo.ts` gives it the screen's voice) |
+| `src/workbench/guard-io.ts` | Guard at the io: every single write and Undo judged by the io's judge, and Send's check (`src/ui/guard/guardIo.ts` gives the judge the screen's voice and Send's overwrite question) |
 
 `src/sync/` uses the model and the session interface, never a transport or a screen (`boundaries.ts`: `core-never-imports-ui`, `sync-uses-the-session-interface`).
 
@@ -134,7 +134,7 @@ Reads cost no flash, but take time over Bluetooth: every send through the write 
 - `src/workbench/draft/send.test.ts`: Send stores only the drafted rows, asks before overwriting and keeps the draft on no, keeps the unsent part, keeps what a draft was based on across reads, and Live's own send holds back a clash and waits after a failure.
 - `src/workbench/io-layers.test.ts`: a layer move stores only the rows that change; a failed layer write is put back.
 - `src/workbench/io-import.test.ts`: an import in Draft and Live, one Undo step, judged once.
-- `src/workbench/guard-io.test.ts`, `src/ui/guard/guardIo.test.ts`: an unchanged key is not sent.
+- `src/workbench/guard-io.test.ts`, `src/ui/guard/guardIo.test.ts`: every write judged, with nobody to ask and on the screen; a refusal's reason and findings; Send asks before overwriting.
 
 ## Known limits
 

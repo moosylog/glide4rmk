@@ -1,5 +1,6 @@
 // GLIDE4RMK Guard as the io's judge (ADR 0011, 0019): every caller of `makeIo`
-// gets it unless it passes another judge. A stop refuses the change. An ask
+// gets it unless it passes another judge, for every write (workbench/guard-io.ts).
+// A stop refuses the change. An ask
 // needs someone to answer; the screen passes `ask` (a question in a window),
 // any other caller (a test, later WebMCP) has nobody to ask, so the change is refused.
 
@@ -18,19 +19,22 @@ export interface GuardVoice {
 const plainStop = (stops: readonly GuardFinding[]) =>
   `Nothing was changed: ${stops.length === 1 ? "a layer or slot it points at does not exist" : `${stops.length} layers and slots it points at do not exist`}`;
 
-/** Guard's judge for a board with `cols` columns. */
+/** Guard's judge for a board with `cols` columns. A refusal carries its
+ *  reason and Guard's findings, so a caller without the screen can act on it. */
 export function guardOf(cols: number, voice: GuardVoice = {}): Judge {
-  return async (before, after) => {
+  return async (before, after, { ask = true } = {}) => {
     const findings = judgeChange(guardInputOf(before, cols), guardInputOf(after, cols));
     const stops = findings.filter((finding) => finding.tier === "stop");
-    if (stops.length > 0) return { ok: false, message: (voice.stopped ?? plainStop)(stops, after), guarded: true };
+    if (stops.length > 0) return { ok: false, message: (voice.stopped ?? plainStop)(stops, after), guarded: true, reason: "stopped", findings: stops };
     const asks = findings.filter((finding) => finding.tier === "ask");
-    if (asks.length === 0) return { ok: true };
+    if (!ask || asks.length === 0) return { ok: true };
     if (voice.ask && (await voice.ask(asks, after))) return { ok: true };
     return {
       ok: false,
       message: voice.ask ? "Rejected, so nothing was changed" : "Nothing was changed: it cuts layers off, and nobody was asked",
       guarded: true,
+      reason: voice.ask ? "rejected" : "unanswered",
+      findings: asks,
     };
   };
 }

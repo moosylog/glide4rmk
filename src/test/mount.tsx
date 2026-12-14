@@ -15,7 +15,7 @@ import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import type { BoardSpec } from "../session/mock/board";
 import type { RynkSession } from "../session/types";
 import { ledNodesOf, type WorkbenchIo } from "../workbench";
-import { guardIo, guardJudge } from "../ui/guard/guardIo";
+import { confirmOverwriteOn, guardJudge } from "../ui/guard/guardIo";
 import type { OpenFile } from "../ui/transfer-actions";
 import { MountHost } from "./mount-host";
 import { openTestWorkbench, type TestFixture, type TestWorkbench, type TestWorkbenchOptions } from "./harness";
@@ -122,9 +122,9 @@ export async function mountWorkbench(node: ReactNode, options: MountOptions): Pr
   const bench = await openTestWorkbench(board, {
     mode: options.mode,
     connected: options.connected,
-    io: (bundle) => ({ judge: guardJudge(bundle), ledNodes: ledNodesOf(bundle) }),
+    io: (bundle) => ({ judge: guardJudge(bundle), confirmOverwrite: confirmOverwriteOn(bundle), ledNodes: ledNodesOf(bundle) }),
   });
-  const io = guardIo(bench.io, bench.bundle, bench.state);
+  const io = bench.io;
   const tree = mount(
     <MountHost bench={bench} io={io} openFile={options.openFile}>
       {node}

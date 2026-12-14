@@ -5,6 +5,7 @@
 
 import { errorMessage } from "../session/errors";
 import { commitValues } from "./apply";
+import { judgeValues } from "./guard-io";
 import type { IoContext, WorkbenchIo } from "./io";
 import { busyOf } from "../model/busy-state";
 
@@ -20,18 +21,18 @@ export function settingsIo(context: IoContext): SettingsIo {
   const whole = (kind: "macros" | "behavior", value: unknown) => draft([{ item: { kind }, value }]);
 
   return {
-    setSlot(kind, index, value) {
-      if (getState().batchMode) {
-        dispatch({ type: "slotStage", kind, index, value });
-        return Promise.resolve({ ok: true });
-      }
-      // Live: one commit through Send's path; Guard in front of the io judged it (todo 2).
-      return commitValues(context, [{ item: { kind: "slot", table: kind, index }, value }], { judged: true });
+    async setSlot(kind, index, value) {
+      const values = [{ item: { kind: "slot" as const, table: kind, index }, value }];
+      if (!getState().batchMode) return commitValues(context, values);
+      // A morse, combo or fork slot can turn a layer on, so it is judged too.
+      const pass = await judgeValues(context, values);
+      if (pass.ok && !busyOf(getState()).batchBusy) dispatch({ type: "slotStage", kind, index, value });
+      return pass;
     },
     setBehavior(config) {
       const drafted = whole("behavior", config);
       if (drafted) return Promise.resolve(drafted);
-      return commitValues(context, [{ item: { kind: "behavior" }, value: config }], { judged: true });
+      return commitValues(context, [{ item: { kind: "behavior" }, value: config }]);
     },
     async reloadPointingConfig() {
       if (busyOf(getState()).pointingBusy) {

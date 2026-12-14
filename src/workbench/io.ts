@@ -50,13 +50,20 @@ import { settingsIo } from "./io-settings";
 import { deviceIo, type SplitLatencyResult } from "./io-device";
 import { realtimeWriter, type RealtimeWriter } from "./realtime";
 import { busyOf } from "../model/busy-state";
+import type { GuardFinding } from "../domain";
 
 /** How the workbench narrates a change: React's dispatch has this type, and so
  *  can anything else that keeps a workbench. */
 export type WorkbenchDispatch = (action: WorkbenchAction) => void;
 
-// guarded: Guard said no (ADR 0011). notes: what an operation says the person should look at (renamed, skipped …).
-export type IoWriteResult = { ok: true; notes?: string[] } | { ok: false; message: string; guarded?: true };
+// guarded: Guard said no (ADR 0011), with why (`reason`) and what it found
+// (`findings`), so a caller without the screen can act on it. notes: what an
+// operation says the person should look at (renamed, skipped …).
+export type IoWriteResult =
+  | { ok: true; notes?: string[] }
+  | { ok: false; message: string; guarded?: true; reason?: GuardReason; findings?: readonly GuardFinding[] };
+/** Why Guard said no: the change breaks a reference, the person said no, or nobody was there to ask. */
+export type GuardReason = "stopped" | "rejected" | "unanswered";
 /** A send's result; `waiting`, when changes still wait in the draft after it: how
  *  many, read from the state as it is then (a screen's own copy may not have caught up);
  *  `linkClosed`, when the keyboard stopped answering: the message says what is kept. */
@@ -92,8 +99,8 @@ export interface WorkbenchIo {
   checkOtherHalf(): Promise<OtherHalf | null>;
   applyBatch(options?: SendOptions): Promise<SendOutcome>;
   loadEncoder(layer: number, id: number): void;
-  setEncoder(layer: number, id: number, action: EncoderAction): void;
-  setDefaultLayer(layer: number): void;
+  setEncoder(layer: number, id: number, action: EncoderAction): Promise<IoWriteResult>;
+  setDefaultLayer(layer: number): Promise<IoWriteResult>;
   renameLayer(layer: number, name: string): Promise<IoWriteResult>;
   /** Pastes copied layers after the last one (the paste_layers operation), on a fresh read as moving a layer is. */
   pasteLayers(text: string): Promise<IoWriteResult>;
@@ -251,6 +258,9 @@ export interface IoOptions {
   ledNodes?: Readonly<Record<number, number>>;
   /** Whether lighting and effects reach the keyboard as they change (ADR 0019); off without one. */
   realtimeLighting?: () => boolean;
+  /** Whether Send may overwrite these items the keyboard changed since; without
+   *  one nobody is asked and they stay in the draft (todo 68). The screen asks. */
+  confirmOverwrite?: (items: SyncItem[], state: WorkbenchState) => Promise<boolean>;
 }
 
 /** What every io part works with. */
@@ -266,6 +276,7 @@ export interface IoContext {
   draft(values: Array<{ item: SyncItem; value: unknown }>): IoWriteResult | null;
   /** Realtime lighting's writer (ADR 0019). */
   realtime: RealtimeWriter;
+  confirmOverwrite?: IoOptions["confirmOverwrite"];
 }
 
 /** Build the io facade. `session` writes; `dispatch` narrates. */
@@ -273,7 +284,7 @@ export function makeIo(
   session: RynkSession,
   getState: () => WorkbenchState,
   dispatch: WorkbenchDispatch,
-  { cols, onDisconnect, features = NO_IO_FEATURES, judge, ledNodes = {}, realtimeLighting = () => false }: IoOptions,
+  { cols, onDisconnect, features = NO_IO_FEATURES, judge, ledNodes = {}, realtimeLighting = () => false, confirmOverwrite }: IoOptions,
 ): WorkbenchIo {
   const draft: IoContext["draft"] = (values) => {
     const state = getState();
@@ -283,7 +294,7 @@ export function makeIo(
     return { ok: true };
   };
   const realtime = realtimeWriter({ session, getState, dispatch, cols }, realtimeLighting);
-  const context: IoContext = { session, getState, dispatch, cols, features, judge: judge ?? guardOf(cols), ledNodes, draft, realtime };
+  const context: IoContext = { session, getState, dispatch, cols, features, judge: judge ?? guardOf(cols), ledNodes, draft, realtime, confirmOverwrite };
   return {
     apply: (name, input) => applyOperation(context, name, input),
     setModules: (modules) => dispatch({ type: "notesSet", notes: { modules } }),

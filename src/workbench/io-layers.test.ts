@@ -125,14 +125,18 @@ describe("undo while a layer operation runs", () => {
   it("is refused, so the operation's commit cannot put the undone change back", async () => {
     // Guard asks before the layer is moved, and the person has not answered yet.
     let asked = false;
+    let waiting = false;
     let answer = () => {};
+    // Every write is judged (todo 69): only the move waits for its answer.
     const judge = () => {
+      if (!waiting) return Promise.resolve({ ok: true as const });
       asked = true;
       return new Promise<{ ok: true }>((resolve) => (answer = () => resolve({ ok: true })));
     };
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft", io: { judge } }, async ({ io, state }) => {
       const A = { Single: { Key: { Hid: "A" } } } as const;
       await io.setKey(0, 0, 0, A);
+      waiting = true;
       const running = io.moveLayer(1, 2);
       await vi.waitFor(() => expect(asked).toBe(true));
       expect(await io.travel("undo")).toEqual({ ok: false, message: "Nothing to undo now" });

@@ -15,8 +15,9 @@ import { notesChange, notesOf } from "./notes";
 import { busyOf } from "../model/busy-state";
 
 /** Guard's say on a change from what you want now to `after` (`guardOf`, the
- *  io's default); `passEverything` lets everything go ahead, for tests that ask for it. */
-export type Judge = (before: KeyboardImage, after: KeyboardImage) => Promise<IoWriteResult>;
+ *  io's default); `passEverything` lets everything go ahead, for tests that ask for it.
+ *  `ask: false`: only a stop counts (Send's check). */
+export type Judge = (before: KeyboardImage, after: KeyboardImage, options?: { ask?: boolean }) => Promise<IoWriteResult>;
 
 export const passEverything: Judge = async () => ({ ok: true });
 
@@ -52,8 +53,6 @@ export interface CommitOptions {
   layerOrder?: number[];
   /** The layout notes after the change, those it changed (labels: ADR 0020; modules: ADR 0028). */
   notes?: Partial<LayoutNotes>;
-  /** Guard has already judged this change (the screen's Guard in front of a key or slot write). */
-  judged?: boolean;
 }
 
 /** Makes `after` what you want, as one commit; in Live the keyboard follows. */
@@ -69,7 +68,7 @@ export async function commitImage(context: IoContext, after: KeyboardImage, opti
     if (notesChange(getState(), options.notes)) dispatch({ type: "commit", image: after, notes: options.notes });
     return { ok: true };
   }
-  const pass = options.judged ? ({ ok: true } as const) : await context.judge(before, after);
+  const pass = await context.judge(before, after);
   if (!pass.ok) return pass;
   if (busyOf(getState()).batchBusy) return sending;
   dispatch({ type: "commit", image: after, layerOrder: options.layerOrder, notes: options.notes });
@@ -101,13 +100,9 @@ export function applyOperation<Name extends OperationName>(context: IoContext, n
   );
 }
 
-/** A Live edit of single values (a key, a slot, a setting): one commit, sent at
- *  once through Send's path (fresh read, three-way check, read back), all or
- *  nothing (todo 2). `judged`: Guard in front of the io has already said yes. */
-export function commitValues(
-  context: IoContext,
-  values: ReadonlyArray<{ item: SyncItem; value: unknown }>,
-  options: Pick<CommitOptions, "judged"> = {},
-): Promise<IoWriteResult> {
-  return commitImage(context, withValues(context.getState().want, values), options);
+/** A Live edit of single values (a key, a slot, a setting): one commit, judged
+ *  by Guard and sent at once through Send's path (fresh read, three-way check,
+ *  read back), all or nothing (todo 2). */
+export function commitValues(context: IoContext, values: ReadonlyArray<{ item: SyncItem; value: unknown }>): Promise<IoWriteResult> {
+  return commitImage(context, withValues(context.getState().want, values));
 }

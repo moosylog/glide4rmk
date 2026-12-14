@@ -5,6 +5,7 @@
 // commit, sent at once in Live (all or nothing) and on Send in Draft.
 
 import type { WorkbenchState } from "../model/workbench-state";
+import { judgeValues } from "./guard-io";
 import { partsOf, readImage, type KeyboardImage } from "../sync";
 import { runOperation, type OperationFacts, type OperationResult } from "../operations";
 import { errorMessage } from "../session/errors";
@@ -93,9 +94,12 @@ export function layerIo(context: IoContext): LayerIo {
   };
 
   return {
-    setDefaultLayer(layer) {
-      if (draft([{ item: { kind: "defaultLayer" }, value: layer }])) return;
-      void commitValues(context, [{ item: { kind: "defaultLayer" }, value: layer }], { judged: true });
+    // The default layer decides which layers are reached, so it is judged too.
+    async setDefaultLayer(layer) {
+      const values = [{ item: { kind: "defaultLayer" as const }, value: layer }];
+      if (!getState().batchMode) return commitValues(context, values);
+      const pass = await judgeValues(context, values);
+      return pass.ok ? (draft(values) ?? pass) : pass;
     },
     // A name is part of what you want: the operation, judged and undone as
     // one change, waits in Draft and goes through Send's path in Live.
