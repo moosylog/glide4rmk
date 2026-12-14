@@ -13,8 +13,10 @@ import { sameValue } from "../model/deep-equal";
 import { comboIsEmpty } from "../model/combos";
 import { parseDocument } from "./document";
 import type { ConfigFormat, ExtensionCatalog, RuntimeSnapshot } from "./document";
-import type { LightingTopology } from "../session/types";
+import type { LayerMetadata, LightingTopology } from "../session/types";
 import { WHOLE_ITEMS } from "../sync/kinds";
+import { ITEM_RECORDS } from "../sync/kinds/records";
+import { layerMetadata } from "../sync/kinds/layer-metadata";
 
 export type SavedCheck =
   | { ok: true }
@@ -108,8 +110,7 @@ function comparableLighting(lighting: Lighting): Lighting {
 
 /** What a part of a file is called, for a person. */
 const PARTS: Record<string, string> = {
-  default_layer: "the default layer",
-  layer_names: "the layer names",
+  ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "top" ? [[file.key, file.name]] : []))),
   lighting: "the lights",
   pointing: "the trackpad settings",
   bluetooth_name: "the Bluetooth name",
@@ -124,7 +125,8 @@ const PARTS: Record<string, string> = {
 
 function differencesBetween(meant: RuntimeSnapshot, back: RuntimeSnapshot, named: RuntimeSnapshot): string[] {
   const found: string[] = [];
-  const layerName = (layer: number) => named.layer_names?.[layer]?.name || `layer ${layer}`;
+  const names = (named as unknown as Record<string, LayerMetadata[] | undefined>)[layerMetadata.file.key];
+  const layerName = (layer: number) => names?.[layer]?.name || `layer ${layer}`;
   const layers = Math.max(meant.layers.length, back.layers.length);
   for (let layer = 0; layer < layers; layer += 1) {
     const want = meant.layers[layer];
@@ -141,8 +143,7 @@ function differencesBetween(meant: RuntimeSnapshot, back: RuntimeSnapshot, named
     });
   }
   const parts = (snapshot: RuntimeSnapshot): Record<string, unknown> => ({
-    default_layer: snapshot.default_layer,
-    layer_names: snapshot.layer_names,
+    ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "top" ? [[file.key, (snapshot as unknown as Record<string, unknown>)[file.key]]] : []))),
     lighting: snapshot.lighting,
     pointing: snapshot.pointing,
     bluetooth_name: snapshot.bluetooth_name,

@@ -8,11 +8,13 @@ import { sameValue } from "../model/deep-equal";
 import { normalizePointingConfig, pointingConfigsEqual } from "../model/pointing";
 import { profileSlots } from "../sync/read";
 import { partOf, WHOLE_ITEMS, type FileLimits } from "../sync/kinds";
+import { ITEM_RECORDS } from "../sync/kinds/records";
+import type { FileSection } from "../sync/kinds/indexed";
 import type { KeyboardImage } from "../sync/image";
 import { ruleFromWire } from "../session/lighting-rules";
 import type { ConnectedBundle } from "../model/workbench-state";
 import type { LightingReports } from "../model/reports";
-import type { DeviceCapabilities, LightingSceneCell } from "../model/wire";
+import type { DeviceCapabilities } from "../model/wire";
 import type { RuntimeSnapshot } from "./document";
 
 export interface ImportedLayout {
@@ -49,7 +51,7 @@ export function layoutOnto(snapshot: RuntimeSnapshot, want: KeyboardImage, limit
   behaviorsOnto(build, snapshot, limits);
   pointingOnto(build, snapshot, limits);
   const changedKeys = keysOnto(build, snapshot);
-  namesOnto(build, snapshot);
+  filedOnto(build, snapshot, "top");
   lightingOnto(build, snapshot, limits);
   return { ...build, changedKeys };
 }
@@ -59,6 +61,19 @@ function set<K extends keyof KeyboardImage>(build: Build, part: K, value: Keyboa
   if (sameValue(build.image[part], value)) return false;
   build.image = { ...build.image, [part]: value };
   return true;
+}
+
+/** The items named by index that a file section holds, each put over what you
+ *  want as its record says (sync/kinds); a key the file leaves out says nothing. */
+function filedOnto(build: Build, values: object, section: FileSection): void {
+  for (const { file } of ITEM_RECORDS) {
+    const value = file?.section === section ? (values as Record<string, unknown>)[file.key] : undefined;
+    if (file === undefined || value === undefined) continue;
+    const { image, applied, skipped } = file.into(build.image, value);
+    build.image = image;
+    if (applied) build.applied.push(applied);
+    if (skipped) build.skipped.push(skipped);
+  }
 }
 
 /** The parts a record defines (sync/kinds) that a file's `section` holds, by
@@ -154,33 +169,9 @@ function keysOnto(build: Build, snapshot: RuntimeSnapshot): number {
     changed += differing;
     return differing > 0 ? structuredClone(file) : cells;
   });
-  build.image = { ...build.image, layers, defaultLayer: snapshot.default_layer };
+  build.image = { ...build.image, layers };
   return changed;
 }
-
-/** Occupies and labels the layer slots the file names; slots it does not list
- *  keep their metadata, as their keys are left alone. */
-function namesOnto(build: Build, snapshot: RuntimeSnapshot): void {
-  const wanted = snapshot.layer_names;
-  if (wanted === undefined) return;
-  if (build.image.metadata.length === 0) {
-    build.skipped.push("layer names (this keyboard does not store layer metadata)");
-    return;
-  }
-  const metadata = [...build.image.metadata];
-  let changed = 0;
-  wanted.forEach((value, layer) => {
-    if (layer >= metadata.length || sameValue(metadata[layer], value)) return;
-    metadata[layer] = value;
-    changed += 1;
-  });
-  if (changed === 0) return;
-  build.image = { ...build.image, metadata };
-  build.applied.push(plural(changed, "layer name"));
-}
-
-const byLayerAndLed = (scenes: readonly LightingSceneCell[]) =>
-  [...scenes].sort((a, b) => a.layer - b.layer || a.led_id - b.led_id);
 
 /** The lighting a file carries. A MoErgo backup carries none; a `glove80.toml`
  *  describes the whole managed lighting state. */
@@ -215,10 +206,7 @@ function lightingOnto(build: Build, snapshot: RuntimeSnapshot, { state }: Layout
 
   if (build.image.layerPolicy !== undefined && set(build, "layerPolicy", desired.scene_policy)) applied.push("scene policy");
 
-  if (!sameValue(byLayerAndLed(desired.scenes), byLayerAndLed(build.image.scenes))) {
-    build.image = { ...build.image, scenes: desired.scenes };
-    applied.push(plural(desired.scenes.length, "scene cell"));
-  }
+  filedOnto(build, desired, "lighting");
 
   const rules = desired.conditional_scenes?.map(ruleFromWire);
   if (rules !== undefined && set(build, "runtimeConditionalScenes", rules)) applied.push(plural(rules.length, "conditional rule"));

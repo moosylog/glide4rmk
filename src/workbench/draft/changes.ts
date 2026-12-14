@@ -9,14 +9,15 @@ import type { KeyAction } from "../../model/action-types";
 import type { LightingOverlayCell } from "../../model/lighting-types";
 import type { WorkbenchAction, WorkbenchState } from "../../model/workbench-state";
 import type { Rules } from "../../model/lighting/rules";
-import { stagedBetween } from "../../model/lighting/compare";
-import { isWhole, itemKey, recordOf, valueAt, type KeyboardImage, type PatchEntry, type ReviewArea, type SyncItem } from "../../sync";
+import { itemKey, valueAt, type KeyboardImage, type PatchEntry, type ReviewArea, type SyncItem } from "../../sync";
 import { sameValue } from "../../model/deep-equal";
-import { layerSceneCells, lightingBaseFor } from "../lighting-drafts";
+import { lightingBaseFor } from "../lighting-drafts";
 import type { LayerStructure } from "../../model/layer-structure";
 import { draftOf, draftWithBasis } from "./base";
 import { layerChangeOf, mappedValue, onlyRewritten, type LayerChange } from "./layer-change";
 import { rules } from "../../sync/kinds";
+import { itemRecordOf } from "../../sync/kinds/records";
+import { layerLights } from "../../sync/kinds/layer-lights";
 
 /** Where Review & send counts a drafted item; an item's record says its own (sync/kinds). */
 export type DraftArea = ReviewArea;
@@ -36,16 +37,10 @@ export interface DraftGroup {
   folded?: Array<Omit<DraftGroup, "count" | "folded" | "structure">>;
 }
 
-/** The LEDs one layer's lighting change touches. */
-function changedLeds(change: PatchEntry): number {
-  const layer = (change.item as { layer: number }).layer;
-  const cells = (side: unknown) => layerSceneCells((side as KeyboardImage["scenes"] | undefined) ?? [], layer);
-  return stagedBetween(cells(change.after), cells(change.before)).size;
-}
-
-/** The group a drafted item is counted in. */
+/** The group a drafted item is counted in; an item's record says its own (sync/kinds). */
 function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
-  if (isWhole(item)) return { area: recordOf(item.kind).review };
+  const record = itemRecordOf(item.kind);
+  if (record) return record.review(item);
   switch (item.kind) {
     case "key":
       return { area: "keys", layer: item.layer };
@@ -53,15 +48,12 @@ function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
       return { area: "encoders", layer: item.layer };
     case "slot":
       return { area: item.table };
-    case "lighting":
-      return { area: "lighting", layer: item.layer };
-    case "layerMetadata":
-    case "defaultLayer":
-      return { area: "layers" };
     case "morseProfile":
       return { area: "profiles" };
     case "effectParam":
       return { area: "lightingControls" };
+    default:
+      throw new Error(`${item.kind} has no record`);
   }
 }
 
@@ -71,11 +63,9 @@ const AREA_ORDER: DraftArea[] = [
 ];
 const sameGroup = (a: Omit<DraftGroup, "count">, b: Omit<DraftGroup, "count">) => a.area === b.area && a.layer === b.layer;
 
-/** How much one drafted item counts: LEDs for lights, what its record says, or one. */
+/** How much one drafted item counts: what its record says (a layer's lights: the LEDs it changes), or one. */
 function countOf(change: PatchEntry): number {
-  if (change.item.kind === "lighting") return changedLeds(change);
-  if (isWhole(change.item)) return recordOf(change.item.kind).count?.(change.before as never, change.after as never) ?? 1;
-  return 1;
+  return itemRecordOf(change.item.kind)?.count?.(change.item, change.before, change.after) ?? 1;
 }
 
 /** The drafted items a layer change only rewrote, by `itemKey`: they go with it. */
@@ -226,7 +216,7 @@ export function keptPatch(kept: KeptDraft, base: KeyboardImage, cols: number): P
     ...Object.entries(kept.lighting).map(([key, cells]) => {
       const layer = Number(key);
       const after = cells.map(({ led_id, effect }) => ({ layer, led_id, effect })).sort((a, b) => a.led_id - b.led_id);
-      return entry({ kind: "lighting", layer }, after);
+      return entry({ kind: layerLights.kind, layer }, after);
     }),
     ...(kept.rules ? [entry({ kind: rules.kind }, kept.rules)] : []),
   ];

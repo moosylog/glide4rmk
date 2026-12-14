@@ -13,37 +13,26 @@ import { sameValue } from "../model/deep-equal";
 const same = sameValue;
 import { comboIsEmpty } from "../model/combos";
 import { forkIsEmpty, morseIsEmpty } from "../model/slots";
-import type {
-  ComboDefinition,
-  EncoderAction,
-  Fork,
-  KeyAction,
-  LightingSceneCell,
-  Morse,
-  MorseProfileEntry,
-} from "../model/wire";
+import type { ComboDefinition, EncoderAction, Fork, KeyAction, Morse, MorseProfileEntry } from "../model/wire";
 import { keymapSegments } from "../session/flash-writes";
-import type { LayerMetadata } from "../session/types";
 import type { KeyboardImage, SlotTable } from "./image";
-import { bothHold, partOf, phaseOf, sameItem, WHOLE_ITEMS, type PartOf, type Stored, type WholeKind } from "./kinds";
+import { ITEM_RECORDS, type IndexedStep, type WholeStep } from "./kinds/records";
 
 export type SyncStep =
   | { kind: "slot"; table: "combos"; index: number; value: ComboDefinition }
   | { kind: "slot"; table: "morse"; index: number; value: Morse }
   | { kind: "slot"; table: "forks"; index: number; value: Fork }
-  | { kind: "layerMetadata"; layer: number; value: LayerMetadata }
   /** Every cell of one row of one layer: the firmware stores a row whole. */
   | { kind: "keys"; layer: number; row: number; actions: KeyAction[] }
   | { kind: "encoder"; layer: number; id: number; action: EncoderAction }
-  | { kind: "defaultLayer"; layer: number }
+  /** An item a record defines (sync/kinds), written with its record's call. */
+  | IndexedStep
   | WholeStep
-  | { kind: "scenes"; value: LightingSceneCell[] }
   /** A profile set, or deleted (null). */
   | { kind: "morseProfile"; index: number; value: MorseProfileEntry | null }
   | { kind: "effectParam"; effect: number; index: number; value: number };
 
-/** A part stored whole (sync/kinds): written with its record's call. */
-export type WholeStep = { [K in WholeKind]: { kind: K; value: Stored<PartOf<K>> } }[WholeKind];
+export type { WholeStep } from "./kinds/records";
 
 export type StepKind = SyncStep["kind"];
 
@@ -84,11 +73,6 @@ export function planSync(from: KeyboardImage, to: KeyboardImage, cols: number): 
       (SLOT_EMPTY[table](value as never) ? remove : create).push(step);
     });
   }
-  to.metadata.forEach((value, layer) => {
-    if (same(from.metadata[layer], value)) return;
-    (value.occupied ? create : remove).push({ kind: "layerMetadata", layer, value });
-  });
-
   to.layers.forEach((cells, layer) => {
     for (const { row, values } of changedRows(from.layers[layer] ?? [], cells, cols)) {
       change.push({ kind: "keys", layer, row, actions: values });
@@ -99,15 +83,12 @@ export function planSync(from: KeyboardImage, to: KeyboardImage, cols: number): 
       if (!same(from.encoders[layer]?.[id], action)) change.push({ kind: "encoder", layer, id, action });
     }),
   );
-  if (from.defaultLayer !== to.defaultLayer) change.push({ kind: "defaultLayer", layer: to.defaultLayer });
-  if (!same(sceneOrder(from.scenes), sceneOrder(to.scenes))) change.push({ kind: "scenes", value: to.scenes });
-  // The parts a record defines, in its list's order, after the layer lights:
-  // the rules go after the lights they sit over.
+  // The items a record defines, in its list's order within their phase: the
+  // layer names, the default layer and the layer lights, then the parts stored
+  // whole (the rules go after the lights they sit over).
   const phases = { create, change, remove };
-  for (const record of WHOLE_ITEMS) {
-    const { kind } = record;
-    const [before, after] = [from[partOf(record)], to[partOf(record)]];
-    if (bothHold(from, to, kind) && !sameItem(kind, before, after)) phases[phaseOf(kind, before, after)].push({ kind, value: after } as WholeStep);
+  for (const record of ITEM_RECORDS) {
+    for (const { phase, step } of record.plan(from, to, cols)) phases[phase].push(step as SyncStep);
   }
   planSettings(from, to, { create, change, remove });
   return [...create, ...change, ...remove];
@@ -129,14 +110,6 @@ function planSettings(from: KeyboardImage, to: KeyboardImage, out: Record<"creat
       if (before[index] !== value) out.change.push({ kind: "effectParam", effect, index, value });
     });
   }
-}
-
-/** A scene table in one order. The keyboard holds one cell per layer and LED and
- *  keeps them grouped by layer in its own order, so the order means nothing:
- *  two tables are the same when they hold the same cells. (Rules are different:
- *  their order is the order they are tried in.) */
-function sceneOrder(scenes: readonly LightingSceneCell[]): LightingSceneCell[] {
-  return [...scenes].sort((a, b) => a.layer - b.layer || a.led_id - b.led_id);
 }
 
 /** How many flash items a plan stores: a row counts its segments, every other step one. */

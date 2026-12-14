@@ -15,6 +15,7 @@ export const macros = {
   kind: "macros",
   part: "macroOps",
   description: "The macros: for each slot, the steps it taps, presses, releases or waits for.",
+  capability: "behaviors.macros",
   read: {
     label: "macros",
     optional: false,
@@ -22,7 +23,6 @@ export const macros = {
     run: async (session, caps) => ({ value: (await caps()).macro_space_size > 0 ? await session.macros.read() : [] }),
     empty: [],
     unread: undefined,
-    asked: "macros",
   },
   write: (session, value) => session.macros.write(value),
   phase: "create",

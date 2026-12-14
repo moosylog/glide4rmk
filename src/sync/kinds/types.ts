@@ -5,6 +5,7 @@
 // the file import and export go through the record, so a new item is a record
 // and its session call. Pure: the read and write take the session they use.
 
+import type { CapabilityId } from "../../capabilities/types";
 import type { LayerMapping } from "../../model/layer-mapping";
 import type { RynkSession } from "../../session/types";
 import type { DeviceCapabilities } from "../../model/wire";
@@ -50,6 +51,11 @@ export type WholeItem<K extends keyof KeyboardImage, I extends string = K> = Who
 export interface WholeBody<K extends keyof KeyboardImage> {
   /** What it is, for a caller that lists what a keyboard stores. */
   description: string;
+  /** The keyboard function it belongs to (`capabilities/types.ts`). A part not
+   *  read only when asked for (`read.asked`) is read only where the keyboard has
+   *  it, when its read says how to tell (`sync/read.ts`, `CAPABILITY_FLAGS`); it
+   *  then takes `read.unread`, or `read.empty`, where the keyboard has not. */
+  capability?: CapabilityId;
   read: {
     /** The words a failed read is reported in. */
     label: string;
@@ -62,10 +68,9 @@ export interface WholeBody<K extends keyof KeyboardImage> {
     /** Its value when it was not asked for, where that differs from `empty`
      *  (the macro region: absent unread, empty when its read failed). */
     unread?: KeyboardImage[K];
-    /** Read only when the caller asks for it (`ImageFeatures`): by its kind
-     *  (`true`; a part some firmware lacks, absent when not read), or by the
-     *  flag that says the keyboard has it (it then takes `unread`, or `empty`). */
-    asked?: true | "pointingSupported" | "lightingOutputSupported" | "conditionalScenesSupported" | "macros";
+    /** Read only when the caller asks for it by its kind (`ImageFeatures`): a
+     *  part some firmware lacks, absent when not read. */
+    asked?: true;
     /** Opening a keyboard takes it from the keyboard's reports (the lighting
      *  reports, the scene status), which it reads anyway: the connect read does
      *  not read it again (ADR 0075). */
@@ -74,6 +79,8 @@ export interface WholeBody<K extends keyof KeyboardImage> {
   write(session: RynkSession, value: Stored<K>): Promise<void>;
   /** Whether two values are the same item; by default the same value. */
   same?(a: KeyboardImage[K], b: KeyboardImage[K]): boolean;
+  /** What a write carries, for a message about a write that failed there; "A change (kind)" by default. */
+  words?(value: Stored<K>): string;
   /** When a send writes it. */
   phase: WritePhase;
   /** When it depends on the change: a macro region that only drops macros from its end goes after the keys. */

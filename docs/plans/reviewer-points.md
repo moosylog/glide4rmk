@@ -89,15 +89,15 @@ The rest is presentation, gestures over `model/` and the io, or words, each sayi
 - The converter loads when a file is opened or saved (todo 77): a macro's size from a small pure function or Rynk's own count, the build name from `rynk-wasm`; a test says the keyboard path does not import it. **S.**
 - The clients from a release (todo 79): CI publishes them as release assets named by `WASM_KEY`; the setup takes them from there and keeps the branch as the fallback. **S.**
 
-### 11. Each keyboard item once — whole parts settled (#183, #185–#189); items by index open
+### 11. Each keyboard item once — whole parts settled (#183, #185–#189); the items tied to a layer settled (#193); the rest by index open
 
-**Still true.** `SyncItem` (`sync/items.ts`) has a record behind `{ kind: WholeKind }` and a hand-written case for each indexed kind: `key`, `encoder`, `slot`, `layerMetadata`, `lighting`, `defaultLayer`, `morseProfile`, `effectParam`. Each is a case in `sync/items.ts`, `sync/plan.ts`, `sync/write.ts`, `workbench/draft/changes.ts` and, where layers move it, `workbench/draft/layer-change.ts`; some also in the reducer and the io. The file code still places the lighting controls itself (`src/architecture/item-records.test.ts` says so). The record holds a description but names its capability by a feature string (`read.asked`) and has no schema.
+**Still true.** `SyncItem` (`sync/items.ts`) has a record behind the whole parts and the items tied to a layer (`layerMetadata`, `defaultLayer`, `lighting`; `ITEM_RECORDS`, ADR 0077), and a hand-written case for the other indexed kinds: `key`, `encoder`, `slot`, `morseProfile`, `effectParam`. Each of those is a case in `sync/items.ts`, `sync/plan.ts`, `sync/write.ts`, `workbench/draft/changes.ts` and, where layers move it, `workbench/draft/layer-change.ts`; some also in the reducer and the io. The file code still places the lighting controls itself (`src/architecture/item-records.test.ts` says so). The records name their capability by its id since #193; none has a schema.
 
 **What fixing it means.** A second record shape, for an item addressed by an index: how its index is named and listed, compared, planned (a run of keys by whole row, one layer's scene cells, one slot), written, rewritten for a layer move, counted in Review & send and kept in a file; the plumbing then switches on record kinds only, and `item-records.test.ts` covers the indexed kinds too. The record's capability becomes a capability id (`capabilities/types.ts`), so `read.asked` goes.
 
 | Step | Items | Size |
 |---|---|---|
-| 71a | The indexed record shape, with the items tied to a layer: `layerMetadata`, `lighting`, `defaultLayer`; the capability as an id | M |
+| ~~71a~~ | ~~The indexed record shape, with the items tied to a layer: `layerMetadata`, `lighting`, `defaultLayer`; the capability as an id~~ #193 | M |
 | 71b | The per-index tables: `morseProfile`, `effectParam`; the lighting controls' file place in their record | M |
 | 71c | `key`, `encoder`, `slot`: the planner's runs and the whole-row rule (ADR 0012) as the key record's plan; todo 71 struck | M |
 
@@ -142,7 +142,7 @@ One PR per step, each from `master`.
 | # | Step | Todo | Size | Why here |
 |---|---|---|---|---|
 | 1 | ~~The draft-only edits judged and refused while sending~~ #192 | 82 | S | Makes "every write is judged" true before anything else builds on it |
-| 2 | Indexed records: items tied to a layer; capability as an id | 71a | M | The record shape the next two follow |
+| 2 | ~~Indexed records: items tied to a layer; capability as an id~~ #193 | 71a | M | The record shape the next two follow |
 | 3 | Indexed records: morse profiles, effect parameters; the lighting controls' file place | 71b | M | |
 | 4 | Indexed records: keys, encoders, slots | 71c | M | Strikes 71 |
 | 5 | One-kind draft edits → `wantSet`; strokes through the io; one `read` | 74 S6 | M | Needs the records |
@@ -154,4 +154,4 @@ One PR per step, each from `master`.
 | 11 | Each board once | 73 | M | Before todo 49 |
 | — | Any time, in parallel: the converter only for files (77, S); the WASM from a release (79, S); a real keyboard replayed (78, M, with 22) | | | Independent of the rest |
 
-**The next three PRs:** todo 71a, todo 71b, todo 71c.
+**The next PRs:** todo 71b, todo 71c.

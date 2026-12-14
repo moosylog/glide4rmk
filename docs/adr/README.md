@@ -93,4 +93,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0074](0074-the-link-group.md) | The link: how a workbench reaches the keyboard | Accepted |
 | [0075](0075-one-read-of-the-keyboard.md) | One read of the keyboard | Accepted |
 | [0076](0076-one-record-per-stored-item.md) | One record per kind of stored item | Accepted |
+| [0077](0077-records-for-items-named-by-index.md) | Records for items named by index | Accepted |
 <!-- /adr-index -->
