@@ -30,6 +30,7 @@ What GLIDE4RMK took from GLIDE, feature by feature: GLIDE's files (in `moosylog/
 | `crash-screen` | Crash screen: the error to copy, the layout to download | `dev/ui/crashScreen.jsx` | `src/ui/CrashScreen.tsx` `src/ui/crash-kept.ts` `src/workbench/save-file.ts` | 7b34297 | #128 |
 | `code-dock` | Read-only code dock beside the canvas: the open layer's layout file text, with Rynk fallback and Copy | `dev/ui/codeDock.jsx` | `src/ui/keymap/CodeDock.tsx` `src/ui/keymap/codeDockStore.ts` `src/workbench/key-report-file.ts` `src/config/toml-fragment.ts` | unknown | #159 |
 | `github-import` | GitHub and URL import: open or import a public TOML or MoErgo JSON layout from a GitHub, Gist, or direct link | `dev/ui/githubImport.jsx` | `src/config/url-import.ts` `src/ui/UrlImportDialog.tsx` `src/ui/FileMenus.tsx` `src/ui/ConnectScreen.tsx` `src/ui/transfer-actions.ts` | unknown | #161 |
+| `check-layout` | Check my layout: unreachable layers, broken references, keys that send nothing, unused behaviors, saved-file check | `dev/core/checks/` | `src/workbench/layout-check.ts` `src/workbench/layout-check-keys.ts` `src/workbench/layout-check-types.ts` `src/workbench/layout-check-saved.ts` `src/ui/check` `src/ui/terms-check.ts` | unknown | #166 |
 
 ## Not ported yet
 
@@ -40,7 +41,6 @@ What RMK allows for each; the order to build them is `docs/todo.md`, "GLIDE pari
 | "What do you want to do?", how-to videos | `dev/ui/quickTips.js` `dev/ui/tipSearch.js` | All of it: tips are data, Flows are searchable | 24 |
 | GLIDE Flows | `dev/flows/shared/` | Most, as operations. Not: what needs a compiled setting (mouse layer scaling), Unicode that needs the host's input method | 26, 27 |
 | Key colours, labels, icons | `dev/ui/appearanceTab.jsx` `dev/ui/iconPicker.jsx` | Only beside the keys: the keyboard and its layout file keep none of it | 30 |
-| Check my layout | `dev/core/checks/` | All of it: Guard's rules, the usage report and the saved-file check find most | 31 |
 | Printing and pictures | `dev/ui/printSheet.jsx` `dev/core/print/` | All of it: the canvas is drawn from data | 32 |
 | Board conversion with your own mapping | `dev/ui/convertBoard.jsx` `dev/ui/boardMapping.jsx` | Partly there: Convert to Go60 | 33 |
 | Theme editor | `dev/ui/themeEditor.jsx` | All of it: themes are data (ADR 0014) | 34 |
