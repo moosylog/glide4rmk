@@ -7,7 +7,7 @@ import type { CellProgress, RynkSession } from "../session/types";
 import type { WriteProgress } from "../model/busy-state";
 import type { KeyboardImage } from "./image";
 import { planSync, storedItems, type SyncStep } from "./plan";
-import { isWhole, recordOf } from "./kinds";
+import { stepRecordOf } from "./kinds/records";
 import { partsOf, readImage, type ImageFeatures, type ReadImage } from "./read";
 
 /** A write that stopped part-way: the cause's message, how many steps went through, and which one failed. */
@@ -26,23 +26,17 @@ export class SyncStopped extends Error {
 }
 
 async function writeStep(session: RynkSession, step: SyncStep, onCells: CellProgress): Promise<void> {
-  if (isWhole(step)) return recordOf(step.kind).write(session, step.value);
+  const record = stepRecordOf(step.kind);
+  if (record) return record.write(session, step, onCells);
   switch (step.kind) {
     case "slot":
       if (step.table === "combos") return session.combos.set(step.index, step.value);
       if (step.table === "morse") return session.morse.set(step.index, step.value);
       return session.forks.set(step.index, step.value);
-    case "layerMetadata":
-      return session.keymap.setLayerMetadata(step.layer, step.value);
     case "keys":
       return session.keymap.setRows(step.layer, step.row, step.actions);
     case "encoder":
       return session.keymap.setEncoder(step.id, step.layer, step.action);
-    case "defaultLayer":
-      return session.keymap.setDefaultLayer(step.layer);
-    case "scenes":
-      await session.lighting.scenes.replaceScenes(step.value, onCells);
-      return;
     case "morseProfile":
       return step.value ? session.behavior.setProfile(step.value) : session.behavior.deleteProfile(step.index);
     case "effectParam":
@@ -61,7 +55,7 @@ export async function writePlan(
     const step = steps[done];
     const at = { step: done, steps: steps.length };
     onProgress?.(at);
-    const total = step.kind === "scenes" ? step.value.length : 0;
+    const total = stepRecordOf(step.kind)?.cells?.(step) ?? 0;
     try {
       await writeStep(session, step, (left) => onProgress?.({ ...at, cells: { left, total } }));
     } catch (error) {

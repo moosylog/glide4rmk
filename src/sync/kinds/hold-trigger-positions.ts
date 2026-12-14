@@ -7,6 +7,7 @@ import type { WholeItem } from "./types";
 export const holdTriggerPositions = {
   kind: "holdTriggerPositions",
   description: "The keys that, pressed while a tap-hold key is down, make it held; per tap-hold profile.",
+  capability: "behaviors.profiles.holdTriggers",
   read: {
     label: "morse hold-trigger positions",
     optional: true,

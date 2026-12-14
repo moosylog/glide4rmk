@@ -26,6 +26,8 @@ import type { LightingTopology, RynkSession } from "../session/types";
 import { ruleToWire } from "../session/lighting-rules";
 import { normalizePointingConfig } from "../model/pointing";
 import { partOf, WHOLE_ITEMS } from "../sync/kinds";
+import { ITEM_RECORDS } from "../sync/kinds/records";
+import type { FileSection } from "../sync/kinds/indexed";
 import type { KeyboardImage } from "../sync/image";
 import { withBlinkDuties } from "../model/lighting/effect";
 import { withFileBlinkDuties } from "./blink-duty";
@@ -36,7 +38,6 @@ import { initWasm as initRynkWasm } from "../session/wasm";
 import {
   extensionLayersOf,
   extensionOf,
-  layerMetadataOf,
   lightingControlsOf,
   lightingStateOf,
   morseProfilesOf,
@@ -121,7 +122,7 @@ export function snapshotFromState(
           // values are already whatever the device holds, and the renderer
           // reads them back out of the catalog.
           effect_params: [],
-          scenes: state.want.scenes,
+          ...(filedIn(state.want, "lighting") as Pick<Lighting, "scenes">),
           // Distinguish "no such table in this firmware" from an empty one; a
           // file naming rules conflicts with the former and not the latter.
           conditional_scenes: state.want.runtimeConditionalScenes.map(ruleToWire),
@@ -133,11 +134,11 @@ export function snapshotFromState(
     bluetooth_name: bluetoothName,
     rows: board.rows,
     cols: board.cols,
-    default_layer: state.want.defaultLayer,
     layers: state.want.layers,
-    // Firmware without the metadata endpoints reads as `undefined`, which
-    // leaves an export taking its layer labels from the file being replaced.
-    layer_names: layerMetadataOf(state) ?? undefined,
+    // The default layer and the layer names (undefined where the firmware keeps
+    // none, which leaves an export taking its labels from the file being
+    // replaced), as their records put them (sync/kinds).
+    ...(filedIn(state.want, "top") as Pick<RuntimeSnapshot, FiledTopKey>),
     lighting,
     pointing: state.want.pointing ? normalizePointingConfig(state.want.pointing) : undefined,
     // Live state always describes all three, so an export never renders a file
@@ -154,6 +155,16 @@ export function snapshotFromState(
 }
 
 type BehaviorSection = NonNullable<RuntimeSnapshot["behaviors"]>;
+type Lighting = NonNullable<RuntimeSnapshot["lighting"]>;
+/** The top-level keys the records of items named by index put in a file (sync/kinds): every key
+ *  `snapshotFromState` does not write out itself, so a new one fails to compile until a record
+ *  or that function says what goes in it. */
+type FiledTopKey = Exclude<keyof RuntimeSnapshot, "bluetooth_name" | "rows" | "cols" | "layers" | "lighting" | "pointing" | "behaviors">;
+
+/** What the records of items named by index put in a file section, by their file keys. */
+function filedIn(image: KeyboardImage, section: FileSection): Record<string, unknown> {
+  return Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === section ? [[file.key, file.out(image)]] : [])));
+}
 /** The keys of the behaviors section a record defines (sync/kinds): every key
  *  not written out in `snapshotFromState`, so a new key the file format gains
  *  fails to compile until a record or that function says what goes in it. */

@@ -11,14 +11,15 @@ export const rules = {
   kind: "rules",
   part: "runtimeConditionalScenes",
   description: "The lighting rules: lights a condition turns on, such as a lock key, the battery or a layer, tried in order.",
+  capability: "lighting.rules",
   read: {
     label: "conditional lighting scenes",
     optional: false,
     run: async (session) => ({ value: await session.lighting.conditionalScenes.read() }),
     empty: [],
-    asked: "conditionalScenesSupported",
   },
   write: (session, value) => session.lighting.conditionalScenes.replace(value).then(() => undefined),
+  words: (value) => `The lighting rules (${value.length})`,
   phase: "change",
   remapLayers: (table, mapping): RuntimeLightingRule[] =>
     table.map((rule, index) => {

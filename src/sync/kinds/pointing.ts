@@ -12,13 +12,13 @@ const body = (config: PointingConfig | null) => (config ? { ...config, revision:
 export const pointing = {
   kind: "pointing",
   description: "The pointing devices' settings, and the layers on which they act otherwise.",
+  capability: "pointing",
   read: {
     label: "pointing configuration",
     optional: true,
     // Read as the draft keeps it, so an unchanged configuration compares equal.
     run: async (session) => ({ value: normalizePointingConfig(await session.pointing.get()) }),
     empty: null,
-    asked: "pointingSupported",
   },
   same: (a, b) => sameValue(body(a), body(b)),
   // The keyboard takes a configuration only on top of the revision it holds.

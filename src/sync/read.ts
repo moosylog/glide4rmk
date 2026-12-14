@@ -1,6 +1,7 @@
 // Reading what a keyboard stores, as one image (ADR 0012). Reading costs no
 // flash, so every write is planned against a fresh read, never a kept copy.
 
+import type { CapabilityId } from "../capabilities/types";
 import type { DeviceCapabilities, MorseProfileEntry } from "../model/wire";
 import type { RynkSession } from "../session/types";
 import type { KeyboardImage } from "./image";
@@ -21,6 +22,22 @@ export interface ImageFeatures extends Partial<Record<AskedKind, boolean>> {
   morseProfiles?: boolean;
   /** The effects whose parameters to read. */
   paramEffects?: number[];
+}
+
+/** The flag that says a keyboard has a capability, for the records read only
+ *  where it does (`WholeBody.capability`). */
+const CAPABILITY_FLAGS: Partial<Record<CapabilityId, keyof ImageFeatures>> = {
+  pointing: "pointingSupported",
+  "lighting.output": "lightingOutputSupported",
+  "lighting.rules": "conditionalScenesSupported",
+  "behaviors.macros": "macros",
+};
+
+/** Whether a record's part is read, given what the caller asks for. */
+function readWanted({ kind, capability, read: { asked } }: (typeof WHOLE_ITEMS)[number], features: ImageFeatures): boolean {
+  if (asked) return features[kind as AskedKind] === true;
+  const flag = capability && CAPABILITY_FLAGS[capability];
+  return flag ? features[flag] === true : true;
 }
 
 /** Which optional parts an image holds, so a read can hold the same. */
@@ -71,12 +88,10 @@ async function readRecords(
   caps: () => Promise<ReadCaps>,
 ): Promise<{ parts: Partial<KeyboardImage>; sizes: ReadSizes }> {
   const items = WHOLE_ITEMS.filter(({ read: { asked } }) => (which === "asked" ? asked === true : asked !== true));
-  const wanted = ({ kind, read: { asked } }: (typeof items)[number]) =>
-    asked === undefined || (asked === true ? features[kind as AskedKind] : features[asked]);
   const unread = ({ read: record }: (typeof items)[number]) => ("unread" in record ? record.unread : record.empty);
   const results = await Promise.all(
     items.map((item): Promise<WholeRead> | WholeRead =>
-      wanted(item) ? read<WholeRead>(item.kind, () => item.read.run(session, caps), { value: item.read.empty }) : { value: unread(item) },
+      readWanted(item, features) ? read<WholeRead>(item.kind, () => item.read.run(session, caps), { value: item.read.empty }) : { value: unread(item) },
     ),
   );
   const parts: Partial<Record<WholePart, unknown>> = {};

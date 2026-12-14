@@ -14,7 +14,8 @@ import { mapActionLayers, mapKeyActionLayers } from "../domain";
 import { layerName } from "../model/layer-names";
 import { EVERY_LAYER } from "../model/combos";
 import { mapLayer, remapMask, type LayerMapping } from "../model/layer-mapping";
-import { remapWholeItems, type WholePart } from "../sync/kinds";
+import type { WholePart } from "../sync/kinds";
+import { relayered } from "../sync/kinds/records";
 
 export interface LayerRewriteSnapshot extends Pick<KeyboardImage, WholePart> {
   metadata: LayerMetadata[];
@@ -158,17 +159,6 @@ export function remapFork(fork: Fork, mapping: LayerMapping, index: number): For
   };
 }
 
-/** A layer's painted lights after the move; a painted layer that goes is refused. */
-export function remapScenes(scenes: readonly LightingSceneCell[], mapping: LayerMapping, metadata: readonly LayerMetadata[]): LightingSceneCell[] {
-  return scenes.map((cell) => {
-    const layer = mapping.get(cell.layer);
-    // Every other surface refuses rather than dropping; painted cells are no
-    // different, and losing them is not part of deleting a layer.
-    if (layer === undefined) throw new Error(`${layerName([...metadata], cell.layer)} still has painted lighting; clear it first`);
-    return { ...structuredClone(cell), layer };
-  });
-}
-
 /**
  * Plan a lossless fixed-capacity delete or reorder. This is deliberately pure:
  * callers must finish this preflight before issuing the first device write.
@@ -226,27 +216,19 @@ export function planLayerRewrite(
     if (source === undefined) return Array.from({ length: encoderCount }, noEncoder);
     return snapshot.encoders[source].map((encoder, index) => remapEncoder(encoder, mapping, `layer ${source} encoder ${index}`));
   });
-  const metadata = Array.from({ length: capacity }, (_, destination) => {
-    const source = order[destination];
-    return source === undefined
-      ? { occupied: false, name: "" }
-      : structuredClone(snapshot.metadata[source]);
-  });
-
   return {
     ...snapshot,
     order,
-    metadata,
     layers,
     encoders,
-    defaultLayer: mapLayer(snapshot.defaultLayer, mapping, "default layer"),
     activeLayers: snapshot.activeLayers.map((layer) =>
       mapLayer(layer, mapping, "active layer state"),
     ),
     combos: snapshot.combos.map((combo, index) => remapCombo(combo, mapping, index)),
     morse: snapshot.morse.map((morse, index) => remapMorse(morse, mapping, index)),
     forks: snapshot.forks.map((fork, index) => remapFork(fork, mapping, index)),
-    ...remapWholeItems(snapshot, mapping),
-    scenes: remapScenes(snapshot.scenes, mapping, snapshot.metadata),
+    // The layer names, the default layer, the layer lights and the parts
+    // stored whole, each as its record moves it (sync/kinds).
+    ...relayered(snapshot, { order, mapping }),
   };
 }

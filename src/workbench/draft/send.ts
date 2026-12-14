@@ -21,6 +21,7 @@ import {
   type SyncItem,
   type SyncStep,
 } from "../../sync";
+import { stepRecordOf } from "../../sync/kinds/records";
 import { errorMessage } from "../../session/errors";
 import { RequestTimeout } from "../../session/link-watchdog";
 import { sameValue } from "../../model/deep-equal";
@@ -146,20 +147,8 @@ const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1
 
 /** The part of the draft a failed write was carrying, so the message says where to look. */
 function failedPart(step: SyncStep): string {
-  switch (step.kind) {
-    case "rules":
-      return `The lighting rules (${step.value.length})`;
-    case "scenes":
-      return `The layer lights (${step.value.length} cells)`;
-    case "keys":
-      return `Layer ${step.layer + 1}'s row ${step.row + 1}`;
-    case "layerMetadata":
-      return `Layer ${step.layer + 1}'s name`;
-    case "wakeLayers":
-      return "The layers that wake the lights";
-    case "program":
-      return `The effect program (${step.value.length} bytes)`;
-    default:
-      return `A change (${step.kind})`;
-  }
+  const words = stepRecordOf(step.kind)?.words?.(step);
+  if (words) return words;
+  if (step.kind === "keys") return `Layer ${step.layer + 1}'s row ${step.row + 1}`;
+  return `A change (${step.kind})`;
 }
