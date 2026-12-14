@@ -49,7 +49,6 @@ function baseState({ want, ...over }: DeepPartial<WorkbenchState> = {}): Workben
       want: { layers: [[], []], layerPolicy: "EffectiveOnly", ...want },
       lightingState: LIGHTING,
       compiledScenePolicy: "EffectiveOnly",
-      morseHoldTriggerPositionCapacity: null,
       ...over,
     },
   });

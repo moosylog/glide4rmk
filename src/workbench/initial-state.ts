@@ -87,9 +87,6 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
       pointingError: bundle.pointingReadError ?? null,
     },
     hoverLeds: null,
-    morseProfileCapacity: bundle.morseProfileCapacity,
-    morseHoldTriggerPositionCapacity: bundle.morseHoldTriggerPositionCapacity,
-    autoMouseLayerCapacity: bundle.autoMouseLayerCapacity,
     device: {
       battery: bundle.battery,
       peripheralBattery: bundle.peripheralBattery,

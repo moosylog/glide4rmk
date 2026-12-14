@@ -10,7 +10,7 @@ import { normalizePointingConfig, pointingConfigsEqual } from "../model/pointing
 import { profileSlots } from "../sync/read";
 import type { KeyboardImage } from "../sync/image";
 import { ruleFromWire } from "../session/lighting-rules";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 import type { DeviceCapabilities, LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeSnapshot } from "./document";
 
@@ -28,10 +28,9 @@ export interface ImportedLayout {
 /** The keyboard's facts an import is checked against. */
 export interface LayoutLimits {
   caps: Pick<DeviceCapabilities, "max_macros" | "macro_space_size" | "max_morses" | "max_combos" | "max_forks">;
-  state: Pick<
-    WorkbenchState,
-    "morseProfileCapacity" | "morseHoldTriggerPositionCapacity" | "autoMouseLayerCapacity" | "lightingOutputMode" | "lightingControls"
-  >;
+  /** How many profiles, hold-trigger positions (null: none kept) and auto-mouse layers it keeps. */
+  capacities: Pick<ConnectedBundle, "morseProfileCapacity" | "morseHoldTriggerPositionCapacity" | "autoMouseLayerCapacity">;
+  state: Pick<WorkbenchState, "lightingOutputMode" | "lightingControls">;
   /** Why the pointing configuration could not be read, when it could not. */
   pointingUnread?: string;
 }
@@ -64,7 +63,7 @@ function set<K extends keyof KeyboardImage>(build: Build, part: K, value: Keyboa
 /** The tables a keymap cell addresses by index. A table too large for the
  *  firmware is skipped whole: a truncated morse table is a keymap full of cells
  *  resolving to the wrong behavior. */
-function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, state }: LayoutLimits): void {
+function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, capacities }: LayoutLimits): void {
   const { applied, skipped } = build;
   // A document parsed by an older wasm build carries no `behaviors` at all.
   const { config, options, morse_profiles, hold_trigger_positions, auto_mouse_layers, morses, combos, forks, macros } =
@@ -77,12 +76,12 @@ function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, state }:
   if (options !== undefined && set(build, "behaviorOptions", options)) applied.push("behavior options");
 
   if (morse_profiles !== undefined) {
-    const invalid = morse_profiles.find((entry) => entry.index >= state.morseProfileCapacity);
+    const invalid = morse_profiles.find((entry) => entry.index >= capacities.morseProfileCapacity);
     const before = build.image.morseProfiles;
     if (invalid !== undefined) {
-      skipped.push(`morse profiles (slot ${invalid.index}; this keyboard holds ${state.morseProfileCapacity} slots)`);
+      skipped.push(`morse profiles (slot ${invalid.index}; this keyboard holds ${capacities.morseProfileCapacity} slots)`);
     } else if (before !== undefined) {
-      const slots = profileSlots(state.morseProfileCapacity, morse_profiles);
+      const slots = profileSlots(capacities.morseProfileCapacity, morse_profiles);
       const changed = slots.filter((entry, index) => !sameValue(before[index] ?? null, entry)).length;
       if (changed > 0) {
         build.image = { ...build.image, morseProfiles: slots };
@@ -92,9 +91,9 @@ function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, state }:
   }
 
   if (hold_trigger_positions !== undefined) {
-    const capacity = state.morseHoldTriggerPositionCapacity;
+    const capacity = capacities.morseHoldTriggerPositionCapacity;
     const invalid = hold_trigger_positions.find(
-      (position) => position.profile !== 255 && position.profile >= state.morseProfileCapacity,
+      (position) => position.profile !== 255 && position.profile >= capacities.morseProfileCapacity,
     );
     if (capacity === null || build.image.holdTriggerPositions === undefined) {
       skipped.push("morse hold trigger positions (unsupported by this keyboard)");
@@ -102,7 +101,7 @@ function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, state }:
       skipped.push(`morse hold trigger positions (${hold_trigger_positions.length}; this keyboard holds ${capacity})`);
     } else if (invalid !== undefined) {
       skipped.push(
-        `morse hold trigger positions (profile ${invalid.profile}; this keyboard holds ${state.morseProfileCapacity} profile slots)`,
+        `morse hold trigger positions (profile ${invalid.profile}; this keyboard holds ${capacities.morseProfileCapacity} profile slots)`,
       );
     } else if (set(build, "holdTriggerPositions", hold_trigger_positions)) {
       applied.push(plural(hold_trigger_positions.length, "morse hold trigger position"));
@@ -110,8 +109,8 @@ function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, state }:
   }
 
   if (auto_mouse_layers !== undefined) {
-    if (auto_mouse_layers.length > state.autoMouseLayerCapacity) {
-      skipped.push(`auto-mouse layers (${auto_mouse_layers.length}; this keyboard holds ${state.autoMouseLayerCapacity})`);
+    if (auto_mouse_layers.length > capacities.autoMouseLayerCapacity) {
+      skipped.push(`auto-mouse layers (${auto_mouse_layers.length}; this keyboard holds ${capacities.autoMouseLayerCapacity})`);
     } else if (set(build, "autoMouseLayers", auto_mouse_layers)) {
       applied.push(plural(auto_mouse_layers.length, "auto-mouse layer"));
     }

@@ -249,11 +249,6 @@ export interface WorkbenchState {
   busy: BusyFlags;
   /** LED ids to highlight (zone hover). */
   hoverLeds: number[] | null;
-  /** How many morse profiles, hold-trigger positions (null: none kept) and
-   *  auto-mouse layers the keyboard keeps. */
-  morseProfileCapacity: number;
-  morseHoldTriggerPositionCapacity: number | null;
-  autoMouseLayerCapacity: number;
   /** What the keyboard reports about itself while open (model/device-state.ts):
    *  read through `deviceOf`, never drafted or sent. */
   device: DeviceReports;
