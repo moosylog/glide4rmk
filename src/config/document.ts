@@ -25,7 +25,7 @@ import { boardForMatrixCells } from "../model/boards/transfer";
 import type { LightingTopology, RynkSession } from "../session/types";
 import { ruleToWire } from "../session/lighting-rules";
 import { normalizePointingConfig } from "../model/pointing";
-import { WHOLE_ITEMS } from "../sync/kinds";
+import { partOf, WHOLE_ITEMS } from "../sync/kinds";
 import type { KeyboardImage } from "../sync/image";
 import { withBlinkDuties } from "../model/lighting/effect";
 import { withFileBlinkDuties } from "./blink-duty";
@@ -39,7 +39,6 @@ import {
   layerMetadataOf,
   lightingControlsOf,
   lightingStateOf,
-  macroOpsOf,
   morseProfilesOf,
   outputModeOf,
   scenePolicyOf,
@@ -150,7 +149,6 @@ export function snapshotFromState(
       morses: state.want.morse,
       combos: state.want.combos,
       forks: state.want.forks,
-      macros: [...macroOpsOf(state)],
     },
   };
 }
@@ -159,12 +157,12 @@ type BehaviorSection = NonNullable<RuntimeSnapshot["behaviors"]>;
 /** The keys of the behaviors section a record defines (sync/kinds): every key
  *  not written out in `snapshotFromState`, so a new key the file format gains
  *  fails to compile until a record or that function says what goes in it. */
-type RecordedBehaviorKey = Exclude<keyof BehaviorSection, "morse_profiles" | "morses" | "combos" | "forks" | "macros">;
+type RecordedBehaviorKey = Exclude<keyof BehaviorSection, "morse_profiles" | "morses" | "combos" | "forks">;
 
 /** What the records of a file section put in it, by their file keys. */
 function recordedIn(image: KeyboardImage, section: "behaviors"): Pick<BehaviorSection, RecordedBehaviorKey> {
   // A part the keyboard lacks (absent) or could not read (null) says nothing.
-  const entries = WHOLE_ITEMS.flatMap(({ kind, file }) => (file?.section === section ? [[file.key, image[kind] ?? undefined] as const] : []));
+  const entries = WHOLE_ITEMS.flatMap((record) => (record.file?.section === section ? [[record.file.key, image[partOf(record)] ?? undefined] as const] : []));
   return Object.fromEntries(entries) as Pick<BehaviorSection, RecordedBehaviorKey>;
 }
 
@@ -173,7 +171,7 @@ export function emptyBehaviors(): BehaviorSection {
   const recorded = Object.fromEntries(WHOLE_ITEMS.flatMap(({ file }) => (file?.section === "behaviors" ? [[file.key, undefined]] : [])));
   return {
     ...(recorded as Pick<BehaviorSection, RecordedBehaviorKey>),
-    morse_profiles: undefined, morses: undefined, combos: undefined, forks: undefined, macros: undefined,
+    morse_profiles: undefined, morses: undefined, combos: undefined, forks: undefined,
   };
 }
 

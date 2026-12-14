@@ -19,20 +19,18 @@ import type {
   Fork,
   KeyAction,
   LightingSceneCell,
-  MacroOp,
   Morse,
   MorseProfileEntry,
 } from "../model/wire";
 import { keymapSegments } from "../session/flash-writes";
-import type { LayerMetadata, RuntimeLightingRule } from "../session/types";
+import type { LayerMetadata } from "../session/types";
 import type { KeyboardImage, SlotTable } from "./image";
-import { bothHold, sameItem, WHOLE_ITEMS, type Stored, type WholeKind } from "./kinds";
+import { bothHold, partOf, phaseOf, sameItem, WHOLE_ITEMS, type PartOf, type Stored, type WholeKind } from "./kinds";
 
 export type SyncStep =
   | { kind: "slot"; table: "combos"; index: number; value: ComboDefinition }
   | { kind: "slot"; table: "morse"; index: number; value: Morse }
   | { kind: "slot"; table: "forks"; index: number; value: Fork }
-  | { kind: "macros"; value: MacroOp[][] }
   | { kind: "layerMetadata"; layer: number; value: LayerMetadata }
   /** Every cell of one row of one layer: the firmware stores a row whole. */
   | { kind: "keys"; layer: number; row: number; actions: KeyAction[] }
@@ -40,13 +38,12 @@ export type SyncStep =
   | { kind: "defaultLayer"; layer: number }
   | WholeStep
   | { kind: "scenes"; value: LightingSceneCell[] }
-  | { kind: "rules"; value: RuntimeLightingRule[] }
   /** A profile set, or deleted (null). */
   | { kind: "morseProfile"; index: number; value: MorseProfileEntry | null }
   | { kind: "effectParam"; effect: number; index: number; value: number };
 
 /** A part stored whole (sync/kinds): written with its record's call. */
-export type WholeStep = { [K in WholeKind]: { kind: K; value: Stored<K> } }[WholeKind];
+export type WholeStep = { [K in WholeKind]: { kind: K; value: Stored<PartOf<K>> } }[WholeKind];
 
 export type StepKind = SyncStep["kind"];
 
@@ -87,13 +84,6 @@ export function planSync(from: KeyboardImage, to: KeyboardImage, cols: number): 
       (SLOT_EMPTY[table](value as never) ? remove : create).push(step);
     });
   }
-  if (to.macroOps && from.macroOps && !same(from.macroOps, to.macroOps)) {
-    // One stored item. Only a region that just drops macros from its end goes after the keys
-    // (they stop running those first); one that grows or reworks a macro it keeps goes before
-    // them, so no key already rewritten runs a macro that is not there yet.
-    const onlyDrops = to.macroOps.length < from.macroOps.length && same(from.macroOps.slice(0, to.macroOps.length), to.macroOps);
-    (onlyDrops ? remove : create).push({ kind: "macros", value: to.macroOps });
-  }
   to.metadata.forEach((value, layer) => {
     if (same(from.metadata[layer], value)) return;
     (value.occupied ? create : remove).push({ kind: "layerMetadata", layer, value });
@@ -110,13 +100,14 @@ export function planSync(from: KeyboardImage, to: KeyboardImage, cols: number): 
     }),
   );
   if (from.defaultLayer !== to.defaultLayer) change.push({ kind: "defaultLayer", layer: to.defaultLayer });
-  const phases = { create, change, remove };
-  for (const { kind, phase } of WHOLE_ITEMS) {
-    if (bothHold(from, to, kind) && !sameItem(kind, from[kind], to[kind])) phases[phase].push({ kind, value: to[kind]! } as WholeStep);
-  }
   if (!same(sceneOrder(from.scenes), sceneOrder(to.scenes))) change.push({ kind: "scenes", value: to.scenes });
-  if (!same(from.runtimeConditionalScenes, to.runtimeConditionalScenes)) {
-    change.push({ kind: "rules", value: to.runtimeConditionalScenes });
+  // The parts a record defines, in its list's order, after the layer lights:
+  // the rules go after the lights they sit over.
+  const phases = { create, change, remove };
+  for (const record of WHOLE_ITEMS) {
+    const { kind } = record;
+    const [before, after] = [from[partOf(record)], to[partOf(record)]];
+    if (bothHold(from, to, kind) && !sameItem(kind, before, after)) phases[phaseOf(kind, before, after)].push({ kind, value: after } as WholeStep);
   }
   planSettings(from, to, { create, change, remove });
   return [...create, ...change, ...remove];

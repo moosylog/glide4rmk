@@ -4,7 +4,7 @@
 import type { DeviceCapabilities, MorseProfileEntry } from "../model/wire";
 import type { RynkSession } from "../session/types";
 import type { KeyboardImage } from "./image";
-import { EVERY_ASKED, WHOLE_ITEMS, type AskedKind, type WholeKind } from "./kinds";
+import { EVERY_ASKED, partOf, WHOLE_ITEMS, type AskedKind, type ReadCaps, type WholeKind, type WholePart } from "./kinds";
 
 /** Which parts this keyboard has. The workbench's io features fit this shape. */
 export interface ImageFeatures extends Partial<Record<AskedKind, boolean>> {
@@ -44,7 +44,7 @@ async function settingsOf(session: RynkSession, features: ImageFeatures, read: P
   const when = <T,>(part: ReadPart, wanted: boolean | undefined, run: () => Promise<T>) =>
     wanted ? read<T | undefined>(part, run, undefined) : Promise.resolve(undefined);
   const [recorded, profiles, params] = await Promise.all([
-    readRecords(session, features, read, "asked"),
+    readRecords(session, features, read, "asked", once(() => session.device.capabilities())),
     when("morseProfiles", features.morseProfiles, () => session.behavior.profiles()),
     Promise.all((features.paramEffects ?? []).map(async (effect) => [effect, (await session.lighting.extensionParams(effect)).map((param) => param.value)] as const)),
   ]);
@@ -63,19 +63,28 @@ async function settingsOf(session: RynkSession, features: ImageFeatures, read: P
  *  or behind the flag that says the keyboard has them (`empty` when it has
  *  not); with the settings, those asked for by their kind (`read.asked`). A
  *  part whose read gave nothing is left out. */
-async function readRecords(session: RynkSession, features: ImageFeatures, read: PartReader, which: "image" | "asked"): Promise<{ parts: Partial<KeyboardImage>; sizes: ReadSizes }> {
+async function readRecords(
+  session: RynkSession,
+  features: ImageFeatures,
+  read: PartReader,
+  which: "image" | "asked",
+  caps: () => Promise<ReadCaps>,
+): Promise<{ parts: Partial<KeyboardImage>; sizes: ReadSizes }> {
   const items = WHOLE_ITEMS.filter(({ read: { asked } }) => (which === "asked" ? asked === true : asked !== true));
   const wanted = ({ kind, read: { asked } }: (typeof items)[number]) =>
     asked === undefined || (asked === true ? features[kind as AskedKind] : features[asked]);
+  const unread = ({ read: record }: (typeof items)[number]) => ("unread" in record ? record.unread : record.empty);
   const results = await Promise.all(
-    items.map((item): Promise<WholeRead> | WholeRead => (wanted(item) ? read<WholeRead>(item.kind, () => item.read.run(session), { value: item.read.empty }) : { value: item.read.empty })),
+    items.map((item): Promise<WholeRead> | WholeRead =>
+      wanted(item) ? read<WholeRead>(item.kind, () => item.read.run(session, caps), { value: item.read.empty }) : { value: unread(item) },
+    ),
   );
-  const parts: Partial<Record<WholeKind, unknown>> = {};
+  const parts: Partial<Record<WholePart, unknown>> = {};
   const sizes: ReadSizes = {};
-  items.forEach(({ kind }, index) => {
+  items.forEach((item, index) => {
     const { value, size } = results[index];
-    if (value !== undefined) parts[kind] = value;
-    if (size !== undefined) sizes[kind] = size;
+    if (value !== undefined) parts[partOf(item)] = value;
+    if (size !== undefined) sizes[item.kind] = size;
   });
   return { parts: parts as Partial<KeyboardImage>, sizes };
 }
@@ -108,9 +117,7 @@ const NAMED_PARTS = {
   combos: { label: "combos", optional: false },
   morse: { label: "morse table", optional: false },
   forks: { label: "fork table", optional: false },
-  macroOps: { label: "macros", optional: false },
   scenes: { label: "lighting scenes", optional: false },
-  runtimeConditionalScenes: { label: "conditional lighting scenes", optional: false },
   morseProfiles: { label: "morse profiles", optional: true },
 } as const satisfies Record<string, { label: string; optional: boolean }>;
 
@@ -144,6 +151,12 @@ type PartReader = <T>(part: ReadPart, run: () => Promise<T>, empty: T) => Promis
 /** What a record's read gives (sync/kinds). */
 type WholeRead = { value: unknown; size?: number };
 
+/** A read made at most once, when first needed. */
+function once<T>(run: () => Promise<T>): () => Promise<T> {
+  let made: Promise<T> | undefined;
+  return () => (made ??= run());
+}
+
 const strict: PartReader = (_part, run) => run();
 
 function tolerant(onFailedRead: (failure: FailedRead) => void): PartReader {
@@ -164,7 +177,7 @@ export async function readImage(session: RynkSession, features: ImageFeatures, o
   const read = options.onFailedRead ? tolerant(options.onFailedRead) : strict;
   const each = <T,>(count: number, run: (index: number) => Promise<T>) =>
     Promise.all(Array.from({ length: count }, (_, index) => run(index)));
-  const [metadata, layerKeymaps, layerState, combos, morse, forks, recorded, macroOps] =
+  const [metadata, layerKeymaps, layerState, combos, morse, forks, recorded] =
     await Promise.all([
       features.layerMetadata ? read("metadata", () => each(caps.num_layers, (layer) => session.keymap.getLayerMetadata(layer)), []) : none<never>(),
       session.keymap.readAll(),
@@ -172,16 +185,13 @@ export async function readImage(session: RynkSession, features: ImageFeatures, o
       caps.max_combos > 0 ? read("combos", () => session.combos.readAll(), []) : none<never>(),
       caps.max_morses > 0 ? read("morse", () => session.morse.readAll(), []) : none<never>(),
       caps.max_forks > 0 ? read("forks", () => session.forks.readAll(), []) : none<never>(),
-      readRecords(session, features, read, "image"),
-      // A keyboard without macro space holds an empty region.
-      features.macros ? (caps.macro_space_size > 0 ? read("macroOps", () => session.macros.read(), []) : none<never>()) : Promise.resolve(undefined),
+      readRecords(session, features, read, "image", async () => caps),
     ]);
   const encoders = await read("encoders", () => each(caps.num_layers, (layer) =>
     each(caps.num_encoders, (encoder) => session.keymap.getEncoder(encoder, layer)),
   ), Array.from({ length: caps.num_layers }, () => []));
-  const [scenes, runtimeConditionalScenes, settings] = await Promise.all([
+  const [scenes, settings] = await Promise.all([
     features.scenesSupported ? read("scenes", () => session.lighting.scenes.readScenes(), []) : none<never>(),
-    features.conditionalScenesSupported ? read("runtimeConditionalScenes", () => session.lighting.conditionalScenes.read(), []) : none<never>(),
     settingsOf(session, features, read),
   ]);
   const keys = caps.num_rows * caps.num_cols;
@@ -201,10 +211,8 @@ export async function readImage(session: RynkSession, features: ImageFeatures, o
     combos,
     morse,
     forks,
-    ...(macroOps ? { macroOps } : {}),
-    ...(recorded.parts as Pick<KeyboardImage, WholeKind>),
+    ...(recorded.parts as Pick<KeyboardImage, WholePart>),
     scenes,
-    runtimeConditionalScenes,
     ...settings.parts,
     sizes: { ...settings.sizes, ...recorded.sizes },
   };

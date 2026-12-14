@@ -78,3 +78,15 @@ export function retargetLayer(rules: Rules, from: number, to: number): Rules {
     };
   });
 }
+
+/** LEDs whose lock or battery rules differ between two rule tables. */
+export function changedRuleLeds(draft: Rules, stored: Rules): Set<number> {
+  const byLed = (table: Rules) => {
+    const out = new Map<number, string>();
+    for (const rule of table) out.set(rule.cell.led_id, (out.get(rule.cell.led_id) ?? "") + JSON.stringify(rule));
+    return out;
+  };
+  const now = byLed(draft);
+  const before = byLed(stored);
+  return new Set([...now.keys(), ...before.keys()].filter((led) => now.get(led) !== before.get(led)));
+}

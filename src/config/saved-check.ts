@@ -117,7 +117,6 @@ const PARTS: Record<string, string> = {
   cols: "the board's size",
   "behaviors.morses": "the tap patterns",
   "behaviors.combos": "the combos",
-  "behaviors.macros": "the macros",
   "behaviors.forks": "the forks",
   "behaviors.morse_profiles": "the tap-hold timing profiles",
   ...Object.fromEntries(WHOLE_ITEMS.flatMap(({ file }) => (file ? [[`${file.section}.${file.key}`, file.name]] : []))),
