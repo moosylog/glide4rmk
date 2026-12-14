@@ -1,0 +1,1 @@
+{"input":"moergo-rmk","rev":"ff1ff2e56826ab07baea93761fb0526643c90ff2","patches":["moergo-rmk-export-tap-patterns.patch","moergo-rmk-go60-moergo-json.patch","moergo-rmk-read-unprofiled-tap-holds.patch"]}
