@@ -312,7 +312,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     programCapacity,
     morseProfileCapacity: sizes.morseProfiles ?? 0,
     morseHoldTriggerPositionCapacity: sizes.holdTriggerPositions ?? null,
-    autoMouseLayerCapacity: sizes.autoMouseLayers ?? 0,
+    sizes,
     ledIndicator,
     modifierState,
   };

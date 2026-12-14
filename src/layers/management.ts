@@ -1,6 +1,5 @@
 import type {
   Action,
-  AutoMouseLayerConfig,
   BehaviorOptions,
   ComboDefinition,
   EncoderAction,
@@ -13,11 +12,14 @@ import type {
   PointingConfig,
 } from "../model/wire";
 import type { LayerMetadata, RuntimeLightingRule } from "../session/types";
+import type { KeyboardImage } from "../sync/image";
 import { mapActionLayers, mapKeyActionLayers } from "../domain";
 import { layerName } from "../model/layer-names";
 import { EVERY_LAYER } from "../model/combos";
+import { mapLayer, remapMask, type LayerMapping } from "../model/layer-mapping";
+import { remapWholeItems, type WholeKind } from "../sync/kinds";
 
-export interface LayerRewriteSnapshot {
+export interface LayerRewriteSnapshot extends Pick<KeyboardImage, WholeKind> {
   metadata: LayerMetadata[];
   layers: KeyAction[][];
   encoders: EncoderAction[][];
@@ -27,7 +29,6 @@ export interface LayerRewriteSnapshot {
   morse: Morse[];
   forks: Fork[];
   behaviorOptions: BehaviorOptions | null;
-  autoMouseLayers: AutoMouseLayerConfig[];
   scenes: LightingSceneCell[];
   runtimeConditionalScenes: RuntimeLightingRule[];
   compiledScenes: LightingSceneCell[];
@@ -59,16 +60,6 @@ function occupiedPrefix(metadata: LayerMetadata[]): number {
 }
 
 /** Where each layer goes: source slot to destination slot. A layer it lacks is gone. */
-export type LayerMapping = ReadonlyMap<number, number>;
-
-/** The slot a layer goes to; a layer the mapping lacks is refused, naming `path`. */
-export function mapLayer(layer: number, mapping: LayerMapping, path: string): number {
-  const mapped = mapping.get(layer);
-  if (mapped === undefined) {
-    throw new Error(`${path} refers to deleted layer ${layer}`);
-  }
-  return mapped;
-}
 
 function remapAction(action: Action, mapping: LayerMapping, path: string): Action {
   // The domain knows which actions carry a layer; this only says what to do with it.
@@ -161,17 +152,6 @@ function remapComboLayers(mask: number, mapping: LayerMapping, index: number): n
   return remapped >>> 0;
 }
 
-/** A layer mask after the move; a layer the mapping lacks drops out of it. */
-export function remapMask(mask: number, mapping: LayerMapping): number {
-  let remapped = 0;
-  for (let layer = 0; layer < 32; layer += 1) {
-    if ((mask & (1 << layer)) === 0) continue;
-    const destination = mapping.get(layer);
-    if (destination !== undefined) remapped |= 1 << destination;
-  }
-  return remapped >>> 0;
-}
-
 /** The macros with every layer their steps turn on or off moved: a step taps,
  *  presses or releases an action, which may be a layer's. */
 export function remapMacros(macros: readonly MacroOp[][], mapping: LayerMapping): MacroOp[][] {
@@ -210,13 +190,6 @@ export function remapBehaviorOptions(options: BehaviorOptions | null, mapping: L
     ...structuredClone(options),
     tri_layer: options.tri_layer?.map((layer) => mapLayer(layer, mapping, "tri-layer behavior")) as [number, number, number] | undefined,
   };
-}
-
-export function remapAutoMouseLayers(configs: readonly AutoMouseLayerConfig[], mapping: LayerMapping): AutoMouseLayerConfig[] {
-  return configs.map((config) => ({
-    ...structuredClone(config),
-    target_layer: mapLayer(config.target_layer, mapping, "auto-mouse layer"),
-  }));
 }
 
 export function remapPointing(pointing: PointingConfig | null, mapping: LayerMapping): PointingConfig | null {
@@ -339,7 +312,7 @@ export function planLayerRewrite(
     forks: snapshot.forks.map((fork, index) => remapFork(fork, mapping, index)),
     ...(snapshot.macroOps ? { macroOps: remapMacros(snapshot.macroOps, mapping) } : {}),
     behaviorOptions: remapBehaviorOptions(snapshot.behaviorOptions, mapping),
-    autoMouseLayers: remapAutoMouseLayers(snapshot.autoMouseLayers, mapping),
+    ...remapWholeItems(snapshot, mapping),
     scenes: remapScenes(snapshot.scenes, mapping, snapshot.metadata),
     runtimeConditionalScenes: remapRuntimeRules(snapshot.runtimeConditionalScenes, mapping),
     wakeLayers: remapMask(snapshot.wakeLayers, mapping),

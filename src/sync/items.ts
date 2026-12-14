@@ -9,6 +9,7 @@
 import { sameValue } from "../model/deep-equal";
 import type { LightingSceneCell, PointingConfig } from "../model/wire";
 import type { KeyboardImage, SlotTable } from "./image";
+import { bothHold, WHOLE_ITEMS, type WholeKind } from "./kinds";
 
 /** One stored item, named the same way everywhere. */
 export type SyncItem =
@@ -22,7 +23,8 @@ export type SyncItem =
   | { kind: "macros" }
   | { kind: "defaultLayer" }
   | { kind: "behaviorOptions" }
-  | { kind: "autoMouseLayers" }
+  /** A part stored whole, defined by its record (sync/kinds). */
+  | { kind: WholeKind }
   | { kind: "pointing" }
   | { kind: "wakeLayers" }
   | { kind: "behavior" }
@@ -169,7 +171,7 @@ export function differences(from: KeyboardImage, to: KeyboardImage): ItemChange[
   if (to.macroOps && from.macroOps) check({ kind: "macros" }, from.macroOps, to.macroOps);
   check({ kind: "defaultLayer" }, from.defaultLayer, to.defaultLayer);
   if (to.behaviorOptions) check({ kind: "behaviorOptions" }, from.behaviorOptions, to.behaviorOptions);
-  check({ kind: "autoMouseLayers" }, from.autoMouseLayers, to.autoMouseLayers);
+  for (const { kind } of WHOLE_ITEMS) if (bothHold(from, to, kind)) check({ kind }, from[kind], to[kind]);
   if (to.pointing) check({ kind: "pointing" }, from.pointing, to.pointing, (a, b) => sameValue(pointingBody(a as PointingConfig), pointingBody(b as PointingConfig)));
   check({ kind: "wakeLayers" }, from.wakeLayers, to.wakeLayers);
   // The parts a keyboard may lack: compared only when both images hold them.

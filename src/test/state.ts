@@ -102,7 +102,7 @@ function neutralBundle(): Record<string, unknown> {
     programCapacity: null,
     morseProfileCapacity: 0,
     morseHoldTriggerPositionCapacity: 0,
-    autoMouseLayerCapacity: 0,
+    sizes: {},
     ledIndicator: null,
     modifierState: null,
   };

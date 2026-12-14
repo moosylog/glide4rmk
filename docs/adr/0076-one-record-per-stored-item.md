@@ -1,0 +1,32 @@
+# 0076. One record per kind of stored item
+
+**Status:** Accepted
+
+**History:** Accepted. Second step of todo 71 (`docs/plans/reviewer-points.md`); ADR 0075 was the first.
+
+## Context
+
+A kind of stored item was named wherever something happens to it: its field of the image, its read, its comparison (`sync/items.ts`), its step and its place in the write order (`sync/plan.ts`), its write (`sync/write.ts`), its layer rewrite twice (`layers/management.ts`, `workbench/draft/layer-change.ts`), its group in Review & send (`workbench/draft/changes.ts`), its file key in the export, the import, the saved-file check and the board conversion (`config/`), its slot count on the connect bundle, and the test helpers. `autoMouseLayers` was in 18 files without tests. RMK and Rynk keep adding items.
+
+## Decision
+
+- **A part of the image stored as one item is defined by a record** (`WholeItem`, `sync/kinds/types.ts`): its part of the image (which is also its item's kind), a description, its read (with the words a failure is reported in, whether the firmware may lack it, its empty value and the slot count it learns), its write, its write phase (create, change, remove), how a layer move rewrites it, its Review & send area, what it needs (a pointing device), and its place in a layout file (section, key, what an entry and the part are called, whether the entries are limited by the slots, whether MoErgo JSON keeps it).
+- **The list `WHOLE_ITEMS`** (`sync/kinds/index.ts`) holds the records in write order within their phase. The read, the comparison, the planner, the writer, both layer rewrites, Review & send, the file export, import, saved-file check and board conversion loop over it; `SyncItem` and `SyncStep` take its kinds as types.
+- **The read's slot counts go on the bundle as one value,** `sizes` (`ReadSizes`), instead of a capacity field per item.
+- **The layer mapping helpers move to `model/layer-mapping.ts`,** so a record can rewrite its layers without importing the layer planner, which goes through the records.
+- **A guard** (`src/architecture/item-records.test.ts`) fails when a record-defined item's kind or file key is named outside its record, the image, the session, the generated types and the test helpers.
+- `autoMouseLayers` is the first record. The rest follow by group (todo 71), each moving into `WHOLE_ITEMS` or, for items named by index (a key, a slot, a layer's lights, a profile, an effect's parameter), a record kind of its own.
+
+## Alternatives
+
+- One record type for every item, whole or indexed, now: the indexed items differ in how they are compared and planned (rows, empty slots, cells by layer); their record kind is shaped when their group moves.
+- A record's file key typed by the file format: the format's types are the converter's, below which `sync/` sits; the export instead types the keys it does not write out itself (`RecordedBehaviorKey`), so a key the format gains fails to compile until a record or the export says what goes in it.
+
+## Consequences
+
+- A new item stored whole is a field of `KeyboardImage`, a record and its session call.
+- Its JSON Schema for WebMCP joins the record with todo 75.
+
+## Kept true by
+
+`src/architecture/item-records.test.ts`, `src/sync/plan.test.ts`, `src/sync/items.test.ts`, `src/layers/management.test.ts`, `src/config/document.test.ts`, `src/config/migration.test.ts`

@@ -1,5 +1,6 @@
 import type { ExtensionCatalog, ImportNote, RuntimeSnapshot } from "./document";
-import { parseDocument, renderDocument } from "./document";
+import { emptyBehaviors, parseDocument, renderDocument } from "./document";
+import { WHOLE_ITEMS } from "../sync/kinds";
 import { boardForMatrix, boardForSnapshot, transferSnapshot } from "../model/boards/transfer";
 import type { MoErgoBoard } from "../model/boards/transfer";
 import { profileById } from "../model/boards/profiles";
@@ -40,16 +41,16 @@ export function migrationDraft(source: RuntimeSnapshot, catalog: ExtensionCatalo
       notes.push({ location: "Pointing", message: `${from.name} trackpad settings are omitted on ${to.name}.`, approximated: false });
       result.snapshot.pointing = undefined;
     }
-    if (result.snapshot.behaviors?.auto_mouse_layers?.length) {
-      notes.push({ location: "Auto-mouse layers", message: `${from.name} automatic pointing layers are omitted on ${to.name}.`, approximated: false });
-      result.snapshot.behaviors.auto_mouse_layers = undefined;
+    // So do the parts that work with a pointing device (sync/kinds).
+    const behaviors = result.snapshot.behaviors as Record<string, unknown[] | undefined> | undefined;
+    for (const { needs, file } of WHOLE_ITEMS) {
+      if (needs !== "pointing" || file?.section !== "behaviors" || !behaviors?.[file.key]?.length) continue;
+      const title = `${file.noun[0].toUpperCase()}${file.noun.slice(1)}s`;
+      notes.push({ location: title, message: `${from.name}: ${file.name} are omitted on ${to.name}.`, approximated: false });
+      behaviors[file.key] = undefined;
     }
   }
-  result.snapshot.behaviors ??= {
-    config: undefined, options: undefined, morse_profiles: undefined,
-    hold_trigger_positions: undefined, auto_mouse_layers: undefined,
-    morses: undefined, combos: undefined, forks: undefined, macros: undefined,
-  };
+  result.snapshot.behaviors ??= emptyBehaviors();
   const text = renderDocument(result.snapshot, catalog, "toml");
   parseDocument(text, catalog);
   return { text, target: target.id, notes };

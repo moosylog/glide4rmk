@@ -7,6 +7,7 @@ import type { CellProgress, RynkSession } from "../session/types";
 import type { WriteProgress } from "../model/busy-state";
 import type { KeyboardImage } from "./image";
 import { planSync, storedItems, type SyncStep } from "./plan";
+import { isWhole, recordOf } from "./kinds";
 import { partsOf, readImage, type ImageFeatures, type ReadImage } from "./read";
 
 /** A write that stopped part-way: the cause's message, how many steps went through, and which one failed. */
@@ -25,6 +26,7 @@ export class SyncStopped extends Error {
 }
 
 async function writeStep(session: RynkSession, step: SyncStep, onCells: CellProgress): Promise<void> {
+  if (isWhole(step)) return recordOf(step.kind).write(session, step.value);
   switch (step.kind) {
     case "slot":
       if (step.table === "combos") return session.combos.set(step.index, step.value);
@@ -42,8 +44,6 @@ async function writeStep(session: RynkSession, step: SyncStep, onCells: CellProg
       return session.keymap.setDefaultLayer(step.layer);
     case "behaviorOptions":
       return session.behavior.setOptions(step.value);
-    case "autoMouseLayers":
-      return session.behavior.setAutoMouseLayers(step.value);
     case "pointing": {
       const current = await session.pointing.get();
       await session.pointing.set({ ...step.value, revision: current.revision });

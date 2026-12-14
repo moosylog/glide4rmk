@@ -45,7 +45,7 @@ import type {
 } from "../session/types";
 import type { BoardProfile } from "./boards";
 import type { KeyboardModel } from "./keyboard";
-import type { KeyboardImage, PatchEntry, SyncItem } from "../sync";
+import type { KeyboardImage, PatchEntry, ReadSizes, SyncItem } from "../sync";
 import type { History, LayoutNotes } from "./history";
 import type { BusyFlags } from "./busy-state";
 import type { Link, LinkMode } from "./link-state";
@@ -148,7 +148,9 @@ export interface ConnectedBundle {
   morseProfileCapacity: number;
   /** null when firmware predates runtime positional hold triggers. */
   morseHoldTriggerPositionCapacity: number | null;
-  autoMouseLayerCapacity: number;
+  /** The slot counts the read found (`ReadSizes`, sync/read.ts): a file's
+   *  entries for a sized item may not outnumber them. */
+  sizes: ReadSizes;
   ledIndicator: LedIndicator | null;
   /** null only when legacy firmware lacks GetModifierState. */
   modifierState: ModifierCombination | null;

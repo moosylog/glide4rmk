@@ -8,26 +8,24 @@
 // Pure: state in, plain data out.
 
 import type { WorkbenchState } from "../../model/workbench-state";
-import type { AutoMouseLayerConfig, BehaviorOptions, ComboDefinition, EncoderAction, Fork, KeyAction, MacroOp, Morse, PointingConfig } from "../../model/wire";
+import type { BehaviorOptions, ComboDefinition, EncoderAction, Fork, KeyAction, MacroOp, Morse, PointingConfig } from "../../model/wire";
 import type { RuntimeLightingRule } from "../../session/types";
 import { layerSlotMapping, layerStructure, type LayerStructure } from "../../model/layer-structure";
 import { sameValue } from "../../model/deep-equal";
 import {
-  mapLayer,
-  remapAutoMouseLayers,
   remapBehaviorOptions,
   remapCombo,
   remapEncoder,
   remapFork,
   remapKeyAction,
   remapMacros,
-  remapMask,
   remapMorse,
   remapPointing,
   remapRuntimeRules,
-  type LayerMapping,
 } from "../../layers/management";
+import { mapLayer, remapMask, type LayerMapping } from "../../model/layer-mapping";
 import type { SyncItem } from "../../sync";
+import { wholeItemOf } from "../../sync/kinds";
 
 export interface LayerChange {
   structure: LayerStructure;
@@ -62,6 +60,8 @@ export function mappedValue(item: SyncItem, value: unknown, mapping: LayerMappin
 
 function remapped(item: SyncItem, value: unknown, mapping: LayerMapping): unknown {
   if (value === undefined || value === null) return value;
+  const whole = wholeItemOf(item.kind);
+  if (whole) return whole.remapLayers ? whole.remapLayers(value as never, mapping) : value;
   switch (item.kind) {
     case "key":
       return remapKeyAction(value as KeyAction, mapping, "key");
@@ -75,8 +75,6 @@ function remapped(item: SyncItem, value: unknown, mapping: LayerMapping): unknow
       return mapLayer(value as number, mapping, "default layer");
     case "behaviorOptions":
       return remapBehaviorOptions(value as BehaviorOptions, mapping);
-    case "autoMouseLayers":
-      return remapAutoMouseLayers(value as AutoMouseLayerConfig[], mapping);
     case "pointing":
       return remapPointing(value as PointingConfig, mapping);
     case "wakeLayers":
