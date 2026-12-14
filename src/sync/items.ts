@@ -7,9 +7,9 @@
 // item has in one, and an image with some items set. Pure.
 
 import { sameValue } from "../model/deep-equal";
-import type { LightingSceneCell, PointingConfig } from "../model/wire";
+import type { LightingSceneCell } from "../model/wire";
 import type { KeyboardImage, SlotTable } from "./image";
-import { bothHold, WHOLE_ITEMS, type WholeKind } from "./kinds";
+import { bothHold, sameItem, WHOLE_ITEMS, type WholeKind } from "./kinds";
 
 /** One stored item, named the same way everywhere. */
 export type SyncItem =
@@ -24,8 +24,6 @@ export type SyncItem =
   | { kind: "defaultLayer" }
   /** A part stored whole, defined by its record (sync/kinds). */
   | { kind: WholeKind }
-  | { kind: "pointing" }
-  | { kind: "wakeLayers" }
   | { kind: "morseProfile"; index: number }
   | { kind: "effectParam"; effect: number; index: number };
 
@@ -64,8 +62,6 @@ function layerCells(scenes: readonly LightingSceneCell[], layer: number): Lighti
   return scenes.filter((cell) => cell.layer === layer).sort((a, b) => a.led_id - b.led_id);
 }
 
-/** A pointing configuration without its revision, which the keyboard counts. */
-const pointingBody = (config: PointingConfig | null) => (config ? { ...config, revision: 0 } : null);
 
 /** The value an item has in an image; undefined when the image does not hold it. */
 export function valueAt(image: KeyboardImage, item: SyncItem): unknown {
@@ -162,9 +158,7 @@ export function differences(from: KeyboardImage, to: KeyboardImage): ItemChange[
   check({ kind: "rules" }, from.runtimeConditionalScenes, to.runtimeConditionalScenes);
   if (to.macroOps && from.macroOps) check({ kind: "macros" }, from.macroOps, to.macroOps);
   check({ kind: "defaultLayer" }, from.defaultLayer, to.defaultLayer);
-  for (const { kind } of WHOLE_ITEMS) if (bothHold(from, to, kind)) check({ kind }, from[kind], to[kind]);
-  if (to.pointing) check({ kind: "pointing" }, from.pointing, to.pointing, (a, b) => sameValue(pointingBody(a as PointingConfig), pointingBody(b as PointingConfig)));
-  check({ kind: "wakeLayers" }, from.wakeLayers, to.wakeLayers);
+  for (const { kind } of WHOLE_ITEMS) if (bothHold(from, to, kind)) check({ kind }, from[kind], to[kind], (a, b) => sameItem(kind, a, b));
   // The parts a keyboard may lack: compared only when both images hold them.
   const both = <K extends keyof KeyboardImage>(part: K) => from[part] !== undefined && to[part] !== undefined;
   if (both("morseProfiles")) {

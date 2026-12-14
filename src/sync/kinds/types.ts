@@ -45,17 +45,20 @@ export interface WholeItem<K extends keyof KeyboardImage> {
     optional: boolean;
     /** Its value, and how many slots the keyboard has for it where the read says. */
     run(session: RynkSession): Promise<{ value: KeyboardImage[K]; size?: number }>;
-    /** Its value when a tolerated read failed. */
+    /** Its value when a tolerated read failed, or when it was not asked for. */
     empty: KeyboardImage[K];
-    /** Read only when the caller asks for it by its kind (`ImageFeatures`): a
-     *  part some firmware lacks, absent from the image when not read. */
-    asked?: true;
+    /** Read only when the caller asks for it (`ImageFeatures`): by its kind
+     *  (`true`; a part some firmware lacks, absent when not read), or by the
+     *  flag that says the keyboard has it (it then takes `empty` unread). */
+    asked?: true | "pointingSupported" | "lightingOutputSupported";
     /** Opening a keyboard takes it from the keyboard's reports (the lighting
      *  reports, the scene status), which it reads anyway: the connect read does
      *  not read it again (ADR 0075). */
     fromReports?: true;
   };
   write(session: RynkSession, value: Stored<K>): Promise<void>;
+  /** Whether two values are the same item; by default the same value. */
+  same?(a: KeyboardImage[K], b: KeyboardImage[K]): boolean;
   phase: WritePhase;
   /** Null is a value to write (no overlay effect), not a part that could not be read. */
   nullIsValue?: true;

@@ -29,11 +29,23 @@ const PLUMBING = [
 /** The files that put a layout in a file and take it out again. */
 const FILE_CODE = ["src/config/document.ts", "src/config/import-layout.ts", "src/config/saved-check.ts", "src/config/migration.ts"];
 
-/** An item named as the plumbing names one: a string (`case "behavior"`,
- *  `{ kind: "behavior" }`, `set(build, "behavior", …)`). A file key of more than
- *  one word (`hold_trigger_positions`) is no ordinary name, so any use counts;
- *  a member such as `session.behavior` is a session namespace, not the item. */
-const named = (name: string) => new RegExp(name.includes("_") ? `\\b${name}\\b` : `["']${name}["']`);
+/** An item named as the plumbing names one: its kind (`{ kind: "pointing" }`,
+ *  `case "pointing"`) or a part passed by name (`set(build, "pointing", …)`,
+ *  `both("pointing")`). A file key of more than one word (`hold_trigger_positions`)
+ *  is no ordinary name, so any use counts. A member (`session.behavior`) or a
+ *  string that names something else (the Review & send area "pointing") is not
+ *  the item. */
+const named = (name: string) =>
+  new RegExp(name.includes("_") ? `\\b${name}\\b` : `(?:kind\\s*:\\s*|case\\s+|\\(\\s*(?:\\w+\\s*,\\s*)?)["']${name}["']`);
+
+describe("the record rule itself", () => {
+  it("finds an item named as the plumbing names one, and leaves other uses alone", () => {
+    const rule = named("pointing");
+    for (const text of ['case "pointing":', '{ kind: "pointing" }', 'set(build, "pointing", value)', 'both("pointing")']) expect(rule.test(text), text).toBe(true);
+    for (const text of ["session.pointing.get()", '["keys", "pointing"]', '{ type: "pointing"; id: number }']) expect(rule.test(text), text).toBe(false);
+    expect(named("auto_mouse_layers").test("behaviors.auto_mouse_layers")).toBe(true);
+  });
+});
 
 describe("each record-defined item is named only in its record", () => {
   it.each(WHOLE_ITEMS.map((item) => [item.kind, item] as const))("%s", (_kind, item) => {

@@ -22,12 +22,11 @@ import type {
   MacroOp,
   Morse,
   MorseProfileEntry,
-  PointingConfig,
 } from "../model/wire";
 import { keymapSegments } from "../session/flash-writes";
 import type { LayerMetadata, RuntimeLightingRule } from "../session/types";
 import type { KeyboardImage, SlotTable } from "./image";
-import { bothHold, WHOLE_ITEMS, type Stored, type WholeKind } from "./kinds";
+import { bothHold, sameItem, WHOLE_ITEMS, type Stored, type WholeKind } from "./kinds";
 
 export type SyncStep =
   | { kind: "slot"; table: "combos"; index: number; value: ComboDefinition }
@@ -40,8 +39,6 @@ export type SyncStep =
   | { kind: "encoder"; layer: number; id: number; action: EncoderAction }
   | { kind: "defaultLayer"; layer: number }
   | WholeStep
-  | { kind: "pointing"; value: PointingConfig }
-  | { kind: "wakeLayers"; value: number }
   | { kind: "scenes"; value: LightingSceneCell[] }
   | { kind: "rules"; value: RuntimeLightingRule[] }
   /** A profile set, or deleted (null). */
@@ -69,8 +66,6 @@ function changedRows<T>(from: readonly T[], to: readonly T[], cols: number): { r
   return rows;
 }
 
-/** A pointing configuration compared without its revision, which the keyboard counts. */
-const pointingBody = (config: PointingConfig | null) => (config ? { ...config, revision: 0 } : null);
 
 /** What to write, in order, so that `from` (what the keyboard holds) becomes
  *  `to`, on a keyboard `cols` columns wide. */
@@ -117,12 +112,8 @@ export function planSync(from: KeyboardImage, to: KeyboardImage, cols: number): 
   if (from.defaultLayer !== to.defaultLayer) change.push({ kind: "defaultLayer", layer: to.defaultLayer });
   const phases = { create, change, remove };
   for (const { kind, phase } of WHOLE_ITEMS) {
-    if (bothHold(from, to, kind) && !same(from[kind], to[kind])) phases[phase].push({ kind, value: to[kind]! } as WholeStep);
+    if (bothHold(from, to, kind) && !sameItem(kind, from[kind], to[kind])) phases[phase].push({ kind, value: to[kind]! } as WholeStep);
   }
-  if (to.pointing && !same(pointingBody(from.pointing), pointingBody(to.pointing))) {
-    change.push({ kind: "pointing", value: to.pointing });
-  }
-  if (from.wakeLayers !== to.wakeLayers) change.push({ kind: "wakeLayers", value: to.wakeLayers });
   if (!same(sceneOrder(from.scenes), sceneOrder(to.scenes))) change.push({ kind: "scenes", value: to.scenes });
   if (!same(from.runtimeConditionalScenes, to.runtimeConditionalScenes)) {
     change.push({ kind: "rules", value: to.runtimeConditionalScenes });
