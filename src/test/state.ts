@@ -24,6 +24,27 @@ export interface TestStateParts {
   state?: DeepPartial<WorkbenchState>;
 }
 
+/** What a board with nothing on it stores: one empty layer, empty tables. */
+function neutralImage(): KeyboardImage {
+  return {
+    metadata: [],
+    layers: [[]],
+    encoders: [[]],
+    defaultLayer: 0,
+    combos: [],
+    morse: [],
+    forks: [],
+    macroOps: [],
+    behaviorOptions: null,
+    autoMouseLayers: [],
+    scenes: [],
+    runtimeConditionalScenes: [],
+    wakeLayers: 0,
+    pointing: null,
+    holdTriggerPositions: [],
+  };
+}
+
 /** A board with nothing on it: the defaults every override starts from. */
 function neutralBundle(): Record<string, unknown> {
   return {
@@ -53,15 +74,12 @@ function neutralBundle(): Record<string, unknown> {
       num_ble_profiles: 0,
       is_split: false,
     },
+    image: neutralImage(),
     build: null,
     lightingCaps: null,
     overlayReadSupported: false,
-    layers: [[]],
-    layerMetadata: null,
-    pointingConfig: null,
     pointingCapabilities: null,
     currentLayer: 0,
-    defaultLayer: 0,
     activeLayers: [0],
     layerStateComplete: true,
     battery: "Unavailable",
@@ -74,45 +92,42 @@ function neutralBundle(): Record<string, unknown> {
     overlay: [],
     sceneStatus: null,
     sceneStyleStatus: null,
-    scenes: [],
     compiledSceneStatus: null,
     compiledScenes: [],
     conditionalScenes: [],
     lightingControls: { wake_layers: 0 },
     runtimeConditionalStatus: null,
-    runtimeConditionalScenes: [],
     lightingExtension: null,
     lightingExtensionLayers: null,
     programCapacity: null,
-    effectProgram: [],
-    combos: [],
-    morse: [],
-    forks: [],
-    macroOps: [],
-    behavior: null,
-    behaviorOptions: null,
     morseProfileCapacity: 0,
-    morseProfiles: [],
     morseHoldTriggerPositionCapacity: 0,
-    morseHoldTriggerPositions: [],
     autoMouseLayerCapacity: 0,
-    autoMouseLayers: [],
     ledIndicator: null,
     modifierState: null,
   };
 }
 
-/** The bundle a test opens: the neutral board with `given` on top; caps and
- *  model merge their fields. */
+/** The bundle a test opens: the neutral board with `given` on top; caps, model and
+ *  image merge their fields. */
 export function testBundle(given: DeepPartial<ConnectedBundle> = {}): ConnectedBundle {
   const base = neutralBundle();
   const parts = given as Record<string, unknown>;
-  return {
+  const bundle = {
     ...base,
     ...parts,
     caps: { ...(base.caps as object), ...(parts.caps as object | undefined) },
     model: { ...(base.model as object), ...(parts.model as object | undefined) },
   } as unknown as ConnectedBundle; // the one cast: neutral defaults stand in for a board
+  // What it stores holds the parts its lighting reports carry, as a read does.
+  const reported = reportedParts({
+    state: bundle.lightingState,
+    outputMode: bundle.lightingOutputMode,
+    extension: bundle.lightingExtension,
+    extensionLayers: bundle.lightingExtensionLayers,
+    params: {},
+  });
+  return { ...bundle, image: { ...(base.image as KeyboardImage), ...reported, ...(parts.image as Partial<KeyboardImage> | undefined) } };
 }
 
 /** The workbench state for a test: the bundle opened, with `state` on top. The

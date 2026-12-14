@@ -20,15 +20,15 @@ describe("the probing rule itself", () => {
       "src/ui/a.tsx": [
         "const s = bundle.sceneStatus;",
         "if (state.lightingExtension !== null) {}",
-        "if (state.pointingConfig === null) {}",
+        "if (bundle.image.pointing === null) {}",
         "const w = state.lightingOutputMode?.wake_layers;",
         "const ok = capabilities.has('lighting.scenes');",
       ].join("\n"),
     });
     expect(probes.map((p) => p.to)).toEqual([
+      "bundle.image.pointing === null#1",
       "bundle.sceneStatus#1",
       "state.lightingExtension !== null#1",
-      "state.pointingConfig === null#1",
     ]);
   });
 

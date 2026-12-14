@@ -48,7 +48,7 @@ function editor(binding: KeyAction | null, { morse = [] as Morse[], forks = [] a
       sceneStatus: null,
       compiledSceneStatus: null,
       lightingExtension: null,
-      pointingConfig: null,
+      image: { pointing: null },
       runtimeConditionalStatus: null,
       lightingOutputMode: null,
     },

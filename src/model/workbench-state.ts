@@ -6,12 +6,8 @@
 // application state (mode, selection, history). They are split in a
 // later phase. The reducer and io that use them are in src/workbench (ADR 0017).
 
-import type { MacroOp } from "./wire";
 import type {
-  AutoMouseLayerConfig,
   BatteryStatus,
-  BehaviorConfig,
-  BehaviorOptions,
   ComboDefinition,
   ConnectionStatus,
   DeviceCapabilities,
@@ -36,8 +32,6 @@ import type {
   MaintenanceMode,
   ModifierCombination,
   Morse,
-  MorseHoldTriggerPosition,
-  MorseProfileEntry,
   BuildInfo,
   ProtocolVersion,
   PointingConfig,
@@ -45,7 +39,6 @@ import type {
   SplitTransportState,
 } from "./wire";
 import type {
-  LayerMetadata,
   LightingTopology,
   RuntimeLightingRule,
   RynkSession,
@@ -88,6 +81,10 @@ export interface ConnectedBundle {
   /** Optional board-specific tools, resolved once from identity and geometry. */
   boardProfile?: BoardProfile;
   session: RynkSession;
+  /** What the keyboard (or the file) stores, read as Send reads it (`readImage`,
+   *  sync/read.ts) with the lighting reports' parts: what the workbench opens
+   *  with as both what it holds and what you want. No part is read twice. */
+  image: KeyboardImage;
   /** Configuration-bearing reads that failed while opening this snapshot.
    *  Export must refuse to turn their fallback values into a lossy file. */
   incompleteReads?: string[];
@@ -109,11 +106,6 @@ export interface ConnectedBundle {
   build: BuildInfo | null;
   lightingCaps: LightingCapabilities | null;
   overlayReadSupported: boolean;
-  layers: KeyAction[][];
-  /** null when firmware predates persistent logical layer metadata. */
-  layerMetadata: LayerMetadata[] | null;
-  /** null when a complete runtime pointing-reference read was unavailable. */
-  pointingConfig: PointingConfig | null;
   /** Why the pointing read failed, when it failed for a reason other than the
    *  firmware answering that it does not know the command. null means the read
    *  succeeded, or the firmware genuinely has no runtime pointing support. */
@@ -121,7 +113,6 @@ export interface ConnectedBundle {
   /** Optional pointing modes understood by this firmware revision. */
   pointingCapabilities: PointingCapabilities | null;
   currentLayer: number;
-  defaultLayer: number;
   activeLayers: number[];
   layerStateComplete: boolean;
   battery: BatteryStatus;
@@ -138,8 +129,6 @@ export interface ConnectedBundle {
   sceneStatus: LightingSceneStatus | null;
   /** Distinct-effect style pool status; null when scenes are absent or firmware predates GetLightingSceneStyleStatus. */
   sceneStyleStatus: LightingSceneStyleStatus | null;
-  /** On-device scene table; always empty when sceneStatus is null. */
-  scenes: LightingSceneCell[];
   /** Immutable layer scenes compiled into this firmware build. */
   compiledSceneStatus: LightingCompiledSceneStatus | null;
   compiledScenes: LightingSceneCell[];
@@ -148,7 +137,6 @@ export interface ConnectedBundle {
   /** Mutable ordered conditional table. null when the firmware has no such
    *  table at all — distinct from a supported-but-empty table ([] cells). */
   runtimeConditionalStatus: LightingRuntimeConditionalSceneStatus | null;
-  runtimeConditionalScenes: RuntimeLightingRule[];
   /** null when the firmware has no extension-effects support. */
   lightingExtension: LightingExtension | null;
   lightingExtensionLayers: LightingExtensionLayers | null;
@@ -157,23 +145,10 @@ export interface ConnectedBundle {
   extensionPaletteNames: string[];
   /** Largest effect program the extension's Custom effect runs; null when the firmware runs none. */
   programCapacity: number | null;
-  /** The loaded effect program; empty when none is loaded or the firmware runs none. */
-  effectProgram: number[];
-  /** Advanced tables; empty arrays when the device reports zero capacity. */
-  combos: ComboDefinition[];
-  morse: Morse[];
-  forks: Fork[];
-  macroOps: MacroOp[][];
-  /** null when the device rejected the read (feature-gated out). */
-  behavior: BehaviorConfig | null;
-  behaviorOptions: BehaviorOptions | null;
   morseProfileCapacity: number;
-  morseProfiles: MorseProfileEntry[];
   /** null when firmware predates runtime positional hold triggers. */
   morseHoldTriggerPositionCapacity: number | null;
-  morseHoldTriggerPositions: MorseHoldTriggerPosition[];
   autoMouseLayerCapacity: number;
-  autoMouseLayers: AutoMouseLayerConfig[];
   ledIndicator: LedIndicator | null;
   /** null only when legacy firmware lacks GetModifierState. */
   modifierState: ModifierCombination | null;

@@ -22,15 +22,16 @@ import type {
   LightingState,
   ModifierCombination,
   PointingCapabilities,
-  PointingConfig,
 } from "../model/wire";
 import { buildKeyboardModel } from "../model/keyboard";
 import { resolveBoardProfile } from "../model/boards";
-import type { LayerMetadata, LightingTopology, RuntimeLightingRule, RynkSession } from "../session/types";
+import type { LightingTopology, RynkSession } from "../session/types";
 import { isUnsupportedError } from "../session/unsupported";
 import type { ConnectedBundle } from "../model/workbench-state";
 import { errorMessage } from "../session/errors";
 import { initConfigWasm } from "../config/document";
+import { readImage, type KeyboardImage } from "../sync";
+import { reportedParts } from "./initial-state";
 
 const EMPTY_TOPOLOGY: LightingTopology = {
   revision: 0,
@@ -83,7 +84,6 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
   let overlayReadSupported = true;
   let sceneStatus: LightingSceneStatus | null = null;
   let sceneStyleStatus: LightingSceneStyleStatus | null = null;
-  let scenes: LightingSceneCell[] = [];
   let compiledSceneStatus: LightingCompiledSceneStatus | null = null;
   let compiledScenes: LightingSceneCell[] = [];
   let conditionalScenes: LightingConditionalSceneCell[] = [];
@@ -92,13 +92,11 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     wake_layers: 0,
   };
   let runtimeConditionalStatus: LightingRuntimeConditionalSceneStatus | null = null;
-  let runtimeConditionalScenes: RuntimeLightingRule[] = [];
   let lightingExtension: LightingExtension | null = null;
   let lightingExtensionLayers: LightingExtensionLayers | null = null;
   let extensionEffectNames: string[] = [];
   let extensionPaletteNames: string[] = [];
   let programCapacity: number | null = null;
-  let effectProgram: number[] = [];
   if (caps.lighting_enabled) {
     [topology, lightingCaps, lightingState] = await Promise.all([
       requiredRead("lighting topology", session.lighting.topology(), EMPTY_TOPOLOGY),
@@ -127,7 +125,6 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
           null,
         );
         sceneStyleStatus = styleStatus && styleStatus.capacity > 0 ? styleStatus : null;
-        scenes = await requiredRead("lighting scenes", session.lighting.scenes.readScenes(), []);
       }
     } catch (error) {
       if (!isUnsupportedError(error)) {
@@ -161,20 +158,12 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     // entirely — "unsupported" (status null) is distinct from "empty table".
     try {
       const status = await session.lighting.conditionalScenes.status();
-      if (status.capacity > 0) {
-        runtimeConditionalStatus = status;
-        runtimeConditionalScenes = await requiredRead(
-          "conditional lighting scenes",
-          session.lighting.conditionalScenes.read(),
-          [],
-        );
-      }
+      if (status.capacity > 0) runtimeConditionalStatus = status;
     } catch (error) {
       if (!isUnsupportedError(error)) {
         incompleteReads.push(`conditional lighting status: ${errorMessage(error)}`);
       }
       runtimeConditionalStatus = null;
-      runtimeConditionalScenes = [];
     }
     // Extension effects (animated effect packs with selectable palettes) are
     // feature-gated newer firmware; absence just hides the panel.
@@ -201,10 +190,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     // Effect programs (MoErgo's `custom-effects`) are optional; the extension's Custom effect runs them.
     if (lightingExtension) {
       const status = await optionalRead("effect program status", session.lighting.programStatus(), null);
-      if (status && status.capacity > 0) {
-        programCapacity = status.capacity;
-        effectProgram = await requiredRead("effect program", session.lighting.readProgram(), []);
-      }
+      if (status && status.capacity > 0) programCapacity = status.capacity;
     }
   }
 
@@ -214,54 +200,55 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     fallbackName: info.product_name,
   });
 
-  const layerKeymaps = await session.keymap.readAll();
-  const expectedKeys = caps.num_rows * caps.num_cols;
-  const layers = Array.from({ length: caps.num_layers }, (_, i) => {
-    const keymap = layerKeymaps.find((candidate) => candidate.layer === i);
-    if (!keymap) throw new Error(`keymap read omitted layer ${i}`);
-    if (keymap.actions.length !== expectedKeys) {
-      throw new Error(
-        `keymap layer ${i} returned ${keymap.actions.length} keys; expected ${expectedKeys}`,
-      );
-    }
-    return keymap.actions;
-  });
-  let layerMetadata: LayerMetadata[] | null = null;
-  try {
-    layerMetadata = await Promise.all(
-      Array.from({ length: caps.num_layers }, (_, layer) =>
-        session.keymap.getLayerMetadata(layer),
-      ),
-    );
-  } catch (error) {
-    if (!isUnsupportedError(error)) {
-      incompleteReads.push(`layer metadata: ${errorMessage(error)}`);
-    }
-  }
-  // A failed pointing read is not proof that the firmware lacks the feature.
-  // Keep the reason, so the trackpad inspector can offer a re-read instead of
-  // telling the user their firmware cannot do something it can.
-  let pointingConfig: PointingConfig | null = null;
+  // What the keyboard stores, read as Send reads it (sync/read.ts): a part that
+  // fails is kept as a diagnostic, so the workbench opens but export cannot
+  // mistake the empty value for an intentionally empty table.
   let pointingReadError: string | null = null;
-  try {
-    pointingConfig = await session.pointing.get();
-  } catch (error) {
-    if (!isUnsupportedError(error)) {
-      pointingReadError = errorMessage(error);
-      incompleteReads.push(`pointing configuration: ${pointingReadError}`);
-    }
-  }
+  const read = await readImage(session, {
+    layerMetadata: true,
+    macros: true,
+    behavior: true,
+    morseProfiles: true,
+    holdTriggerPositions: true,
+    // A failed pointing read is not proof that the firmware lacks the feature:
+    // its reason is kept, so the trackpad inspector can offer a re-read.
+    pointingSupported: true,
+    scenesSupported: sceneStatus !== null,
+    conditionalScenesSupported: runtimeConditionalStatus !== null,
+    program: programCapacity !== null,
+    // The lighting reports above hold these parts (`reportedParts`).
+    lightingOutputSupported: false,
+  }, {
+    caps,
+    onFailedRead({ part, label, optional, error }) {
+      if (optional && isUnsupportedError(error)) return;
+      if (part === "pointing") pointingReadError = errorMessage(error);
+      incompleteReads.push(`${label}: ${errorMessage(error)}`);
+    },
+  });
+  const { activeLayers: active, layerStateComplete, sizes, ...stored } = read;
   const pointingCapabilities =
-    pointingConfig === null
+    stored.pointing === null
       ? null
       : await optionalRead<PointingCapabilities>(
           "pointing capabilities",
           session.pointing.capabilities(),
           { mode_flags: 0 },
         );
+  const reports = {
+    state: lightingState,
+    outputMode: lightingOutputMode,
+    extension: lightingExtension,
+    extensionLayers: lightingExtensionLayers,
+    params: {},
+  };
+  const image: KeyboardImage = {
+    ...stored,
+    ...reportedParts(reports),
+    ...(sceneStatus?.policy ? { layerPolicy: sceneStatus.policy } : {}),
+  };
 
-  const [layerState, battery, connection, peripheralBattery, maintenanceMode, splitTransport] = await Promise.all([
-    session.keymap.layerState(),
+  const [battery, connection, peripheralBattery, maintenanceMode, splitTransport] = await Promise.all([
     session.device.battery().catch(() => "Unavailable" as const),
     session.device.connectionStatus().catch(() => null),
     caps.num_split_peripherals > 0
@@ -277,47 +264,17 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
       ? Promise.resolve(null)
       : session.device.splitTransport().catch(() => null),
   ]);
-  const activeLayers = layerState.activeLayers.filter((layer) => layer < caps.num_layers);
-  const defaultLayer = layerState.defaultLayer;
-  const currentLayer = Math.max(defaultLayer, ...activeLayers);
+  const activeLayers = active.filter((layer) => layer < caps.num_layers);
+  const currentLayer = Math.max(image.defaultLayer, ...activeLayers);
 
-  // Advanced tables are capability-gated. Failed advertised reads are retained
-  // as diagnostics so the workbench can open, but export cannot mistake the
-  // fallback for an intentionally empty table.
-  const [
-    combos,
-    morse,
-    forks,
-    macroOps,
-    behavior,
-    behaviorOptions,
-    morseProfiles,
-    holdTriggerPositions,
-    autoMouse,
-    ledIndicator,
-    modifierState,
-  ] = await Promise.all([
-    caps.max_combos > 0 ? requiredRead("combos", session.combos.readAll(), []) : [],
-    caps.max_morses > 0 ? requiredRead("morse table", session.morse.readAll(), []) : [],
-    caps.max_forks > 0 ? requiredRead("fork table", session.forks.readAll(), []) : [],
-    caps.macro_space_size > 0
-      ? requiredRead("macros", session.macros.read(), [])
-      : [],
-    optionalRead("behavior timing", session.behavior.get(), null),
-    optionalRead("behavior options", session.behavior.options(), null),
-    optionalRead("morse profiles", session.behavior.profiles(), {
-      capacity: 0,
-      total: 0,
-      entries: [],
-    }),
-    optionalRead("morse hold-trigger positions", session.behavior.holdTriggerPositions(), null),
-    optionalRead("auto-mouse layers", session.behavior.autoMouseLayers(), null),
+  const [ledIndicator, modifierState] = await Promise.all([
     session.device.ledIndicator().catch(() => null),
     session.device.modifierState().catch((): ModifierCombination | null => null),
   ]);
 
   return {
     session,
+    image,
     incompleteReads,
     boardProfile,
     model,
@@ -328,15 +285,11 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     build,
     lightingCaps,
     overlayReadSupported,
-    layers,
-    layerMetadata,
-    pointingConfig,
     pointingReadError,
     pointingCapabilities,
     currentLayer,
-    defaultLayer,
     activeLayers,
-    layerStateComplete: layerState.complete,
+    layerStateComplete,
     battery,
     peripheralBattery,
     connection,
@@ -347,31 +300,19 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     overlay,
     sceneStatus,
     sceneStyleStatus,
-    scenes,
     compiledSceneStatus,
     compiledScenes,
     conditionalScenes,
     lightingControls,
     runtimeConditionalStatus,
-    runtimeConditionalScenes,
     lightingExtension,
     lightingExtensionLayers,
     extensionEffectNames,
     extensionPaletteNames,
     programCapacity,
-    effectProgram,
-    combos,
-    morse,
-    forks,
-    macroOps,
-    behavior,
-    behaviorOptions,
-    morseProfileCapacity: morseProfiles.capacity,
-    morseProfiles: morseProfiles.entries,
-    morseHoldTriggerPositionCapacity: holdTriggerPositions?.capacity ?? null,
-    morseHoldTriggerPositions: holdTriggerPositions?.positions ?? [],
-    autoMouseLayerCapacity: autoMouse?.capacity ?? 0,
-    autoMouseLayers: autoMouse?.configs ?? [],
+    morseProfileCapacity: sizes.morseProfiles ?? 0,
+    morseHoldTriggerPositionCapacity: sizes.holdTriggerPositions ?? null,
+    autoMouseLayerCapacity: sizes.autoMouseLayers ?? 0,
     ledIndicator,
     modifierState,
   };

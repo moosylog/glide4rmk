@@ -8,6 +8,8 @@ import type { RynkSession } from "../session/types";
 import { unsupported } from "../session/unsupported";
 import { openBundle } from "./open";
 import { initialWorkbenchState, type ConnectedBundle } from ".";
+import { ioFeaturesFor } from "./io";
+import { partsOf, planSync, readImage } from "../sync";
 
 async function readBundle(
   setup: (session: RynkSession) => void,
@@ -159,7 +161,35 @@ describe("board profile resolution at connect time", () => {
     }, bundle => {
       expect(bundle.boardProfile).toBeUndefined();
       expect(bundle.model.keys.every(key => key.address === undefined)).toBe(true);
-      expect(bundle.layers[0]).toHaveLength(84);
+      expect(bundle.image.layers[0]).toHaveLength(84);
     });
+  });
+
+  it("reads what Send reads: a fresh read of the same parts plans no change", async () => {
+    for (const board of [glove80Board, ortho60Board]) {
+      const session = await mockProvider(board).connect();
+      try {
+        const bundle = await openBundle(session);
+        const { activeLayers: _active, layerStateComplete: _complete, sizes: _sizes, ...now } = await readImage(session, {
+          ...ioFeaturesFor(bundle),
+          layerMetadata: true,
+          ...partsOf(bundle.image),
+        });
+        expect(planSync(bundle.image, now, bundle.caps.num_cols)).toEqual([]);
+      } finally {
+        await session.close();
+      }
+    }
+  });
+
+  it("keeps a failed table read as a diagnostic and opens with the rest", async () => {
+    await readBundle(
+      (session) => { vi.spyOn(session.combos, "readAll").mockRejectedValue(new Error("read interrupted")); },
+      (bundle) => {
+        expect(bundle.incompleteReads).toEqual(["combos: read interrupted"]);
+        expect(bundle.image.combos).toEqual([]);
+        expect(bundle.image.layers[0]).toHaveLength(84);
+      },
+    );
   });
 });

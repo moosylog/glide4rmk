@@ -67,7 +67,8 @@ export interface FactSource {
   lightingCaps: { features: number } | null;
   compiledSceneStatus: unknown;
   lightingExtension: unknown;
-  pointingConfig: unknown;
+  /** What the keyboard stores; its pointing configuration is null where the firmware has none. */
+  image: { pointing: unknown };
   lightingState: unknown;
   lightingOutputMode: unknown;
   /** Whether the firmware answered the overlay read. */
@@ -107,7 +108,7 @@ export function firmwareFactsOf(source: FactSource): FirmwareFacts {
     lighting: source.lightingState !== null,
     compiledScenes: source.compiledSceneStatus !== null,
     extensionEffects: source.lightingExtension !== null,
-    pointing: source.pointingConfig !== null,
+    pointing: source.image.pointing !== null,
     outputMode: source.lightingState !== null && source.lightingOutputMode !== null,
     overlay: source.lightingState !== null && source.overlayReadSupported,
     programBytes: source.lightingExtension !== null ? (source.programCapacity ?? null) : null,
