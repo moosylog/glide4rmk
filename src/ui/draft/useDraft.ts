@@ -77,12 +77,13 @@ export function useDraft() {
         confirmLabel: "Discard",
         danger: true,
       });
-      if (yes) discardAll();
+      if (yes) await discardAll();
     },
 
     /** Drops one group of the review window. */
-    discardGroup(group: DraftGroup) {
-      io.discard(group);
+    async discardGroup(group: DraftGroup) {
+      const done = await io.discard(group);
+      if (!done.ok && !done.guarded) showToast(`Nothing was discarded: ${done.message}`, { tone: "danger" });
     },
 
     async setLive(live: boolean) {
@@ -100,8 +101,9 @@ export function useDraft() {
     },
   };
 
-  function discardAll() {
-    io.discard();
+  async function discardAll() {
+    const done = await io.discard();
+    if (!done.ok) showToast(`Nothing was discarded: ${done.message}`, { tone: "danger" });
   }
 }
 

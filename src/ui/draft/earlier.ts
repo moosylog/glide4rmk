@@ -3,6 +3,7 @@
 // each keyboard, and it ends with the workbench (ui/workbench-store.ts).
 
 import { useWorkbench } from "../state";
+import { showToast } from "../messages/store";
 import type { KeptDraft } from "../../workbench/draft/changes";
 import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
 
@@ -17,9 +18,11 @@ export function useEarlierDraft(): KeptDraft | null {
 export function useRestoreEarlier() {
   const { io } = useWorkbench();
   return {
-    restore(kept: KeptDraft) {
-      io.restoreDraft(kept);
-      setEarlier(null);
+    /** Guard speaks for itself; any other refusal (a Send running) is said here, and the offer stays. */
+    async restore(kept: KeptDraft) {
+      const done = await io.restoreDraft(kept);
+      if (done.ok) setEarlier(null);
+      else if (!done.guarded) showToast(`The earlier changes were not put back: ${done.message}`, { tone: "danger" });
     },
     forget() {
       setEarlier(null);

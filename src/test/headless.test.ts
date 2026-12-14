@@ -140,7 +140,7 @@ describe("without the screens: what works today (todo 57)", () => {
 
   it("sends painted lights in Live after the pause, with no screen", async () => {
     await withTestWorkbench(glove80Board, { mode: "live" }, async ({ io, state }) => {
-      expect(io.paintLights(0, [red])).toMatchObject({ ok: true });
+      expect(await io.paintLights(0, [red])).toMatchObject({ ok: true });
       expect(waiting(state())).toBeGreaterThan(0);
       // The workbench sends what waits once edits pause (LIVE_PAUSE_MS).
       await vi.waitFor(() => expect(waiting(state())).toBe(0), { timeout: 3000 });

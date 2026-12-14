@@ -1,58 +1,61 @@
 // The io's edits to what you want that are not operations: Paint and erase,
 // the condition rules and pointing being edited, and putting the draft back or
 // dropping it. They change what you want only; in Draft, Send writes them, in
-// Live the draft's own send does (ADR 0010, 0022). An edit for a surface the
-// keyboard lacks (lighting, rules, pointing) is refused, so a screen on a board
-// without it cannot put one in the draft.
+// Live the draft's own send does (ADR 0010, 0022). Each goes the one way every
+// edit goes (`judgedEdit`): refused while Send runs, judged by Guard, then made
+// (dropping the whole draft is refused while Send runs, but not judged).
+// An edit for a surface the keyboard lacks (lighting, rules, pointing) is
+// refused, so a screen on a board without it cannot put one in the draft.
 
 import { discardValues, keptPatch, layerLightingActions } from "./draft/changes";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
-import { destinationOf, refused } from "./io-result";
-import { inDraft } from "../model/link-state";
+import { refused } from "./io-result";
+import { judgedEdit } from "./guard-io";
 
 type DraftIo = Pick<
   WorkbenchIo,
   "paintLights" | "setLayerLights" | "setRules" | "resetRules" | "setPointing" | "resetPointing" | "discard" | "restoreDraft"
 >;
 
-const lacks = (what: string): IoWriteResult => refused("unsupported", `This keyboard has no ${what}`);
+const lacks = (what: string): Promise<IoWriteResult> => Promise.resolve(refused("unsupported", `This keyboard has no ${what}`));
 
-export function draftIo({ session, getState, dispatch, cols, features }: IoContext): DraftIo {
-  // In Live these wait in the draft for Live's own send a moment later (workbench/host.ts).
-  const done = (): IoWriteResult => ({ ok: true, went: destinationOf(session.kind === "offline", inDraft(getState())) });
+export function draftIo(context: IoContext): DraftIo {
+  const { getState, cols, features } = context;
+  const edit = (...actions: Parameters<typeof judgedEdit>[1]) => judgedEdit(context, actions);
   return {
     paintLights(layer, paint, erase = []) {
       if (!features.scenesSupported) return lacks("layer lighting");
-      if (paint.length) dispatch({ type: "paint", cells: [...paint], layer });
-      if (erase.length) dispatch({ type: "erase", ledIds: [...erase], layer });
-      return done();
+      return edit(
+        ...(paint.length ? [{ type: "paint" as const, cells: [...paint], layer }] : []),
+        ...(erase.length ? [{ type: "erase" as const, ledIds: [...erase], layer }] : []),
+      );
     },
     setLayerLights(layer, cells) {
       if (!features.scenesSupported) return lacks("layer lighting");
-      for (const action of layerLightingActions(getState(), layer, cells)) dispatch(action);
-      return done();
+      return edit(...layerLightingActions(getState(), layer, cells));
     },
     setRules(cells) {
       if (!features.conditionalScenesSupported) return lacks("lighting rules");
-      dispatch({ type: "conditionalDraft", cells: [...cells] });
-      return done();
+      return edit({ type: "conditionalDraft", cells: [...cells] });
     },
     resetRules() {
-      dispatch({ type: "conditionalDraftReset" });
+      return edit({ type: "conditionalDraftReset" });
     },
     setPointing(config) {
       if (!features.pointingSupported) return lacks("pointing device");
-      dispatch({ type: "pointingDraftSet", config });
-      return done();
+      return edit({ type: "pointingDraftSet", config });
     },
     resetPointing() {
-      dispatch({ type: "pointingDraftReset" });
+      return edit({ type: "pointingDraftReset" });
     },
     discard(group) {
-      dispatch(group ? { type: "wantSet", values: discardValues(getState(), group) } : { type: "batchDiscard" });
+      if (group) return edit({ type: "wantSet", values: discardValues(getState(), group) });
+      // All of it: back to what the keyboard holds, which no edit made here can
+      // break. Judging it would stop the way out of a draft that fixed a broken keyboard.
+      return judgedEdit(context, [{ type: "batchDiscard" }], { judged: false });
     },
     restoreDraft(kept) {
-      dispatch({ type: "draftRestore", patch: keptPatch(kept, getState().base, cols) });
+      return edit({ type: "draftRestore", patch: keptPatch(kept, getState().base, cols) });
     },
   };
 }

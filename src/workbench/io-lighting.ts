@@ -1,6 +1,7 @@
 // The io's lighting: refresh, the lighting state, scenes, the rule table, wake
 // layers and the extension effect with its parameters. In Draft the controls
-// change what you want (ADR 0018); in Live they are written at once. With
+// change what you want through the io's `draft`, judged by Guard and refused
+// while Send runs (ADR 0018, todo 82); in Live they are written at once. With
 // realtime lighting on, the lights and effects go at once in both (ADR 0019).
 
 import { paramEffects } from "./lighting-drafts";
@@ -74,16 +75,15 @@ export function lightingIo(context: IoContext): LightingIo {
     setLightingState(mutable) {
       const values = [{ item: { kind: "lightingState" as const }, value: mutable }];
       if (realtime.enabled()) return Promise.resolve(realtime.commit(values));
-      return Promise.resolve(draft(values) ?? commitValues(context, values));
+      return draft(values) ?? commitValues(context, values);
     },
     setScenePolicy(policy) {
       const values = [{ item: { kind: "layerPolicy" as const }, value: policy }];
-      return Promise.resolve(draft(values) ?? commitValues(context, values));
+      return draft(values) ?? commitValues(context, values);
     },
     setWakeLayers(layers) {
-      const drafted = draft([{ item: { kind: "wakeLayers" }, value: layers }]);
-      if (drafted) return Promise.resolve(drafted);
-      return commitValues(context, [{ item: { kind: "wakeLayers" }, value: layers }]);
+      const values = [{ item: { kind: "wakeLayers" as const }, value: layers }];
+      return draft(values) ?? commitValues(context, values);
     },
     setExtensionState(extension, params = [], overlay) {
       const values = [
@@ -93,7 +93,7 @@ export function lightingIo(context: IoContext): LightingIo {
       ];
       if (realtime.enabled()) return Promise.resolve(realtime.commit(values));
       const drafted = draft(values);
-      if (drafted) return Promise.resolve(drafted);
+      if (drafted) return drafted;
       // Live: one commit through Send's path, which writes only the parts that changed (todo 2).
       return commitValues(context, values).then((done) => {
         if (!done.ok) return done;

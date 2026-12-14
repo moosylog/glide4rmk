@@ -20,7 +20,6 @@ type SettingsIo = Pick<
 
 export function settingsIo(context: IoContext): SettingsIo {
   const { session, getState, dispatch, draft } = context;
-  const whole = (kind: "macros" | "behavior", value: unknown) => draft([{ item: { kind }, value }]);
 
   return {
     async setSlot(kind, index, value) {
@@ -34,9 +33,8 @@ export function settingsIo(context: IoContext): SettingsIo {
       return { ok: true, went: destinationOf(session.kind === "offline", true) };
     },
     setBehavior(config) {
-      const drafted = whole("behavior", config);
-      if (drafted) return Promise.resolve(drafted);
-      return commitValues(context, [{ item: { kind: "behavior" }, value: config }]);
+      const values = [{ item: { kind: "behavior" as const }, value: config }];
+      return draft(values) ?? commitValues(context, values);
     },
     async reloadPointingConfig() {
       if (busyOf(getState()).pointingBusy) {

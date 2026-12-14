@@ -118,7 +118,7 @@ export function ReviewWindow({ onClose }: { onClose: () => void }) {
                   <button
                     type="button"
                     disabled={draft.sending}
-                    onClick={() => draft.discardGroup(group)}
+                    onClick={() => void draft.discardGroup(group)}
                     className="cursor-pointer text-small text-mute underline-offset-2 hover:text-ink hover:underline disabled:opacity-40"
                   >
                     Discard
