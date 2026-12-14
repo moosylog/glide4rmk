@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted (#185). Second step of todo 71 (`docs/plans/reviewer-points.md`); ADR 0075 was the first. Amended with the behavior settings (#186): parts read only when asked for, the comparison rule, the slot counts on the capability facts, the guard on the plumbing files. Amended with the lighting controls (#187): a null that is a value, parts the connect read takes from the reports, records without a file place.
+**History:** Accepted (#185). Second step of todo 71 (`docs/plans/reviewer-points.md`); ADR 0075 was the first. Amended with the behavior settings (#186): parts read only when asked for, the comparison rule, the slot counts on the capability facts, the guard on the plumbing files. Amended with the lighting controls (#187): a null that is a value, parts the connect read takes from the reports, records without a file place. Amended with the pointing configuration and the wake layers (#PR): a part read behind the flag that says the keyboard has it, a record's own comparison, the guard's item contexts.
 
 ## Context
 
@@ -23,7 +23,10 @@ A kind of stored item was named wherever something happens to it: its field of t
 - **Null is a value for some parts** (`nullIsValue`: no overlay effect): such an item is compared and written when you want null, where for the rest null means the part could not be read.
 - **A part the keyboard's reports give at connect** (`read.fromReports`: the lighting state, the effect, the effect on top, the layer policy from the scene status) is not read again by the connect read (`ASKED_AT_CONNECT`).
 - **A record has a file place only where one file key is the whole part.** The lighting section maps several keys onto the lighting controls together (brightness and background into one part, the effect, its overlay and parameters counted as one change), so the file code still puts them there; the guard checks the file code only for records with a file place.
-- `autoMouseLayers` was the first record; the behavior settings (`behaviorOptions`, `behavior`, `holdTriggerPositions`) and the lighting controls (`layerPolicy`, `lightingState`, `program`, `extension`, `extensionOverlay`) followed. The rest follow by group (todo 71), each moving into `WHOLE_ITEMS` or, for items named by index (a key, a slot, a layer's lights, a profile, an effect's parameter), a record kind of its own.
+- **A part read behind the flag that says the keyboard has it** (`read.asked: "pointingSupported"`, `"lightingOutputSupported"`) is read with the image, and takes `empty` when the keyboard has none (no pointing configuration, no wake layers).
+- **A record can compare in its own way** (`same`; the pointing configuration without the revision the keyboard counts); the comparison and the planner ask `sameItem`. Its write can read first (the pointing configuration goes on top of the revision the keyboard holds).
+- **The guard matches an item where the plumbing names one:** its kind (`kind: "x"`, `case "x"`) or a part passed by name (`set(build, "x", …)`); a string naming something else of the same name (the Review & send area `"pointing"`) is not the item. The guard tests its own rule.
+- `autoMouseLayers` was the first record; the behavior settings (`behaviorOptions`, `behavior`, `holdTriggerPositions`), the lighting controls (`layerPolicy`, `lightingState`, `program`, `extension`, `extensionOverlay`), the pointing configuration and the wake layers followed. The rest follow by group (todo 71), each moving into `WHOLE_ITEMS` or, for items named by index (a key, a slot, a layer's lights, a profile, an effect's parameter), a record kind of its own.
 
 ## Alternatives
 

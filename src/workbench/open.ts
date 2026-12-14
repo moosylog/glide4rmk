@@ -30,7 +30,7 @@ import { isUnsupportedError } from "../session/unsupported";
 import type { ConnectedBundle } from "../model/workbench-state";
 import { errorMessage } from "../session/errors";
 import { initConfigWasm } from "../config/document";
-import { readImage, type KeyboardImage } from "../sync";
+import { readImage, type KeyboardImage, type ReadPart } from "../sync";
 import { ASKED_AT_CONNECT } from "../sync/kinds";
 import { reportedParts } from "./initial-state";
 
@@ -204,7 +204,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
   // What the keyboard stores, read as Send reads it (sync/read.ts): a part that
   // fails is kept as a diagnostic, so the workbench opens but export cannot
   // mistake the empty value for an intentionally empty table.
-  let pointingReadError: string | null = null;
+  const failed: Partial<Record<ReadPart, string>> = {};
   const read = await readImage(session, {
     layerMetadata: true,
     macros: true,
@@ -222,7 +222,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     caps,
     onFailedRead({ part, label, optional, error }) {
       if (optional && isUnsupportedError(error)) return;
-      if (part === "pointing") pointingReadError = errorMessage(error);
+      failed[part] = errorMessage(error);
       incompleteReads.push(`${label}: ${errorMessage(error)}`);
     },
   });
@@ -285,7 +285,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     build,
     lightingCaps,
     overlayReadSupported,
-    pointingReadError,
+    pointingReadError: failed.pointing ?? null,
     pointingCapabilities,
     currentLayer,
     activeLayers,

@@ -8,7 +8,6 @@ import type {
   LightingSceneCell,
   MacroOp,
   Morse,
-  PointingConfig,
 } from "../model/wire";
 import type { LayerMetadata, RuntimeLightingRule } from "../session/types";
 import type { KeyboardImage } from "../sync/image";
@@ -31,8 +30,6 @@ export interface LayerRewriteSnapshot extends Pick<KeyboardImage, WholeKind> {
   runtimeConditionalScenes: RuntimeLightingRule[];
   compiledScenes: LightingSceneCell[];
   compiledConditionalScenes: LightingConditionalSceneCell[];
-  wakeLayers: number;
-  pointing: PointingConfig | null;
   /** The macro region, one entry per macro; absent when it was not read. */
   macroOps?: MacroOp[][];
 }
@@ -182,17 +179,6 @@ export function remapFork(fork: Fork, mapping: LayerMapping, index: number): For
   };
 }
 
-export function remapPointing(pointing: PointingConfig | null, mapping: LayerMapping): PointingConfig | null {
-  if (!pointing) return null;
-  return {
-    ...structuredClone(pointing),
-    overrides: pointing.overrides.map((override) => ({
-      ...structuredClone(override),
-      layer: mapLayer(override.layer, mapping, "pointing override"),
-    })),
-  };
-}
-
 export function remapRuntimeRules(rules: readonly RuntimeLightingRule[], mapping: LayerMapping): RuntimeLightingRule[] {
   return rules.map((cell, index) => {
     const condition = cell.cell.conditions.layer;
@@ -304,7 +290,5 @@ export function planLayerRewrite(
     ...remapWholeItems(snapshot, mapping),
     scenes: remapScenes(snapshot.scenes, mapping, snapshot.metadata),
     runtimeConditionalScenes: remapRuntimeRules(snapshot.runtimeConditionalScenes, mapping),
-    wakeLayers: remapMask(snapshot.wakeLayers, mapping),
-    pointing: remapPointing(snapshot.pointing, mapping),
   };
 }

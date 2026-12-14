@@ -14,8 +14,8 @@ type Reported = Omit<LightingReports, "controls" | "compiledScenes" | "condition
 /** The parts of an image the lighting reports hold: the controls, the wake
  *  layers, the effect and its overlay, each read effect's parameter values.
  *  A part is absent where the keyboard has no such report. */
-export function reportedParts(reports: Reported): Partial<KeyboardImage> & Pick<KeyboardImage, "wakeLayers"> {
-  const parts: Partial<KeyboardImage> & Pick<KeyboardImage, "wakeLayers"> = { wakeLayers: reports.outputMode?.wake_layers ?? 0 };
+export function reportedParts(reports: Reported): Partial<KeyboardImage> {
+  const parts: Partial<KeyboardImage> = { wakeLayers: reports.outputMode?.wake_layers ?? 0 };
   if (reports.state) parts.lightingState = mutableLighting(reports.state);
   if (reports.extension) parts.extension = reports.extension.state;
   if (reports.extensionLayers) parts.extensionOverlay = reports.extensionLayers.overlay ?? null;

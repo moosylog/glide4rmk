@@ -3,17 +3,20 @@
 // moved here are still named in sync/ and the draft (todo 71).
 
 import type { LayerMapping } from "../../model/layer-mapping";
+import { sameValue } from "../../model/deep-equal";
 import type { KeyboardImage } from "../image";
 import { autoMouseLayers } from "./auto-mouse-layers";
 import { behavior } from "./behavior";
 import { behaviorOptions } from "./behavior-options";
 import { holdTriggerPositions } from "./hold-trigger-positions";
 import { extension, extensionOverlay, layerPolicy, lightingState, program } from "./lighting-controls";
+import { pointing } from "./pointing";
+import { wakeLayers } from "./wake-layers";
 import type { WholeItem } from "./types";
 
 export type { ReviewArea, Stored, WholeItem, WritePhase } from "./types";
 
-const RECORDS = [behaviorOptions, autoMouseLayers, behavior, holdTriggerPositions, layerPolicy, lightingState, program, extension, extensionOverlay] as const;
+const RECORDS = [behaviorOptions, autoMouseLayers, pointing, wakeLayers, behavior, holdTriggerPositions, layerPolicy, lightingState, program, extension, extensionOverlay] as const;
 
 /** The parts of the image stored as one item and defined by a record. */
 export type WholeKind = (typeof RECORDS)[number]["kind"];
@@ -26,13 +29,13 @@ export const WHOLE_ITEMS: readonly WholeItem<WholeKind>[] = RECORDS;
 
 /** Every part read only when asked for, asked for: a read of all the keyboard holds. */
 export const EVERY_ASKED = Object.fromEntries(
-  WHOLE_ITEMS.flatMap(({ kind, read }) => (read.asked ? [[kind, true]] : [])),
+  WHOLE_ITEMS.flatMap(({ kind, read }) => (read.asked === true ? [[kind, true]] : [])),
 ) as Record<AskedKind, true>;
 
 /** What opening a keyboard asks for: every part read only when asked for, but
  *  those the keyboard's reports give it (`read.fromReports`). */
 export const ASKED_AT_CONNECT = Object.fromEntries(
-  WHOLE_ITEMS.flatMap(({ kind, read }) => (read.asked ? [[kind, !read.fromReports]] : [])),
+  WHOLE_ITEMS.flatMap(({ kind, read }) => (read.asked === true ? [[kind, !read.fromReports]] : [])),
 ) as Record<AskedKind, boolean>;
 
 const BY_KIND = new Map<string, WholeItem<WholeKind>>(WHOLE_ITEMS.map((item) => [item.kind, item]));
@@ -61,6 +64,12 @@ export function remapWholeItems(image: Pick<KeyboardImage, WholeKind>, mapping: 
     out[item.kind] = value !== null && item.remapLayers ? item.remapLayers(value as never, mapping) : value;
   }
   return out as Pick<KeyboardImage, WholeKind>;
+}
+
+/** Whether two values of a record's part are the same item (its own comparison, or the same value). */
+export function sameItem(kind: WholeKind, a: unknown, b: unknown): boolean {
+  const { same } = recordOf(kind);
+  return same ? same(a as never, b as never) : sameValue(a, b);
 }
 
 /** Whether an item is compared, and so written: you want a value for it (not

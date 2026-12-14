@@ -75,10 +75,7 @@ function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
       return { area: "layers" };
     case "morseProfile":
       return { area: "profiles" };
-    case "pointing":
-      return { area: "pointing" };
     case "effectParam":
-    case "wakeLayers":
       return { area: "lightingControls" };
   }
 }

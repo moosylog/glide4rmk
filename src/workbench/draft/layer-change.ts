@@ -8,7 +8,7 @@
 // Pure: state in, plain data out.
 
 import type { WorkbenchState } from "../../model/workbench-state";
-import type { ComboDefinition, EncoderAction, Fork, KeyAction, MacroOp, Morse, PointingConfig } from "../../model/wire";
+import type { ComboDefinition, EncoderAction, Fork, KeyAction, MacroOp, Morse } from "../../model/wire";
 import type { RuntimeLightingRule } from "../../session/types";
 import { layerSlotMapping, layerStructure, type LayerStructure } from "../../model/layer-structure";
 import { sameValue } from "../../model/deep-equal";
@@ -19,10 +19,9 @@ import {
   remapKeyAction,
   remapMacros,
   remapMorse,
-  remapPointing,
   remapRuntimeRules,
 } from "../../layers/management";
-import { mapLayer, remapMask, type LayerMapping } from "../../model/layer-mapping";
+import { mapLayer, type LayerMapping } from "../../model/layer-mapping";
 import type { SyncItem } from "../../sync";
 import { wholeItemOf } from "../../sync/kinds";
 
@@ -72,10 +71,6 @@ function remapped(item: SyncItem, value: unknown, mapping: LayerMapping): unknow
       return remapFork(value as Fork, mapping, item.index);
     case "defaultLayer":
       return mapLayer(value as number, mapping, "default layer");
-    case "pointing":
-      return remapPointing(value as PointingConfig, mapping);
-    case "wakeLayers":
-      return remapMask(value as number, mapping);
     case "rules":
       return remapRuntimeRules(value as RuntimeLightingRule[], mapping);
     case "macros":
