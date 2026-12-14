@@ -41,7 +41,8 @@ export type ReadCaps = Pick<DeviceCapabilities, "macro_space_size" | "max_macros
 /** What a file's value is checked against: the slot counts the read found, and the keyboard's sizes. */
 export interface FileLimits {
   sizes: Partial<Record<string, number>>;
-  caps: ReadCaps;
+  /** With the slot counts of the tables keys address by index. */
+  caps: ReadCaps & Pick<DeviceCapabilities, "max_morses" | "max_combos" | "max_forks">;
 }
 
 /** A part of the image stored as one item, written whole. `I` is its item's

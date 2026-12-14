@@ -147,8 +147,5 @@ const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1
 
 /** The part of the draft a failed write was carrying, so the message says where to look. */
 function failedPart(step: SyncStep): string {
-  const words = stepRecordOf(step.kind)?.words?.(step);
-  if (words) return words;
-  if (step.kind === "keys") return `Layer ${step.layer + 1}'s row ${step.row + 1}`;
-  return `A change (${step.kind})`;
+  return stepRecordOf(step.kind)?.words?.(step) ?? `A change (${step.kind})`;
 }

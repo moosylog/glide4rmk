@@ -1,6 +1,7 @@
-// The kinds of stored item, each defined once (types.ts, ADR 0076). The list's
-// order is the order a send writes them in, within their phase. Items not yet
-// moved here are still named in sync/ and the draft (todo 71).
+// The parts stored whole, each defined once (types.ts, ADR 0076). The list's
+// order is the order a send writes them in, within their phase. The items
+// named by index have records of their own shape (indexed.ts, ADR 0077);
+// records.ts lists both.
 
 import type { LayerMapping } from "../../model/layer-mapping";
 import { sameValue } from "../../model/deep-equal";

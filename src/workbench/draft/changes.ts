@@ -18,6 +18,9 @@ import { layerChangeOf, mappedValue, onlyRewritten, type LayerChange } from "./l
 import { rules } from "../../sync/kinds";
 import { itemRecordOf } from "../../sync/kinds/records";
 import { layerLights } from "../../sync/kinds/layer-lights";
+import { encoder } from "../../sync/kinds/encoder";
+import { key } from "../../sync/kinds/key";
+import { slot } from "../../sync/kinds/slot";
 
 /** Where Review & send counts a drafted item; an item's record says its own (sync/kinds). */
 export type DraftArea = ReviewArea;
@@ -37,20 +40,11 @@ export interface DraftGroup {
   folded?: Array<Omit<DraftGroup, "count" | "folded" | "structure">>;
 }
 
-/** The group a drafted item is counted in; an item's record says its own (sync/kinds). */
+/** The group a drafted item is counted in, as its record says (sync/kinds). */
 function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
   const record = itemRecordOf(item.kind);
-  if (record) return record.review(item);
-  switch (item.kind) {
-    case "key":
-      return { area: "keys", layer: item.layer };
-    case "encoder":
-      return { area: "encoders", layer: item.layer };
-    case "slot":
-      return { area: item.table };
-    default:
-      throw new Error(`${item.kind} has no record`);
-  }
+  if (!record) throw new Error(`${item.kind} has no record`);
+  return record.review(item);
 }
 
 const AREA_ORDER: DraftArea[] = [
@@ -206,9 +200,9 @@ export function keptPatch(kept: KeptDraft, base: KeyboardImage, cols: number): P
     after,
   });
   return [
-    ...kept.keys.map(({ layer, row, col, action, before }) => entry({ kind: "key", layer, offset: row * cols + col }, action, before)),
-    ...(kept.slots ?? []).map(({ kind, index, value, before }) => entry({ kind: "slot", table: kind, index }, value, before)),
-    ...kept.encoders.map(({ layer, id, action }) => entry({ kind: "encoder", layer, id }, action)),
+    ...kept.keys.map(({ layer, row, col, action, before }) => entry({ kind: key.kind, layer, offset: row * cols + col }, action, before)),
+    ...(kept.slots ?? []).map(({ kind, index, value, before }) => entry({ kind: slot.kind, table: kind, index }, value, before)),
+    ...kept.encoders.map(({ layer, id, action }) => entry({ kind: encoder.kind, layer, id }, action)),
     ...Object.entries(kept.lighting).map(([key, cells]) => {
       const layer = Number(key);
       const after = cells.map(({ led_id, effect }) => ({ layer, led_id, effect })).sort((a, b) => a.led_id - b.led_id);

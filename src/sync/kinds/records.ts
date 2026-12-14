@@ -1,12 +1,16 @@
 // Every kind of stored item that has a record, in the order a send writes them
-// within their phase (ADR 0076, 0077): the items tied to a layer, the parts
-// stored whole (each as a record of one item), then the per-index tables. The item list, the planner, the
-// writer, the layer rewrites and Review & send loop over this list; items not
-// yet moved here are still named in them (todo 71).
+// within their phase (ADR 0076, 0077): the keys, encoders, slots and the items
+// tied to a layer, the parts stored whole (each as a record of one item), then
+// the per-index tables. The item list, the planner, the writer, the layer
+// rewrites, Review & send and the file code loop over this list: every kind
+// of stored item has a record here.
 
 import type { LayerMapping } from "../../model/layer-mapping";
 import type { KeyboardImage } from "../image";
 import { defaultLayer, type DefaultLayerItem, type DefaultLayerStep } from "./default-layer";
+import { encoder, type EncoderItem, type EncoderStep } from "./encoder";
+import { key, type KeyItem, type KeyStep } from "./key";
+import { slot, type SlotItem, type SlotStep } from "./slot";
 import { bothHold, partOf, phaseOf, remapWholeItems, sameItem, WHOLE_ITEMS, type AnyWhole, type PartOf, type WholeKind } from "./index";
 import type { ItemRecord, LayerMove } from "./indexed";
 import { layerLights, type LayerLightsItem, type LayerLightsStep } from "./layer-lights";
@@ -15,16 +19,17 @@ import { morseProfile, type MorseProfileItem, type MorseProfileStep } from "./mo
 import { effectParam, type EffectParamItem, type EffectParamStep } from "./effect-param";
 import type { Stored } from "./types";
 
-/** Written before the parts stored whole: the items tied to a layer. */
-const BEFORE_WHOLE = [layerMetadata, defaultLayer, layerLights] as const;
+/** Written before the parts stored whole: the keys, the encoders, the slots
+ *  and the items tied to a layer. */
+const BEFORE_WHOLE = [key, encoder, slot, layerMetadata, defaultLayer, layerLights] as const;
 /** Written after them: the per-index tables a keyboard may lack. */
 const AFTER_WHOLE = [morseProfile, effectParam] as const;
 const INDEXED = [...BEFORE_WHOLE, ...AFTER_WHOLE] as const;
 
 /** An item of a kind named by index, as its record names it. */
-export type IndexedItem = LayerMetadataItem | DefaultLayerItem | LayerLightsItem | MorseProfileItem | EffectParamItem;
+export type IndexedItem = KeyItem | EncoderItem | SlotItem | LayerMetadataItem | DefaultLayerItem | LayerLightsItem | MorseProfileItem | EffectParamItem;
 /** A step a record of an indexed kind is written in. */
-export type IndexedStep = LayerMetadataStep | DefaultLayerStep | LayerLightsStep | MorseProfileStep | EffectParamStep;
+export type IndexedStep = KeyStep | EncoderStep | SlotStep | LayerMetadataStep | DefaultLayerStep | LayerLightsStep | MorseProfileStep | EffectParamStep;
 /** The kinds named by index that have a record. */
 export type IndexedKind = IndexedItem["kind"];
 

@@ -89,9 +89,9 @@ The rest is presentation, gestures over `model/` and the io, or words, each sayi
 - The converter loads when a file is opened or saved (todo 77): a macro's size from a small pure function or Rynk's own count, the build name from `rynk-wasm`; a test says the keyboard path does not import it. **S.**
 - The clients from a release (todo 79): CI publishes them as release assets named by `WASM_KEY`; the setup takes them from there and keeps the branch as the fallback. **S.**
 
-### 11. Each keyboard item once — whole parts settled (#183, #185–#189); the items tied to a layer (#193) and the per-index tables (#194) settled; keys, encoders and slots open
+### 11. Each keyboard item once — done (#183, #185–#189, #193–#195)
 
-**Still true.** `SyncItem` (`sync/items.ts`) has a record behind the whole parts, the items tied to a layer (`layerMetadata`, `defaultLayer`, `lighting`) and the per-index tables (`morseProfile`, `effectParam`; `ITEM_RECORDS`, ADR 0077), and a hand-written case for `key`, `encoder` and `slot`. Each of those is a case in `sync/items.ts`, `sync/plan.ts`, `sync/write.ts`, `workbench/draft/changes.ts` and, where layers move it, `workbench/draft/layer-change.ts` and `layers/management.ts`; some also in the reducer and the io. The lighting controls' file place is in their records since #194. The records name their capability by its id since #193; none has a schema.
+**Done.** Every kind of stored item is one record (`ITEM_RECORDS`, ADR 0076, 0077): the whole parts (#185–#189), the items tied to a layer (#193), the per-index tables and the lighting controls' file place (#194), and the keys, encoders and slots, with the whole-row rule as the key record's plan (#195). `SyncItem` and `SyncStep` are the records' items and steps; the item list, the planner, the writer, Review & send, both layer rewrites and the file code have no case of their own (`src/architecture/item-records.test.ts`). The records name their capability by its id; the schemas come with todo 75. An indexed item's read is still in `readImage` (not part of this point).
 
 **What fixing it means.** A second record shape, for an item addressed by an index: how its index is named and listed, compared, planned (a run of keys by whole row, one layer's scene cells, one slot), written, rewritten for a layer move, counted in Review & send and kept in a file; the plumbing then switches on record kinds only, and `item-records.test.ts` covers the indexed kinds too. The record's capability becomes a capability id (`capabilities/types.ts`), so `read.asked` goes.
 
@@ -99,7 +99,7 @@ The rest is presentation, gestures over `model/` and the io, or words, each sayi
 |---|---|---|
 | ~~71a~~ | ~~The indexed record shape, with the items tied to a layer: `layerMetadata`, `lighting`, `defaultLayer`; the capability as an id~~ #193 | M |
 | ~~71b~~ | ~~The per-index tables: `morseProfile`, `effectParam`; the lighting controls' file place in their record~~ #194 | M |
-| 71c | `key`, `encoder`, `slot`: the planner's runs and the whole-row rule (ADR 0012) as the key record's plan; todo 71 struck | M |
+| ~~71c~~ | ~~`key`, `encoder`, `slot`: the planner's runs and the whole-row rule (ADR 0012) as the key record's plan; todo 71 struck~~ #195 | M |
 
 **Items:** 71. The schema per record comes with todo 75, which reads it.
 
@@ -144,7 +144,7 @@ One PR per step, each from `master`.
 | 1 | ~~The draft-only edits judged and refused while sending~~ #192 | 82 | S | Makes "every write is judged" true before anything else builds on it |
 | 2 | ~~Indexed records: items tied to a layer; capability as an id~~ #193 | 71a | M | The record shape the next two follow |
 | 3 | ~~Indexed records: morse profiles, effect parameters; the lighting controls' file place~~ #194 | 71b | M | |
-| 4 | Indexed records: keys, encoders, slots | 71c | M | Strikes 71 |
+| 4 | ~~Indexed records: keys, encoders, slots~~ #195 | 71c | M | Strikes 71 |
 | 5 | One-kind draft edits → `wantSet`; strokes through the io; one `read` | 74 S6 | M | Needs the records |
 | 6 | `view`; screens dispatch only it | 74 S7 | M | Strikes 74 |
 | 7 | `model/` the bottom layer | 83 | M | After S6 and S7, which reshape `model/workbench-state.ts` |
@@ -154,4 +154,4 @@ One PR per step, each from `master`.
 | 11 | Each board once | 73 | M | Before todo 49 |
 | — | Any time, in parallel: the converter only for files (77, S); the WASM from a release (79, S); a real keyboard replayed (78, M, with 22) | | | Independent of the rest |
 
-**The next PR:** todo 71c.
+**The next PR:** todo 74 S6.

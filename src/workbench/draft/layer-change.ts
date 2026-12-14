@@ -8,16 +8,8 @@
 // Pure: state in, plain data out.
 
 import type { WorkbenchState } from "../../model/workbench-state";
-import type { ComboDefinition, EncoderAction, Fork, KeyAction, Morse } from "../../model/wire";
 import { layerSlotMapping, layerStructure, type LayerStructure } from "../../model/layer-structure";
 import { sameValue } from "../../model/deep-equal";
-import {
-  remapCombo,
-  remapEncoder,
-  remapFork,
-  remapKeyAction,
-  remapMorse,
-} from "../../layers/management";
 import type { LayerMapping } from "../../model/layer-mapping";
 import type { SyncItem } from "../../sync";
 import { itemRecordOf } from "../../sync/kinds/records";
@@ -56,19 +48,7 @@ export function mappedValue(item: SyncItem, value: unknown, mapping: LayerMappin
 function remapped(item: SyncItem, value: unknown, mapping: LayerMapping): unknown {
   if (value === undefined || value === null) return value;
   const record = itemRecordOf(item.kind);
-  if (record) return record.remapValue ? record.remapValue(value, mapping) : value;
-  switch (item.kind) {
-    case "key":
-      return remapKeyAction(value as KeyAction, mapping, "key");
-    case "encoder":
-      return remapEncoder(value as EncoderAction, mapping, "encoder");
-    case "slot":
-      if (item.table === "combos") return remapCombo(value as ComboDefinition, mapping, item.index);
-      if (item.table === "morse") return remapMorse(value as Morse, mapping, item.index);
-      return remapFork(value as Fork, mapping, item.index);
-    default:
-      return value;
-  }
+  return record?.remapValue ? record.remapValue(value, mapping, item) : value;
 }
 
 /** Whether a drafted item differs from the keyboard only by the layer change:

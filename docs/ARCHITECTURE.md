@@ -94,7 +94,6 @@ Each is a todo item; the evidence is in [architecture-evaluation.md](architectur
 
 - The simulated board is the only keyboard the tests know (todo 22, 78); a real keyboard is checked against the session contract by hand (`src/session/contract.ts`).
 - A board is defined three times: its profile, its simulated board and its offline board; `session/mock/glove80.ts` is the one file over the size limit (todo 73).
-- Keys, encoders and slots are not records yet, so each is named in several files of the write path and the draft (todo 71).
 - `model/` takes types from `session/` and `sync/` (todo 83).
 - A caller without the screens cannot read combos, macros, lights or rules, and some operation inputs have no readable shape (todo 75, 76).
 - The WASM clients come from one CI branch, and the file converter loads with every page (todo 79, 77).

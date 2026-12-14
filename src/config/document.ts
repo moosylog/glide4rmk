@@ -105,8 +105,7 @@ export function snapshotFromState(
     bluetooth_name: bluetoothName,
     rows: board.rows,
     cols: board.cols,
-    layers: state.want.layers,
-    // The default layer and the layer names (undefined where the firmware keeps
+    // The keys, the default layer and the layer names (undefined where the firmware keeps
     // none, which leaves an export taking its labels from the file being
     // replaced), as their records put them (sync/kinds).
     ...(filedIn(state.want, state.reports, "top") as Pick<RuntimeSnapshot, FiledTopKey>),
@@ -115,37 +114,28 @@ export function snapshotFromState(
     // Live state always describes all three, so an export never renders a file
     // that would read as "leave them alone" when it meant to record them.
     // The parts a record defines (sync/kinds) go under their own file keys.
-    behaviors: {
-      ...recordedIn(state.want, state.reports, "behaviors"),
-      morses: state.want.morse,
-      combos: state.want.combos,
-      forks: state.want.forks,
-    },
+    behaviors: recordedIn(state.want, state.reports, "behaviors"),
   };
 }
 
 type BehaviorSection = NonNullable<RuntimeSnapshot["behaviors"]>;
 type Lighting = NonNullable<RuntimeSnapshot["lighting"]>;
-/** The top-level keys the records of items named by index put in a file (sync/kinds): every key
- *  `snapshotFromState` does not write out itself, so a new one fails to compile until a record
- *  or that function says what goes in it. */
-type FiledTopKey = Exclude<keyof RuntimeSnapshot, "bluetooth_name" | "rows" | "cols" | "layers" | "lighting" | "pointing" | "behaviors">;
+/** The top-level keys the records put in a file (sync/kinds): every key `snapshotFromState`
+ *  does not write out itself, so a new one fails to compile until a record or that function
+ *  says what goes in it. */
+type FiledTopKey = Exclude<keyof RuntimeSnapshot, "bluetooth_name" | "rows" | "cols" | "lighting" | "pointing" | "behaviors">;
 
 /** What the records with a file place put in a file section, by their file keys. */
 function filedIn(image: KeyboardImage, reports: FileReports, section: FileSection): Record<string, unknown> {
   return Object.assign({}, ...ITEM_RECORDS.flatMap(({ file }) => (file?.section === section ? [file.out(image, reports)] : []))) as Record<string, unknown>;
 }
-/** The keys of the behaviors section a record defines (sync/kinds): every key
- *  not written out in `snapshotFromState`, so a new key the file format gains
- *  fails to compile until a record or that function says what goes in it. */
-type RecordedBehaviorKey = Exclude<keyof BehaviorSection, "morses" | "combos" | "forks">;
-
-/** What the records of a file section put in it, by their file keys: the parts
- *  stored whole under their one key, the items named by index as their place says. */
-function recordedIn(image: KeyboardImage, reports: FileReports, section: "behaviors"): Pick<BehaviorSection, RecordedBehaviorKey> {
+/** What the records put in a file's behaviors section, each key of it a
+ *  record's: the parts stored whole under their one key, the items named by
+ *  index (profiles, slots) as their place says. */
+function recordedIn(image: KeyboardImage, reports: FileReports, section: "behaviors"): BehaviorSection {
   // A part the keyboard lacks (absent) or could not read (null) says nothing.
   const entries = WHOLE_ITEMS.flatMap((record) => (record.file?.section === section ? [[record.file.key, image[partOf(record)] ?? undefined] as const] : []));
-  return { ...Object.fromEntries(entries), ...filedIn(image, reports, section) } as Pick<BehaviorSection, RecordedBehaviorKey>;
+  return { ...Object.fromEntries(entries), ...filedIn(image, reports, section) } as unknown as BehaviorSection;
 }
 
 /** A behaviors section that says nothing about any table: each left as the keyboard holds it. */
@@ -154,10 +144,7 @@ export function emptyBehaviors(): BehaviorSection {
     ...WHOLE_ITEMS.flatMap(({ file }) => (file?.section === "behaviors" ? [file.key] : [])),
     ...ITEM_RECORDS.flatMap(({ file }) => (file?.section === "behaviors" ? file.keys : [])),
   ];
-  return {
-    ...(Object.fromEntries(keys.map((key) => [key, undefined])) as Pick<BehaviorSection, RecordedBehaviorKey>),
-    morses: undefined, combos: undefined, forks: undefined,
-  };
+  return Object.fromEntries(keys.map((key) => [key, undefined])) as unknown as BehaviorSection;
 }
 
 export function detectFormat(text: string): ConfigFormat {

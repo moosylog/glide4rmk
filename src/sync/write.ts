@@ -25,19 +25,11 @@ export class SyncStopped extends Error {
   }
 }
 
+/** A step, written with its record's call. */
 async function writeStep(session: RynkSession, step: SyncStep, onCells: CellProgress): Promise<void> {
   const record = stepRecordOf(step.kind);
-  if (record) return record.write(session, step, onCells);
-  switch (step.kind) {
-    case "slot":
-      if (step.table === "combos") return session.combos.set(step.index, step.value);
-      if (step.table === "morse") return session.morse.set(step.index, step.value);
-      return session.forks.set(step.index, step.value);
-    case "keys":
-      return session.keymap.setRows(step.layer, step.row, step.actions);
-    case "encoder":
-      return session.keymap.setEncoder(step.id, step.layer, step.action);
-  }
+  if (!record) throw new Error(`no record writes a ${step.kind} step`);
+  return record.write(session, step, onCells);
 }
 
 /** Writes the steps in order, saying how far it has got; throws `SyncStopped` at the first that fails. */
