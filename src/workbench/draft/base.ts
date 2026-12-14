@@ -7,6 +7,7 @@
 // holds what a drafted item was based on where the keyboard has changed it
 // since. Pure.
 
+import { withLightingReports } from "../../model/reports";
 import type { WorkbenchState } from "../../model/workbench-state";
 import {
   applyPatch,
@@ -125,8 +126,8 @@ export function withRead(state: WorkbenchState, parts: Partial<KeyboardImage>): 
  *  keyboard's; its controls (on, brightness, background) are read into the
  *  base, and what you want follows them where you had not changed them. */
 export function withLightingRead(state: WorkbenchState, read: LightingState): WorkbenchState {
-  if (!state.lightingState) return { ...state, lightingState: read };
-  return { ...withRead(state, { lightingState: mutableLighting(read) }), lightingState: read };
+  if (!state.reports.lighting.state) return withLightingReports(state, { state: read });
+  return withLightingReports(withRead(state, { lightingState: mutableLighting(read) }), { state: read });
 }
 
 /** The workbench as Undo or Redo would leave it; null when there is no step. */

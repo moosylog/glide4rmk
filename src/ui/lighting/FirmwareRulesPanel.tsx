@@ -21,7 +21,7 @@ export function FirmwareRulesPanel() {
   const device = useDevice();
   const text = useTextContext();
   const term = useTerms();
-  const total = state.compiledScenes.length + state.conditionalScenes.length;
+  const total = state.reports.lighting.compiledScenes.length + state.reports.lighting.conditionalScenes.length;
   const activeLayers = useMemo(
     () => previewActiveLayers(LIVE_VIEW, device.activeLayers, state.want.defaultLayer),
     [device.activeLayers, state.want.defaultLayer],
@@ -48,17 +48,17 @@ export function FirmwareRulesPanel() {
   const groups = useMemo(
     () =>
       firmwareRuleGroups(
-        state.compiledScenes,
-        state.conditionalScenes,
-        { activeLayers, batteries, outputMode: state.lightingOutputMode?.mode },
+        state.reports.lighting.compiledScenes,
+        state.reports.lighting.conditionalScenes,
+        { activeLayers, batteries, outputMode: state.reports.lighting.outputMode?.mode },
         nameOf,
       ),
     [
       activeLayers,
       batteries,
-      state.compiledScenes,
-      state.conditionalScenes,
-      state.lightingOutputMode,
+      state.reports.lighting.compiledScenes,
+      state.reports.lighting.conditionalScenes,
+      state.reports.lighting.outputMode,
       nameOf,
     ],
   );
@@ -68,9 +68,9 @@ export function FirmwareRulesPanel() {
     0,
   );
 
-  const outputMode = state.lightingOutputMode;
+  const outputMode = state.reports.lighting.outputMode;
   if (total === 0 && outputMode === null) return null;
-  const { output_toggle_user_action: toggleAction } = state.lightingControls;
+  const { output_toggle_user_action: toggleAction } = state.reports.lighting.controls;
   const wakeLayers = outputModeOf(state)?.wake_layers ?? lightingControlsOf(state).wake_layers;
   const wakeLayerList = layersInMask(wakeLayers, bundle.caps.num_layers);
   return (

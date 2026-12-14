@@ -74,10 +74,10 @@ function LayerStack() {
 
   const litLayers = useMemo(() => {
     const set = new Set<number>();
-    for (const cell of state.compiledScenes) set.add(cell.layer);
+    for (const cell of state.reports.lighting.compiledScenes) set.add(cell.layer);
     for (const cell of state.base.scenes) set.add(cell.layer);
     return set;
-  }, [state.compiledScenes, state.base.scenes]);
+  }, [state.reports.lighting.compiledScenes, state.base.scenes]);
 
   const rows = Array.from({ length: numLayers }, (_, i) => numLayers - 1 - i);
 
@@ -185,14 +185,14 @@ export function LiveMode() {
   const lit = useMemo(
     () =>
       compositeScenes(
-        state.compiledScenes,
+        state.reports.lighting.compiledScenes,
         state.base.scenes,
-        state.applied,
+        state.reports.lighting.overlay,
         device.activeLayers,
         state.want.defaultLayer,
-        state.compiledScenePolicy,
+        state.reports.lighting.compiledPolicy,
         scenePolicy,
-        state.conditionalScenes,
+        state.reports.lighting.conditionalScenes,
         new Map([[0, device.battery], [1, device.peripheralBattery]]),
         outputMode,
         {
@@ -205,14 +205,14 @@ export function LiveMode() {
         },
       ),
     [
-      state.compiledScenes,
+      state.reports.lighting.compiledScenes,
       state.base.scenes,
-      state.applied,
+      state.reports.lighting.overlay,
       device.activeLayers,
       state.want.defaultLayer,
-      state.compiledScenePolicy,
+      state.reports.lighting.compiledPolicy,
       scenePolicy,
-      state.conditionalScenes,
+      state.reports.lighting.conditionalScenes,
       device.battery,
       device.peripheralBattery,
       outputMode,
@@ -335,9 +335,9 @@ export function LiveMode() {
                 </Row>
                 <Row label="Compositing">
                   <span className="text-right">
-                    {state.compiledScenePolicy && (
+                    {state.reports.lighting.compiledPolicy && (
                       <span className="block">
-                        Firmware: {state.compiledScenePolicy === "ActiveStack" ? "stack" : "effective"}
+                        Firmware: {state.reports.lighting.compiledPolicy === "ActiveStack" ? "stack" : "effective"}
                       </span>
                     )}
                     {scenePolicyOf(state) && (
@@ -345,38 +345,38 @@ export function LiveMode() {
                         Overrides: {scenePolicyOf(state) === "ActiveStack" ? "stack" : "effective"}
                       </span>
                     )}
-                    {!state.compiledScenePolicy && !scenePolicyOf(state) && "—"}
+                    {!state.reports.lighting.compiledPolicy && !scenePolicyOf(state) && "—"}
                   </span>
                 </Row>
-                {state.lightingOutputMode && (
+                {state.reports.lighting.outputMode && (
                   <>
-                    <Row label="Output policy">{state.lightingOutputMode.mode}</Row>
-                    <Row label="Power scope">{state.lightingOutputMode.powered_only_scope}</Row>
+                    <Row label="Output policy">{state.reports.lighting.outputMode.mode}</Row>
+                    <Row label="Power scope">{state.reports.lighting.outputMode.powered_only_scope}</Row>
                     <Row label="Power input">
-                      {state.lightingOutputMode.powered ? "USB powered" : "battery"}
+                      {state.reports.lighting.outputMode.powered ? "USB powered" : "battery"}
                     </Row>
                     <Row label="Wake layers">
                       {wakeLayers.length === 0
                         ? "—"
-                        : `${wakeLayers.map((layer) => layerRef(layerNames, layer, `L${layer}`)).join(", ")}${state.lightingOutputMode.wake_active ? " · active" : ""}`}
+                        : `${wakeLayers.map((layer) => layerRef(layerNames, layer, `L${layer}`)).join(", ")}${state.reports.lighting.outputMode.wake_active ? " · active" : ""}`}
                     </Row>
                   </>
                 )}
-                {state.conditionalScenes.length > 0 && (
-                  <Row label="Conditional cells">{state.conditionalScenes.length}</Row>
+                {state.reports.lighting.conditionalScenes.length > 0 && (
+                  <Row label="Conditional cells">{state.reports.lighting.conditionalScenes.length}</Row>
                 )}
-                {(state.lightingControls.output_toggle_user_action !== undefined ||
-                  state.lightingOutputMode?.cycle_user_action !== undefined) && (
+                {(state.reports.lighting.controls.output_toggle_user_action !== undefined ||
+                  state.reports.lighting.outputMode?.cycle_user_action !== undefined) && (
                   <Row label="Board controls">
                     <span className="text-right">
-                      {state.lightingControls.output_toggle_user_action !== undefined && (
+                      {state.reports.lighting.controls.output_toggle_user_action !== undefined && (
                         <span className="block">
-                          Toggle · U{state.lightingControls.output_toggle_user_action}
+                          Toggle · U{state.reports.lighting.controls.output_toggle_user_action}
                         </span>
                       )}
-                      {state.lightingOutputMode?.cycle_user_action !== undefined && (
+                      {state.reports.lighting.outputMode?.cycle_user_action !== undefined && (
                         <span className="block">
-                          Policy · U{state.lightingOutputMode.cycle_user_action}
+                          Policy · U{state.reports.lighting.outputMode.cycle_user_action}
                         </span>
                       )}
                     </span>

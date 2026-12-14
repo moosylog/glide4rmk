@@ -34,11 +34,11 @@ export async function importLayout(
       pointingUnread = isUnsupportedError(error) ? "unsupported by this keyboard" : errorMessage(error);
     }
   }
-  if (getState().lightingExtension !== null) {
-    const unread = file.reads.paramEffects.filter((effect) => getState().extensionParams[effect] === undefined);
+  if (getState().reports.lighting.extension !== null) {
+    const unread = file.reads.paramEffects.filter((effect) => getState().reports.lighting.params[effect] === undefined);
     for (const effect of unread) {
       const items = await session.lighting.extensionParams(effect).catch(() => []);
-      dispatch({ type: "extensionParamsLoaded", effect, items });
+      dispatch({ type: "reported", part: { kind: "params", effect, items } });
     }
   }
   const state = getState();

@@ -40,7 +40,7 @@ describe.each(BOARDS)("the other half after Send, on the %s", (_, board, led) =>
     const page = await mountWorkbench(<ConnectionChip />, { board: { ...board, otherHalf: "current" }, mode: "draft" });
     await sendALight(page, led);
     await page.wait(5000);
-    expect(page.state().device.otherHalf).toBe("current");
+    expect(page.state().reports.device.otherHalf).toBe("current");
     expect(pill(page)).toBeNull();
   });
 
@@ -68,7 +68,7 @@ describe.each(BOARDS)("the other half after Send, on the %s", (_, board, led) =>
     vi.spyOn(page.bench.session.lighting, "otherHalf").mockResolvedValue("current");
     await page.click(page.button(termFor("send.otherHalfCheck", "technical")));
     await page.until(() => pill(page) === null, "the note gone");
-    expect(page.state().device.otherHalf).toBe("current");
+    expect(page.state().reports.device.otherHalf).toBe("current");
   });
 });
 
@@ -77,7 +77,7 @@ describe("a keyboard in one piece", () => {
     const page = await mountWorkbench(<ConnectionChip />, { board: { ...glove80Board, otherHalf: undefined }, mode: "draft" });
     await sendALight(page, 34);
     await page.wait(5000);
-    expect(page.state().device.otherHalf).toBeNull();
+    expect(page.state().reports.device.otherHalf).toBeNull();
     expect(pill(page)).toBeNull();
   });
 });

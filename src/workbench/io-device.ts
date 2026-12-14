@@ -57,14 +57,14 @@ export function deviceIo({ session, dispatch, features }: IoContext): DeviceIo {
       : Promise.resolve(undefined);
     const [maintenanceMode, splitTransport] = await Promise.all([readMaintenance, readSplit]);
     if (maintenanceMode !== undefined || splitTransport !== undefined) {
-      dispatch({ type: "deviceStateRefreshed", maintenanceMode, splitTransport });
+      dispatch({ type: "reported", part: { kind: "device", device: { maintenanceMode, splitTransport } } });
     }
   };
   /** Runs one write; the connection read back (waiting for `expected` to be selected) when asked. */
   const write = async (call: () => Promise<unknown>, readBack: { expected?: number } | null): Promise<IoWriteResult> => {
     try {
       await call();
-      if (readBack) dispatch({ type: "topicConnection", connection: (await readBleStatus(session, readBack.expected)).connection });
+      if (readBack) dispatch({ type: "reported", part: { kind: "device", device: { connection: (await readBleStatus(session, readBack.expected)).connection } } });
       return { ok: true };
     } catch (error) {
       return refused(errorMessage(error));

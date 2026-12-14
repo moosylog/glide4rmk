@@ -10,7 +10,8 @@ import { normalizePointingConfig, pointingConfigsEqual } from "../model/pointing
 import { profileSlots } from "../sync/read";
 import type { KeyboardImage } from "../sync/image";
 import { ruleFromWire } from "../session/lighting-rules";
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { ConnectedBundle } from "../model/workbench-state";
+import type { LightingReports } from "../model/reports";
 import type { DeviceCapabilities, LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeSnapshot } from "./document";
 
@@ -30,7 +31,7 @@ export interface LayoutLimits {
   caps: Pick<DeviceCapabilities, "max_macros" | "macro_space_size" | "max_morses" | "max_combos" | "max_forks">;
   /** How many profiles, hold-trigger positions (null: none kept) and auto-mouse layers it keeps. */
   capacities: Pick<ConnectedBundle, "morseProfileCapacity" | "morseHoldTriggerPositionCapacity" | "autoMouseLayerCapacity">;
-  state: Pick<WorkbenchState, "lightingOutputMode" | "lightingControls">;
+  state: { reports: { lighting: Pick<LightingReports, "outputMode" | "controls"> } };
   /** Why the pointing configuration could not be read, when it could not. */
   pointingUnread?: string;
 }
@@ -219,13 +220,13 @@ function lightingOnto(build: Build, snapshot: RuntimeSnapshot, { state }: Layout
 
   // The three-state output policy is the keyboard's own: it is cycled from the
   // Magic layer, and nothing writes it.
-  if (state.lightingOutputMode !== null && desired.output_mode !== state.lightingOutputMode.mode) {
+  if (state.reports.lighting.outputMode !== null && desired.output_mode !== state.reports.lighting.outputMode.mode) {
     skipped.push(`output mode (${desired.output_mode}; set it from the keyboard)`);
   }
 
   const wakeLayers = desired.wake_layers.reduce((mask, layer) => mask + 2 ** layer, 0);
-  if (state.lightingOutputMode === null) {
-    if (wakeLayers !== state.lightingControls.wake_layers) {
+  if (state.reports.lighting.outputMode === null) {
+    if (wakeLayers !== state.reports.lighting.controls.wake_layers) {
       skipped.push("Magic layers (this keyboard does not support runtime wake-layer policy)");
     }
   } else if (set(build, "wakeLayers", wakeLayers)) {

@@ -64,38 +64,38 @@ export const scenePolicyOf = ({ want }: State): LightingLayerPolicy | null => wa
 export const effectProgramOf = ({ want }: State): number[] | null => want.program ?? null;
 
 /** The lighting state: the keyboard's counters with the controls you want. */
-export const lightingStateOf = ({ want, lightingState }: Pick<WorkbenchState, "want" | "lightingState">): LightingState | null =>
-  withControls(lightingState, want.lightingState);
+export const lightingStateOf = ({ want, reports }: Pick<WorkbenchState, "want" | "reports">): LightingState | null =>
+  withControls(reports.lighting.state, want.lightingState);
 const withControls = remembered((report: LightingState | null, wanted: WorkbenchState["want"]["lightingState"]) =>
   report && wanted ? { ...report, ...wanted } : report);
 
 /** The output mode the keyboard reports, with the wake layers you want. */
-export const outputModeOf = ({ want, lightingOutputMode }: Pick<WorkbenchState, "want" | "lightingOutputMode">): LightingOutputModeState | null =>
-  withWakeMode(lightingOutputMode, want.wakeLayers);
+export const outputModeOf = ({ want, reports }: Pick<WorkbenchState, "want" | "reports">): LightingOutputModeState | null =>
+  withWakeMode(reports.lighting.outputMode, want.wakeLayers);
 const withWakeMode = remembered((report: LightingOutputModeState | null, wake: number) =>
   report && (report.wake_layers === wake ? report : { ...report, wake_layers: wake }));
 
 /** The lighting controls, with the wake layers you want where the keyboard reports an output mode. */
-export const lightingControlsOf = ({ want, lightingOutputMode, lightingControls }: Pick<WorkbenchState, "want" | "lightingOutputMode" | "lightingControls">): LightingControls =>
-  withWakeControls(lightingControls, lightingOutputMode !== null, want.wakeLayers);
+export const lightingControlsOf = ({ want, reports }: Pick<WorkbenchState, "want" | "reports">): LightingControls =>
+  withWakeControls(reports.lighting.controls, reports.lighting.outputMode !== null, want.wakeLayers);
 const withWakeControls = remembered((report: LightingControls, reported: boolean, wake: number) =>
   reported && report.wake_layers !== wake ? { ...report, wake_layers: wake } : report);
 
 /** The extension the keyboard reports, with the effect you want. */
-export const extensionOf = ({ want, lightingExtension }: Pick<WorkbenchState, "want" | "lightingExtension">): LightingExtension | null =>
-  withEffect(lightingExtension, want.extension);
+export const extensionOf = ({ want, reports }: Pick<WorkbenchState, "want" | "reports">): LightingExtension | null =>
+  withEffect(reports.lighting.extension, want.extension);
 const withEffect = remembered((report: LightingExtension | null, wanted: WorkbenchState["want"]["extension"]) =>
   report && wanted && report.state !== wanted ? { ...report, state: wanted } : report);
 
 /** The extension's layers, with the overlay effect you want. */
-export const extensionLayersOf = ({ want, lightingExtensionLayers }: Pick<WorkbenchState, "want" | "lightingExtensionLayers">): LightingExtensionLayers | null =>
-  withOverlay(lightingExtensionLayers, want.extensionOverlay);
+export const extensionLayersOf = ({ want, reports }: Pick<WorkbenchState, "want" | "reports">): LightingExtensionLayers | null =>
+  withOverlay(reports.lighting.extensionLayers, want.extensionOverlay);
 const withOverlay = remembered((report: LightingExtensionLayers | null, wanted: number | null | undefined) =>
   report && wanted !== undefined && report.overlay !== (wanted ?? undefined) ? { ...report, overlay: wanted ?? undefined } : report);
 
 /** Each read effect's parameters as the keyboard describes them, with the values you want. */
-export const extensionParamsOf = ({ want, extensionParams }: Pick<WorkbenchState, "want" | "extensionParams">): ExtensionParamSet =>
-  withParamValues(extensionParams, want.effectParams);
+export const extensionParamsOf = ({ want, reports }: Pick<WorkbenchState, "want" | "reports">): ExtensionParamSet =>
+  withParamValues(reports.lighting.params, want.effectParams);
 const withParamValues = remembered((extensionParams: ExtensionParamSet, values: Record<number, number[]> | undefined): ExtensionParamSet => {
   if (!values) return extensionParams;
   return Object.fromEntries(

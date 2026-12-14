@@ -17,7 +17,7 @@ async function withBoard(draft: boolean, check: (session: RynkSession, io: Workb
     ({ session, io, state }) => check(session, io, state));
 }
 
-const lights = (state: WorkbenchState) => mutableLighting(state.lightingState!);
+const lights = (state: WorkbenchState) => mutableLighting(state.reports.lighting.state!);
 
 describe("realtime lighting (ADR 0019)", () => {
   it("in Draft: brightness reaches the keyboard at once and leaves nothing in the draft", async () => {

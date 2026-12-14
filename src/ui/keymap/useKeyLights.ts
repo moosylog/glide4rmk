@@ -39,7 +39,7 @@ export function useKeyLights() {
   const draft = lightingDraftFor(state, layer);
   const rules = state.want.runtimeConditionalScenes;
   const coloured = rules.filter(pickedColor);
-  const preview = useMemo(() => targetPreviewEffects(layer, draft, state.compiledScenes), [layer, draft, state.compiledScenes]);
+  const preview = useMemo(() => targetPreviewEffects(layer, draft, state.reports.lighting.compiledScenes), [layer, draft, state.reports.lighting.compiledScenes]);
   const tryOut = useTryOut();
   const trying = tryOut.on;
   const shown = useMemo(() => (trying ? withTryOut(preview, state.tryOut) : preview), [trying, preview, state.tryOut]);

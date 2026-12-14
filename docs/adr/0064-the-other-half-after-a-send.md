@@ -9,7 +9,7 @@ On a split keyboard the half the host talks to stores the lights and passes them
 ## Decision
 
 - **The session says what the other half shows:** `session.lighting.otherHalf()` is `current`, `behind` or `unlinked`, from the keyboard's replication status (`session/other-half.ts`), or null where the keyboard does not say (one piece, firmware without the status). The simulated boards answer it from their spec (`otherHalf`); a file has no other half.
-- **A send that changed lights asks, a few times while the keyboard settles,** and keeps the answer in `state.device.otherHalf` (`workbench/draft/other-half.ts`, in Draft and Live alike). Send itself is done before that and says what it stored, as before.
+- **A send that changed lights asks, a few times while the keyboard settles,** and keeps the answer in `state.reports.device.otherHalf` (ADR 0069) (`workbench/draft/other-half.ts`, in Draft and Live alike). Send itself is done before that and says what it stored, as before.
 - **The connection chip shows it** while the other half is behind or not linked, in both voices, with Check again (`io.checkOtherHalf`, `ui/draft/OtherHalfPill.tsx`). It names no board and holds no number: what is wrong is the keyboard's to say.
 - **The browser's client gets the command as a patch in the flake,** as ADR 0033 does for the converter: `nix/patches/rmk-rynk-wasm-replica-status.patch`, listed in `rmkPatches` and applied on top of the pinned `rmk` when `rynk-wasm` is built, recorded in its `build-rev.json`. It changes only the client; the keyboard's firmware is not built here.
 

@@ -29,7 +29,7 @@ function markup(ledId: number, writable = true): string {
         scenes: [],
       },
       uiLayer: 0,
-      compiledScenes,
+      reports: { lighting: { compiledScenes } },
       busy: { lightingBusy: false, lightingError: null },
     },
     dispatch: () => {},
@@ -50,7 +50,7 @@ describe("several keys selected", () => {
         sceneStatus: { capacity: 100 },
         model: { keys: [{ row: 0, col: 0, ledId: 4 }, { row: 0, col: 1, ledId: 5 }, { row: 0, col: 2 }] },
       },
-      state: { want: { scenes: [] }, uiLayer: 0, compiledScenes, selection },
+      state: { want: { scenes: [] }, uiLayer: 0, reports: { lighting: { compiledScenes } }, selection },
     });
 
   it("says how many, how many cannot be lit, that their lights differ, and offers to go back to the one key the editor shows", () => {
@@ -88,7 +88,7 @@ describe("clearing the layer's lights", () => {
   const draw = (state: TestWorkbenchParts["state"]) =>
     renderInWorkbench(<LayerLighting ledId={4} />, {
       bundle: { sceneStatus: { capacity: 100 }, runtimeConditionalStatus: { capacity: 32 } },
-      state: { uiLayer: 0, compiledScenes, ...state, want: { metadata: [{ occupied: true, name: "Base" }], scenes: [], ...state?.want } },
+      state: { uiLayer: 0, reports: { lighting: { compiledScenes } }, ...state, want: { metadata: [{ occupied: true, name: "Base" }], scenes: [], ...state?.want } },
     });
   const button = (html: string) => /<button[^>]*>Clear Base&#x27;s lights…<\/button>/.exec(html)?.[0];
 
@@ -152,7 +152,7 @@ describe("try out (not saved)", () => {
   const draw = (bundle: TestWorkbenchParts["bundle"]) =>
     renderInWorkbench(<LayerLighting ledId={4} />, {
       bundle: { sceneStatus: { capacity: 100 }, runtimeConditionalStatus: { capacity: 32 }, lightingState: lighting, ...bundle },
-      state: { want: { metadata: [{ occupied: true, name: "Base" }], scenes: [] }, uiLayer: 0, compiledScenes, lightingState: lighting },
+      state: { want: { metadata: [{ occupied: true, name: "Base" }], scenes: [] }, uiLayer: 0, reports: { lighting: { compiledScenes, state: lighting } } },
     });
   const keyboard = { session: { kind: "webhid" as const }, overlayReadSupported: true };
   const choice = (html: string, title: string) => new RegExp(`<button[^>]*role="radio"[^>]*>(?:(?!</button>).)*${title}`).exec(html)?.[0] ?? "";

@@ -43,7 +43,7 @@ export function BleCard() {
     let cancelled = false;
     readBleStatus(session).then(
       (result) => {
-        if (!cancelled) dispatch({ type: "topicConnection", connection: result.connection });
+        if (!cancelled) dispatch({ type: "reported", part: { kind: "device", device: { connection: result.connection } } });
       },
       (error) => { if (!cancelled) setError(errorMessage(error)); },
     );

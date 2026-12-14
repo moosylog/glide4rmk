@@ -26,8 +26,6 @@ import type {
   LightingControls,
   LightingExtension,
   LightingExtensionLayers,
-  LightingExtensionParam,
-  LightingLayerPolicy,
   LightingOverlayCell,
   LightingOutputModeState,
   LightingRuntimeConditionalSceneStatus,
@@ -57,7 +55,7 @@ import type { KeyboardModel } from "./keyboard";
 import type { KeyboardImage, PatchEntry, SyncItem } from "../sync";
 import type { History, LayoutNotes } from "./history";
 import type { BusyFlags, WriteProgress } from "./busy-state";
-import type { DeviceReports, OtherHalf } from "./device-state";
+import type { ReportedPart, Reports } from "./reports";
 
 /** The screen on show: one section of one area (src/ui/areas.ts). */
 export type Mode =
@@ -201,35 +199,14 @@ export interface WorkbenchState {
   basedOn: readonly { item: SyncItem; value: unknown }[];
   mode: Mode;
   uiLayer: number;
-  /** The lighting reports, as the keyboard last gave them (ADR 0058): its
-   *  counters, names and ranges. What you want of them (on, brightness,
-   *  background, wake layers, the effect, its parameters) is in `want`; read
-   *  both through `lightingStateOf`, `outputModeOf`, `lightingControlsOf`,
-   *  `extensionOf`, `extensionLayersOf` and `extensionParamsOf` (model/wanted.ts). */
-  lightingState: LightingState | null;
-  lightingOutputMode: LightingOutputModeState | null;
-  /** The overlay as last known on the keyboard, keyed by LED id. */
-  applied: Record<number, LightingOverlayCell>;
+  /** What the keyboard reported (model/reports.ts): its lighting reports and
+   *  device reports, never drafted or sent; read through `lightingReportsOf`,
+   *  `deviceOf` and the selectors in model/wanted.ts. */
+  reports: Reports;
   /** Try-out lights as wanted, keyed by LED id: the overlay, never stored and
    *  outside the draft and the history; `io` sends them after a short pause.
-   *  Follows `applied` while nothing waits to be sent. */
+   *  Follows the reported overlay while nothing waits to be sent. */
   tryOut: Record<number, LightingOverlayCell>;
-  /** Immutable firmware defaults, kept separate from editable runtime cells. */
-  compiledScenes: LightingSceneCell[];
-  /** Conditional firmware rules compiled from keyboard.toml. */
-  conditionalScenes: LightingConditionalSceneCell[];
-  lightingControls: LightingControls;
-  /** Extension-effects discovery and the effect the keyboard runs; null when unsupported. */
-  lightingExtension: LightingExtension | null;
-  lightingExtensionLayers: LightingExtensionLayers | null;
-  /** Generic parameter lists by effect index. An effect is absent until its
-   *  first read; an empty list means "this effect has no parameters", which is
-   *  also how firmware without the parameter surface at all is recorded (the
-   *  read simply failed). Several effects are held at once because the pack can
-   *  render a base and an overlay effect, each with its own parameters. */
-  extensionParams: ExtensionParamSet;
-  /** How the firmware's compiled scenes combine; null without layer scenes. */
-  compiledScenePolicy: LightingLayerPolicy | null;
   selection: Selection | null;
   /** Every commit, for Undo and Redo, in Draft, Live and a file alike (ADR 0018). */
   history: History;
@@ -245,13 +222,9 @@ export interface WorkbenchState {
   busy: BusyFlags;
   /** LED ids to highlight (zone hover). */
   hoverLeds: number[] | null;
-  /** What the keyboard reports about itself while open (model/device-state.ts):
-   *  read through `deviceOf`, never drafted or sent. */
-  device: DeviceReports;
 }
 
-/** Parameter lists as last read from the device, keyed by effect index. */
-export type ExtensionParamSet = Record<number, LightingExtensionParam[]>;
+export type { ExtensionParamSet } from "./reports";
 
 /** One staged parameter write: an ordinal within one effect's list. */
 export interface ExtensionParamWrite {
@@ -298,32 +271,10 @@ export type WorkbenchAction =
   /** How far Send's writes have got (busy only, never drafted or kept). */
   | { type: "sendProgress"; progress: WriteProgress }
   | { type: "batchApplyDone"; error: string | null }
-  | { type: "otherHalfChecked"; otherHalf: OtherHalf | null }
   | { type: "encoderLoaded"; layer: number; id: number; action: EncoderAction }
   | { type: "layerOperationStart" }
   | { type: "layerOperationDone" }
   | { type: "layerOperationError"; message: string }
-  | {
-      type: "topicLayers";
-      defaultLayer: number;
-      activeLayers: number[];
-      complete: boolean;
-    }
-  | { type: "topicBattery"; battery: BatteryStatus }
-  | { type: "topicConnection"; connection: ConnectionStatus }
-  | {
-      type: "lightingRefresh";
-      state: LightingState;
-      outputMode?: LightingOutputModeState | null;
-      overlay: LightingOverlayCell[];
-      /** Present only when the device supports on-device scenes. */
-      scenes?: LightingSceneCell[];
-      /** Present only when the device exposes a lighting extension. */
-      extension?: LightingExtension | null;
-      extensionLayers?: LightingExtensionLayers | null;
-      /** Present only when the device has a mutable conditional table. */
-      runtimeConditional?: RuntimeLightingRule[];
-    }
   /** A layer's lighting draft: cells painted, LEDs erased, or back to what it stores. */
   | { type: "paint"; cells: LightingOverlayCell[]; layer: number }
   | { type: "erase"; ledIds: number[]; layer: number }
@@ -336,7 +287,6 @@ export type WorkbenchAction =
   | { type: "tryOutFailed"; error: string }
   | { type: "conditionalDraft"; cells: RuntimeLightingRule[] }
   | { type: "conditionalDraftReset" }
-  | { type: "extensionParamsLoaded"; effect: number; items: LightingExtensionParam[] }
   | { type: "hoverLeds"; leds: number[] | null }
   | { type: "lightingStateSet"; state: LightingState }
   /** A realtime lighting write read back (ADR 0019): the keyboard holds these parts now; no step. */
@@ -346,10 +296,5 @@ export type WorkbenchAction =
   | { type: "pointingWriteStart" }
   | { type: "pointingWriteErr"; message: string }
   | { type: "pointingReloaded"; config: PointingConfig }
-  | { type: "topicLedIndicator"; indicator: LedIndicator }
-  | { type: "topicModifier"; modifiers: ModifierCombination }
-  | {
-      type: "deviceStateRefreshed";
-      maintenanceMode?: MaintenanceMode | null;
-      splitTransport?: SplitTransportState | null;
-    };
+  /** What the keyboard reported: the part it carries (model/reports.ts); no step. */
+  | { type: "reported"; part: ReportedPart };

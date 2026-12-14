@@ -15,7 +15,7 @@ describe("the Device screen's own settings", () => {
     const page = await mountWorkbench(<DeviceMode />, { board: glove80Board, mode: "draft" });
     await page.until(() => page.shows(termFor("device.followCable", "technical")), "the auto-switch row");
     await page.click(page.button("Switch", 1));
-    await page.until(() => page.state().device.connection?.selected === 2, "profile 2 selected");
+    await page.until(() => page.state().reports.device.connection?.selected === 2, "profile 2 selected");
     expect((await page.bench.session.device.connectionStatus()).selected).toBe(2);
     const follow = page.page.querySelector('input[type="checkbox"]')!;
     await page.click(follow);

@@ -13,7 +13,7 @@ export function useTryOut() {
   const { bundle, state, io } = useWorkbench();
   const view = useLightView();
   const offered = useCapability("lighting.overlay") !== undefined && bundle.session.kind !== "offline";
-  const lit = new Set([...Object.keys(state.tryOut), ...Object.keys(state.applied)]).size;
+  const lit = new Set([...Object.keys(state.tryOut), ...Object.keys(state.reports.lighting.overlay)]).size;
   return {
     offered,
     on: offered && view.tryingOut,

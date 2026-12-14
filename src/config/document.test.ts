@@ -603,17 +603,19 @@ describe("snapshotFromState", () => {
           overrides: [],
         },
       },
-      lightingState: {
-        revision: 1,
-        output_enabled: true,
-        output_brightness: lighting.brightness,
-        background: lighting.background,
-        overlay_len: 0,
-      },
-      lightingOutputMode: { mode: lighting.output_mode, powered: true, wake_active: false, effective_enabled: true },
-      lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
-      lightingExtension: { revision: 1, effect_count: 2, palette_count: 2, state: lighting.effects! },
-      lightingExtensionLayers: { overlay: lighting.overlay },
+      reports: { lighting: {
+        state: {
+          revision: 1,
+          output_enabled: true,
+          output_brightness: lighting.brightness,
+          background: lighting.background,
+          overlay_len: 0,
+        },
+        outputMode: { mode: lighting.output_mode, powered: true, wake_active: false, effective_enabled: true },
+        controls: { output_toggle_user_action: undefined, wake_layers: 0 },
+        extension: { revision: 1, effect_count: 2, palette_count: 2, state: lighting.effects! },
+        extensionLayers: { overlay: lighting.overlay },
+      } },
     } });
 
     const snapshot = snapshotFromState(state);
@@ -664,8 +666,10 @@ describe("snapshotFromState", () => {
         forks: [],
         macroOps: [],
       },
-      lightingState: null,
-      lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
+      reports: { lighting: {
+        state: null,
+        controls: { output_toggle_user_action: undefined, wake_layers: 0 },
+      } },
     } });
 
     expect(renderDocument(snapshotFromState(state), CATALOG, "toml", named)).not.toContain(
@@ -697,11 +701,13 @@ describe("snapshotFromState", () => {
         forks: [],
         macroOps: [],
       },
-      lightingState: { revision: 1, output_enabled: true, output_brightness: lighting.brightness, background: lighting.background, overlay_len: 0 },
-      lightingOutputMode: { mode: lighting.output_mode, powered: true, wake_active: false, effective_enabled: true },
-      lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
-      lightingExtension: null,
-      lightingExtensionLayers: null,
+      reports: { lighting: {
+        state: { revision: 1, output_enabled: true, output_brightness: lighting.brightness, background: lighting.background, overlay_len: 0 },
+        outputMode: { mode: lighting.output_mode, powered: true, wake_active: false, effective_enabled: true },
+        controls: { output_toggle_user_action: undefined, wake_layers: 0 },
+        extension: null,
+        extensionLayers: null,
+      } },
     } });
 
     const again = parseDocument(exportDocument(state, CATALOG, "toml"), CATALOG);
@@ -715,8 +721,10 @@ describe("snapshotFromState", () => {
     const state = testState({ state: {
       want: { defaultLayer: 0, layers: parsed.snapshot.layers, layerPolicy: lighting.scene_policy, scenes: [red(7)], runtimeConditionalScenes: [] },
       base: { scenes: [], runtimeConditionalScenes: [] },
-      lightingState: { revision: 1, output_enabled: true, output_brightness: lighting.brightness, background: lighting.background, overlay_len: 0 },
-      lightingOutputMode: { mode: lighting.output_mode, powered: true, wake_active: false, effective_enabled: true },
+      reports: { lighting: {
+        state: { revision: 1, output_enabled: true, output_brightness: lighting.brightness, background: lighting.background, overlay_len: 0 },
+        outputMode: { mode: lighting.output_mode, powered: true, wake_active: false, effective_enabled: true },
+      } },
     } });
     expect(snapshotFromState(state).lighting?.scenes).toEqual([red(7)]);
   });

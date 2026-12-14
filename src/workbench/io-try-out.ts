@@ -19,7 +19,7 @@ export function tryOutIo(context: IoContext): TryOutIo {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let sending = false;
 
-  const waiting = () => !overlaysEqual(getState().tryOut, getState().applied);
+  const waiting = () => !overlaysEqual(getState().tryOut, getState().reports.lighting.overlay);
   const cancel = () => {
     if (timer !== null) clearTimeout(timer);
     timer = null;

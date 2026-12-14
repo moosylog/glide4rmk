@@ -111,9 +111,11 @@ function harness(rows: number, product: string, layerMetadata: LayerMetadata[] |
       combos: [],
       forks: [],
     },
-    lightingState: null,
-    lightingOutputMode: null,
-    lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
+    reports: { lighting: {
+      state: null,
+      outputMode: null,
+      controls: { output_toggle_user_action: undefined, wake_layers: 0 },
+    } },
   } });
   return { bundle, state, want: wanted(layers, layerMetadata, pointing) };
 }

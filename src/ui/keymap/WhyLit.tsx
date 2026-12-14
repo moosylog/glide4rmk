@@ -46,10 +46,10 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
   const name = layerName(layerMetadataOf(state), layer);
   const sources = keySources(led, layer, {
     rules,
-    builtInRules: state.conditionalScenes,
-    overlay: state.applied,
+    builtInRules: state.reports.lighting.conditionalScenes,
+    overlay: state.reports.lighting.overlay,
     scenes: state.want.scenes,
-    compiledScenes: state.compiledScenes,
+    compiledScenes: state.reports.lighting.compiledScenes,
     effectOn: (extension?.state.value ?? 0) > 0,
     backgroundOn: lighting?.background.enabled ?? false,
   });

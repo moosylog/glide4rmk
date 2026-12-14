@@ -33,6 +33,6 @@ export async function settledOtherHalf(session: RynkSession): Promise<OtherHalf 
 /** Ask, and keep what the other half settles on for the screens. */
 export async function checkOtherHalf(session: RynkSession, dispatch: WorkbenchDispatch): Promise<OtherHalf | null> {
   const otherHalf = await settledOtherHalf(session);
-  dispatch({ type: "otherHalfChecked", otherHalf });
+  dispatch({ type: "reported", part: { kind: "device", device: { otherHalf } } });
   return otherHalf;
 }

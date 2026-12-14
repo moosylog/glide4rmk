@@ -16,7 +16,7 @@ export function TryOutPill() {
   const tryOut = useTryOut();
   const term = useTerms();
   const [clearing, setClearing] = useState(false);
-  if (!tryOut.offered || tryOut.on || Object.keys(state.applied).length === 0) return null;
+  if (!tryOut.offered || tryOut.on || Object.keys(state.reports.lighting.overlay).length === 0) return null;
   const clear = () => {
     setClearing(true);
     void tryOut.clear().then((result) => {

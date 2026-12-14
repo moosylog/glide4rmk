@@ -32,8 +32,8 @@ describe("offline exports", () => {
     try {
       const bundle = await openBundle(session);
       const state = initialWorkbenchState(bundle);
-      state.lightingState = null;
-      state.lightingExtension = null;
+      state.reports.lighting.state = null;
+      state.reports.lighting.extension = null;
       const source = renderDocument(snapshotFromState(state, "Travel {slot}"), catalog, "toml");
       bundle.workspace = { name: "travel.toml", sourceText: source, format: "toml" };
       const downloads: Blob[] = [];

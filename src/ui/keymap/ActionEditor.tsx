@@ -259,7 +259,7 @@ export function ActionEditor({
 
   const boardLightingActions = useMemo(() => {
     const actions: Array<{ action: number; label: string; hint: string }> = [];
-    const toggle = state.lightingControls.output_toggle_user_action;
+    const toggle = state.reports.lighting.controls.output_toggle_user_action;
     if (toggle !== undefined) {
       actions.push({
         action: toggle,
@@ -267,7 +267,7 @@ export function ActionEditor({
         hint: "Bind the exact user action configured by this firmware",
       });
     }
-    const cycle = state.lightingOutputMode?.cycle_user_action;
+    const cycle = state.reports.lighting.outputMode?.cycle_user_action;
     if (cycle !== undefined && cycle !== toggle) {
       actions.push({
         action: cycle,
@@ -276,7 +276,7 @@ export function ActionEditor({
       });
     }
     return actions;
-  }, [state.lightingControls.output_toggle_user_action, state.lightingOutputMode?.cycle_user_action]);
+  }, [state.reports.lighting.controls.output_toggle_user_action, state.reports.lighting.outputMode?.cycle_user_action]);
 
   const systemActions = [
     ...(bundle.boardProfile?.userActions ?? []).map((item) => ({

@@ -47,7 +47,7 @@ describe("try-out lights", () => {
         tryOn(io, RED, [3, 4]);
         await sent();
         expect((await session.lighting.readOverlay()).map((cell) => cell.led_id).sort()).toEqual([3, 4]);
-        expect(Object.keys(state().applied)).toEqual(["3", "4"]);
+        expect(Object.keys(state().reports.lighting.overlay)).toEqual(["3", "4"]);
         expect(state().want).toEqual(before.want);
         expect(draftOf(state()).changes).toEqual([]);
         expect(state().history).toBe(before.history);
@@ -96,7 +96,7 @@ describe("try-out lights", () => {
       await sent();
       expect(await io.clearTryOut()).toEqual({ ok: true });
       expect(await session.lighting.readOverlay()).toEqual([]);
-      expect(state().applied).toEqual({});
+      expect(state().reports.lighting.overlay).toEqual({});
       expect(state().tryOut).toEqual({});
     });
   });

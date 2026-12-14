@@ -13,7 +13,7 @@ export function OtherHalfPill() {
   const { state, io } = useWorkbench();
   const term = useTerms();
   const [asking, setAsking] = useState(false);
-  const otherHalf = state.device.otherHalf;
+  const otherHalf = state.reports.device.otherHalf;
   if (otherHalf !== "behind" && otherHalf !== "unlinked") return null;
   const behind = otherHalf === "behind";
   const askAgain = () => {

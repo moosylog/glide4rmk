@@ -73,7 +73,7 @@ describe("LiveMode maintenance and split-link preview", () => {
         bundle,
         state: {
           ...state,
-          device: { ...state.device, maintenanceMode: null, splitTransport: null },
+          reports: { ...state.reports, device: { ...state.reports.device, maintenanceMode: null, splitTransport: null } },
         },
       });
       expect(html).not.toContain(effectColor(maintColor));
