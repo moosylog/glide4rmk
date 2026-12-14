@@ -27,7 +27,7 @@ import { sameValue } from "../../model/deep-equal";
 import { draftOf, draftWithBasis } from "./base";
 import { checkOtherHalf } from "./other-half";
 import type { WorkbenchDispatch } from "../io";
-import { busyOf } from "../../model/busy-state";
+import { busyOf, finished, started } from "../../model/busy-state";
 
 export interface SendOptions {
   /** Asked when items you changed were also changed on the keyboard; true sends anyway.
@@ -60,7 +60,7 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
   if (busyOf(start).batchBusy) return { ok: false, message: "the draft is already being sent" };
   const patch = draftWithBasis(start);
   if (patch.length === 0) return { ok: true };
-  dispatch({ type: "batchApplyStart" });
+  dispatch({ type: "busy", busy: started("batch") });
   // Read what the base holds, so the read-back can take its place.
   const reading = { ...features, ...partsOf(start.base) };
   let sent: SyncItem[] = [];
@@ -83,15 +83,15 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
       // The read stays: Discard lands on what the keyboard holds.
       stored(now);
       const message = "Not sent: the keyboard keeps its own changes";
-      dispatch({ type: "batchApplyDone", error: message });
+      dispatch({ type: "busy", busy: finished("batch", message) });
       return { ok: false, message, guarded: true };
     }
     sent = differences(now, sending).map(({ item }) => item);
-    const { readback } = await syncTo(session, now, sending, reading, (progress) => dispatch({ type: "sendProgress", progress }));
+    const { readback } = await syncTo(session, now, sending, reading, (progress) => dispatch({ type: "busy", busy: { sendProgress: progress } }));
     stored(readback, sent);
     const lit = patch.some(({ item }) => item.kind === "lighting" || item.kind === "rules");
     if (lit) dispatch({ type: "lightingStateSet", state: await session.lighting.state() });
-    dispatch({ type: "batchApplyDone", error: leftBehind() });
+    dispatch({ type: "busy", busy: finished("batch", leftBehind()) });
     // The send is done; whether the other half took the lights is known a moment later.
     if (lit) void checkOtherHalf(session, dispatch);
     return { ok: true };
@@ -105,7 +105,7 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
       // The keyboard cannot be read now: everything stays in the draft.
       unread = true;
     }
-    dispatch({ type: "batchApplyDone", error: message });
+    dispatch({ type: "busy", busy: finished("batch", message) });
     const closed = error instanceof SyncStopped && error.cause instanceof RequestTimeout ? { linkClosed: true as const } : {};
     return unread ? { ok: false, message, unread, ...closed } : { ok: false, message, ...closed };
   }

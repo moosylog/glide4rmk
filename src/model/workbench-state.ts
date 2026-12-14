@@ -54,7 +54,7 @@ import type { BoardProfile } from "./boards";
 import type { KeyboardModel } from "./keyboard";
 import type { KeyboardImage, PatchEntry, SyncItem } from "../sync";
 import type { History, LayoutNotes } from "./history";
-import type { BusyFlags, WriteProgress } from "./busy-state";
+import type { BusyFlags } from "./busy-state";
 import type { ReportedPart, Reports } from "./reports";
 
 /** The screen on show: one section of one area (src/ui/areas.ts). */
@@ -267,19 +267,11 @@ export type WorkbenchAction =
   | { type: "draftStored"; image: KeyboardImage; wrote?: SyncItem[] }
   /** A kept draft put back: each item based on `before`, wanted as `after`. */
   | { type: "draftRestore"; patch: PatchEntry[] }
-  | { type: "batchApplyStart" }
-  /** How far Send's writes have got (busy only, never drafted or kept). */
-  | { type: "sendProgress"; progress: WriteProgress }
-  | { type: "batchApplyDone"; error: string | null }
   | { type: "encoderLoaded"; layer: number; id: number; action: EncoderAction }
-  | { type: "layerOperationStart" }
-  | { type: "layerOperationDone" }
-  | { type: "layerOperationError"; message: string }
   /** A layer's lighting draft: cells painted, LEDs erased, or back to what it stores. */
   | { type: "paint"; cells: LightingOverlayCell[]; layer: number }
   | { type: "erase"; ledIds: number[]; layer: number }
   | { type: "draftReset"; layer: number }
-  | { type: "lightingBusy"; busy: boolean; error?: string | null }
   /** Try-out lights: changed here, sent (the overlay now holds `cells`), cleared, or not sent. */
   | { type: "tryOutSet"; cells: LightingOverlayCell[]; erase: number[] }
   | { type: "tryOutSent"; state: LightingState; cells: LightingOverlayCell[] }
@@ -293,8 +285,9 @@ export type WorkbenchAction =
   | { type: "realtimeStored"; parts: Partial<KeyboardImage>; lighting?: LightingState }
   | { type: "pointingDraftSet"; config: PointingConfig }
   | { type: "pointingDraftReset" }
-  | { type: "pointingWriteStart" }
-  | { type: "pointingWriteErr"; message: string }
   | { type: "pointingReloaded"; config: PointingConfig }
+  /** What is being written, how far it has got, and why a write failed
+   *  (model/busy-state.ts, `started`/`finished`): the flags that changed; no step. */
+  | { type: "busy"; busy: Partial<BusyFlags> }
   /** What the keyboard reported: the part it carries (model/reports.ts); no step. */
   | { type: "reported"; part: ReportedPart };

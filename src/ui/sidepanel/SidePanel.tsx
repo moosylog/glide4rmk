@@ -29,6 +29,7 @@ import { ListPaste, PickBar } from "../clipboard/ListClipboard";
 import { onClipKeys, PICKED } from "../clipboard/listKeys";
 import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
 import { layerMetadataOf } from "../../model/wanted";
+import { finished } from "../../model/busy-state";
 import { LayerDetails } from "../details/RowDetails";
 
 /** GLIDE's drop line (its .drop-line-before/after): where a dragged layer lands,
@@ -118,7 +119,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
       layer,
     );
     if (blockers.length > 0) {
-      dispatch({ type: "layerOperationError", message: deletionBlockedMessage(label, blockers) });
+      dispatch({ type: "busy", busy: finished("layer", deletionBlockedMessage(label, blockers)) });
       return;
     }
     void askConfirm({

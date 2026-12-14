@@ -48,7 +48,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0029](0029-opening-a-keyboard-and-the-test-harness.md) | Opening a keyboard is the workbench's; one harness for core tests | Accepted |
 | [0030](0030-screen-tests-that-click.md) | Screen tests that click: happy-dom, per test file, on the core harness | Accepted; amended by 0059 |
 | [0031](0031-operation-names-as-glides.md) | Operation names as GLIDE's; a layer's name is an operation | Accepted |
-| [0032](0032-workbench-state-groups.md) | The workbench state in groups: the keyboard's reports and the busy flags | Accepted; replaced in part by 0058; amended by 0069 |
+| [0032](0032-workbench-state-groups.md) | The workbench state in groups: the keyboard's reports and the busy flags | Accepted; replaced in part by 0058; amended by 0069, 0070 |
 | [0033](0033-converter-patches-in-the-flake.md) | Changes to the MoErgo converter travel as patches in the flake | Accepted |
 | [0034](0034-a-file-opens-on-its-own-board.md) | A layout file opens on the board it is for | Accepted; amended by 0067 |
 | [0035](0035-lighting-setups-as-flows.md) | MoErgo lighting setups become Flows; the rest is done on the key | Accepted; amended by 0038 |
@@ -86,4 +86,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0067](0067-a-new-layout-is-the-boards-template-file.md) | A new layout is the board's template file | Accepted |
 | [0068](0068-rgb-in-five-tabs.md) | RGB in five tabs, led by what is lit | Accepted |
 | [0069](0069-the-keyboards-reports-in-one-group.md) | The keyboard's reports in one group, changed by one action | Accepted |
+| [0070](0070-the-busy-flags-by-one-action.md) | The busy flags changed by one action | Accepted |
 <!-- /adr-index -->

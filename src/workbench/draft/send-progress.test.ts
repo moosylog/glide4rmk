@@ -20,7 +20,7 @@ const lights = (count: number) =>
 
 /** The progress Send reported, in order. */
 const progressOf = (bench: TestWorkbench): WriteProgress[] =>
-  bench.dispatched.flatMap((action) => (action.type === "sendProgress" ? [action.progress] : []));
+  bench.dispatched.flatMap((action) => (action.type === "busy" && action.busy.sendProgress ? [action.busy.sendProgress] : []));
 
 /** A keyboard that takes the layer lights' chunks, then does not answer while it stores them: its link is closed, so nothing reads back. */
 function stallsWhileStoring(bench: TestWorkbench) {

@@ -14,7 +14,7 @@
 import { differences, planSync, readSettings, valueAt, withValues, writePlan, type ItemKind, type KeyboardImage, type SyncItem } from "../sync";
 import { errorMessage } from "../session/errors";
 import type { IoContext } from "./io";
-import { busyOf } from "../model/busy-state";
+import { busyOf, finished } from "../model/busy-state";
 
 // The effect program goes with them, so the Custom effect is never chosen without the program it runs (ADR 0050).
 export const REALTIME_KINDS: ReadonlySet<ItemKind> = new Set(["lightingState", "extension", "extensionOverlay", "effectParam", "program"]);
@@ -81,7 +81,7 @@ export function realtimeWriter(
       dispatch({ type: "realtimeStored", parts, lighting });
     } catch (error) {
       const message = errorMessage(error);
-      dispatch({ type: "lightingBusy", busy: false, error: message });
+      dispatch({ type: "busy", busy: finished("lighting", message) });
       // Live has no draft to keep them in: put back what the keyboard holds.
       const after = getState();
       if (!after.batchMode) {

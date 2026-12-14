@@ -13,7 +13,7 @@ import { applyOperation, commitValues, commitImage, factsOf } from "./apply";
 import { draftEditCount, pointingDraftDirty } from "./draft/selectors";
 import { draftOf } from "./draft/base";
 import type { IoContext, IoFeatures, IoWriteResult, WorkbenchIo } from "./io";
-import { busyOf } from "../model/busy-state";
+import { busyOf, finished, started } from "../model/busy-state";
 import { layerMetadataOf } from "../model/wanted";
 
 type LayerIo = Pick<
@@ -55,7 +55,7 @@ export function layerIo(context: IoContext): LayerIo {
   const { session, getState, dispatch, features, draft } = context;
 
   const rejectLayerOperation = (message: string): IoWriteResult => {
-    dispatch({ type: "layerOperationError", message });
+    dispatch({ type: "busy", busy: finished("layer", message) });
     return { ok: false, message };
   };
 
@@ -78,7 +78,8 @@ export function layerIo(context: IoContext): LayerIo {
     }
     const blocked = before.batchMode ? null : liveBlocked(before);
     if (blocked) return rejectLayerOperation(blocked);
-    dispatch({ type: "layerOperationStart" });
+    dispatch({ type: "select", selection: null });
+    dispatch({ type: "busy", busy: started("layer") });
     try {
       const { image, activeLayers } = await wantedOnRead();
       const facts = { ...factsOf(getState(), context), activeLayers: activeLayers.filter((layer) => layer !== image.defaultLayer) };
@@ -86,7 +87,7 @@ export function layerIo(context: IoContext): LayerIo {
       if (!result.ok) return rejectLayerOperation(result.message);
       const applied = await commitImage(context, result.image, { layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } });
       if (!applied.ok) return rejectLayerOperation(applied.message);
-      dispatch({ type: "layerOperationDone" });
+      dispatch({ type: "busy", busy: finished("layer", null) });
       return result.notes ? { ...applied, notes: result.notes } : applied;
     } catch (error) {
       return rejectLayerOperation(errorMessage(error));

@@ -24,7 +24,7 @@ import { writePlan } from "../sync";
 import { makeIo } from "./io";
 import { makeWorkbenchReducer } from "./reducer";
 import { type WorkbenchAction, type WorkbenchState } from "../model/workbench-state";
-import { busyOf } from "../model/busy-state";
+import { busyOf, finished, started } from "../model/busy-state";
 import { deviceOf } from "../model/device-state";
 import { extensionParamsOf } from "../model/wanted";
 
@@ -434,14 +434,14 @@ describe("batch mode", () => {
     let s = baseState({ want: { layers: [["No", "No"], []] }, batchMode: true });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 1, action: key("B") });
     expect(canTravel(s, "undo")).toBe(true);
-    expect(canTravel(reducer(s, { type: "batchApplyStart" }), "undo")).toBe(false);
+    expect(canTravel(reducer(s, { type: "busy", busy: started("batch") }), "undo")).toBe(false);
   });
 
   it("does not let undo travel while a layer operation runs", () => {
     let s = baseState({ want: { layers: [["No", "No"], []] }, batchMode: true });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 1, action: key("B") });
-    const running = reducer(s, { type: "layerOperationStart" });
+    const running = reducer(s, { type: "busy", busy: started("layer") });
     expect(canTravel(running, "undo")).toBe(false);
-    expect(canTravel(reducer(running, { type: "layerOperationDone" }), "undo")).toBe(true);
+    expect(canTravel(reducer(running, { type: "busy", busy: finished("layer", null) }), "undo")).toBe(true);
   });
 });
