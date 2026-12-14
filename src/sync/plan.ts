@@ -13,7 +13,7 @@ import { sameValue } from "../model/deep-equal";
 const same = sameValue;
 import { comboIsEmpty } from "../model/combos";
 import { forkIsEmpty, morseIsEmpty } from "../model/slots";
-import type { ComboDefinition, EncoderAction, Fork, KeyAction, Morse, MorseProfileEntry } from "../model/wire";
+import type { ComboDefinition, EncoderAction, Fork, KeyAction, Morse } from "../model/wire";
 import { keymapSegments } from "../session/flash-writes";
 import type { KeyboardImage, SlotTable } from "./image";
 import { ITEM_RECORDS, type IndexedStep, type WholeStep } from "./kinds/records";
@@ -27,10 +27,7 @@ export type SyncStep =
   | { kind: "encoder"; layer: number; id: number; action: EncoderAction }
   /** An item a record defines (sync/kinds), written with its record's call. */
   | IndexedStep
-  | WholeStep
-  /** A profile set, or deleted (null). */
-  | { kind: "morseProfile"; index: number; value: MorseProfileEntry | null }
-  | { kind: "effectParam"; effect: number; index: number; value: number };
+  | WholeStep;
 
 export type { WholeStep } from "./kinds/records";
 
@@ -90,26 +87,7 @@ export function planSync(from: KeyboardImage, to: KeyboardImage, cols: number): 
   for (const record of ITEM_RECORDS) {
     for (const { phase, step } of record.plan(from, to, cols)) phases[phase].push(step as SyncStep);
   }
-  planSettings(from, to, { create, change, remove });
   return [...create, ...change, ...remove];
-}
-
-/** The parts a keyboard may lack, each written only when both sides hold it.
- *  Profiles are created before what uses them and deleted last. */
-function planSettings(from: KeyboardImage, to: KeyboardImage, out: Record<"create" | "change" | "remove", SyncStep[]>) {
-  const both = <K extends keyof KeyboardImage>(part: K) => from[part] !== undefined && to[part] !== undefined;
-  to.morseProfiles?.forEach((value, index) => {
-    if (!both("morseProfiles") || same(from.morseProfiles![index] ?? null, value ?? null)) return;
-    (value ? out.create : out.remove).push({ kind: "morseProfile", index, value: value ?? null });
-  });
-  for (const [key, values] of Object.entries(to.effectParams ?? {})) {
-    const effect = Number(key);
-    const before = from.effectParams?.[effect];
-    if (!before) continue;
-    values.forEach((value, index) => {
-      if (before[index] !== value) out.change.push({ kind: "effectParam", effect, index, value });
-    });
-  }
 }
 
 /** How many flash items a plan stores: a row counts its segments, every other step one. */

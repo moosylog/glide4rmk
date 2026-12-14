@@ -37,11 +37,6 @@ async function writeStep(session: RynkSession, step: SyncStep, onCells: CellProg
       return session.keymap.setRows(step.layer, step.row, step.actions);
     case "encoder":
       return session.keymap.setEncoder(step.id, step.layer, step.action);
-    case "morseProfile":
-      return step.value ? session.behavior.setProfile(step.value) : session.behavior.deleteProfile(step.index);
-    case "effectParam":
-      await session.lighting.setExtensionParam(step.effect, step.index, step.value);
-      return;
   }
 }
 

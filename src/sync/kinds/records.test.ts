@@ -7,11 +7,12 @@ import { WHOLE_ITEMS } from ".";
 const lit = (layer: number, led_id: number): LightingSceneCell => ({ layer, led_id, effect: { Solid: { color: { r: 9, g: 0, b: 0 } } } });
 
 describe("the records of items named by index", () => {
-  it("are one per kind, the whole parts after them, and each step written by one record", () => {
+  it("are one per kind, the whole parts between the items tied to a layer and the tables, and each step written by one record", () => {
     const kinds = ITEM_RECORDS.map(({ kind }) => kind);
     expect(new Set(kinds).size).toBe(kinds.length);
     expect(kinds.slice(0, 3)).toEqual(["layerMetadata", "defaultLayer", "lighting"]);
-    expect(kinds.slice(3)).toEqual(WHOLE_ITEMS.map(({ kind }) => kind));
+    expect(kinds.slice(3, -2)).toEqual(WHOLE_ITEMS.map(({ kind }) => kind));
+    expect(kinds.slice(-2)).toEqual(["morseProfile", "effectParam"]);
     for (const record of ITEM_RECORDS) for (const step of record.steps) expect(stepRecordOf(step)).toBe(record);
   });
 
@@ -41,5 +42,16 @@ describe("the records of items named by index", () => {
     expect(moved.defaultLayer).toBe(0);
     expect(moved.scenes).toEqual([lit(0, 4)]);
     expect(() => relayered({ ...image, defaultLayer: 0 }, { order: [0], mapping: new Map([[0, 0]]) })).toThrow("still has painted lighting");
+  });
+});
+
+describe("the file places", () => {
+  it("give each key of a section to one record", () => {
+    const keys = ITEM_RECORDS.flatMap(({ file }) => (file ? file.keys.map((key) => `${file.section}.${key}`) : []));
+    expect(new Set(keys).size).toBe(keys.length);
+    // The lighting section is the records' whole.
+    expect(keys.filter((key) => key.startsWith("lighting.")).sort()).toEqual(
+      ["background", "brightness", "conditional_scenes", "effect_params", "effects", "output_mode", "overlay", "scene_policy", "scenes", "wake_layers"].map((key) => `lighting.${key}`),
+    );
   });
 });

@@ -1,10 +1,12 @@
 // The rule table: lights a condition turns on (a lock key, the battery, a
 // layer), tried in order. Its file form is the lighting section's conditional
-// scenes, converted from the file's own wire form, so it has no `file`.
+// scenes, in the file's own wire form.
 
 import { mapLayer } from "../../model/layer-mapping";
 import { changedRuleLeds } from "../../model/lighting/rules";
+import { ruleFromWire, ruleToWire } from "../../session/lighting-rules";
 import type { RuntimeLightingRule } from "../../session/types";
+import { plural, withPart } from "./indexed";
 import type { WholeItem } from "./types";
 
 export const rules = {
@@ -38,4 +40,18 @@ export const rules = {
   review: "lightRules",
   // Counted by the LEDs whose rules change.
   count: (before, after) => changedRuleLeds(after ?? [], before ?? []).size,
+  place: {
+    section: "lighting",
+    keys: ["conditional_scenes"],
+    at: 5,
+    name: "the lighting rules",
+    // Every rule, even none: a file naming rules conflicts with a keyboard
+    // that has no rule table, and not with an empty one.
+    out: (image) => ({ conditional_scenes: image.runtimeConditionalScenes.map(ruleToWire) }),
+    into(image, { conditional_scenes: wire }) {
+      const table = (wire as Parameters<typeof ruleFromWire>[0][] | undefined)?.map(ruleFromWire);
+      const next = table === undefined ? null : withPart(image, "runtimeConditionalScenes", table);
+      return next ? { image: next, applied: [plural(table!.length, "conditional rule")] } : { image };
+    },
+  },
 } satisfies WholeItem<"runtimeConditionalScenes", "rules">;

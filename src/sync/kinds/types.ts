@@ -10,6 +10,7 @@ import type { LayerMapping } from "../../model/layer-mapping";
 import type { RynkSession } from "../../session/types";
 import type { DeviceCapabilities } from "../../model/wire";
 import type { KeyboardImage } from "../image";
+import type { FilePlace } from "./indexed";
 
 /** Where Review & send counts a drafted item (workbench/draft/changes.ts). */
 export type ReviewArea =
@@ -95,7 +96,12 @@ export interface WholeBody<K extends keyof KeyboardImage> {
   /** What it works with: a layout for a board without it keeps none (a pointing
    *  device's settings on a board without trackpads). */
   needs?: "pointing";
-  /** Its place in a layout file. */
+  /** Its place in a layout file outside the behaviors section: keys of the
+   *  lighting section, several of which may make up the part (brightness and
+   *  background), with what an export writes and what an import does
+   *  (`FilePlace`, as an item named by index has). */
+  place?: FilePlace;
+  /** Its place in a layout file's behaviors section, where one key is the whole part. */
   file?: {
     section: "behaviors";
     key: string;

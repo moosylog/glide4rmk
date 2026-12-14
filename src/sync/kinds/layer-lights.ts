@@ -69,14 +69,15 @@ export const layerLights = {
   count: ({ layer }, before, after) => stagedBetween(byLed(after, layer), byLed(before, layer)).size,
   file: {
     section: "lighting",
-    key: "scenes",
+    keys: ["scenes"],
+    at: 4,
     name: "the layer lights",
-    out: (image) => image.scenes,
-    into: (image, value) => {
-      const scenes = value as LightingSceneCell[];
-      return sameValue(sceneOrder(scenes), sceneOrder(image.scenes))
+    out: (image) => ({ scenes: image.scenes }),
+    into: (image, { scenes: value }) => {
+      const scenes = value as LightingSceneCell[] | undefined;
+      return scenes === undefined || sameValue(sceneOrder(scenes), sceneOrder(image.scenes))
         ? { image }
-        : { image: { ...image, scenes }, applied: plural(scenes.length, "scene cell") };
+        : { image: { ...image, scenes }, applied: [plural(scenes.length, "scene cell")] };
     },
   },
 } satisfies ItemRecord<LayerLightsItem, LayerLightsStep>;

@@ -8,10 +8,12 @@
 // write takes the session it uses.
 
 import type { CapabilityId } from "../../capabilities/types";
+import { sameValue } from "../../model/deep-equal";
 import type { LayerMapping } from "../../model/layer-mapping";
+import type { LightingReports } from "../../model/reports";
 import type { CellProgress, RynkSession } from "../../session/types";
 import type { KeyboardImage } from "../image";
-import type { ReviewArea, WritePhase } from "./types";
+import type { FileLimits, ReviewArea, WritePhase } from "./types";
 
 /** A layer move as the layer planner makes it: destination slot to source slot
  *  (`order`, a slot it omits is cleared) and each kept source slot to its
@@ -34,16 +36,52 @@ export interface ReviewGroup {
   layer?: number;
 }
 
-/** A file section an indexed item sits in: the top of the file, or its lighting section. */
-export type FileSection = "top" | "lighting";
+/** A file section an item sits in: the top of the file, its lighting section or its behaviors section. */
+export type FileSection = "top" | "lighting" | "behaviors";
 
-/** What a file's value did to what you want. */
+/** What the keyboard reports that a file holds with what you want: the
+ *  lighting state's counters, the output mode, the effect it runs. */
+export type FileReports = { lighting: Pick<LightingReports, "state" | "outputMode" | "controls" | "extension" | "extensionLayers"> };
+
+/** What an import is checked against. */
+export interface FileContext {
+  reports: FileReports;
+  limits: FileLimits;
+}
+
+/** What a file's values did to what you want. */
 export interface FileApplied {
   image: KeyboardImage;
-  /** What it changed, for the import's summary; none when it changed nothing worth saying. */
-  applied?: string;
-  /** Why it was left out. */
-  skipped?: string;
+  /** What it changed, for the import's summary, in order. */
+  applied?: string[];
+  /** A change the summary reports once with others, under one word ("effect"),
+   *  before this record's own `applied`. */
+  joins?: string;
+  /** What it left out, and why. */
+  skipped?: string[];
+}
+
+/** An item's place in a layout file: the keys of its section it puts there,
+ *  what an export writes in them and what an import does with them. */
+export interface FilePlace {
+  section: FileSection;
+  /** Its keys in the section; no other record's. */
+  keys: readonly string[];
+  /** Its place among the section's records when imported (the import's summary keeps this order). */
+  at: number;
+  /** What it is called, for a person ("the …"). */
+  name: string;
+  /** A list a file need not keep unused entries at the end of (the saved-file check trims them). */
+  trimmed?: true;
+  /** Its keys' values in an export; undefined says nothing (the keyboard keeps none). */
+  out(image: KeyboardImage, reports: FileReports): Record<string, unknown>;
+  /** What you want with the section's values put over it; a key the file leaves out says nothing. */
+  into(image: KeyboardImage, section: Record<string, unknown>, context: FileContext): FileApplied;
+}
+
+/** The image with a part set, or null when it holds that value already. */
+export function withPart<K extends keyof KeyboardImage>(image: KeyboardImage, part: K, value: KeyboardImage[K]): KeyboardImage | null {
+  return sameValue(image[part], value) ? null : { ...image, [part]: value };
 }
 
 /** A kind of stored item. `I` is its item (`{ kind, …index }`), `S` the steps it is written in. */
@@ -81,16 +119,7 @@ export interface ItemRecord<I extends { kind: string }, S extends { kind: string
   /** How much a change counts in Review & send; one by default (a layer's lights: the LEDs it changes). */
   count?(item: I, before: unknown, after: unknown): number;
   /** Its place in a layout file, where the record says it. */
-  file?: {
-    section: FileSection;
-    key: string;
-    /** What it is called, for a person ("the …"). */
-    name: string;
-    /** What an export writes; undefined says nothing (the keyboard keeps none). */
-    out(image: KeyboardImage): unknown;
-    /** What you want with the file's value put over it. */
-    into(image: KeyboardImage, value: unknown): FileApplied;
-  };
+  file?: FilePlace;
 }
 
 /** Its list of items, replaced in one place. */

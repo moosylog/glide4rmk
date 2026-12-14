@@ -19,9 +19,7 @@ export type SyncItem =
   /** An item named by index, defined by its record (sync/kinds). */
   | IndexedItem
   /** A part stored whole, defined by its record (sync/kinds). */
-  | { kind: WholeKind }
-  | { kind: "morseProfile"; index: number }
-  | { kind: "effectParam"; effect: number; index: number };
+  | { kind: WholeKind };
 
 export type ItemKind = SyncItem["kind"];
 
@@ -43,10 +41,6 @@ export function itemKey(item: SyncItem): string {
       return `encoder:${item.layer}:${item.id}`;
     case "slot":
       return `slot:${item.table}:${item.index}`;
-    case "morseProfile":
-      return `morseProfile:${item.index}`;
-    case "effectParam":
-      return `effectParam:${item.effect}:${item.index}`;
     default:
       return item.kind;
   }
@@ -63,10 +57,6 @@ export function valueAt(image: KeyboardImage, item: SyncItem): unknown {
       return image.encoders[item.layer]?.[item.id];
     case "slot":
       return image[item.table][item.index];
-    case "morseProfile":
-      return image.morseProfiles?.[item.index];
-    case "effectParam":
-      return image.effectParams?.[item.effect]?.[item.index];
   }
 }
 
@@ -86,12 +76,6 @@ function withValue(image: KeyboardImage, item: SyncItem, value: unknown): Keyboa
       return { ...image, encoders: replaced(image.encoders, item.layer, replaced(image.encoders[item.layer] ?? [], item.id, value as never)) };
     case "slot":
       return { ...image, [item.table]: replaced(image[item.table] as unknown[], item.index, value) };
-    case "morseProfile":
-      return { ...image, morseProfiles: replaced(image.morseProfiles ?? [], item.index, value as never) };
-    case "effectParam": {
-      const params = image.effectParams ?? {};
-      return { ...image, effectParams: { ...params, [item.effect]: replaced(params[item.effect] ?? [], item.index, value as number) } };
-    }
     default:
       return image;
   }
@@ -125,16 +109,6 @@ export function differences(from: KeyboardImage, to: KeyboardImage): ItemChange[
     for (const item of record.list(from, to)) {
       check(item as SyncItem, record.valueAt(from, item), record.valueAt(to, item), record.same ?? sameValue);
     }
-  }
-  // The parts a keyboard may lack: compared only when both images hold them.
-  const both = <K extends keyof KeyboardImage>(part: K) => from[part] !== undefined && to[part] !== undefined;
-  if (both("morseProfiles")) {
-    to.morseProfiles!.forEach((entry, index) => check({ kind: "morseProfile", index }, from.morseProfiles![index] ?? null, entry ?? null));
-  }
-  for (const [key, values] of Object.entries(to.effectParams ?? {})) {
-    const effect = Number(key);
-    const before = from.effectParams?.[effect];
-    if (before) values.forEach((value, index) => check({ kind: "effectParam", effect, index }, before[index], value));
   }
   return out;
 }
