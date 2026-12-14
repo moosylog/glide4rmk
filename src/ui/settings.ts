@@ -4,6 +4,8 @@
 // to make a setting a small store screens can subscribe to. Every key is
 // listed here, so what the app keeps is visible in one place.
 
+import type { WorkbenchStorage } from "../workbench/keeping";
+
 /** Every key the app keeps. Do not rename one: people would lose the setting. */
 export const SETTING_KEYS = {
   theme: "rynk:theme",
@@ -90,3 +92,10 @@ export function createSetting<T>(
     },
   };
 }
+
+/** The workbench's storage in this browser (workbench/keeping.ts): the draft and
+ *  the layout notes, per keyboard, under their keys here. */
+export const browserStorage: WorkbenchStorage = {
+  read: (kind, serial) => readSetting(SETTING_KEYS[kind](serial)),
+  write: (kind, serial, value) => writeSetting(SETTING_KEYS[kind](serial), value),
+};

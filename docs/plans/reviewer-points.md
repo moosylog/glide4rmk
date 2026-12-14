@@ -81,10 +81,10 @@ Eight fields and about 20 action kinds. `base`, `want`, `basedOn` and `history` 
 |---|---|---|---|
 | `ui/Workbench.tsx` | Builds the workbench: reducer, `keepingCurrent`, the io with Guard, the topic subscriptions, the reads after connect | A new workbench/host.ts (todo 70) | **Yes**: today only the test harness repeats it |
 | `ui/guard/guardIo.ts` | Puts `guardKeyWrites` in front of the io | `makeIo` itself; the screen gives only the voice (todo 69) | **Yes** |
-| `ui/draft/DraftKeeper.tsx` | Live's send 0.6 s after the last paint, rule or pointing change; Draft when the link is lost; the kept draft | The pause and the lost link: the host (todo 70); the kept draft: the host, through a storage the caller gives | **Yes** for Live |
+| `ui/draft/DraftKeeper.tsx` | Live's send 0.6 s after the last paint, rule or pointing change; Draft when the link is lost; the kept draft | The pause and the lost link: the host (todo 70); the kept draft: the host, through a storage the caller gives (done in #180) | **Yes** for Live |
 | `ui/draft/useDraft.ts` | Switching Draft and Live (a dispatch, after the screen's question) | `io.setLive` (todo 70, S5); the question stays | **Yes** |
-| `ui/behaviors/LabelKeeper.tsx`, `ui/properties/NotesKeeper.tsx` | Keep the behavior labels and notes per keyboard, read at connect | The host, through the same storage (todo 70) | Yes, for names on a connected keyboard |
-| `ui/flows/FlowsWindow.tsx` | Builds the Flow environment (`flowBoard`), as the harness does too | The host (todo 70) | Yes |
+| The label and notes keepers (`ui/behaviors/`, `ui/properties/`) | Keep the behavior labels and notes per keyboard, read at connect | The host, through the same storage (`workbench/keeping.ts`, #180) | Yes, for names on a connected keyboard |
+| `ui/flows/FlowsWindow.tsx` | Builds the Flow environment (`flowBoard`), as the harness does too | `flowEnvironmentOf` (`workbench/flows.ts`), which the host gives (#180) | Yes |
 | `ui/lighting/whereItGoes.ts` | Says whether a change went to the file, the draft or the keyboard | A field of the io's result (todo 69) | Yes: a caller must know whether to Send |
 | `model/key-address.ts` | A key's place in words, also Guard's | Moved to `model/` (#158) | With todo 69 (Guard's findings name keys) |
 | `model/action-catalog.ts` | The curated system and lighting actions, with hints | Moved to `model/` (#158) | With todo 75 (enums and descriptions) |

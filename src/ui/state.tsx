@@ -6,6 +6,7 @@ import { createContext, useContext } from "react";
 import type { Dispatch } from "react";
 import type { ConnectedBundle, WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import type { WorkbenchIo } from "../workbench";
+import type { WorkbenchKeeping } from "../workbench/keeping";
 import { busyOf, type BusyFlags } from "../model/busy-state";
 import { deviceOf, type DeviceReports } from "../model/device-state";
 
@@ -15,6 +16,8 @@ export interface WorkbenchContextValue {
   dispatch: Dispatch<WorkbenchAction>;
   /** Bound async operations (optimistic writes, lighting transactions). */
   io: WorkbenchIo;
+  /** The kept draft offered back, and saving what waits now (workbench/keeping.ts). */
+  keeping: WorkbenchKeeping;
   history: {
     canUndo: boolean;
     canRedo: boolean;

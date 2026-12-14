@@ -36,6 +36,7 @@ export function testWorkbench(parts: TestWorkbenchParts = {}): WorkbenchContextV
     state,
     dispatch: parts.dispatch ?? (() => {}),
     io: (parts.io ?? {}) as WorkbenchContextValue["io"],
+    keeping: { earlier: () => null, settleEarlier() {}, flush() {} },
     history: {
       canUndo: false,
       canRedo: false,

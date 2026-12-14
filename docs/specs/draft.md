@@ -27,7 +27,8 @@ What you want, beside what the keyboard holds; the history; and when a change re
 | `src/workbench/draft/send.ts` | Send, and Live's own send (`UNATTENDED`) |
 | `src/workbench/draft/selectors.ts` | What is waiting; whether Undo may travel |
 | `src/workbench/apply.ts` | `commitImage`, `applyOperation` |
-| `src/ui/draft/useDraft.ts`, `DraftKeeper.tsx`, `ConnectionChip.tsx`, `ReviewWindow.tsx` | The hooks, the kept draft, the chip and the review window ([ui/review-and-send.md](ui/review-and-send.md)) |
+| `src/workbench/keeping.ts` | The kept draft and the layout notes, per keyboard, through the storage the caller gives (ADR 0072) |
+| `src/ui/draft/useDraft.ts`, `DraftKeeper.tsx`, `ConnectionChip.tsx`, `ReviewWindow.tsx` | The hooks, the kept draft's offer, the chip and the review window ([ui/review-and-send.md](ui/review-and-send.md)) |
 
 ## Tests
 

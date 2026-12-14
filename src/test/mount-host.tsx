@@ -20,7 +20,10 @@ export function MountHost({ bench, io, openFile, children }: { bench: TestWorkbe
   const history = useHistory(state, io, bench.dispatch);
   // As in the app: the workbench's stores end with it.
   useEffect(() => endWorkbench, []);
-  const value = useMemo(() => ({ bundle: bench.bundle, state, dispatch: bench.dispatch, io, history }), [bench, state, io, history]);
+  const value = useMemo(
+    () => ({ bundle: bench.bundle, state, dispatch: bench.dispatch, io, keeping: bench.host.keeping, history }),
+    [bench, state, io, history],
+  );
   return (
     <WorkbenchContext value={value}>
       <Transfer openFile={openFile}>{children}</Transfer>
