@@ -2,17 +2,11 @@
 // other screens, history, settings), the side panel of layers and combos, and
 // the keymap; the other screens open in its place with their own tabs.
 
-import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { keepingCurrent, ledNodesOf, type ConnectedBundle } from "../workbench";
+import { openWorkbench, type ConnectedBundle } from "../workbench";
 import { firmwareFactsOf, resolveCapabilities } from "../capabilities";
 import { WorkbenchContext, useWorkbench } from "./state";
-import {
-  initialWorkbenchState,
-  ioFeaturesFor,
-  makeIo,
-  makeWorkbenchReducer,
-} from "../workbench";
 import { TopBar } from "./TopBar";
 import { CodeDock } from "./keymap/CodeDock";
 import { useCodeDockOpen } from "./keymap/codeDockStore";
@@ -215,11 +209,25 @@ export function Workbench({
   onOpenFile?: OpenFile;
   onUnexpectedDisconnect: (session: ConnectedBundle["session"]) => void;
 }) {
-  const reducer = useMemo(
-    () => makeWorkbenchReducer(bundle.caps.num_cols),
-    [bundle.caps.num_cols],
+  // The workbench itself, without a screen (workbench/host.ts): the bundle is an
+  // immutable connect-time snapshot, so it is the whole dependency. Guard judges
+  // every write in the io (ADR 0011), speaking on the screen.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const host = useMemo(
+    () =>
+      openWorkbench(bundle, {
+        io: {
+          onDisconnect: () => closeRef.current(),
+          judge: guardJudge(bundle),
+          confirmOverwrite: confirmOverwriteOn(bundle),
+          realtimeLighting: () => PREFERENCES.realtimeLighting.get(),
+        },
+      }),
+    [bundle],
   );
-  const [state, dispatch] = useReducer(reducer, bundle, initialWorkbenchState);
+  const state = useSyncExternalStore(host.subscribe, host.state, host.state);
+  const { dispatch, io } = host;
 
   // Key labels everywhere derive from the active OS locale; re-render the
   // whole workbench when the TopBar selector changes it.
@@ -266,28 +274,6 @@ export function Workbench({
     dispatch({ type: "mode", mode: target });
   };
 
-  const stateRef = useRef(state);
-  stateRef.current = state;
-  // The io sees its own changes at once, before React renders them.
-  const ioDispatch = useMemo(() => keepingCurrent(stateRef, reducer, dispatch), [reducer]);
-
-  // The bundle is an immutable connect-time snapshot, so it is the whole
-  // dependency: every feature flag derives from it. Guard judges every
-  // write in the io (ADR 0011).
-  const io = useMemo(
-    () =>
-      makeIo(bundle.session, () => stateRef.current, ioDispatch, {
-        cols: bundle.caps.num_cols,
-        onDisconnect: onClose,
-        features: ioFeaturesFor(bundle),
-        judge: guardJudge(bundle),
-        confirmOverwrite: confirmOverwriteOn(bundle),
-        ledNodes: ledNodesOf(bundle),
-        realtimeLighting: () => PREFERENCES.realtimeLighting.get(),
-      }),
-    [bundle, onClose, ioDispatch],
-  );
-
   // One Undo and Redo, in Draft, Live and a file alike (ADR 0018).
   const history = useHistory(state, io, dispatch);
   const historyRef = useRef(history);
@@ -309,44 +295,12 @@ export function Workbench({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Server-push topics.
-  useEffect(() => {
-    bundle.session.onTopic((event) => {
-      if ("LayerChange" in event) {
-        io.refreshLayerState();
-      } else if ("BatteryStatusChange" in event) {
-        dispatch({ type: "topicBattery", battery: event.BatteryStatusChange });
-      } else if ("ConnectionChange" in event) {
-        dispatch({ type: "topicConnection", connection: event.ConnectionChange });
-        void io.refreshDeviceState();
-      } else if ("LightingChange" in event) {
-        io.refreshLighting();
-        void io.refreshDeviceState();
-      } else if ("LedIndicatorChange" in event) {
-        dispatch({ type: "topicLedIndicator", indicator: event.LedIndicatorChange });
-      } else if ("ModifierChange" in event) {
-        dispatch({ type: "topicModifier", modifiers: event.ModifierChange });
-      } else if ("SleepState" in event) {
-        void io.refreshDeviceState();
-      }
-    });
-    // Subscribe first, then resample state whose topic updates could have
-    // landed between the connect snapshot and this handler registration.
-    if (resolveCapabilities(firmwareFactsOf(bundle)).has("lighting.state")) {
-      io.refreshLighting();
-    }
-    // Old firmware rejects this additive endpoint and keeps the matrix
-    // fallback.
-    bundle.session.device.modifierState().then(
-      (modifiers) => dispatch({ type: "topicModifier", modifiers }),
-      () => {},
-    );
-    bundle.session.onDisconnect(() => onUnexpectedDisconnect(bundle.session));
-  }, [bundle, io, onUnexpectedDisconnect]);
+  // The keyboard's topics, and its going away.
+  useEffect(() => host.listen(() => onUnexpectedDisconnect(bundle.session)), [host, bundle, onUnexpectedDisconnect]);
 
   const ctx = useMemo(
     () => ({ bundle, state, dispatch, io, history }),
-    [bundle, state, io, history],
+    [bundle, state, dispatch, io, history],
   );
 
   return (

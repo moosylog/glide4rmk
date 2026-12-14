@@ -22,7 +22,7 @@ import type {
 import type { OtherHalf, RuntimeLightingRule, RynkSession, SplitCentralLatencyPolicy } from "../session/types";
 import type { SyncItem } from "../sync";
 import type { BootloaderTarget } from "../model/boards";
-import type { DraftGroup, KeptDraft } from "./draft/changes";
+import { draftGroups, draftSize, type DraftGroup, type KeptDraft } from "./draft/changes";
 import { draftIo } from "./io-drafts";
 import type {
   ConnectedBundle,
@@ -90,6 +90,9 @@ export interface WorkbenchIo {
   setKey(layer: number, row: number, col: number, action: KeyAction): Promise<IoWriteResult>;
   /** Several keys as one change (a swap, a paste): the `set_keys` operation. */
   writeKeys(edits: readonly KeyWrite[]): Promise<IoWriteResult>;
+  /** Live (each change goes at once) or Draft (changes wait for Send) (ADR 0010, 0022);
+   *  refused while the draft is being sent, Live while it has changes, and on a file, which has no keyboard. */
+  setLive(live: boolean): IoWriteResult;
   /** Undo or Redo: the step back or again, as an edit; in Live the keyboard follows (ADR 0018). */
   travel(direction: "undo" | "redo"): Promise<IoWriteResult>;
   /** Send the draft: only what differs from a fresh read, checked for changes made
@@ -302,6 +305,15 @@ export function makeIo(
     importLayout: (file, notes) => importLayout(context, file, notes),
     runFlow: async (flow, values, env) => (await import("./flows")).runFlow(context, flow, values, env),
     realtimeSettled: () => realtime.settled(),
+    setLive(live) {
+      if (live && session.kind === "offline") return { ok: false, message: "A file has no keyboard to send to" };
+      if (busyOf(getState()).batchBusy) return { ok: false, message: "the draft is being sent" };
+      if (getState().batchMode === !live) return { ok: true };
+      // Live starts from an empty draft: what waits is sent, or dropped, first.
+      if (live && draftSize(draftGroups(getState())) > 0) return { ok: false, message: "Send or discard the draft first" };
+      dispatch({ type: "batchMode", enabled: !live });
+      return { ok: true };
+    },
     ...keyIo(context),
     ...layerIo(context),
     ...lightingIo(context),

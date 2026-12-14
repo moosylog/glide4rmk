@@ -6,7 +6,7 @@
 // cannot do yet: each is `it.fails`, named after the todo item that fixes it,
 // so the item's PR turns it red and flips it to `it`.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { KeyAction } from "../model/action-types";
 import type { LightingOverlayCell } from "../model/lighting-types";
 import { glove80Board } from "../session/mock/glove80";
@@ -129,6 +129,24 @@ describe("without the screens: what works today (todo 57)", () => {
     });
   });
 
+  it("switches Draft and Live through io", async () => {
+    await withTestWorkbench(glove80Board, { mode: "draft" }, async ({ io, state }) => {
+      expect(io.setLive(true)).toEqual({ ok: true });
+      expect(state().batchMode).toBe(false);
+      expect(io.setLive(false)).toEqual({ ok: true });
+      expect(state().batchMode).toBe(true);
+    });
+  });
+
+  it("sends painted lights in Live after the pause, with no screen", async () => {
+    await withTestWorkbench(glove80Board, { mode: "live" }, async ({ io, state }) => {
+      expect(io.paintLights(0, [red])).toEqual({ ok: true });
+      expect(waiting(state())).toBeGreaterThan(0);
+      // The workbench sends what waits once edits pause (LIVE_PAUSE_MS).
+      await vi.waitFor(() => expect(waiting(state())).toBe(0), { timeout: 3000 });
+    });
+  });
+
   it("sends in Live at once, and Undo puts the keyboard back", async () => {
     await withTestWorkbench(glove80Board, { mode: "live" }, async ({ io, session, state }) => {
       const before = await keyOn(session, 0, 0);
@@ -156,21 +174,6 @@ describe("without the screens: what works today (todo 57)", () => {
 });
 
 describe("without the screens: what a caller cannot do yet (docs/plans/reviewer-points.md)", () => {
-  it.fails("Draft and Live are switched through io, not a dispatch (todo 70)", async () => {
-    await withTestWorkbench(glove80Board, { mode: "draft" }, async ({ io }) => {
-      expect(typeof (io as unknown as Record<string, unknown>).setLive).toBe("function");
-    });
-  });
-
-  it.fails("painted lights reach the keyboard in Live without the screen's timer (todo 70)", async () => {
-    await withTestWorkbench(glove80Board, { mode: "live" }, async ({ io, state }) => {
-      expect(io.paintLights(0, [red])).toEqual({ ok: true });
-      await io.realtimeSettled();
-      // ui/draft/DraftKeeper.tsx sends what waits 0.6 s after the last change; nothing here does.
-      expect(waiting(state())).toBe(0);
-    });
-  });
-
   it.fails("every operation's input has a shape a caller can read (todo 75)", () => {
     const untyped = catalog().flatMap(({ name, inputs }) => inputs.filter(({ kind }) => kind === "value").map((field) => `${name}.${field.name}`));
     expect(untyped).toEqual([]);
