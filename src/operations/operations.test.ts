@@ -69,11 +69,11 @@ describe("the catalog", () => {
   });
 
   it("checks the input before running, with a plain message", () => {
-    expect(run("move_layer", { layer: 1 })).toEqual({ ok: false, message: "move_layer: to is missing" });
-    expect(run("move_layer", { layer: -1, to: 2 })).toEqual({ ok: false, message: "move_layer: layer must be an integer from 0" });
+    expect(run("move_layer", { layer: 1 })).toMatchObject({ ok: false, message: "move_layer: to is missing" });
+    expect(run("move_layer", { layer: -1, to: 2 })).toMatchObject({ ok: false, message: "move_layer: layer must be an integer from 0" });
     expect(run("apply_transform", { transform: "rot13" })).toMatchObject({ message: expect.stringMatching(/one of ctrl-gui-swap/) });
     expect(run("set_key_light", { layer: 0, leds: [1, "x"], light: { kind: "off" } })).toMatchObject({ message: expect.stringContaining("leds[1]") });
-    expect(run("nothing" as never, {})).toEqual({ ok: false, message: "There is no operation called nothing" });
+    expect(run("nothing" as never, {})).toMatchObject({ ok: false, message: "There is no operation called nothing" });
   });
 
   it("leaves the image it was given alone", () => {
@@ -89,8 +89,8 @@ describe("keys", () => {
   it("sets several keys at once, and refuses a key that does not exist", () => {
     const result = run("set_keys", { keys: [{ layer: 1, row: 0, col: 1, action: key("X") }, { layer: 2, row: 0, col: 0, action: "No" }] });
     expect(result).toMatchObject({ ok: true, image: { layers: [image().layers[0], [key("B"), key("X")], ["No", "No"], ["No", "No"]] } });
-    expect(run("set_keys", { keys: [{ layer: 0, row: 0, col: 2, action: "No" }] })).toEqual({ ok: false, message: "There is no key at row 0, column 2" });
-    expect(run("set_keys", { keys: [{ layer: 9, row: 0, col: 0, action: "No" }] })).toEqual({ ok: false, message: "Layer 9 does not exist" });
+    expect(run("set_keys", { keys: [{ layer: 0, row: 0, col: 2, action: "No" }] })).toMatchObject({ ok: false, message: "There is no key at row 0, column 2" });
+    expect(run("set_keys", { keys: [{ layer: 9, row: 0, col: 0, action: "No" }] })).toMatchObject({ ok: false, message: "Layer 9 does not exist" });
   });
 
   it("refuses a key whose place or action the keyboard cannot store, changing nothing", () => {
@@ -122,7 +122,7 @@ describe("layers", () => {
     if (!moved.ok) throw new Error(moved.message);
     expect(moved.image.macroOps).toEqual([[{ Tap: { LayerOn: 1 } }, { Delay: 10 }, { Release: { Key: { Hid: "A" } } }]]);
     const onNav = { ...macros, layers: [row("B A"), ...macros.layers.slice(1)], macroOps: [[{ Press: { LayerOn: 1 } }]] } as KeyboardImage;
-    expect(run("delete_layer", { layer: 1 }, onNav)).toEqual({ ok: false, message: "macro 0 step 0 refers to deleted layer 1" });
+    expect(run("delete_layer", { layer: 1 }, onNav)).toMatchObject({ ok: false, message: "macro 0 step 0 refers to deleted layer 1" });
   });
 
   it("will not delete a layer something still lights or names, and will not move an active one", () => {
@@ -154,7 +154,7 @@ describe("lighting", () => {
     const below = run("set_key_light", { layer: 1, leds: [0], light: { kind: "below" } });
     expect(below.ok && below.image.scenes).toEqual([]);
     const full = run("set_key_light", { layer: 0, leds: [0, 1], light: { kind: "off" } }, image(), { ...facts, sceneCapacity: 2 });
-    expect(full).toEqual({ ok: false, message: "These lights don't fit: the layout would need 3 scene cells and the keyboard holds 2, all layers together. Used by Base (2) and Nav (1): clear a layer's lights, or light fewer keys, to free 1." });
+    expect(full).toMatchObject({ ok: false, message: "These lights don't fit: the layout would need 3 scene cells and the keyboard holds 2, all layers together. Used by Base (2) and Nav (1): clear a layer's lights, or light fewer keys, to free 1." });
   });
 
   it("puts a status light in the rules", () => {
@@ -190,8 +190,8 @@ describe("combos", () => {
     const empty = emptyCombo();
     const two = { ...image(), combos: [empty, empty] };
     expect(run("set_combos", { combos: [{ slot: 0, combo }, { slot: 1, combo }] }, two)).toMatchObject({ ok: true, image: { combos: [combo, combo] } });
-    expect(run("set_combos", { combos: [{ slot: 2, combo }] }, two)).toEqual({ ok: false, message: "There is no combo 2" });
-    expect(run("set_combos", { combos: [{ slot: 0, combo: "No" }] }, two)).toEqual({ ok: false, message: "set_combos: combos[0] is not a combo" });
+    expect(run("set_combos", { combos: [{ slot: 2, combo }] }, two)).toMatchObject({ ok: false, message: "There is no combo 2" });
+    expect(run("set_combos", { combos: [{ slot: 0, combo: "No" }] }, two)).toMatchObject({ ok: false, message: "set_combos: combos[0] is not a combo" });
   });
 });
 
@@ -217,13 +217,13 @@ describe("rename_layer", () => {
 
   it("keeps the image when the name is the one it has", () => {
     const before = image();
-    expect(run("rename_layer", { layer: 1, name: "Nav" }, before)).toEqual({ ok: true, image: before });
+    expect(run("rename_layer", { layer: 1, name: "Nav" }, before)).toMatchObject({ ok: true, image: before });
   });
 
   it("refuses an empty, long or taken name, and a layer not in use", () => {
-    expect(run("rename_layer", { layer: 1, name: "  " })).toEqual({ ok: false, message: "a layer needs a name" });
-    expect(run("rename_layer", { layer: 1, name: "x".repeat(33) })).toEqual({ ok: false, message: "a layer's name has at most 32 UTF-8 bytes" });
-    expect(run("rename_layer", { layer: 1, name: "Sym" })).toEqual({ ok: false, message: "there is a layer called Sym already" });
-    expect(run("rename_layer", { layer: 3, name: "New" })).toEqual({ ok: false, message: "layer 3 is not in use" });
+    expect(run("rename_layer", { layer: 1, name: "  " })).toMatchObject({ ok: false, message: "a layer needs a name" });
+    expect(run("rename_layer", { layer: 1, name: "x".repeat(33) })).toMatchObject({ ok: false, message: "a layer's name has at most 32 UTF-8 bytes" });
+    expect(run("rename_layer", { layer: 1, name: "Sym" })).toMatchObject({ ok: false, message: "there is a layer called Sym already" });
+    expect(run("rename_layer", { layer: 3, name: "New" })).toMatchObject({ ok: false, message: "layer 3 is not in use" });
   });
 });

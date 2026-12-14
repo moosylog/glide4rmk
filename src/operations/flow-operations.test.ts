@@ -73,9 +73,9 @@ describe("add_layer", () => {
   });
 
   it("refuses a name in use and a keyboard with no free layer", () => {
-    expect(run("add_layer", { name: "Nav", after: 0 })).toEqual({ ok: false, message: "there is a layer called Nav already" });
+    expect(run("add_layer", { name: "Nav", after: 0 })).toMatchObject({ ok: false, message: "there is a layer called Nav already" });
     const full = { ...image(), metadata: image().metadata.map((slot, i) => ({ occupied: true, name: slot.name || `L${i}` })) };
-    expect(run("add_layer", { name: "More", after: 0 }, full)).toEqual({ ok: false, message: "every one of the keyboard's 5 layers is in use" });
+    expect(run("add_layer", { name: "More", after: 0 }, full)).toMatchObject({ ok: false, message: "every one of the keyboard's 5 layers is in use" });
   });
 });
 
@@ -106,6 +106,6 @@ describe("set_keys with a profile by name", () => {
 
   it("names a profile that does not exist", () => {
     const named = { TapHold: [{ Key: { Hid: "F" } }, { Key: { Hid: "LShift" } }, "nope"] };
-    expect(run("set_keys", { keys: [{ layer: 0, row: 0, col: 0, action: named }] })).toEqual({ ok: false, message: "there is no timing profile called nope" });
+    expect(run("set_keys", { keys: [{ layer: 0, row: 0, col: 0, action: named }] })).toMatchObject({ ok: false, message: "there is no timing profile called nope" });
   });
 });

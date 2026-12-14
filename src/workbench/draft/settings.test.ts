@@ -33,7 +33,7 @@ describe("settings in Draft (ADR 0018)", () => {
       expect(kinds(state())).toEqual(["wakeLayers", "lightingState"]);
       expect(draftGroups(state())).toEqual([{ area: "lightingControls", count: 2 }]);
 
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect((await session.lighting.state()).output_brightness).toBe(brightness);
       expect((await session.lighting.outputMode()).wake_layers).toBe(wake);
       expect(kinds(state())).toEqual([]);
@@ -48,7 +48,7 @@ describe("settings in Draft (ADR 0018)", () => {
       expect((await session.lighting.extension()).state).toEqual(extension);
       expect(extensionOf(state())?.state).toEqual(next);
       expect(kinds(state())).toContain("extension");
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect((await session.lighting.extension()).state).toEqual(next);
       expect(kinds(state())).toEqual([]);
     });
@@ -57,17 +57,17 @@ describe("settings in Draft (ADR 0018)", () => {
   it("a tap-hold profile, new or deleted, waits in the draft until Send", async () => {
     await inDraft(async ({ session, io, state }) => {
       const entry: MorseProfileEntry = { index: 0, name: "hrm", profile: state().want.morse[0].profile };
-      expect(await io.apply("set_behavior", { kind: "profiles", slot: 0, value: entry.profile, name: entry.name })).toEqual({ ok: true });
+      expect(await io.apply("set_behavior", { kind: "profiles", slot: 0, value: entry.profile, name: entry.name })).toMatchObject({ ok: true });
       expect(morseProfilesOf(state())).toEqual([entry]);
       expect((await session.behavior.profiles()).entries).toEqual([]);
       expect(draftGroups(state())).toEqual([{ area: "profiles", count: 1 }]);
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect((await session.behavior.profiles()).entries).toEqual([entry]);
 
-      expect(await io.apply("delete_behavior", { kind: "profiles", slot: 0 })).toEqual({ ok: true });
+      expect(await io.apply("delete_behavior", { kind: "profiles", slot: 0 })).toMatchObject({ ok: true });
       expect(morseProfilesOf(state())).toEqual([]);
       expect((await session.behavior.profiles()).entries).toEqual([entry]);
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect((await session.behavior.profiles()).entries).toEqual([]);
       expect(kinds(state())).toEqual([]);
     });
@@ -75,9 +75,9 @@ describe("settings in Draft (ADR 0018)", () => {
 
   it("a layer name changed on the keyboard meanwhile follows it when you had not changed it", async () => {
     await inDraft(async ({ session, io, state }) => {
-      expect(await io.renameLayer(1, "Nav")).toEqual({ ok: true });
+      expect(await io.renameLayer(1, "Nav")).toMatchObject({ ok: true });
       await session.keymap.setLayerMetadata(2, { occupied: true, name: "Elsewhere" });
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(layerMetadataOf(state())?.[1].name).toBe("Nav");
       expect(layerMetadataOf(state())?.[2].name).toBe("Elsewhere");
       expect(kinds(state())).toEqual([]);

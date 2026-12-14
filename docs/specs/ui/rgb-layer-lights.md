@@ -26,7 +26,7 @@ The second lighting tab of Layout properties (ADR 0068): every layer's own key l
 | The tab | `src/ui/properties/LayerLightsSection.tsx` |
 | How layers light, wake layers, lights kept in this browser | `src/ui/properties/LayerLightingSettings.tsx` |
 | The budget line | `src/ui/lighting/SceneBudgetLine.tsx`, `src/model/lighting/scene-budget.ts` |
-| Where a change went, for its message | `src/ui/lighting/whereItGoes.ts` |
+| Where a change went, for its message: the io's answer (`went`, `src/workbench/io-result.ts`), in words | `src/ui/lighting/whereItGoes.ts` (`whereItWent`) |
 | Clearing a layer, copying one | operations `clear_scene_cells` (with `layers`) and `copy_layer_lights` (`src/operations/lighting.ts`) |
 
 ## States

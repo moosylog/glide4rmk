@@ -191,7 +191,7 @@ export function useStudio() {
     run: (): Promise<IoWriteResult> =>
       program
         ? io.apply("run_effect_program", { program: [...program], effect: customEffect })
-        : Promise.resolve({ ok: false, message: "The effect has not been compiled." }),
+        : Promise.resolve({ ok: false, reason: "invalid", message: "The effect has not been compiled." }),
   };
 }
 

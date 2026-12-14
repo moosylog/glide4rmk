@@ -9,15 +9,18 @@ import { applyOperation, commitValues } from "./apply";
 import { judgeSend, judgeTravel, judgeValues } from "./guard-io";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
 import { busyOf } from "../model/busy-state";
+import { destinationOf, refused, SENDING } from "./io-result";
 
 type KeyIo = Pick<WorkbenchIo, "setKey" | "writeKeys" | "travel" | "applyBatch" | "loadEncoder" | "setEncoder">;
 
 export function keyIo(context: IoContext): KeyIo {
   const { session, getState, dispatch, cols, features } = context;
+  const went = (draft: boolean): IoWriteResult => ({ ok: true, went: destinationOf(session.kind === "offline", draft) });
   // A send waits for an RGB Apply still being written, so the two never write the same item.
   const send = async (options?: Parameters<WorkbenchIo["applyBatch"]>[0]) => {
     await context.realtime.settled();
-    return sendStaged({ session, getState, dispatch, features }, options);
+    const sent = await sendStaged({ session, getState, dispatch, features }, options);
+    return sent.ok ? went(false) : sent;
   };
 
   const setKey = async (layer: number, row: number, col: number, action: KeyAction): Promise<IoWriteResult> => {
@@ -26,9 +29,9 @@ export function keyIo(context: IoContext): KeyIo {
     if (!getState().batchMode) return commitValues(context, values);
     const pass = await judgeValues(context, values);
     if (!pass.ok) return pass;
-    if (busyOf(getState()).batchBusy) return { ok: false, message: "Batch apply is in progress" };
+    if (busyOf(getState()).batchBusy) return SENDING;
     dispatch({ type: "keyStage", layer, row, col, action });
-    return { ok: true };
+    return went(true);
   };
 
   return {
@@ -38,20 +41,20 @@ export function keyIo(context: IoContext): KeyIo {
     },
     async travel(direction) {
       if (!canTravel(getState(), direction)) {
-        return { ok: false, message: `Nothing to ${direction} now` };
+        return refused("nothing", `Nothing to ${direction} now`);
       }
       // Undo and Redo are edits like any other: what they would make is judged.
       const pass = await judgeTravel(context, direction);
       if (!pass.ok) return pass;
       const state = getState();
-      if (!canTravel(state, direction)) return { ok: false, message: `Nothing to ${direction} now` };
+      if (!canTravel(state, direction)) return refused("nothing", `Nothing to ${direction} now`);
       const { changes } = (direction === "undo" ? state.history.past : state.history.future).at(-1)!;
       dispatch({ type: "historyTravel", direction });
       // Live: the keyboard follows through the one write path (ADR 0018).
       if (!state.batchMode) return send({ settingNow: changes.map(({ item }) => item) });
       // Draft: RGB settings the step changed go to the keyboard at once (ADR 0019).
       if (context.realtime.enabled()) context.realtime.schedule();
-      return { ok: true };
+      return went(true);
     },
     async applyBatch(options) {
       const pass = await judgeSend(context);
@@ -74,9 +77,9 @@ export function keyIo(context: IoContext): KeyIo {
       if (!getState().batchMode) return commitValues(context, values);
       const pass = await judgeValues(context, values);
       if (!pass.ok) return pass;
-      if (busyOf(getState()).batchBusy) return { ok: false, message: "Batch apply is in progress" };
+      if (busyOf(getState()).batchBusy) return SENDING;
       dispatch({ type: "encoderStage", layer, id, action });
-      return { ok: true };
+      return went(true);
     },
   };
 }

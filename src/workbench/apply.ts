@@ -9,7 +9,8 @@ import { deviceOf } from "../model/device-state";
 import { runOperation, type InputOf, type OperationFacts, type OperationName } from "../operations";
 import { applyPatch, patchBetween, withValues, type KeyboardImage, type SyncItem } from "../sync";
 import { sendStaged } from "./draft/send";
-import type { IoContext, IoWriteResult } from "./io";
+import type { IoContext } from "./io";
+import { destinationOf, refused, SENDING, type IoResult, type IoWriteResult } from "./io-result";
 import type { LayoutNotes } from "../model/history";
 import { notesChange, notesOf } from "./notes";
 import { busyOf } from "../model/busy-state";
@@ -17,7 +18,7 @@ import { busyOf } from "../model/busy-state";
 /** Guard's say on a change from what you want now to `after` (`guardOf`, the
  *  io's default); `passEverything` lets everything go ahead, for tests that ask for it.
  *  `ask: false`: only a stop counts (Send's check). */
-export type Judge = (before: KeyboardImage, after: KeyboardImage, options?: { ask?: boolean }) => Promise<IoWriteResult>;
+export type Judge = (before: KeyboardImage, after: KeyboardImage, options?: { ask?: boolean }) => Promise<IoResult>;
 
 export const passEverything: Judge = async () => ({ ok: true });
 
@@ -58,43 +59,40 @@ export interface CommitOptions {
 /** Makes `after` what you want, as one commit; in Live the keyboard follows. */
 export async function commitImage(context: IoContext, after: KeyboardImage, options: CommitOptions = {}): Promise<IoWriteResult> {
   const { getState, dispatch } = context;
-  const sending: IoWriteResult = { ok: false, message: "the draft is being sent" };
-  if (busyOf(getState()).batchBusy) return sending;
+  if (busyOf(getState()).batchBusy) return SENDING;
+  const went = (): IoWriteResult => ({ ok: true, went: destinationOf(context.session.kind === "offline", getState().batchMode) });
   const before = getState().want;
   const notesBefore = notesOf(getState());
   const change = patchBetween(before, after);
   if (change.length === 0) {
     // A change only to the layout's notes (names, descriptions, modules): nothing for Guard or the keyboard.
     if (notesChange(getState(), options.notes)) dispatch({ type: "commit", image: after, notes: options.notes });
-    return { ok: true };
+    return went();
   }
   const pass = await context.judge(before, after);
   if (!pass.ok) return pass;
-  if (busyOf(getState()).batchBusy) return sending;
+  if (busyOf(getState()).batchBusy) return SENDING;
   dispatch({ type: "commit", image: after, layerOrder: options.layerOrder, notes: options.notes });
-  if (getState().batchMode) return { ok: true };
+  if (getState().batchMode) return went();
 
   const send = () => sendStaged(context, { settingNow: change.map(({ item }) => item) });
   const sent = await send();
-  if (sent.ok) return sent;
+  if (sent.ok) return went();
   // What reached the keyboard is not known, so nothing can be put back: the
   // change stays in the draft, and Send writes what is left of it.
-  if (sent.unread) return { ok: false, message: sent.linkClosed ? sent.message : `${sent.message}; the change is kept in the draft` };
+  if (sent.unread) return refused(sent.reason, sent.linkClosed ? sent.message : `${sent.message}; the change is kept in the draft`);
   // Live is all or nothing: what the change set goes back, joined to the same
   // step, and the keyboard with it.
   dispatch({ type: "commit", image: applyPatch(getState().want, change, "before"), join: true, notes: notesBefore });
   const back = await send();
-  return {
-    ok: false,
-    message: back.ok ? `${sent.message}; nothing was changed` : `${sent.message}; putting it back failed too: ${back.message}`,
-  };
+  return refused(sent.reason, back.ok ? `${sent.message}; nothing was changed` : `${sent.message}; putting it back failed too: ${back.message}`);
 }
 
 /** Runs an operation on what you want and commits its result. */
 export function applyOperation<Name extends OperationName>(context: IoContext, name: Name, input: InputOf<Name>): Promise<IoWriteResult> {
   const state = context.getState();
   const result = runOperation(name, state.want, input, factsOf(state, context));
-  if (!result.ok) return Promise.resolve({ ok: false, message: result.message });
+  if (!result.ok) return Promise.resolve(refused("invalid", result.message));
   return commitImage(context, result.image, { layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } }).then((done) =>
     done.ok && result.notes ? { ...done, notes: result.notes } : done,
   );

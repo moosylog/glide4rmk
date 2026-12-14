@@ -3,6 +3,7 @@
 // draft, the wanted image and the history. A change waits a moment for more,
 // then the overlay is replaced whole: a Paint stroke is one write.
 
+import { refused } from "./io-result";
 import { overlaysEqual } from "../model/lighting/compare";
 import { keptCells } from "../model/lighting/try-out";
 import { errorMessage } from "../session/errors";
@@ -31,7 +32,7 @@ export function tryOutIo(context: IoContext): TryOutIo {
   const failed = (err: unknown): IoWriteResult => {
     const message = errorMessage(err);
     dispatch({ type: "tryOutFailed", error: message });
-    return { ok: false, message };
+    return refused("failed", message);
   };
 
   // One write at a time; what changed meanwhile goes after it.
@@ -54,7 +55,8 @@ export function tryOutIo(context: IoContext): TryOutIo {
     cancel();
     try {
       dispatch({ type: "tryOutCleared", state: await session.lighting.clearOverlay() });
-      return { ok: true };
+      // Try-out lights are only ever on the keyboard (never stored).
+      return { ok: true, went: "keyboard" };
     } catch (err) {
       return failed(err);
     }
@@ -68,9 +70,11 @@ export function tryOutIo(context: IoContext): TryOutIo {
     clearTryOut: clear,
     async keepTryOut(layer) {
       const cells = keptCells(getState().tryOut);
-      if (cells.length === 0) return { ok: true };
+      if (cells.length === 0) return refused("nothing", "No try-out lights to keep");
       const kept = await applyOperation(context, "set_key_effects", { layer, cells });
-      return kept.ok ? clear() : kept;
+      if (!kept.ok) return kept;
+      const cleared = await clear();
+      return cleared.ok ? kept : cleared;
     },
   };
 }

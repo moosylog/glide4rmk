@@ -78,11 +78,11 @@ describe("clear_layer_lights", () => {
   it("changes nothing on a layer with no lights of its own, even one the firmware lights", () => {
     const before = image({ scenes: [cell(0, 0)], runtimeConditionalScenes: [conditionRule(1, 2)] });
     const result = runOperation("clear_layer_lights", before, { layer: 1 }, { ...facts, sceneCapacity: null, ruleCapacity: null });
-    expect(result).toEqual({ ok: true, image: before });
+    expect(result).toMatchObject({ ok: true, image: before });
   });
 
   it("refuses a layer that does not exist", () => {
-    expect(runOperation("clear_layer_lights", image(), { layer: 7 }, facts)).toEqual({ ok: false, message: "Layer 7 does not exist" });
+    expect(runOperation("clear_layer_lights", image(), { layer: 7 }, facts)).toMatchObject({ ok: false, message: "Layer 7 does not exist" });
   });
 });
 
@@ -104,7 +104,7 @@ describe("clear_scene_cells", () => {
 
   it("changes nothing when no layer has lights, even on a keyboard without layer lights", () => {
     const empty = image();
-    expect(runOperation("clear_scene_cells", empty, {}, { ...facts, sceneCapacity: null })).toEqual({ ok: true, image: empty });
+    expect(runOperation("clear_scene_cells", empty, {}, { ...facts, sceneCapacity: null })).toMatchObject({ ok: true, image: empty });
   });
 
   it("clears only the keys given, on the layers given", () => {
@@ -119,7 +119,7 @@ describe("clear_scene_cells", () => {
   });
 
   it("refuses a layer that does not exist", () => {
-    expect(runOperation("clear_scene_cells", before, { layers: [7] }, facts)).toEqual({ ok: false, message: "Layer 7 does not exist" });
+    expect(runOperation("clear_scene_cells", before, { layers: [7] }, facts)).toMatchObject({ ok: false, message: "Layer 7 does not exist" });
   });
 });
 
@@ -135,7 +135,7 @@ describe("copy_layer_lights", () => {
   });
 
   it("copies nothing onto itself", () => {
-    expect(runOperation("copy_layer_lights", before, { from: 2, to: 2 }, facts)).toEqual({ ok: true, image: before });
+    expect(runOperation("copy_layer_lights", before, { from: 2, to: 2 }, facts)).toMatchObject({ ok: true, image: before });
   });
 
   it("refuses a copy the keyboard has no room for", () => {
@@ -144,7 +144,7 @@ describe("copy_layer_lights", () => {
   });
 
   it("refuses a layer that does not exist", () => {
-    expect(runOperation("copy_layer_lights", before, { from: 0, to: 7 }, facts)).toEqual({ ok: false, message: "Layer 7 does not exist" });
+    expect(runOperation("copy_layer_lights", before, { from: 0, to: 7 }, facts)).toMatchObject({ ok: false, message: "Layer 7 does not exist" });
   });
 });
 
@@ -236,7 +236,7 @@ describe("set_connection_key", () => {
   });
 
   it("refuses a key that does not exist, a connection it does not know, and a full rule table", () => {
-    expect(runOperation("set_connection_key", image(), { ...input, col: 3 }, facts)).toEqual({ ok: false, message: "There is no key at row 0, column 3" });
+    expect(runOperation("set_connection_key", image(), { ...input, col: 3 }, facts)).toMatchObject({ ok: false, message: "There is no key at row 0, column 3" });
     expect(runOperation("set_connection_key", image(), { ...input, kind: { type: "wifi" } } as never, facts)).toMatchObject({ ok: false });
     expect(runOperation("set_connection_key", image(), input, { ...facts, ruleCapacity: 4 })).toEqual({
       ok: false,
@@ -278,7 +278,7 @@ describe("set_battery_bar", () => {
   });
 
   it("refuses too few keys, and more rules than the keyboard holds", () => {
-    expect(runOperation("set_battery_bar", image(), bar([1, 2]), facts)).toEqual({ ok: false, message: "a battery bar needs 3–8 LEDs" });
+    expect(runOperation("set_battery_bar", image(), bar([1, 2]), facts)).toMatchObject({ ok: false, message: "a battery bar needs 3–8 LEDs" });
     expect(runOperation("set_battery_bar", image(), bar([1, 2, 3]), { ...facts, ruleCapacity: 4 })).toMatchObject({
       ok: false,
       message: expect.stringMatching(/rules; the keyboard holds 4\.$/),

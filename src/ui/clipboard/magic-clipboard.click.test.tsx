@@ -74,7 +74,7 @@ describe("copying and pasting layers", () => {
       expect(chip()).not.toBeNull();
       expect(toasts()[0]).toMatch(new RegExp(`^Pasted 1 layer \\(${first} 2\\)\\.`));
 
-      expect(await page.bench.io.travel("undo")).toEqual({ ok: true });
+      expect(await page.bench.io.travel("undo")).toMatchObject({ ok: true });
       expect(names(page)).toEqual(before);
     });
   }
@@ -145,7 +145,7 @@ describe("copying and pasting combos", () => {
     // A copy with the same keys and action, for other keys to be picked in the editor.
     const pasted = page.state().want.combos[selection?.type === "combo" ? selection.index : -1];
     expect(comboShape(pasted)).toBe(comboShape(page.state().want.combos[Number(label.slice(1))]));
-    expect(await page.bench.io.travel("undo")).toEqual({ ok: true });
+    expect(await page.bench.io.travel("undo")).toMatchObject({ ok: true });
     expect(usedCombos(page)).toBe(before);
   });
 
@@ -189,7 +189,7 @@ describe("copying and pasting behaviors", () => {
     await page.click(page.button(termFor("clip.pasteBehaviorOne", "technical")));
     await page.until(() => filled(page) === before + 1, "the pasted behavior");
     expect(chip()).not.toBeNull();
-    expect(await page.bench.io.travel("undo")).toEqual({ ok: true });
+    expect(await page.bench.io.travel("undo")).toMatchObject({ ok: true });
     expect(filled(page)).toBe(before);
   });
 

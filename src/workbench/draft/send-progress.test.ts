@@ -47,7 +47,7 @@ describe("Send's progress", () => {
       await withTestWorkbench(board, { mode: "draft" }, async (bench) => {
         expect(bench.io.setLayerLights(0, lights(30)).ok).toBe(true);
         const total = bench.state().want.scenes.length;
-        expect(await bench.io.applyBatch()).toEqual({ ok: true });
+        expect(await bench.io.applyBatch()).toMatchObject({ ok: true });
         const cells = progressOf(bench).flatMap((progress) => (progress.cells ? [progress.cells] : []));
         expect(cells[0]).toEqual({ left: total, total });
         expect(cells.at(-1)).toEqual({ left: 0, total });
@@ -64,7 +64,7 @@ describe("Send's progress", () => {
     it(`says only which step it is on where nothing is counted in cells, on ${name}`, async () => {
       await withTestWorkbench(board as TestBoard, { mode: "draft" }, async (bench) => {
         await bench.io.setKey(0, 0, 0, key("F13"));
-        expect(await bench.io.applyBatch()).toEqual({ ok: true });
+        expect(await bench.io.applyBatch()).toMatchObject({ ok: true });
         expect(progressOf(bench)).toEqual([{ step: 0, steps: 1 }]);
       });
     });
@@ -106,7 +106,7 @@ describe("A keyboard that does not answer while storing the layer lights", () =>
       stallsWhileStoring(bench);
       const cells = lights(30).map(({ led_id, effect }) => ({ led: led_id, effect }));
       const done = await bench.io.apply("set_layer_lights", { layer: 0, cells });
-      expect(done).toEqual({ ok: false, message: said("Nothing was saved", bench.state().want.scenes.length) });
+      expect(done).toMatchObject({ ok: false, message: said("Nothing was saved", bench.state().want.scenes.length) });
       expect(draftOf(bench.state()).changes.length).toBeGreaterThan(0);
     });
   });

@@ -40,7 +40,7 @@ describe("workbench URL import", () => {
       const { layout, written } = await io.importLayout(
         readImport({ text: fetched.text, bundle, state: state(), catalog }),
       );
-      expect(written).toEqual({ ok: true });
+      expect(written).toMatchObject({ ok: true });
       expect(layout.changedKeys).toBe(2);
       expect(storedSegmentsOf(session)).toBe(storedBefore);
       expect(draftOf(state()).changes.map(({ item }) => item)).toEqual([
@@ -49,7 +49,7 @@ describe("workbench URL import", () => {
       ]);
       expect(state().history.past).toHaveLength(1);
 
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
       expect(draftOf(state()).changes).toEqual([]);
     });
   });
@@ -73,7 +73,7 @@ describe("workbench URL import", () => {
       const { layout, written } = await io.importLayout(
         readImport({ text: fetched.text, bundle, state: state(), catalog }),
       );
-      expect(written).toEqual({ ok: true });
+      expect(written).toMatchObject({ ok: true });
       expect(layout.changedKeys).toBe(1);
       const readBack = await session.keymap.readAll();
       expect(readBack[0].actions[0]).toEqual(letter("Z"));
@@ -85,6 +85,7 @@ describe("workbench URL import", () => {
     const judge = vi.fn(async () => ({
       ok: false as const,
       message: "Rejected by Guard",
+      reason: "rejected" as const,
       guarded: true as const,
     }));
     await withTestWorkbench(openOfflineGlove80(), { mode: "live", io: { judge } }, async ({ session, bundle, io, state }) => {

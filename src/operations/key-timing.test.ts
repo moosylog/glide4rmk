@@ -96,5 +96,5 @@ describe("a shared timing", () => {
 
 it("refuses a key without tap-hold timing", () => {
   const plain = { ...image(), layers: [[{ Single: key("A") }, "No", "No", "No"] as KeyAction[]] };
-  expect(retime(0, true, plain)).toEqual({ ok: false, message: "This key has no tap-hold timing" });
+  expect(retime(0, true, plain)).toMatchObject({ ok: false, message: "This key has no tap-hold timing" });
 });

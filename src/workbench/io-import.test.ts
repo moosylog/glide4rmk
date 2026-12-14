@@ -68,7 +68,7 @@ describe("importing a layout file", () => {
       });
 
       const { layout, written } = await importText(text);
-      expect(written).toEqual({ ok: true });
+      expect(written).toMatchObject({ ok: true });
       expect(layout.changedKeys).toBe(2);
       expect(await baseLayer(session)).toEqual(before);
       expect(storedSegmentsOf(session)).toBe(stored);
@@ -78,7 +78,7 @@ describe("importing a layout file", () => {
       ]);
       expect(state().history.past).toHaveLength(1);
 
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
       expect(draftOf(state()).changes).toEqual([]);
       expect(state().history.past).toEqual([]);
     });
@@ -98,7 +98,7 @@ describe("importing a layout file", () => {
       });
 
       const { layout, written } = await importText(text);
-      expect(written).toEqual({ ok: true });
+      expect(written).toMatchObject({ ok: true });
       expect(layout.changedKeys).toBe(3);
       expect(storedSegmentsOf(session) - stored).toBe(2 * keymapSegments(0, cols, cols));
       const read = await session.keymap.readAll();
@@ -113,7 +113,7 @@ describe("importing a layout file", () => {
       const stored = storedSegmentsOf(session);
       const setRows = vi.spyOn(session.keymap, "setRows");
       const { layout, written } = await importText(file(() => {}));
-      expect(written).toEqual({ ok: true });
+      expect(written).toMatchObject({ ok: true });
       expect(layout).toMatchObject({ changedKeys: 0, applied: [], skipped: [] });
       expect(setRows).not.toHaveBeenCalled();
       expect(storedSegmentsOf(session)).toBe(stored);
@@ -124,7 +124,7 @@ describe("importing a layout file", () => {
   it("leaves a drafted setting the file does not describe in the draft", async () => {
     await onBoard(openOfflineGlove80(), true, async ({ session, io, state, file, importText }) => {
       const timing = { ...behaviorOf(state())!, combo_timeout_ms: behaviorOf(state())!.combo_timeout_ms + 7 };
-      expect(await io.setBehavior(timing)).toEqual({ ok: true });
+      expect(await io.setBehavior(timing)).toMatchObject({ ok: true });
       const macros = encodeMacros([{ steps: [hidStep("tap", "A")] }]);
       const text = file((snapshot) => {
         snapshot.behaviors!.config = undefined;
@@ -132,12 +132,12 @@ describe("importing a layout file", () => {
       });
 
       const { layout, written } = await importText(text);
-      expect(written).toEqual({ ok: true });
+      expect(written).toMatchObject({ ok: true });
       expect(layout.applied).toEqual(["1 macro slots"]);
       expect(draftOf(state()).changes.map(({ item }) => item.kind).sort()).toEqual(["behavior", "macros"]);
       expect(await session.macros.read()).not.toEqual(macros);
 
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(await session.behavior.get()).toEqual(timing);
       expect(await session.macros.read()).toEqual(macros);
     });
@@ -172,7 +172,7 @@ describe("importing a layout file", () => {
         snapshot.layers[0][1] = { Single: { TriggerMacro: 0 } } as KeyAction;
       });
       const { written } = await importText(text);
-      expect(written).toEqual({ ok: true });
+      expect(written).toMatchObject({ ok: true });
       expect(order.indexOf("keys")).toBeGreaterThan(-1);
       expect(order.lastIndexOf("morse")).toBeLessThan(order.indexOf("keys"));
       expect(order.lastIndexOf("macros")).toBeLessThan(order.indexOf("keys"));
@@ -181,7 +181,7 @@ describe("importing a layout file", () => {
   });
 
   it("asks Guard once for the whole import, and changes nothing when it says no", async () => {
-    const judge = vi.fn(async () => ({ ok: false as const, message: "Rejected, so nothing was changed", guarded: true as const }));
+    const judge = vi.fn(async () => ({ ok: false as const, reason: "rejected" as const, message: "Rejected, so nothing was changed", guarded: true as const }));
     await onBoard(openOfflineGlove80(), false, async ({ session, state, file, importText }) => {
       const before = await baseLayer(session);
       const text = file((snapshot) => {
@@ -206,7 +206,7 @@ describe("importing a layout file", () => {
       const { layout, written } = await importText(file((snapshot) => {
         snapshot.pointing = config;
       }));
-      expect(written).toEqual({ ok: true });
+      expect(written).toMatchObject({ ok: true });
       expect(layout.applied).toContain("pointing configuration");
       expect(pointingConfigsEqual(await session.pointing.get(), config)).toBe(true);
       expect(pointingConfigsEqual(state().base.pointing, config)).toBe(true);
@@ -235,10 +235,10 @@ describe("importing lighting rules", () => {
       text = file((snapshot) => {
         snapshot.lighting!.conditional_scenes = [ruleToWire(rule)];
       });
-      expect((await importText(text)).written).toEqual({ ok: true });
+      expect((await importText(text)).written).toMatchObject({ ok: true });
       expect(replace).toHaveBeenCalledExactlyOnceWith([rule]);
       replace.mockClear();
-      expect((await importText(text)).written).toEqual({ ok: true });
+      expect((await importText(text)).written).toMatchObject({ ok: true });
       expect(replace).not.toHaveBeenCalled();
     });
   });
@@ -257,7 +257,7 @@ describe("importing lighting rules", () => {
         })];
         wanted = snapshot.lighting!.conditional_scenes.map(ruleFromWire);
       });
-      expect((await importText(text)).written).toEqual({ ok: true });
+      expect((await importText(text)).written).toMatchObject({ ok: true });
       expect(await session.lighting.conditionalScenes.read()).toEqual(wanted);
     }, { prepare: (bundle) => { bundle.lightingCaps = { ...bundle.lightingCaps!, features: RULES }; } });
   });
@@ -271,7 +271,7 @@ describe("exporting a keyboard with vacant layer slots", () => {
       expect(layerMetadataOf(state())!.map((slot) => slot.occupied)).toEqual([true, true, true, false]);
       const text = exportDocument(state(), catalog, "toml");
       expect(parseDocument(text, catalog).snapshot.layers).toHaveLength(3);
-      expect((await io.importLayout(readImport({ text, bundle, state: state(), catalog }))).written).toEqual({ ok: true });
+      expect((await io.importLayout(readImport({ text, bundle, state: state(), catalog }))).written).toMatchObject({ ok: true });
       expect(draftOf(state()).changes.map(({ item }) => item.kind)).not.toContain("layerMetadata");
       expect(layerMetadataOf(state())!.map((slot) => slot.occupied)).toEqual([true, true, true, false]);
     });

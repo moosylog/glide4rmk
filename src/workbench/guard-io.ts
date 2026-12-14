@@ -8,20 +8,20 @@
 // sent at all (ADR 0012).
 
 import { patchBetween, withValues, type SyncItem } from "../sync";
-import type { IoContext, IoWriteResult } from "./io";
+import type { IoContext, IoResult } from "./io";
 import { travelled } from "./draft/base";
 
 type Judging = Pick<IoContext, "getState" | "judge">;
 
 /** Guard's say on setting these items in what you want. */
-export function judgeValues(context: Judging, values: ReadonlyArray<{ item: SyncItem; value: unknown }>): Promise<IoWriteResult> {
+export function judgeValues(context: Judging, values: ReadonlyArray<{ item: SyncItem; value: unknown }>): Promise<IoResult> {
   const before = context.getState().want;
   const after = withValues(before, values);
   return patchBetween(before, after).length === 0 ? Promise.resolve({ ok: true }) : context.judge(before, after);
 }
 
 /** Guard's say on an Undo or Redo: what it would make is judged like any edit. */
-export function judgeTravel(context: Judging, direction: "undo" | "redo"): Promise<IoWriteResult> {
+export function judgeTravel(context: Judging, direction: "undo" | "redo"): Promise<IoResult> {
   const state = context.getState();
   const after = travelled(state, direction);
   return after ? context.judge(state.want, after.want) : Promise.resolve({ ok: true });
@@ -29,7 +29,7 @@ export function judgeTravel(context: Judging, direction: "undo" | "redo"): Promi
 
 /** Send's check: each change was judged when it was made, so only a stop
  *  counts here, such as a draft kept from an older session. */
-export function judgeSend(context: Judging): Promise<IoWriteResult> {
+export function judgeSend(context: Judging): Promise<IoResult> {
   const state = context.getState();
   return context.judge(state.base, state.want, { ask: false });
 }

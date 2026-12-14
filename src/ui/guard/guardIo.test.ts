@@ -50,7 +50,7 @@ describe("Guard on the screen", () => {
       expect(state().want.layers[0][only.row * cols + only.col]).toEqual(before);
       const allowed = io.setKey(0, only.row, only.col, key("C"));
       await answer(true);
-      expect(await allowed).toEqual({ ok: true });
+      expect(await allowed).toMatchObject({ ok: true });
       expect(state().want.layers[0][only.row * cols + only.col]).toEqual(key("C"));
     });
   });
@@ -67,7 +67,7 @@ describe("Guard on the screen", () => {
       (await import("../../session/mock/glove80")).glove80Board,
       { mode: "draft", io: (bundle) => ({ judge: guardJudge(bundle), confirmOverwrite: confirmOverwriteOn(bundle) }) },
       async ({ io, session }) => {
-        expect(await io.setKey(0, 0, 0, key("F13"))).toEqual({ ok: true });
+        expect(await io.setKey(0, 0, 0, key("F13"))).toMatchObject({ ok: true });
         await session.keymap.setKey(0, 0, 0, key("F14"));
         const sending = io.applyBatch();
         await answer(false);
@@ -82,7 +82,7 @@ describe("Guard on the screen", () => {
     const judge = guardJudge(workbench.bundle);
     const image = (layers: KeyAction[][]) => ({ ...workbench.state.want, layers, metadata: [] });
     const before = image([[key("A"), mo(1)], [key("B"), "No"]]);
-    expect(await judge(before, image([[mo(1), key("A")], [key("B"), "No"]]))).toEqual({ ok: true });
+    expect(await judge(before, image([[mo(1), key("A")], [key("B"), "No"]]))).toMatchObject({ ok: true });
     expect(getMessages().confirm).toBeNull();
     const cut = judge(before, image([[key("A"), key("C")], [key("B"), "No"]]));
     await answer(false);

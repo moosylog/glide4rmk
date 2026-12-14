@@ -5,6 +5,7 @@
 // Bluetooth ones read the connection back, so a screen only shows it. The only
 // io part that writes `session.device` (src/architecture/live-writes.ts).
 
+import { refused, type Refusal } from "./io-result";
 import type { SplitCentralLatencyPolicy, SplitCentralLatencyState } from "../session/types";
 import { errorMessage } from "../session/errors";
 import { isUnsupportedError } from "../session/unsupported";
@@ -23,9 +24,8 @@ export type DeviceIo = Pick<
   | "resetStorage"
 >;
 
-export type SplitLatencyResult = { ok: true; state: SplitCentralLatencyState } | { ok: false; message: string };
+export type SplitLatencyResult = { ok: true; state: SplitCentralLatencyState } | Refusal;
 
-const refused = (message: string): { ok: false; message: string } => ({ ok: false, message });
 
 export function deviceIo({ session, dispatch, features }: IoContext): DeviceIo {
   const offline = () => session.kind === "offline";
@@ -65,41 +65,41 @@ export function deviceIo({ session, dispatch, features }: IoContext): DeviceIo {
     try {
       await call();
       if (readBack) dispatch({ type: "reported", part: { kind: "device", device: { connection: (await readBleStatus(session, readBack.expected)).connection } } });
-      return { ok: true };
+      return { ok: true, went: "keyboard" };
     } catch (error) {
-      return refused(errorMessage(error));
+      return refused("failed", errorMessage(error));
     }
   };
 
   return {
     switchBleProfile(slot) {
       const no = noBluetooth(slot);
-      return no ? Promise.resolve(refused(no)) : write(() => session.device.switchBleProfile(slot), { expected: slot });
+      return no ? Promise.resolve(refused("unsupported", no)) : write(() => session.device.switchBleProfile(slot), { expected: slot });
     },
     forgetBleProfile(slot) {
       const no = noBluetooth(slot);
-      return no ? Promise.resolve(refused(no)) : write(() => session.device.clearBleProfile(slot), {});
+      return no ? Promise.resolve(refused("unsupported", no)) : write(() => session.device.clearBleProfile(slot), {});
     },
     forgetAllBleProfiles() {
       const no = noBluetooth();
-      return no ? Promise.resolve(refused(no)) : write(() => session.device.clearAllBleProfiles(), {});
+      return no ? Promise.resolve(refused("unsupported", no)) : write(() => session.device.clearAllBleProfiles(), {});
     },
     async setFollowCable(enabled) {
       const no = noBluetooth();
-      if (no) return refused(no);
+      if (no) return refused("unsupported", no);
       const result = await write(() => session.device.setAutoSwitchTransport(enabled), null);
       if (result.ok) await refreshDeviceState();
       return result;
     },
     async setSplitLatency(policy: SplitCentralLatencyPolicy): Promise<SplitLatencyResult> {
-      if (offline()) return refused("The split link needs a connected keyboard");
-      if (features.splitHalves === 0 || features.bleProfiles === 0) return refused("This keyboard has no wireless split link");
+      if (offline()) return refused("unsupported", "The split link needs a connected keyboard");
+      if (features.splitHalves === 0 || features.bleProfiles === 0) return refused("unsupported", "This keyboard has no wireless split link");
       try {
         const state = await session.device.setSplitCentralLatency(policy);
         await refreshDeviceState();
         return { ok: true, state };
       } catch (error) {
-        return refused(errorMessage(error));
+        return refused("failed", errorMessage(error));
       }
     },
     refreshDeviceState,

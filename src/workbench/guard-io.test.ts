@@ -32,11 +32,11 @@ describe("Guard on every write, with nobody to ask", () => {
 
   it("writes a key that breaks nothing, and judges a slot and an Undo", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, bundle }) => {
-      expect(await io.setKey(0, 0, 0, key("Z"))).toEqual({ ok: true });
+      expect(await io.setKey(0, 0, 0, key("Z"))).toMatchObject({ ok: true });
       expect(state().want.layers[0][0]).toEqual(key("Z"));
       const fork = { ...state().want.forks[0], trigger: key("Dot"), negative_output: key("Dot"), positive_output: mo(bundle.caps.num_layers + 3) };
       expect(await io.setSlot("forks", 0, fork)).toMatchObject({ ok: false, reason: "stopped" });
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
     });
   });
 

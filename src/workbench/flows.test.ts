@@ -57,7 +57,7 @@ describe("running a Flow (ADR 0025)", () => {
       expect((await session.keymap.readAll())[0].actions[0]).not.toEqual(letter("X"));
       expect(judge).toHaveBeenCalledTimes(1);
       expect(state().history.past).toHaveLength(1);
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
       expect(draftOf(state()).changes).toEqual([]);
     }, { judge });
   });
@@ -75,7 +75,7 @@ describe("running a Flow (ADR 0025)", () => {
       const refused = await io.runFlow(setFirstKey, {}, env());
       expect(refused).toMatchObject({ ok: false, message: "kept as it was" });
       expect(state().want.layers).toBe(before);
-    }, { judge: async () => ({ ok: false, message: "kept as it was", guarded: true }) });
+    }, { judge: async () => ({ ok: false, reason: "rejected", message: "kept as it was", guarded: true }) });
     await withBoard(true, async (_session, io, state) => {
       await io.runFlow(setFirstKey, {}, env());
       const again = await io.runFlow(setFirstKey, {}, env());

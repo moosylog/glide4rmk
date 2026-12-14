@@ -93,15 +93,15 @@ describe("without the screens: what works today (todo 57)", () => {
       expect(await keyOn(session, 0, 0)).toEqual(before);
       expect(waiting(state())).toBe(1);
 
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(await keyOn(session, 0, 0)).toEqual(key("F13"));
       expect(waiting(state())).toBe(0);
 
       // Undo after a send puts what you want back; the keyboard waits for the next Send.
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
       expect(state().want.layers[0][0]).toEqual(before);
       expect(await keyOn(session, 0, 0)).toEqual(key("F13"));
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(await keyOn(session, 0, 0)).toEqual(before);
     });
   });
@@ -131,16 +131,16 @@ describe("without the screens: what works today (todo 57)", () => {
 
   it("switches Draft and Live through io", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async ({ io, state }) => {
-      expect(io.setLive(true)).toEqual({ ok: true });
+      expect(io.setLive(true)).toMatchObject({ ok: true });
       expect(state().batchMode).toBe(false);
-      expect(io.setLive(false)).toEqual({ ok: true });
+      expect(io.setLive(false)).toMatchObject({ ok: true });
       expect(state().batchMode).toBe(true);
     });
   });
 
   it("sends painted lights in Live after the pause, with no screen", async () => {
     await withTestWorkbench(glove80Board, { mode: "live" }, async ({ io, state }) => {
-      expect(io.paintLights(0, [red])).toEqual({ ok: true });
+      expect(io.paintLights(0, [red])).toMatchObject({ ok: true });
       expect(waiting(state())).toBeGreaterThan(0);
       // The workbench sends what waits once edits pause (LIVE_PAUSE_MS).
       await vi.waitFor(() => expect(waiting(state())).toBe(0), { timeout: 3000 });

@@ -165,7 +165,7 @@ describe("the clipboard bar", () => {
     point(false);
 
     // Undo restores Go60 in one step.
-    expect(await page.bench.io.travel("undo")).toEqual({ ok: true });
+    expect(await page.bench.io.travel("undo")).toMatchObject({ ok: true });
     expect(page.state().want.layers).toEqual(before);
 
     // Glove80 upper thumb is refused whole on Go60.

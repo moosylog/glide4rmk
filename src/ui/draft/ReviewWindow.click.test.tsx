@@ -34,7 +34,7 @@ describe("Review & send: discarding a layer change", () => {
     const names = layerMetadataOf(page.state())!.map((slot) => slot.name);
     const base = page.state().base;
 
-    await page.run(async () => expect(await page.bench.io.moveLayer(GAMES, 1)).toEqual({ ok: true }));
+    await page.run(async () => expect(await page.bench.io.moveLayer(GAMES, 1)).toMatchObject({ ok: true }));
     // The move rewrote all three to the slot Games now sits in.
     const want = page.state().want;
     expect(layerMetadataOf(page.state())![1].name).toBe(names[GAMES]);

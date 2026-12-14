@@ -19,12 +19,12 @@ describe("what you want, stored", () => {
   it.each(BOARDS)("on %s, a Draft edit is in want, Send makes it the base, Undo takes it back", async (_, board) => {
     await withTestWorkbench(board, { mode: "draft" }, async ({ io, session, state }) => {
       const before = state().want.layers[0][0];
-      expect(await io.setKey(0, 0, 0, key("F13"))).toEqual({ ok: true });
+      expect(await io.setKey(0, 0, 0, key("F13"))).toMatchObject({ ok: true });
       expect(state().want.layers[0][0]).toEqual(key("F13"));
       expect(state().base.layers[0][0]).toEqual(before);
       expect(draftOf(state()).changes).toHaveLength(1);
 
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect((await session.keymap.readAll())[0].actions[0]).toEqual(key("F13"));
       expect(state().base.layers[0][0]).toEqual(key("F13"));
       expect(draftOf(state()).changes).toEqual([]);

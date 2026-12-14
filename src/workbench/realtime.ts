@@ -14,6 +14,7 @@
 import { differences, planSync, readSettings, valueAt, withValues, writePlan, type ItemKind, type KeyboardImage, type SyncItem } from "../sync";
 import { errorMessage } from "../session/errors";
 import type { IoContext } from "./io";
+import { SENDING, type IoWriteResult } from "./io-result";
 import { busyOf, finished } from "../model/busy-state";
 
 // The effect program goes with them, so the Custom effect is never chosen without the program it runs (ADR 0050).
@@ -25,8 +26,8 @@ export const REALTIME_GAP_MS = 250;
 export interface RealtimeWriter {
   /** Whether lighting changes go to the keyboard at once (the person's preference). */
   enabled(): boolean;
-  /** Commits these items to what you want and has them written soon. */
-  commit(values: Array<{ item: SyncItem; value: unknown }>): void;
+  /** Commits these items to what you want and has them written soon; refused while Send writes. */
+  commit(values: Array<{ item: SyncItem; value: unknown }>): IoWriteResult;
   /** Has the realtime items that differ from the keyboard written soon (after Undo in Draft). */
   schedule(): void;
   /** Resolves once nothing is waiting or being written (for tests). */
@@ -115,9 +116,10 @@ export function realtimeWriter(
   return {
     enabled,
     commit(values) {
-      if (busyOf(getState()).batchBusy) return;
+      if (busyOf(getState()).batchBusy) return SENDING;
       dispatch({ type: "wantSet", values });
       schedule();
+      return { ok: true, went: "keyboard" };
     },
     schedule,
     async settled() {

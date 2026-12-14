@@ -12,9 +12,9 @@ import { useTerms } from "../terms";
 import { layerName } from "../layer-names";
 import { askConfirm, showToast } from "../messages/store";
 import { RowMenu, useRowMenu, type MenuEntry } from "../RowMenu";
-import type { IoWriteResult } from "../../workbench";
+import type { ChangeDestination, IoWriteResult } from "../../workbench";
 import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
-import { useWhereItGoes } from "../lighting/whereItGoes";
+import { whereItWent } from "../lighting/whereItGoes";
 import { LayerLightingSettings } from "./LayerLightingSettings";
 import { closeProperties } from "./store";
 import { sceneBudget } from "../../model/lighting/scene-budget";
@@ -24,7 +24,6 @@ export function LayerLightsSection() {
   const { bundle, state, io, dispatch } = useWorkbench();
   const term = useTerms();
   const busy = useBusy().lightingBusy;
-  const where = useWhereItGoes();
   const scenes = useCapability("lighting.scenes");
   const menu = useRowMenu<number>();
   if (!scenes) return null;
@@ -36,8 +35,8 @@ export function LayerLightsSection() {
   const nameOf = (layer: number) => layerName(metadata, layer);
   const layers = Array.from({ length: bundle.caps.num_layers }, (_, layer) => layer);
 
-  const said = (result: IoWriteResult, done: string) => {
-    if (result.ok) showToast(done, { tone: "ok" });
+  const said = (result: IoWriteResult, done: (went: ChangeDestination) => string) => {
+    if (result.ok) showToast(done(result.went), { tone: "ok" });
     else if (!result.guarded) showToast(`Nothing changed: ${result.message}`, { tone: "danger" });
   };
 
@@ -50,7 +49,7 @@ export function LayerLightsSection() {
     });
     if (!yes) return;
     const result = await io.apply("clear_scene_cells", { layers: [layer] });
-    said(result, term("rgb.cleared", { what: nameOf(layer), where: term(where("stored")) }));
+    said(result, (went) => term("rgb.cleared", { what: nameOf(layer), where: term(whereItWent(went)) }));
   };
 
   const copy = async (from: number, to: number) => {
@@ -65,7 +64,7 @@ export function LayerLightsSection() {
       if (!yes) return;
     }
     const result = await io.apply("copy_layer_lights", { from, to });
-    said(result, term("rgb.copied", { from: nameOf(from), to: nameOf(to), where: term(where("stored")) }));
+    said(result, (went) => term("rgb.copied", { from: nameOf(from), to: nameOf(to), where: term(whereItWent(went)) }));
   };
 
   const editOnKeys = (layer: number) => {

@@ -72,13 +72,13 @@ export function lightingIo(context: IoContext): LightingIo {
       );
     },
     setLightingState(mutable) {
-      if (realtime.enabled()) return realtime.commit([{ item: { kind: "lightingState" }, value: mutable }]);
-      if (draft([{ item: { kind: "lightingState" }, value: mutable }])) return;
-      void commitValues(context, [{ item: { kind: "lightingState" }, value: mutable }]);
+      const values = [{ item: { kind: "lightingState" as const }, value: mutable }];
+      if (realtime.enabled()) return Promise.resolve(realtime.commit(values));
+      return Promise.resolve(draft(values) ?? commitValues(context, values));
     },
     setScenePolicy(policy) {
-      if (draft([{ item: { kind: "layerPolicy" }, value: policy }])) return;
-      void commitValues(context, [{ item: { kind: "layerPolicy" }, value: policy }]);
+      const values = [{ item: { kind: "layerPolicy" as const }, value: policy }];
+      return Promise.resolve(draft(values) ?? commitValues(context, values));
     },
     setWakeLayers(layers) {
       const drafted = draft([{ item: { kind: "wakeLayers" }, value: layers }]);
@@ -91,14 +91,16 @@ export function lightingIo(context: IoContext): LightingIo {
         ...(getState().reports.lighting.extensionLayers ? [{ item: { kind: "extensionOverlay" as const }, value: overlay ?? null }] : []),
         ...params.map(({ effect, index, value }) => ({ item: { kind: "effectParam" as const, effect, index }, value })),
       ];
-      if (realtime.enabled()) return realtime.commit(values);
-      if (draft(values)) return;
+      if (realtime.enabled()) return Promise.resolve(realtime.commit(values));
+      const drafted = draft(values);
+      if (drafted) return Promise.resolve(drafted);
       // Live: one commit through Send's path, which writes only the parts that changed (todo 2).
-      void commitValues(context, values).then((done) => {
-        if (!done.ok) return;
+      return commitValues(context, values).then((done) => {
+        if (!done.ok) return done;
         const now = getState();
         const effect = extensionOf(now)?.state.effect;
         if (effect !== undefined) for (const each of paramEffects(effect, extensionLayersOf(now)?.overlay)) loadParams(each);
+        return done;
       });
     },
     loadExtensionParams: loadParams,

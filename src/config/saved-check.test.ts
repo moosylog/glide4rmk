@@ -10,7 +10,7 @@ const text = renderDocument(meant, catalog, "toml");
 
 describe("checkSaved", () => {
   it("passes a file that opens again as what was saved", () => {
-    expect(checkSaved(text, meant, catalog, "toml")).toEqual({ ok: true });
+    expect(checkSaved(text, meant, catalog, "toml")).toMatchObject({ ok: true });
   });
 
   it("stops a file the reader refuses, in the reader's words", () => {
@@ -34,6 +34,6 @@ describe("checkSaved", () => {
       pointing: meant.pointing && { ...meant.pointing, revision: 9 },
       behaviors: meant.behaviors && { ...meant.behaviors, morses: [...(meant.behaviors.morses ?? []), { profile: {}, actions: [] }] },
     } as typeof meant;
-    expect(checkSaved(text, noisy, catalog, "toml")).toEqual({ ok: true });
+    expect(checkSaved(text, noisy, catalog, "toml")).toMatchObject({ ok: true });
   });
 });

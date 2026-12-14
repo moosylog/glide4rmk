@@ -22,14 +22,14 @@ describe("paste_keys on TailorKey", () => {
     await withTailorKey(async (io, state) => {
       const text = copied(state());
       const before = state().want;
-      expect(await io.apply("paste_keys", { layer: 3, row: 1, col: 1, text })).toEqual({ ok: true });
+      expect(await io.apply("paste_keys", { layer: 3, row: 1, col: 1, text })).toMatchObject({ ok: true });
       const after = state().want;
       expect([1, 2, 3, 4, 5].map((col) => at(state(), 3, 1, col))).toEqual([1, 2, 3, 4, 5].map((col) => at(state(), 0, 3, col)));
       expect(at(state(), 3, 2, 2)).toEqual(at(state(), 0, 4, 2));
       expect(after.morseProfiles).toEqual(before.morseProfiles);
       expect(after.layers.filter((_, layer) => layer !== 3)).toEqual(before.layers.filter((_, layer) => layer !== 3));
 
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
       expect(state().want.layers).toEqual(before.layers);
     });
   });
@@ -42,7 +42,7 @@ describe("paste_keys on TailorKey", () => {
       text = copied(source);
     });
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state }) => {
-      expect(await io.apply("paste_keys", { layer: 0, row: 3, col: 1, text })).toEqual({ ok: true });
+      expect(await io.apply("paste_keys", { layer: 0, row: 3, col: 1, text })).toMatchObject({ ok: true });
       const image = state().want;
       const names = image.morseProfiles?.flatMap((entry) => (entry ? [entry.name] : []));
       expect(names).toEqual(["HRM_pinky_v1_TK", "HRM_ring_v1_TK", "HRM_middle_v1_TK", "HRM_index_v1_TK"]);
@@ -62,6 +62,7 @@ describe("paste_keys on TailorKey", () => {
       const result = await io.apply("paste_keys", { layer: 3, row: 3, col: 12, text });
       expect(result).toEqual({
         ok: false,
+        reason: "invalid",
         message: "3 of the 6 keys would land off the keyboard, so nothing was pasted. Select a key further left for the top-left key.",
       });
       expect(state().want).toEqual(before);

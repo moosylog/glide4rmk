@@ -48,7 +48,7 @@ describe.each(FILES)("%s", (name) => {
     await withTestWorkbench({ fixture: name }, { mode: "draft" }, async ({ state, bundle, session }) => {
       const catalog = await loadCatalog(session, state(), bundle.extensionEffectNames, bundle.extensionPaletteNames);
       const saved = exportChecked(state(), catalog, "moergo-json", text, [], bundle.topology);
-      expect(saved.check).toEqual({ ok: true });
+      expect(saved.check).toMatchObject({ ok: true });
       const quickTap = holdTapOf(saved.text).quickTapMs;
       expect(typeof quickTap === "number" && quickTap <= 0).toBe(true);
       // Open → save → open → save: the second save writes the same file.

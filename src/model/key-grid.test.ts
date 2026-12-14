@@ -35,14 +35,14 @@ describe("a board's keys as rows and columns", () => {
   it("moves thumbs to the hand the group lands on", () => {
     const places = relativePlaces(glove80, [{ row: 2, col: 5 }, { row: 1, col: 6 }]);
     expect(places).toEqual([{ row: 0, col: 0 }, { thumb: 1, side: "same" }]);
-    expect(landing(glove80, places as never, { row: 2, col: 9 })).toEqual({ ok: true, keys: [{ row: 2, col: 9 }, { row: 1, col: 7 }] });
+    expect(landing(glove80, places as never, { row: 2, col: 9 })).toMatchObject({ ok: true, keys: [{ row: 2, col: 9 }, { row: 1, col: 7 }] });
   });
 
   it("refuses all of it when a key lands off the keyboard, saying which way", () => {
     const places = relativePlaces(glove80, [{ row: 2, col: 0 }, { row: 2, col: 1 }, { row: 3, col: 1 }]);
-    expect(landing(glove80, places as never, { row: 2, col: 13 })).toEqual({ ok: false, reason: "off", off: ["right", "right"], total: 3 });
-    expect(landing(glove80, places as never, { row: 5, col: 0 })).toEqual({ ok: false, reason: "off", off: ["down"], total: 3 });
-    expect(landing(glove80, places as never, { row: 2, col: 6 })).toEqual({ ok: false, reason: "thumb-target" });
+    expect(landing(glove80, places as never, { row: 2, col: 13 })).toMatchObject({ ok: false, reason: "off", off: ["right", "right"], total: 3 });
+    expect(landing(glove80, places as never, { row: 5, col: 0 })).toMatchObject({ ok: false, reason: "off", off: ["down"], total: 3 });
+    expect(landing(glove80, places as never, { row: 2, col: 6 })).toMatchObject({ ok: false, reason: "thumb-target" });
   });
 
   it("names semantic rows from key groups and leaves them null for a plain matrix", () => {

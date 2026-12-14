@@ -4,6 +4,7 @@
 // every encoder and the layer state the rewrite needs; their result is one
 // commit, sent at once in Live (all or nothing) and on Send in Draft.
 
+import { refused, type RefusalReason } from "./io-result";
 import type { WorkbenchState } from "../model/workbench-state";
 import { judgeValues } from "./guard-io";
 import { partsOf, readImage, type KeyboardImage } from "../sync";
@@ -54,9 +55,9 @@ function liveBlocked(state: WorkbenchState): string | null {
 export function layerIo(context: IoContext): LayerIo {
   const { session, getState, dispatch, features, draft } = context;
 
-  const rejectLayerOperation = (message: string): IoWriteResult => {
+  const rejectLayerOperation = (reason: RefusalReason, message: string): IoWriteResult => {
     dispatch({ type: "busy", busy: finished("layer", message) });
-    return { ok: false, message };
+    return refused(reason, message);
   };
 
   /** What you want on a fresh read, and the layers on now. */
@@ -72,25 +73,25 @@ export function layerIo(context: IoContext): LayerIo {
 
   const runLayerStructure = async (operation: LayerOperation): Promise<IoWriteResult> => {
     const before = getState();
-    if (busyOf(before).layerBusy) return { ok: false, message: "another layer operation is running" };
+    if (busyOf(before).layerBusy) return refused("busy", "another layer operation is running");
     if (busyOf(before).lightingBusy || busyOf(before).batchBusy) {
-      return rejectLayerOperation("wait for pending device writes before editing layers");
+      return rejectLayerOperation("busy", "wait for pending device writes before editing layers");
     }
     const blocked = before.batchMode ? null : liveBlocked(before);
-    if (blocked) return rejectLayerOperation(blocked);
+    if (blocked) return rejectLayerOperation("busy", blocked);
     dispatch({ type: "select", selection: null });
     dispatch({ type: "busy", busy: started("layer") });
     try {
       const { image, activeLayers } = await wantedOnRead();
       const facts = { ...factsOf(getState(), context), activeLayers: activeLayers.filter((layer) => layer !== image.defaultLayer) };
       const result = operation(image, facts);
-      if (!result.ok) return rejectLayerOperation(result.message);
+      if (!result.ok) return rejectLayerOperation("invalid", result.message);
       const applied = await commitImage(context, result.image, { layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } });
-      if (!applied.ok) return rejectLayerOperation(applied.message);
+      if (!applied.ok) return rejectLayerOperation(applied.reason, applied.message);
       dispatch({ type: "busy", busy: finished("layer", null) });
       return result.notes ? { ...applied, notes: result.notes } : applied;
     } catch (error) {
-      return rejectLayerOperation(errorMessage(error));
+      return rejectLayerOperation("failed", errorMessage(error));
     }
   };
 
@@ -100,14 +101,15 @@ export function layerIo(context: IoContext): LayerIo {
       const values = [{ item: { kind: "defaultLayer" as const }, value: layer }];
       if (!getState().batchMode) return commitValues(context, values);
       const pass = await judgeValues(context, values);
-      return pass.ok ? (draft(values) ?? pass) : pass;
+      if (!pass.ok) return pass;
+      return draft(values) ?? commitValues(context, values);
     },
     // A name is part of what you want: the operation, judged and undone as
     // one change, waits in Draft and goes through Send's path in Live.
     async renameLayer(layer, name) {
-      if (busyOf(getState()).layerBusy) return { ok: false, message: "another layer operation is running" };
+      if (busyOf(getState()).layerBusy) return refused("busy", "another layer operation is running");
       const result = await applyOperation(context, "rename_layer", { layer, name });
-      return result.ok || result.guarded ? result : rejectLayerOperation(result.message);
+      return result.ok || result.guarded ? result : rejectLayerOperation(result.reason, result.message);
     },
     pasteLayers(text) {
       return runLayerStructure((image, facts) => runOperation("paste_layers", image, { text }, facts));

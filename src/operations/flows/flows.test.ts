@@ -143,8 +143,8 @@ describe("what a script gives back", () => {
       calls: [setKey(0, 0, "X")],
       report: { changed: true, message: "Done.", lines: [{ text: "one", ok: false }], log: ["3"] },
     });
-    expect(readFlowOutput({ layers: [] })).toEqual({ ok: false, message: "The script did not give back { operations: [...] }" });
-    expect(readFlowOutput({ operations: [{ input: {} }] })).toEqual({ ok: false, message: "Operation 1 has no name" });
+    expect(readFlowOutput({ layers: [] })).toMatchObject({ ok: false, message: "The script did not give back { operations: [...] }" });
+    expect(readFlowOutput({ operations: [{ input: {} }] })).toMatchObject({ ok: false, message: "Operation 1 has no name" });
   });
 
   it("runs call after call on the same image", () => {
@@ -153,9 +153,9 @@ describe("what a script gives back", () => {
   });
 
   it("stops at the first call that fails, naming it", () => {
-    expect(foldCalls(image, [setKey(0, 0, "X"), setKey(5, 0, "Y")], facts)).toEqual({ ok: false, message: "Step 2 (set_keys): Layer 5 does not exist" });
-    expect(foldCalls(image, [{ name: "format_disk", input: {} }], facts)).toEqual({ ok: false, message: "Step 1: there is no operation called format_disk" });
-    expect(foldCalls(image, [{ name: "set_keys", input: {} }], facts)).toEqual({ ok: false, message: "Step 1 (set_keys): set_keys: keys is missing" });
+    expect(foldCalls(image, [setKey(0, 0, "X"), setKey(5, 0, "Y")], facts)).toMatchObject({ ok: false, message: "Step 2 (set_keys): Layer 5 does not exist" });
+    expect(foldCalls(image, [{ name: "format_disk", input: {} }], facts)).toMatchObject({ ok: false, message: "Step 1: there is no operation called format_disk" });
+    expect(foldCalls(image, [{ name: "set_keys", input: {} }], facts)).toMatchObject({ ok: false, message: "Step 1 (set_keys): set_keys: keys is missing" });
   });
 
   it("gives two layer moves as one order", () => {

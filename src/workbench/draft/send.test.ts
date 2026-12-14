@@ -42,7 +42,7 @@ describe("Send", () => {
       await io.setKey(0, 0, 1, key("F14"));
       await io.setKey(1, 2, 3, key("F15"));
       const before = storedSegmentsOf(session);
-      expect(await io.applyBatch()).toEqual({ ok: true }); // nothing waits: no `waiting`
+      expect(await io.applyBatch()).toMatchObject({ ok: true }); // nothing waits: no `waiting`
       expect(storedSegmentsOf(session) - before).toBe(2); // two keys share a row
       expect(draftOf(state()).changes).toEqual([]);
       expect(state().base).not.toHaveProperty("activeLayers");
@@ -58,7 +58,7 @@ describe("Send", () => {
       await io.setKey(0, 0, 0, key("F13"));
       await io.setKey(0, 0, 0, original);
       const before = storedSegmentsOf(session);
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(storedSegmentsOf(session)).toBe(before);
     });
   });
@@ -84,10 +84,10 @@ describe("Send", () => {
       let failures = 1;
       session.keymap.setRows = (layer, row, actions) =>
         layer === 2 && failures-- > 0 ? Promise.reject(new Error("link dropped")) : setRows(layer, row, actions);
-      expect(await io.applyBatch()).toEqual({ ok: false, message: "Layer 3's row 1 did not reach the keyboard: link dropped", waiting: 1 });
+      expect(await io.applyBatch()).toMatchObject({ ok: false, message: "Layer 3's row 1 did not reach the keyboard: link dropped", waiting: 1 });
       expect(draftOf(state()).changes.map(({ item }) => item)).toEqual([{ kind: "key", layer: 2, offset: 0 }]);
       const before = storedSegmentsOf(session);
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(storedSegmentsOf(session) - before).toBe(1);
     });
   });
@@ -97,7 +97,7 @@ describe("Send", () => {
       const entry = { profile: state().want.morse[0].profile, actions: [[1, { Key: { Hid: "F13" } }]] } as never;
       await io.setSlot("morse", 0, entry);
       expect(draftOf(state()).changes).toMatchObject([{ item: { kind: "slot", table: "morse", index: 0 }, after: entry }]);
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect((await session.morse.readAll())[0]).toEqual(entry);
       expect(draftOf(state()).changes).toEqual([]);
     });
@@ -107,7 +107,7 @@ describe("Send", () => {
     await inDraft(async ({ session, io, state }) => {
       await io.setKey(0, 0, 0, key("F13"));
       await session.keymap.setKey(0, 0, 0, key("F20")); // changed elsewhere meanwhile
-      expect(await io.moveLayer(2, 3)).toEqual({ ok: true });
+      expect(await io.moveLayer(2, 3)).toMatchObject({ ok: true });
       let asked: unknown[] = [];
       const result = await io.applyBatch({ confirmOverwrite: async (items) => { asked = items; return false; } });
       expect(asked).toEqual([{ kind: "key", layer: 0, offset: 0 }]);
@@ -121,7 +121,7 @@ describe("Send", () => {
     await inDraft(async ({ session, io, state, seen }) => {
       const held = outputModeOf(state())!.wake_layers;
       const [mine, theirs] = [0b10, 0b100, 0b1000].filter((layers) => layers !== held);
-      expect(await io.setWakeLayers(mine)).toEqual({ ok: true });
+      expect(await io.setWakeLayers(mine)).toMatchObject({ ok: true });
       await session.lighting.setWakeLayers(theirs); // changed elsewhere meanwhile
       io.refreshLighting();
       await seen("reported", "lighting");
@@ -137,7 +137,7 @@ describe("Send", () => {
     await inDraft(async ({ session, io, state, seen }) => {
       const held = outputModeOf(state())!.wake_layers;
       const mine = held === 0b10 ? 0b100 : 0b10;
-      expect(await io.setWakeLayers(mine)).toEqual({ ok: true });
+      expect(await io.setWakeLayers(mine)).toMatchObject({ ok: true });
       await session.lighting.setWakeLayers(mine);
       io.refreshLighting();
       await seen("reported", "lighting");
@@ -151,13 +151,13 @@ describe("Send", () => {
       const first = state().want.layers[0][0];
       dispatch({ type: "draftRestore", patch: [{ item, before: state().want.layers[1][0], after: key("F13") }] });
       await session.keymap.setKey(1, 0, 0, key("F20")); // changed elsewhere meanwhile
-      expect(await io.writeKeys([{ layer: 0, row: 0, col: 0, action: key("F14") }])).toEqual({ ok: true });
+      expect(await io.writeKeys([{ layer: 0, row: 0, col: 0, action: key("F14") }])).toMatchObject({ ok: true });
       const layers = await session.keymap.readAll();
       expect(layers[0].actions[0]).toEqual(key("F14"));
       expect(layers[1].actions[0]).toEqual(key("F20"));
       expect(draftOf(state()).changes.map((change) => change.item)).toEqual([item]);
       // Undo writes only what it sets, too.
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
       const undone = await session.keymap.readAll();
       expect(undone[0].actions[0]).toEqual(first);
       expect(undone[1].actions[0]).toEqual(key("F20"));
@@ -183,7 +183,7 @@ describe("Send", () => {
     await inDraft(async ({ session, io, state, seen }) => {
       const held = outputModeOf(state())!.wake_layers;
       const [mine, theirs] = [0b10, 0b100, 0b1000].filter((layers) => layers !== held);
-      expect(await io.setWakeLayers(mine)).toEqual({ ok: true });
+      expect(await io.setWakeLayers(mine)).toMatchObject({ ok: true });
       await session.lighting.setWakeLayers(theirs); // changed elsewhere meanwhile
       io.refreshLighting();
       await seen("reported", "lighting");
@@ -200,7 +200,7 @@ describe("Send", () => {
       dispatch({ type: "draftRestore", patch: [{ item, before: held, after: { ...held, output_brightness: held.output_brightness === 40 ? 41 : 40 } }] });
       await session.lighting.setState({ ...held, output_brightness: held.output_brightness === 60 ? 61 : 60 }); // changed elsewhere meanwhile
       dispatch({ type: "paint", layer: 1, cells: [light(4)] });
-      expect(await io.applyBatch({ settingNow: [] })).toEqual({ ok: true, waiting: 1 });
+      expect(await io.applyBatch({ settingNow: [] })).toMatchObject({ ok: true, waiting: 1 });
       expect(draftOf(state()).changes.map((change) => change.item)).toEqual([item]);
       let asked: unknown[] = [];
       await io.applyBatch({ confirmOverwrite: async (items) => { asked = items; return false; } });
@@ -218,11 +218,11 @@ describe("Send", () => {
         if ((reads += 1) === 2) dispatch({ type: "paint", layer: 1, cells: [light(5)] });
         return capabilities();
       });
-      expect(await io.applyBatch()).toEqual({ ok: true, waiting: 1 });
+      expect(await io.applyBatch()).toMatchObject({ ok: true, waiting: 1 });
       reading.mockRestore();
       expect(draftOf(state()).changes.map((change) => change.item)).toEqual([{ kind: "lighting", layer: 1 }]);
       let asked: unknown[] = [];
-      expect(await io.applyBatch({ confirmOverwrite: async (items) => { asked = items; return false; } })).toEqual({ ok: true });
+      expect(await io.applyBatch({ confirmOverwrite: async (items) => { asked = items; return false; } })).toMatchObject({ ok: true });
       expect(asked).toEqual([]);
       expect(draftOf(state()).changes).toEqual([]);
     });
@@ -243,7 +243,7 @@ describe("Live's own send, once edits pause", () => {
       });
       await session.keymap.setKey(1, 0, 0, key("F20")); // changed elsewhere meanwhile
       expect(liveSendDue(state())).toBe(true);
-      expect(await io.applyBatch(UNATTENDED)).toEqual({ ok: true, waiting: 1 });
+      expect(await io.applyBatch(UNATTENDED)).toMatchObject({ ok: true, waiting: 1 });
       expect((await session.keymap.readAll())[1].actions.slice(0, 2)).toEqual([key("F20"), key("F14")]);
       expect(draftOf(state()).changes.map((change) => change.item)).toEqual([clash]);
       expect(liveSendDue(state())).toBe(false);
@@ -265,7 +265,7 @@ describe("Live's own send, once edits pause", () => {
       gone.mockRestore();
       dispatch({ type: "paint", layer: 1, cells: [light(5)] });
       expect(liveSendDue(state())).toBe(true);
-      expect(await io.applyBatch(UNATTENDED)).toEqual({ ok: true });
+      expect(await io.applyBatch(UNATTENDED)).toMatchObject({ ok: true });
       expect(draftOf(state()).changes).toEqual([]);
       expect(liveSendDue(state())).toBe(false);
       expect(sendWaits(state())).toBe(false);
@@ -281,7 +281,7 @@ describe("Live's own send, once edits pause", () => {
         if ((reads += 1) === 2) dispatch({ type: "paint", layer: 1, cells: [light(5)] });
         return capabilities();
       });
-      expect(await io.applyBatch(UNATTENDED)).toEqual({ ok: true, waiting: 1 });
+      expect(await io.applyBatch(UNATTENDED)).toMatchObject({ ok: true, waiting: 1 });
       expect(liveSendDue(state())).toBe(true);
       expect(sendWaits(state())).toBe(false);
     }, false);

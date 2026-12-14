@@ -89,4 +89,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0070](0070-the-busy-flags-by-one-action.md) | The busy flags changed by one action | Accepted |
 | [0071](0071-one-seam-for-the-wire-types.md) | One seam for the wire types | Accepted |
 | [0072](0072-the-workbench-keeps-through-the-callers-storage.md) | The workbench keeps the draft and the notes through the caller's storage | Accepted |
+| [0073](0073-what-the-io-answers.md) | What the io answers: why it refused, where a change went | Accepted |
 <!-- /adr-index -->

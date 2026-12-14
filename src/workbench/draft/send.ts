@@ -27,6 +27,7 @@ import { sameValue } from "../../model/deep-equal";
 import { draftOf, draftWithBasis } from "./base";
 import { checkOtherHalf } from "./other-half";
 import type { WorkbenchDispatch } from "../io";
+import { refused, type Refusal } from "../io-result";
 import { busyOf, finished, started } from "../../model/busy-state";
 
 export interface SendOptions {
@@ -52,12 +53,12 @@ export interface SendDeps {
 
 /** `unread`: the keyboard could not be read after the failure, so what reached it is not known.
  *  `linkClosed`: it stopped answering and its link was closed; the message says so and what is kept. */
-export type SendResult = { ok: true } | { ok: false; message: string; guarded?: true; unread?: true; linkClosed?: true };
+export type SendResult = { ok: true } | (Refusal & { unread?: true; linkClosed?: true });
 
 export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Promise<SendResult> {
   const { session, getState, dispatch, features } = deps;
   const start = getState();
-  if (busyOf(start).batchBusy) return { ok: false, message: "the draft is already being sent" };
+  if (busyOf(start).batchBusy) return refused("busy", "the draft is already being sent");
   const patch = draftWithBasis(start);
   if (patch.length === 0) return { ok: true };
   dispatch({ type: "busy", busy: started("batch") });
@@ -84,7 +85,7 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
       stored(now);
       const message = "Not sent: the keyboard keeps its own changes";
       dispatch({ type: "busy", busy: finished("batch", message) });
-      return { ok: false, message, guarded: true };
+      return { ...refused("conflict", message), guarded: true };
     }
     sent = differences(now, sending).map(({ item }) => item);
     const { readback } = await syncTo(session, now, sending, reading, (progress) => dispatch({ type: "busy", busy: { sendProgress: progress } }));
@@ -106,8 +107,10 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
       unread = true;
     }
     dispatch({ type: "busy", busy: finished("batch", message) });
-    const closed = error instanceof SyncStopped && error.cause instanceof RequestTimeout ? { linkClosed: true as const } : {};
-    return unread ? { ok: false, message, unread, ...closed } : { ok: false, message, ...closed };
+    const linkClosed = error instanceof SyncStopped && error.cause instanceof RequestTimeout;
+    const refusal = refused(linkClosed ? "linkClosed" : "failed", message);
+    const closed = linkClosed ? { linkClosed: true as const } : {};
+    return unread ? { ...refusal, unread, ...closed } : { ...refusal, ...closed };
   }
 
   /** Why changes this send held are still in the draft as they were; null when none are. */

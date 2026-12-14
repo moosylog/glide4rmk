@@ -31,7 +31,7 @@ const magicKeysOn = (image: { layers: KeyAction[][] }, layer: number) => JSON.st
 describe("set_magic_layer", () => {
   it("refuses on a board without MoErgo's Magic layer", () => {
     const image = layout().layer("Base", empty()).build();
-    expect(runOperation("set_magic_layer", image, {}, { ...facts, board: null })).toEqual({ ok: false, message: "Only the Glove80 and the Go60 have MoErgo's Magic layer." });
+    expect(runOperation("set_magic_layer", image, {}, { ...facts, board: null })).toMatchObject({ ok: false, message: "Only the Glove80 and the Go60 have MoErgo's Magic layer." });
   });
 
   it("goes on the layer named Magic, wherever it is, and wakes the lights on it", () => {
@@ -91,6 +91,6 @@ describe("set_magic_layer", () => {
       ok: false,
       message: expect.stringMatching(/^This layout needs \d+ rules; the keyboard holds 32\.$/),
     });
-    expect(runOperation("set_magic_layer", image, { layer: 5 }, facts)).toEqual({ ok: false, message: "Layer 5 does not exist" });
+    expect(runOperation("set_magic_layer", image, { layer: 5 }, facts)).toMatchObject({ ok: false, message: "Layer 5 does not exist" });
   });
 });

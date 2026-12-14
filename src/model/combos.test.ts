@@ -32,28 +32,28 @@ const actions = (...list: KeyAction[]): ComboDefinition => ({ Actions: { actions
 describe("combos on the canvas", () => {
   it("starts an empty slot as a combo that matches places", () => {
     const result = toggleComboKey(emptyCombo(), at(1, 2), A, 4);
-    expect(result).toEqual({ ok: true, combo: { Positions: { positions: [at(1, 2)], output: "No", layers: EVERY_LAYER } } });
+    expect(result).toMatchObject({ ok: true, combo: { Positions: { positions: [at(1, 2)], output: "No", layers: EVERY_LAYER } } });
   });
 
   it("adds a key, and takes it out on a second click", () => {
     const one = places(undefined, [0, 0]);
     const two = toggleComboKey(one, at(0, 1), A, 4);
     expect(two.ok && two.combo).toEqual(places(undefined, [0, 0], [0, 1]));
-    expect(toggleComboKey(places(undefined, [0, 0], [0, 1]), at(0, 1), A, 4)).toEqual({ ok: true, combo: one });
+    expect(toggleComboKey(places(undefined, [0, 0], [0, 1]), at(0, 1), A, 4)).toMatchObject({ ok: true, combo: one });
   });
 
   it("stops at the keyboard's key limit, but still takes keys out", () => {
     const full = places(undefined, [0, 0], [0, 1]);
-    expect(toggleComboKey(full, at(0, 2), A, 2)).toEqual({ ok: false, reason: "full" });
+    expect(toggleComboKey(full, at(0, 2), A, 2)).toMatchObject({ ok: false, reason: "full" });
     expect(toggleComboKey(full, at(0, 1), A, 2).ok).toBe(true);
   });
 
   it("matches a combo of actions by what the key does", () => {
     const combo = actions(A);
     expect(comboHasKey(combo, at(5, 5), A)).toBe(true);
-    expect(toggleComboKey(combo, at(5, 5), B, 4)).toEqual({ ok: true, combo: actions(A, B) });
-    expect(toggleComboKey(combo, at(5, 5), A, 4)).toEqual({ ok: true, combo: actions() });
-    expect(toggleComboKey(combo, at(5, 5), "No", 4)).toEqual({ ok: false, reason: "no-action" });
+    expect(toggleComboKey(combo, at(5, 5), B, 4)).toMatchObject({ ok: true, combo: actions(A, B) });
+    expect(toggleComboKey(combo, at(5, 5), A, 4)).toMatchObject({ ok: true, combo: actions() });
+    expect(toggleComboKey(combo, at(5, 5), "No", 4)).toMatchObject({ ok: false, reason: "no-action" });
   });
 
   it("says what a combo still needs", () => {
