@@ -66,10 +66,10 @@ Eight fields and about 20 action kinds. `base`, `want`, `basedOn` and `history` 
 | S1 | The three capacities leave the state; they are the connect bundle's, which the capability set reads too (the first "define once"; #175) | 28 → 25 | 50 | S |
 | S2 | `labels`, `modules`, `keyGroups` → `notes: LayoutNotes`; `workbench/notes.ts` stops mapping field by field (#176) | 25 → 23 | 50 | S |
 | S3 | The ten lighting reports and `device` → `reports`; the nine report actions → one `reported` with the part it carries (ADR 0069; #177) | 23 → 13 | 50 → 42 | M |
-| S4 | The nine busy actions → one `busy` with what changed (`model/busy-state.ts` keeps the shape; ADR 0070, #178) | 13 | 42 → 34 | S |
-| S5 | `batchMode`, `busy`, `tryOut` → `link`; `batchMode` → `linkMode`, and `io.setLive` (with todo 70) so no screen dispatches it (`model/link-state.ts`, ADR 0074; #182) | 13 → 11 | 34 | M |
-| S6 | The ten one-kind draft edits → `wantSet` (io computes the items, as `workbench/io-drafts.ts` already does for most), `batchDiscard` and `draftRestore` stay; the four reads (`draftStored`, `realtimeStored`, `pointingReloaded`, `encoderLoaded`) → one `read` | 11 | 34 → 21 | M |
-| S7 | `mode`, `uiLayer`, `selection`, `hoverLeds` → `view`; `mode` and `uiLayer` → one `show` | 11 → 8 | 21 → 20 | M |
+| S4 | The nine busy actions → one `busy` with what changed (`model/busy-state.ts` keeps the shape; ADR 0070, #178) | 13 | 42 → 35 | S |
+| S5 | `batchMode`, `busy`, `tryOut` → `link`; `batchMode` → `linkMode`, and `io.setLive` (with todo 70) so no screen dispatches it (`model/link-state.ts`, ADR 0074; #182) | 13 → 11 | 35 (counted again: S4 left 35, not 34) | M |
+| S6 | The ten one-kind draft edits → `wantSet` (io computes the items, as `workbench/io-drafts.ts` already does for most), `batchDiscard` and `draftRestore` stay; the four reads (`draftStored`, `realtimeStored`, `pointingReloaded`, `encoderLoaded`) → one `read` | 11 | 35 → 22 | M |
+| S7 | `mode`, `uiLayer`, `selection`, `hoverLeds` → `view`; `mode` and `uiLayer` → one `show` | 11 → 8 | 22 → 21 | M |
 
 `testState` (`src/test/state.ts`) takes each step in one edit, as `AGENTS.md` intends. S1 and S2 can go any time; S3 before todo 76 (the queries read `reports`); S5 with todo 70; S6 after todo 71's first step, whose registry says what an item is.
 
