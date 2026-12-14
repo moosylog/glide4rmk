@@ -30,7 +30,8 @@ import type { WorkbenchDispatch } from "../io";
 import { busyOf } from "../../model/busy-state";
 
 export interface SendOptions {
-  /** Asked when items you changed were also changed on the keyboard; true sends anyway. */
+  /** Asked when items you changed were also changed on the keyboard; true sends anyway.
+   *  Without it nobody is asked, and those items are not sent: they stay in the draft (todo 68). */
   confirmOverwrite?: (items: SyncItem[]) => Promise<boolean>;
   /** Live: the items being set right now, written without asking. Any other
    *  drafted item that was also changed on the keyboard is not sent and stays
@@ -72,8 +73,10 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
     const startedFrom = applyPatch(now, patch.filter(({ before }) => before !== undefined), "before");
     const clashes = conflicts(startedFrom, now, want);
     let sending = want;
-    if (options.settingNow) {
-      const mine = new Set(options.settingNow.map(itemKey));
+    // Nobody to ask (a Flow, a test, WebMCP, Live's own send): what the keyboard
+    // changed is never overwritten; only the items being set right now are written.
+    if (options.settingNow || !options.confirmOverwrite) {
+      const mine = new Set((options.settingNow ?? []).map(itemKey));
       const others = clashes.filter((item) => !mine.has(itemKey(item)));
       sending = withValues(want, others.map((item) => ({ item, value: valueAt(now, item) })));
     } else if (clashes.length > 0 && options.confirmOverwrite && !(await options.confirmOverwrite(clashes))) {
