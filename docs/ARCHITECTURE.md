@@ -41,7 +41,7 @@ What it buys: Undo covers every edit in Draft and Live, and in Live puts the key
 ## How a change flows
 
 1. **Click.** A screen calls `io` from `useWorkbench()` (`ui/state.tsx`). It never calls the session for the layout, and dispatches only its own state (selection, mode, hover).
-2. **Guard.** The io judges every write with its judge (`workbench/guard.ts`): a key, slot, encoder, default layer or Undo before it is made (`workbench/guard-io.ts`), a commit (operation, import, paste) once, whole; Send checks the draft again for stops. The screen's `guardJudge` (`ui/guard/guardIo.ts`) gives it words and questions; with nobody to ask, a question is a no, and a refusal says why and what Guard found. Stop: nothing changes. Ask: only after a yes.
+2. **Guard.** The io judges every write with its judge (`workbench/guard.ts`): a key, slot, encoder, default layer or Undo before it is made (`workbench/guard-io.ts`), a commit (operation, import, paste) once, whole; Send checks the draft again for stops. Not yet the draft-only edits (Paint, a layer's lights, rules, pointing, a group's discard, a kept draft's restore; todo 82), which only Send's check sees. The screen's `guardJudge` (`ui/guard/guardIo.ts`) gives it words and questions; with nobody to ask, a question is a no, and a refusal says why and what Guard found. Stop: nothing changes. Ask: only after a yes.
 3. **Commit.** `commitImage` dispatches one `commit`: what you want changes, and the history gains one step of patches (`workbench/draft/history.ts`). The reducer (`workbench/reducer.ts`) is the only place state changes.
 4. **Draft.** In Draft the change waits; the connection chip counts it and Review & send lists it by area and layer (`workbench/draft/changes.ts`). In Live a commit goes at once through Send's path; Paint, rules and pointing go 0.6 s after the last change, sent by the workbench itself (`workbench/host.ts`).
 5. **Sync.** Send (`workbench/draft/send.ts`) reads the keyboard (`sync/read.ts`), runs the three-way check (`sync/conflicts.ts`) and asks before overwriting a change made on the keyboard, plans only the difference with keys by whole rows (`sync/plan.ts`), and writes it (`sync/write.ts`).
@@ -92,5 +92,10 @@ A baseline may only shrink: a fixed entry must be removed from it, and a new vio
 
 Each is a todo item; the evidence is in [architecture-evaluation.md](architecture-evaluation.md).
 
-- The simulated board is the only keyboard the tests know (todo 22); a real keyboard is checked against the session contract by hand (`src/session/contract.ts`).
-- One file is over the size limit (`session/mock/glove80.ts`).
+- The simulated board is the only keyboard the tests know (todo 22, 78); a real keyboard is checked against the session contract by hand (`src/session/contract.ts`).
+- A board is defined three times: its profile, its simulated board and its offline board; `session/mock/glove80.ts` is the one file over the size limit (todo 73).
+- Items named by index (keys, encoders, slots, layer names, the default layer, a layer's lights, morse profiles, effect parameters) are not records yet, so each is named in several files of the write path and the draft (todo 71).
+- The draft-only edits skip Guard and the busy check (todo 82).
+- `model/` takes types from `session/` and `sync/` (todo 83).
+- A caller without the screens cannot read combos, macros, lights or rules, and some operation inputs have no readable shape (todo 75, 76).
+- The WASM clients come from one CI branch, and the file converter loads with every page (todo 79, 77).
