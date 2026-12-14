@@ -11,6 +11,7 @@ Takes home-row mods off your layout so your layers type plain letters again.
 
 - Every home-row mod becomes the plain key it types when tapped: a tap-hold on a letter that holds a modifier turns back into that letter.
 - This covers the home row on every layer. A mod-tap on another row (a Shift on the bottom row, say) is left alone.
+- The per-finger timing profiles that Home-row mods adds (HRM_index_v1_TK, HRM_middle_v1_TK, HRM_ring_v1_TK, HRM_pinky_v1_TK) are removed too, unless another key still uses one.
 - Thumb keys, layer keys, Autoshift keys and everything else are left alone.'''
 
 category = "Modifier keys"
@@ -29,8 +30,11 @@ script = '''
 #   - one-shot keys, tap patterns and shortcuts,
 #   - mod-taps on any other key than the home-row keys.
 #
-# Not changed: layers, combos, and the timing profiles (they stay in your
-# layout and are simply no longer used by any key).
+# Then the per-finger timing profiles Home-row mods adds (HRM_<finger>_v1_TK)
+# are deleted, through delete_unused_behaviors after the keys are written, so
+# a profile something else still uses stays.
+#
+# Not changed: layers, combos, other timing profiles.
 # ==============================================================================
 
 # The key a home-row mod types on tap, or null for any other key.
@@ -44,17 +48,33 @@ def hrm_tap: if holds_modifier then (tapped_hid | select(. != null and (is_lette
 
 [$changes | group_by(.layer)[] | {name: .[0].name, n: length}] as $per |
 
-if ($changes | length) == 0 then
+# The profiles Home-row mods adds, those this layout has.
+[("index", "middle", "ring", "pinky") | profile_named("HRM_\(.)_v1_TK") | select(. != null)] as $hrm |
+# A key that names a profile, by slot or by name.
+def names($p): type == "object" and (.TapHold | type) == "array" and (.TapHold[2] == $p.index or .TapHold[2] == $p.name);
+# Every key but those changed above.
+[$view.layers[] as $layer | $layer.keys | to_entries[] | .key as $row | .value | to_entries[] |
+  select(.value != null) | {layer: $layer.index, row: $row, col: .key, action: .value} |
+  select(. as $k | [$changes[] | select(.layer == $k.layer and .row == $k.row and .col == $k.col)] | length == 0)] as $rest |
+[$hrm[] | . as $p | select([$rest[] | select(.action | names($p))] | length == 0)] as $unused |
+[$hrm[] | . as $p | select([$rest[] | select(.action | names($p))] | length > 0) | .name] as $kept |
+
+if ($changes | length) == 0 and ($unused | length) == 0 then
   {operations: [], report: {changed: false,
     message: "Nothing was changed: no home-row mods were found in this layout.",
     log: ["no home-row mods found"]}}
 else
-  {operations: [set_keys([$changes[] | {layer, row, col, action}])],
+  {operations: ((if ($changes | length) > 0 then [set_keys([$changes[] | {layer, row, col, action}])] else [] end)
+      + (if ($unused | length) > 0 then [{name: "delete_unused_behaviors", input: {items: [$unused[] | {kind: "profiles", slot: .index}]}}] else [] end)),
    report: {
      message: "Home-row mods are gone. Your layers type plain letters again.",
-     lines: [{ok: true, text: "Turned \($changes | length) home-row mod keys back into plain keys on \($per | length) \(if ($per | length) == 1 then "layer" else "layers" end): \($per | map(.name) | join(", "))"},
-             {ok: true, text: "Thumb keys, layer keys and Autoshift keys were left alone"}],
-     log: (["\($view.board.name)"] + [$per[] | "\(.name): \(.n) keys"])
+     lines: ((if ($changes | length) > 0
+                then [{ok: true, text: "Turned \($changes | length) home-row mod keys back into plain keys on \($per | length) \(if ($per | length) == 1 then "layer" else "layers" end): \($per | map(.name) | join(", "))"}]
+                else [{ok: true, text: "No home-row mod keys were left to turn back into plain keys"}] end)
+             + (if ($unused | length) > 0 then [{ok: true, text: "Removed \($unused | length) per-finger timing \(if ($unused | length) == 1 then "profile" else "profiles" end) that home-row mods used: \($unused | map(.name) | join(", "))"}] else [] end)
+             + (if ($kept | length) > 0 then [{ok: false, text: "Kept \($kept | join(", ")): other keys still use \(if ($kept | length) == 1 then "it" else "them" end)"}] else [] end)
+             + [{ok: true, text: "Thumb keys, layer keys and Autoshift keys were left alone"}]),
+     log: (["\($view.board.name)"] + [$per[] | "\(.name): \(.n) keys"] + ["profiles removed: \($unused | length)"])
    }}
 end
 '''
@@ -62,5 +82,5 @@ end
 [manifest]
 author = "moosyresearch"
 icon = "❌"
-keywords = ["undo", "hrm", "home row"]
+keywords = ["undo", "hrm", "home row", "timing profiles"]
 needs_keys = ["home_row"]
