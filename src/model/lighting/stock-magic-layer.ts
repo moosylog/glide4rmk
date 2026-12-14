@@ -5,7 +5,7 @@
 // Bluetooth 1–4 and USB on the keys bound to them, and the maintenance lock.
 // Pure; the set_magic_layer operation applies it.
 
-import type { KeyAction, LightingConnectionCondition, LightingEffect, LightingSceneCell } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, LightingConnectionCondition, LightingEffect, LightingSceneCell } from "../wire";
 import type { MagicLayerTable } from "../boards/magic-layer";
 import { same } from "../deep-equal";
 import type { Lock } from "./status-light";

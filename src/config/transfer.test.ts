@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "../vendor/moergo-config-wasm/moergo_config_wasm";
+import { describe, expect, it } from "vitest";
 import { layersThatDoNotFit, readImport } from "./transfer";
 import { RUNTIME_EFFECTS_CONDITIONS } from "../session/lighting-features";
 import type { ExtensionCatalog } from "./document";
@@ -12,16 +10,8 @@ import type { LayerMetadata } from "../session/types";
 import type { ConnectedBundle } from "../model/workbench-state";
 import { testState } from "../test/state";
 import type { KeyboardImage } from "../sync/image";
-import type { PointingConfig } from "../vendor/rynk-wasm/rynk_wasm";
-import { initSync as initRynkSync } from "../vendor/rynk-wasm/rynk_wasm";
+import type { PointingConfig } from "../model/wire";
 import { ruleFromWire, ruleToWire } from "../session/lighting-rules";
-
-beforeAll(() => {
-  initSync({
-    module: readFileSync("src/vendor/moergo-config-wasm/moergo_config_wasm_bg.wasm"),
-  });
-  initRynkSync({ module: readFileSync("src/vendor/rynk-wasm/rynk_wasm_bg.wasm") });
-});
 
 const CATALOG: ExtensionCatalog = { effects: [], palettes: [], params: [] };
 

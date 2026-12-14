@@ -1,7 +1,7 @@
 // Reading what a keyboard stores, as one image (ADR 0012). Reading costs no
 // flash, so every write is planned against a fresh read, never a kept copy.
 
-import type { LightingMutableState, LightingState, MorseProfileEntry } from "../vendor/rynk-wasm/rynk_wasm";
+import type { LightingMutableState, LightingState, MorseProfileEntry } from "../model/wire";
 import type { RynkSession } from "../session/types";
 import type { KeyboardImage } from "./image";
 

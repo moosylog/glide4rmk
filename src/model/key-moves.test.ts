@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "./wire";
 import { planKeyDrop, type KeyPlace } from "./key-moves";
 
 const W = { Single: { Key: { Hid: "W" } } } as unknown as KeyAction;

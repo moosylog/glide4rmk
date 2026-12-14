@@ -7,7 +7,7 @@
 // Data only, on each board's profile; model/lighting/stock-magic-layer.ts
 // builds the rules from it.
 
-import type { KeyAction, KeyboardAction, LightAction } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, KeyboardAction, LightAction } from "../wire";
 import type { Lock } from "../lighting/status-light";
 import { GLOVE80_BOARD_KEYS, GLOVE80_COLS, GLOVE80_GRID } from "./glove80";
 import { GO60_KEYS } from "./go60";

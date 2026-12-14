@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { ModifierCombination } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ModifierCombination } from "../model/wire";
 import { actionLabel, hidLabel, keyActionDescription, keyActionGlyph, type TextContext } from "./labels";
 import type { Action, KeyAction, Morse } from "../model/action-types";
 import { DOUBLE_TAP_PATTERN, HOLD_PATTERN, TAP_PATTERN } from "../model/key-slots";

@@ -30,7 +30,7 @@ import type {
   MorseHoldTriggerPosition,
   MorseProfileEntry,
   PointingConfig,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "../model/wire";
 import { keymapSegments } from "../session/flash-writes";
 import type { LayerMetadata, RuntimeLightingRule } from "../session/types";
 import type { KeyboardImage, SlotTable } from "./image";

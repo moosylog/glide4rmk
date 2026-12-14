@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PointingConfig } from "../vendor/rynk-wasm/rynk_wasm";
+import type { PointingConfig } from "./wire";
 import {
   POINTING_DEVICE_CAPACITY,
   POINTING_OVERRIDE_CAPACITY,

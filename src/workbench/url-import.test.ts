@@ -2,11 +2,8 @@
 // readImport -> io.importLayout path as a local file, with Guard, Draft/Live,
 // and single-step Undo.
 
-import { readFileSync } from "node:fs";
-import { beforeAll, describe, expect, it, vi } from "vitest";
-import { initSync } from "../vendor/moergo-config-wasm/moergo_config_wasm";
-import { initSync as initRynkSync } from "../vendor/rynk-wasm/rynk_wasm";
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import { describe, expect, it, vi } from "vitest";
+import type { KeyAction } from "../model/wire";
 import { renderDocument, snapshotFromState } from "../config/document";
 import { readImport } from "../config/transfer";
 import { fetchLayoutFromUrl } from "../config/url-import";
@@ -15,11 +12,6 @@ import { offlineGlove80Catalog, openOfflineGlove80 } from "../session/offline/gl
 import { openOfflineDocument } from "../session/offline/document";
 import { withTestWorkbench, fixtureText } from "../test/harness";
 import { draftOf } from "./draft/base";
-
-beforeAll(() => {
-  initSync({ module: readFileSync("src/vendor/moergo-config-wasm/moergo_config_wasm_bg.wasm") });
-  initRynkSync({ module: readFileSync("src/vendor/rynk-wasm/rynk_wasm_bg.wasm") });
-});
 
 const catalog = offlineGlove80Catalog();
 const letter = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;

@@ -3,7 +3,7 @@
 // applied. Pure but for the byte count, which is the firmware's encoding
 // (model/macros.ts).
 
-import type { Action, MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Action, MacroOp } from "./wire";
 import { encodeMacros, isEncodableText, isSendStep, macroTableSize, type DecodedMacro, type MacroStep, type SendKind } from "./macros";
 
 /** What a new delay waits, in milliseconds. */

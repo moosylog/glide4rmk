@@ -11,7 +11,7 @@ import type {
   MacroOp,
   Morse,
   PointingConfig,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "../model/wire";
 import type { LayerMetadata, RuntimeLightingRule } from "../session/types";
 import { mapActionLayers, mapKeyActionLayers } from "../domain";
 import { layerName } from "../model/layer-names";

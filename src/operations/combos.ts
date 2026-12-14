@@ -5,7 +5,7 @@
 
 import { comboIsEmpty } from "../model/combos";
 import { freeName, labelAt, namesOf, withLabel, type BehaviorLabels } from "../model/behavior-labels";
-import type { ComboDefinition } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition } from "../model/wire";
 import { failed, type Operation } from "./types";
 
 export interface ComboSet {

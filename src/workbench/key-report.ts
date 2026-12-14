@@ -4,7 +4,7 @@
 // the window words it in either voice and shows it as the layout file writes it
 // or as JSON. Who refers to what comes from the reference graph (src/domain).
 
-import type { ComboDefinition, Fork, KeyAction, LightingOverlayCell, Morse, MorseProfileEntry } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, Fork, KeyAction, LightingOverlayCell, Morse, MorseProfileEntry } from "../model/wire";
 import { activators, attributedEdges, buildGraph, cellRef, sameRef, type Ref } from "../domain";
 import { comboHasKey, comboIsEmpty, comboLayers } from "../model/combos";
 import { keyForks, keyTiming, type KeyTiming } from "../model/key-behavior";

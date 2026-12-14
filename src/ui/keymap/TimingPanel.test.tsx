@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyAction, MorseProfileEntry } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, MorseProfileEntry } from "../../model/wire";
 import { emptyMorseProfile } from "../../model/slots";
 import { renderInWorkbench } from "../../test/workbench";
 import { TimingPanel } from "./TimingPanel";

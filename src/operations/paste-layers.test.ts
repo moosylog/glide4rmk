@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ComboDefinition, KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, KeyAction } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import { noLabels } from "../model/behavior-labels";
 import { serializeLayerClip } from "../model/clip-groups";

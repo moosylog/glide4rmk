@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { KeyView } from "../../model/keyboard";
-import type { KeyAction } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../../model/wire";
 import { lightingKeyLegend } from "./keyLegend";
 
 const key = { row: 0, col: 0, label: "Esc" } as KeyView;

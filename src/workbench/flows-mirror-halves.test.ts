@@ -2,7 +2,7 @@
 // GLIDE's own tables on the Glove80, and run for real on the plain Glove80.
 
 import { beforeAll, describe, expect, it } from "vitest";
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import { flowProgram, readFlowOutput, type ChoiceValue, type Flow } from "../operations/flows";
 import { nodeJq } from "../test/jq";
 import { withTestWorkbench } from "../test/harness";

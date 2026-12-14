@@ -87,4 +87,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0068](0068-rgb-in-five-tabs.md) | RGB in five tabs, led by what is lit | Accepted |
 | [0069](0069-the-keyboards-reports-in-one-group.md) | The keyboard's reports in one group, changed by one action | Accepted |
 | [0070](0070-the-busy-flags-by-one-action.md) | The busy flags changed by one action | Accepted |
+| [0071](0071-one-seam-for-the-wire-types.md) | One seam for the wire types | Accepted |
 <!-- /adr-index -->

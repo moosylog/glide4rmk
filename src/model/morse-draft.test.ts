@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Action, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Action, Morse } from "./wire";
 import { emptyMorse } from "./slots";
 import { elementsToPattern } from "./morse";
 import { morseProblem, nextPattern, withNewPattern, withoutPattern, withPattern, withPatternAction, withPatternActionsSwapped } from "./morse-draft";

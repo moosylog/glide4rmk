@@ -5,7 +5,7 @@ import { plain36Board } from "../session/mock/plain36";
 import { openOfflineDocument } from "../session/offline/document";
 import { fixtureText } from "../test/harness";
 import type { RynkSession } from "../session/types";
-import type { KeyAction, MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, MacroOp } from "../model/wire";
 import { planSync, readImage, SyncStopped, syncTo, type KeyboardImage } from "./index";
 import { compileStudioProgram } from "../model/lighting/program-compile";
 import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../model/lighting/studio";

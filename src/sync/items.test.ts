@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyAction, LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, LightingSceneCell } from "../model/wire";
 import type { KeyboardImage } from "./image";
 import { differences, valueAt, withValues } from "./items";
 import { applyPatch, invertPatch, joinPatches, patchBetween, rebase } from "./patch";

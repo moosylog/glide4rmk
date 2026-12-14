@@ -40,4 +40,4 @@ export type {
   CursorConfig,
   PointingConfig,
   PointingMode,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "./wire";

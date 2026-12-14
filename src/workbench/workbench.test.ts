@@ -12,7 +12,7 @@ import type {
   LightingState,
   ModifierCombination,
   PointingConfig,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "../model/wire";
 import type { RynkSession } from "../session/types";
 import { conditionalTablesEqual, stagedBetween } from "../model/lighting/compare";
 import { lightingBaseFor, lightingDraftFor } from "./lighting-drafts";

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { renderInWorkbench, testWorkbench, type TestWorkbenchParts } from "../../test/workbench";
 import { withStatusLight } from "../../model/lighting/status-light";
 import type { Selection } from "../../model/workbench-state";
-import type { LightingSceneCell } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { LightingSceneCell } from "../../model/wire";
 import { WorkbenchContext } from "../state";
 
 import { LayerLighting } from "./LayerLighting";

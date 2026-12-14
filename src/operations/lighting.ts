@@ -4,7 +4,7 @@
 // the capacity checks every lighting operation shares (MoErgo's Magic layer:
 // magic-layer.ts). Pure.
 
-import type { LightingEffect, LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
+import type { LightingEffect, LightingSceneCell } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import { planLight, type KeyLight } from "../model/lighting/key-light";
 import type { Rules } from "../model/lighting/rules";

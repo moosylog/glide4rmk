@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import { remapKeyAction } from "./management";
 
 // Golden cases for rewriting the layers a key binding refers to when a layer

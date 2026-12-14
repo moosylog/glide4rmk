@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BehaviorOptions, KeyAction, MorseProfile } from "../vendor/rynk-wasm/rynk_wasm";
+import type { BehaviorOptions, KeyAction, MorseProfile } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import { noLabels } from "../model/behavior-labels";
 import { emptyCombo } from "../model/slots";

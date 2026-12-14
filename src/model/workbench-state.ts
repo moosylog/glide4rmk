@@ -6,7 +6,7 @@
 // application state (mode, selection, history). They are split in a
 // later phase. The reducer and io that use them are in src/workbench (ADR 0017).
 
-import type { MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
+import type { MacroOp } from "./wire";
 import type {
   AutoMouseLayerConfig,
   BatteryStatus,
@@ -43,7 +43,7 @@ import type {
   PointingConfig,
   PointingCapabilities,
   SplitTransportState,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "./wire";
 import type {
   LayerMetadata,
   LightingTopology,

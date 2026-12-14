@@ -3,7 +3,7 @@
 // writes nothing and asks nothing; the workbench applies its result (one
 // commit, judged by Guard, one Undo step).
 
-import type { LightingConditionalSceneCell, LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
+import type { LightingConditionalSceneCell, LightingSceneCell } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import type { BehaviorLabels } from "../model/behavior-labels";
 

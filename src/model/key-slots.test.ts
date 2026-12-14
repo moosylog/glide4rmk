@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Action, Fork, KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Action, Fork, KeyAction, Morse } from "./wire";
 import { DEFAULT_TAP_HOLD_PROFILE } from "./morse";
 import { emptyFork, emptyMorse } from "./slots";
 import {

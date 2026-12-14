@@ -18,7 +18,7 @@ import type {
   LightingLayerPolicy,
   LightingMutableState,
   PointingConfig,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "../model/wire";
 import type { OtherHalf, RuntimeLightingRule, RynkSession, SplitCentralLatencyPolicy } from "../session/types";
 import type { SyncItem } from "../sync";
 import type { BootloaderTarget } from "../model/boards";

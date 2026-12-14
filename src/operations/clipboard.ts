@@ -4,7 +4,7 @@
 // (`ui/keymap/useKeyClipboard.ts`); the paste itself is the `paste_keys`
 // operation, through `io`. Pure.
 
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import type { Selection } from "../model/workbench-state";
 import { same } from "../model/deep-equal";
 import { selectedKeys } from "../model/key-selection";

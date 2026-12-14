@@ -6,7 +6,7 @@
 // from one source, so "3×" and "not used" never disagree.
 
 import { describe, expect, it } from "vitest";
-import type { ComboDefinition, Fork, KeyAction, MacroOp, Morse, MorseProfileEntry } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, Fork, KeyAction, MacroOp, Morse, MorseProfileEntry } from "../model/wire";
 import { emptyFork, emptyMorse, emptyMorseProfile } from "../model/slots";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../model/morse";
 import { behaviorUses } from "../operations";

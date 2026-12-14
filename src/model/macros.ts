@@ -1,5 +1,5 @@
 import { macro_storage_size } from "../vendor/moergo-config-wasm/moergo_config_wasm";
-import type { Action, HidKeyCode, MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Action, HidKeyCode, MacroOp } from "./wire";
 
 /* ------------------------------------------------------------------ */
 /* Steps                                                               */

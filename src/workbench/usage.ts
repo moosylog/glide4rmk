@@ -1,4 +1,4 @@
-import type { MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
+import type { MacroOp } from "../model/wire";
 // Behavior usage analysis: where every layer, morse slot, macro, morse
 // profile, fork, and combo is referenced, which are orphaned, and which
 // layers cannot be reached from the default layer. Pure logic — the Usage
@@ -12,7 +12,7 @@ import type {
   KeyAction,
   Morse,
   MorseProfileEntry,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "../model/wire";
 import type { LayerMetadata } from "../session/types";
 import type { KeyboardImage } from "../sync/image";
 import { layerName as nameOfLayer } from "../model/layer-names";

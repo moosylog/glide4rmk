@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mockProvider, storedSegmentsOf } from "../session/mock/board";
 import { glove80Board } from "../session/mock/glove80";
 import type { RynkSession } from "../session/types";
-import type { KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, Morse } from "../model/wire";
 import { emptyMorse } from "../model/slots";
 import { noLabels, withLabel } from "../model/behavior-labels";
 import { openBundle } from "./open";

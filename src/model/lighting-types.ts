@@ -31,4 +31,4 @@ export type {
   LightingExtensionParam,
   /** Whether only the top active layer lights, or every active one. */
   LightingLayerPolicy,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "./wire";

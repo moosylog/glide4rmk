@@ -21,7 +21,7 @@
 //
 // Pure: it works on file text, so the rule can be tested without a file system.
 
-import type { DeviceCapabilities } from "../vendor/rynk-wasm/rynk_wasm";
+import type { DeviceCapabilities } from "../model/wire";
 import type { Violation } from "./boundaries";
 
 const FIELDS = "sceneStatus|sceneStyleStatus|runtimeConditionalStatus|compiledSceneStatus|lightingExtension|pointingConfig|lightingState|lightingOutputMode";

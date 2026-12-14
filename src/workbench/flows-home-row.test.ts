@@ -3,7 +3,7 @@
 // name their timing profiles, and add a layer. Real jq, real import.
 
 import { beforeAll, describe, expect, it } from "vitest";
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import type { WorkbenchState } from "../model/workbench-state";
 import { flowProgram, readFlowOutput, type Flow } from "../operations/flows";
 import { nodeJq } from "../test/jq";

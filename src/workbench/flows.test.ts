@@ -2,7 +2,7 @@ import { withTestWorkbench } from "../test/harness";
 import { describe, expect, it, vi } from "vitest";
 import { glove80Board } from "../session/mock/glove80";
 import type { RynkSession } from "../session/types";
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import { readFlowFile, type Flow, type JqRunner } from "../operations/flows";
 import { nodeJq } from "../test/jq";
 import { type IoOptions, type WorkbenchIo } from "./io";

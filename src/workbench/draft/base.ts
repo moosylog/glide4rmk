@@ -22,7 +22,7 @@ import {
   type PatchEntry,
   type SyncItem,
 } from "../../sync";
-import type { LightingState } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { LightingState } from "../../model/wire";
 import { sameValue } from "../../model/deep-equal";
 
 /** What you want, kept to what the keyboard keeps: a part `base` lacks is

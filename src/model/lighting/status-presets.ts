@@ -1,7 +1,7 @@
 import type {
   KeyAction,
   LightingEffect,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../wire";
 import type { RuntimeLightingRule } from "../../session/types";
 
 export type StatusRule = RuntimeLightingRule;

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { testWorkbench } from "../../test/workbench";
-import type { Fork, KeyAction, Morse } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { Fork, KeyAction, Morse } from "../../model/wire";
 import { DOUBLE_TAP_PATTERN, HOLD_PATTERN, TAP_PATTERN } from "../../model/key-slots";
 import { emptyFork, emptyMorse, noModifiers } from "../../model/slots";
 import { noLabels, withLabel } from "../../model/behavior-labels";

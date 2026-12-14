@@ -1,6 +1,6 @@
 // Keys: set several at once, or swap two. Pure.
 
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import { isKeyAction } from "../model/key-action-shape";
 import { failed, type Operation } from "./types";

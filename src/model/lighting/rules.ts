@@ -9,7 +9,7 @@
 import type {
   LightingEffect,
   LightingLedId,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../wire";
 import type { RuntimeLightingRule } from "../../session/types";
 
 export type Rule = RuntimeLightingRule;

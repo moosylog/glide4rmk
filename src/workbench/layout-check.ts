@@ -4,7 +4,7 @@
 // or non-firing behaviors, and saved-file round-trip issues (`config/saved-check.ts`)
 // — each with its severity, explanation, and navigation target.
 
-import type { Fork } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Fork } from "../model/wire";
 import type { SavedCheck } from "../config/saved-check";
 import { buildGraph, dangling, keyActionIsBound, refKey, type Ref } from "../domain";
 import { noLabels, type BehaviorKind } from "../model/behavior-labels";

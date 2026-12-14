@@ -6,7 +6,7 @@ import { detectFormat, parseDocument, renderDocument, snapshotFromState } from "
 import { exportDocument } from "./transfer";
 import { testState } from "../test/state";
 import { ruleFromWire } from "../session/lighting-rules";
-import type { Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Morse } from "../model/wire";
 import { GO60_KEYS } from "../model/boards/go60";
 import type { LightingTopology } from "../session/types";
 import { behaviorOf, holdTriggerPositionsOf, morseProfilesOf } from "../model/wanted";

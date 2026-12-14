@@ -4,7 +4,7 @@ import type {
   KeyAction,
   MatrixPosition,
   PositionCombo,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "./wire";
 import { same } from "./deep-equal";
 
 export function comboIsActions(definition: ComboDefinition): definition is { Actions: Combo } {

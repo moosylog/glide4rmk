@@ -11,7 +11,7 @@ import type {
   MaintenanceMode,
   ModifierCombination,
   SplitTransportState,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "./wire";
 
 // The report types screens use, named here so that screens never import the
 // generated wire package (src/architecture/boundaries.ts).
@@ -27,7 +27,7 @@ export type {
   PeripheralStatus,
   /** Live automatic wired/BLE split-link selector state. */
   SplitTransportState,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "./wire";
 
 /** A split keyboard's other half: showing the lights the keyboard holds
  *  (`current`), still on older ones (`behind`), or not linked to it. */

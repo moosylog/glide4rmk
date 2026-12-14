@@ -19,7 +19,7 @@ import type {
   MorseHoldTriggerPosition,
   MorseProfileEntry,
   PointingConfig,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "../model/wire";
 import type { LayerMetadata, RuntimeLightingRule } from "../session/types";
 
 export interface KeyboardImage {

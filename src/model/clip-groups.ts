@@ -6,7 +6,7 @@
 // a combo keeps its layers as a mask of the copied keyboard's layers, read by
 // those names. Read back only when every part has its shape. Pure.
 
-import type { ComboDefinition, EncoderAction, KeyAction, LightingEffect } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, EncoderAction, KeyAction, LightingEffect } from "./wire";
 import { isComboDefinition, isEncoderAction, isKeyAction, isLightingEffect } from "./key-action-shape";
 import { parseClipBehaviors, type ClipBehavior } from "./clip";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import { pasteStillTargets, planClipboardAction, type ClipboardBoard } from "./clipboard";
 
 describe("copy/paste policy", () => {

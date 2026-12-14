@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, Morse } from "../model/wire";
 import { encodeMacros, hidStep } from "../model/macros";
 import { noStateBits } from "../model/slots";
 import { analyzeUsage, keyActionRefs, type UsageInput } from "./usage";

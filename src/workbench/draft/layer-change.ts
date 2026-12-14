@@ -8,7 +8,7 @@
 // Pure: state in, plain data out.
 
 import type { WorkbenchState } from "../../model/workbench-state";
-import type { AutoMouseLayerConfig, BehaviorOptions, ComboDefinition, EncoderAction, Fork, KeyAction, MacroOp, Morse, PointingConfig } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { AutoMouseLayerConfig, BehaviorOptions, ComboDefinition, EncoderAction, Fork, KeyAction, MacroOp, Morse, PointingConfig } from "../../model/wire";
 import type { RuntimeLightingRule } from "../../session/types";
 import { layerSlotMapping, layerStructure, type LayerStructure } from "../../model/layer-structure";
 import { sameValue } from "../../model/deep-equal";

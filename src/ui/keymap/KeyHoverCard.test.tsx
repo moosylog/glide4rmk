@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { testWorkbench } from "../../test/workbench";
-import type { KeyAction } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../../model/wire";
 import type { KeyView } from "../../model/keyboard";
 import { WorkbenchContext } from "../state";
 import { KeyHoverCard } from "./KeyHoverCard";

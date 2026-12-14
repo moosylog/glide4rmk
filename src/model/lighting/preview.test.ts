@@ -3,7 +3,7 @@ import type {
   LightingEffect,
   LightingOverlayCell,
   LightingSceneCell,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../wire";
 import { BLACK_EFFECT, previewActiveLayers, sceneTableWithLayer, targetPreviewEffects } from "./preview";
 
 const solid = (r: number): LightingEffect => ({ Solid: { color: { r, g: 0, b: 0 } } });

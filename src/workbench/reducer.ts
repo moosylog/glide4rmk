@@ -4,7 +4,7 @@
 // what the keyboard reports have their own parts (reduce-lighting.ts,
 // reduce-settings.ts, reduce-reports.ts).
 
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../model/wire";
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { selectionWith } from "../model/key-selection";
 import { busyOf, withBusy } from "../model/busy-state";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Action, ComboDefinition, Fork, KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Action, ComboDefinition, Fork, KeyAction, Morse } from "../model/wire";
 import { noStateBits } from "../model/slots";
 import { activators, attributedEdges, slotUses, buildGraph, cellRef, dangling, keyActionReferences, layerRef, reachableLayers, referencedBy, refKey, slotRef } from "./index";
 import type { GraphSource } from "./index";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyAction } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction } from "../../model/wire";
 import { renderInWorkbench } from "../../test/workbench";
 import { ConnectionChip } from "./ConnectionChip";
 import { setLink } from "./link";

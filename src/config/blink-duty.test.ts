@@ -1,17 +1,9 @@
-import { readFileSync } from "node:fs";
-import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "../vendor/moergo-config-wasm/moergo_config_wasm";
-import { initSync as initRynkSync } from "../vendor/rynk-wasm/rynk_wasm";
+import { describe, expect, it } from "vitest";
 import { offlineGlove80Catalog } from "../session/offline/glove80";
 import { openOfflineDocument } from "../session/offline/document";
 import { fixtureText } from "../test/harness";
 import { withFileBlinkDuties } from "./blink-duty";
 import { parseDocument, renderDocument, type RuntimeSnapshot } from "./document";
-
-beforeAll(() => {
-  initSync({ module: readFileSync("src/vendor/moergo-config-wasm/moergo_config_wasm_bg.wasm") });
-  initRynkSync({ module: readFileSync("src/vendor/rynk-wasm/rynk_wasm_bg.wasm") });
-});
 
 const catalog = offlineGlove80Catalog();
 const blink = (led_id: number, duty: number) => ({
