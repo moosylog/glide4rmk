@@ -1,6 +1,8 @@
 // The one write path (ADR 0012, docs/specs/sync.md): read, plan the difference, write it, read back.
 export type { KeyboardImage, SlotTable } from "./image";
-export type { StepKind, SyncStep } from "./plan";
+export type { StepKind, SyncStep, WholeStep } from "./plan";
+export type { ReviewArea, WholeItem, WholeKind, WritePhase } from "./kinds";
+export { isWhole, recordOf, WHOLE_ITEMS, wholeItemOf } from "./kinds";
 export { planSync, storedItems } from "./plan";
 export type { ItemChange, ItemKind, SyncItem } from "./items";
 export { differences, itemKey, valueAt, withValues } from "./items";

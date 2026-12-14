@@ -7,7 +7,8 @@
 import { macroTableSize } from "../model/macros";
 import { sameValue } from "../model/deep-equal";
 import { normalizePointingConfig, pointingConfigsEqual } from "../model/pointing";
-import { profileSlots } from "../sync/read";
+import { profileSlots, type ReadSizes } from "../sync/read";
+import { WHOLE_ITEMS } from "../sync/kinds";
 import type { KeyboardImage } from "../sync/image";
 import { ruleFromWire } from "../session/lighting-rules";
 import type { ConnectedBundle } from "../model/workbench-state";
@@ -29,8 +30,8 @@ export interface ImportedLayout {
 /** The keyboard's facts an import is checked against. */
 export interface LayoutLimits {
   caps: Pick<DeviceCapabilities, "max_macros" | "macro_space_size" | "max_morses" | "max_combos" | "max_forks">;
-  /** How many profiles, hold-trigger positions (null: none kept) and auto-mouse layers it keeps. */
-  capacities: Pick<ConnectedBundle, "morseProfileCapacity" | "morseHoldTriggerPositionCapacity" | "autoMouseLayerCapacity">;
+  /** How many profiles and hold-trigger positions (null: none kept) it keeps, and the slot counts the read found. */
+  capacities: Pick<ConnectedBundle, "morseProfileCapacity" | "morseHoldTriggerPositionCapacity" | "sizes">;
   state: { reports: { lighting: Pick<LightingReports, "outputMode" | "controls"> } };
   /** Why the pointing configuration could not be read, when it could not. */
   pointingUnread?: string;
@@ -61,13 +62,28 @@ function set<K extends keyof KeyboardImage>(build: Build, part: K, value: Keyboa
   return true;
 }
 
+/** The parts a record defines (sync/kinds) that a file's `section` holds, by
+ *  their file keys. A sized part with more entries than the keyboard has slots
+ *  is skipped whole. */
+function recordedOnto(build: Build, values: object | undefined, section: "behaviors", sizes: ReadSizes): void {
+  for (const { kind, file } of WHOLE_ITEMS) {
+    if (file?.section !== section) continue;
+    const value = (values as Record<string, unknown> | undefined)?.[file.key];
+    if (value === undefined || build.image[kind] === undefined) continue;
+    const entries = Array.isArray(value) ? value.length : 1;
+    const slots = sizes[kind] ?? 0;
+    if (file.sized && entries > slots) build.skipped.push(`${file.noun}s (${entries}; this keyboard holds ${slots})`);
+    else if (set(build, kind, value as KeyboardImage[typeof kind])) build.applied.push(plural(entries, file.noun));
+  }
+}
+
 /** The tables a keymap cell addresses by index. A table too large for the
  *  firmware is skipped whole: a truncated morse table is a keymap full of cells
  *  resolving to the wrong behavior. */
 function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, capacities }: LayoutLimits): void {
   const { applied, skipped } = build;
   // A document parsed by an older wasm build carries no `behaviors` at all.
-  const { config, options, morse_profiles, hold_trigger_positions, auto_mouse_layers, morses, combos, forks, macros } =
+  const { config, options, morse_profiles, hold_trigger_positions, morses, combos, forks, macros } =
     snapshot.behaviors ?? {};
 
   if (config !== undefined) {
@@ -109,13 +125,7 @@ function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, capaciti
     }
   }
 
-  if (auto_mouse_layers !== undefined) {
-    if (auto_mouse_layers.length > capacities.autoMouseLayerCapacity) {
-      skipped.push(`auto-mouse layers (${auto_mouse_layers.length}; this keyboard holds ${capacities.autoMouseLayerCapacity})`);
-    } else if (set(build, "autoMouseLayers", auto_mouse_layers)) {
-      applied.push(plural(auto_mouse_layers.length, "auto-mouse layer"));
-    }
-  }
+  recordedOnto(build, snapshot.behaviors, "behaviors", capacities.sizes);
 
   if (macros !== undefined) {
     const size = macroTableSize(macros, caps.max_macros);

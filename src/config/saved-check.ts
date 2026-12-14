@@ -14,6 +14,7 @@ import { comboIsEmpty } from "../model/combos";
 import { parseDocument } from "./document";
 import type { ConfigFormat, ExtensionCatalog, RuntimeSnapshot } from "./document";
 import type { LightingTopology } from "../session/types";
+import { WHOLE_ITEMS } from "../sync/kinds";
 
 export type SavedCheck =
   | { ok: true }
@@ -93,7 +94,8 @@ function comparableBehaviors(behaviors: Behaviors, format: ConfigFormat): Behavi
   };
   if (format === "moergo-json") {
     // MoErgo JSON keeps the behaviors a key names, not the keyboard's timing settings.
-    return { ...kept, config: undefined, options: undefined, auto_mouse_layers: undefined, hold_trigger_positions: undefined };
+    const notKept = Object.fromEntries(WHOLE_ITEMS.flatMap(({ file }) => (file?.section === "behaviors" && !file.moergoJson ? [[file.key, undefined]] : [])));
+    return { ...kept, ...notKept, config: undefined, options: undefined, hold_trigger_positions: undefined };
   }
   // The keyboard reports the prior-idle time twice; a file keeps it once, as the option.
   const idle = behaviors.options?.morse_prior_idle_ms;
@@ -121,7 +123,7 @@ const PARTS: Record<string, string> = {
   "behaviors.options": "the behavior options",
   "behaviors.morse_profiles": "the tap-hold timing profiles",
   "behaviors.hold_trigger_positions": "the hold-trigger keys",
-  "behaviors.auto_mouse_layers": "the automatic mouse layers",
+  ...Object.fromEntries(WHOLE_ITEMS.flatMap(({ file }) => (file ? [[`${file.section}.${file.key}`, file.name]] : []))),
 };
 
 function differencesBetween(meant: RuntimeSnapshot, back: RuntimeSnapshot, named: RuntimeSnapshot): string[] {

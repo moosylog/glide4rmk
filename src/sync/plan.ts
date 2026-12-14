@@ -14,7 +14,6 @@ const same = sameValue;
 import { comboIsEmpty } from "../model/combos";
 import { forkIsEmpty, morseIsEmpty } from "../model/slots";
 import type {
-  AutoMouseLayerConfig,
   BehaviorConfig,
   BehaviorOptions,
   ComboDefinition,
@@ -34,6 +33,7 @@ import type {
 import { keymapSegments } from "../session/flash-writes";
 import type { LayerMetadata, RuntimeLightingRule } from "../session/types";
 import type { KeyboardImage, SlotTable } from "./image";
+import { bothHold, WHOLE_ITEMS, type WholeKind } from "./kinds";
 
 export type SyncStep =
   | { kind: "slot"; table: "combos"; index: number; value: ComboDefinition }
@@ -46,7 +46,7 @@ export type SyncStep =
   | { kind: "encoder"; layer: number; id: number; action: EncoderAction }
   | { kind: "defaultLayer"; layer: number }
   | { kind: "behaviorOptions"; value: BehaviorOptions }
-  | { kind: "autoMouseLayers"; value: AutoMouseLayerConfig[] }
+  | WholeStep
   | { kind: "pointing"; value: PointingConfig }
   | { kind: "wakeLayers"; value: number }
   | { kind: "scenes"; value: LightingSceneCell[] }
@@ -62,6 +62,9 @@ export type SyncStep =
   | { kind: "effectParam"; effect: number; index: number; value: number }
   /** The whole effect program, loaded at once. */
   | { kind: "program"; value: number[] };
+
+/** A part stored whole (sync/kinds): written with its record's call. */
+export type WholeStep = { [K in WholeKind]: { kind: K; value: NonNullable<KeyboardImage[K]> } }[WholeKind];
 
 export type StepKind = SyncStep["kind"];
 
@@ -130,7 +133,10 @@ export function planSync(from: KeyboardImage, to: KeyboardImage, cols: number): 
   if (to.behaviorOptions && !same(from.behaviorOptions, to.behaviorOptions)) {
     change.push({ kind: "behaviorOptions", value: to.behaviorOptions });
   }
-  if (!same(from.autoMouseLayers, to.autoMouseLayers)) change.push({ kind: "autoMouseLayers", value: to.autoMouseLayers });
+  const phases = { create, change, remove };
+  for (const { kind, phase } of WHOLE_ITEMS) {
+    if (bothHold(from, to, kind) && !same(from[kind], to[kind])) phases[phase].push({ kind, value: to[kind]! } as WholeStep);
+  }
   if (to.pointing && !same(pointingBody(from.pointing), pointingBody(to.pointing))) {
     change.push({ kind: "pointing", value: to.pointing });
   }

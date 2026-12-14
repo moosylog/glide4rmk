@@ -10,27 +10,15 @@ import type { LightingOverlayCell } from "../../model/lighting-types";
 import type { WorkbenchAction, WorkbenchState } from "../../model/workbench-state";
 import type { Rules } from "../../model/lighting/rules";
 import { stagedBetween } from "../../model/lighting/compare";
-import { itemKey, valueAt, type KeyboardImage, type PatchEntry, type SyncItem } from "../../sync";
+import { isWhole, itemKey, recordOf, valueAt, type KeyboardImage, type PatchEntry, type ReviewArea, type SyncItem } from "../../sync";
 import { sameValue } from "../../model/deep-equal";
 import { layerSceneCells, lightingBaseFor } from "../lighting-drafts";
 import type { LayerStructure } from "../../model/layer-structure";
 import { draftOf, draftWithBasis } from "./base";
 import { layerChangeOf, mappedValue, onlyRewritten, type LayerChange } from "./layer-change";
 
-export type DraftArea =
-  | "keys"
-  | "encoders"
-  | "combos"
-  | "morse"
-  | "forks"
-  | "macros"
-  | "layers"
-  | "profiles"
-  | "pointing"
-  | "settings"
-  | "lighting"
-  | "lightRules"
-  | "lightingControls";
+/** Where Review & send counts a drafted item; an item's record says its own (sync/kinds). */
+export type DraftArea = ReviewArea;
 
 export interface DraftGroup {
   area: DraftArea;
@@ -68,6 +56,7 @@ function changedLeds(change: PatchEntry): number {
 
 /** The group a drafted item is counted in. */
 function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
+  if (isWhole(item)) return { area: recordOf(item.kind).review };
   switch (item.kind) {
     case "key":
       return { area: "keys", layer: item.layer };
@@ -91,7 +80,6 @@ function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
       return { area: "pointing" };
     case "behavior":
     case "behaviorOptions":
-    case "autoMouseLayers":
       return { area: "settings" };
     case "lightingState":
     case "extension":

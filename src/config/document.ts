@@ -25,6 +25,8 @@ import { boardForMatrixCells } from "../model/boards/transfer";
 import type { LightingTopology, RynkSession } from "../session/types";
 import { ruleToWire } from "../session/lighting-rules";
 import { normalizePointingConfig } from "../model/pointing";
+import { WHOLE_ITEMS } from "../sync/kinds";
+import type { KeyboardImage } from "../sync/image";
 import { withBlinkDuties } from "../model/lighting/effect";
 import { withFileBlinkDuties } from "./blink-duty";
 import { withOffTimings } from "./off-timings";
@@ -143,7 +145,9 @@ export function snapshotFromState(
     pointing: state.want.pointing ? normalizePointingConfig(state.want.pointing) : undefined,
     // Live state always describes all three, so an export never renders a file
     // that would read as "leave them alone" when it meant to record them.
+    // The parts a record defines (sync/kinds) go under their own file keys.
     behaviors: {
+      ...recordedIn(state.want, "behaviors"),
       config: behaviorOf(state) ?? undefined,
       options: state.want.behaviorOptions ?? undefined,
       morse_profiles: structuredClone(morseProfilesOf(state)),
@@ -151,12 +155,33 @@ export function snapshotFromState(
         state.want.holdTriggerPositions === undefined
           ? undefined
           : holdTriggerPositionsOf(state),
-      auto_mouse_layers: state.want.autoMouseLayers,
       morses: state.want.morse,
       combos: state.want.combos,
       forks: state.want.forks,
       macros: [...macroOpsOf(state)],
     },
+  };
+}
+
+type BehaviorSection = NonNullable<RuntimeSnapshot["behaviors"]>;
+/** The keys of the behaviors section a record defines (sync/kinds): every key
+ *  not written out in `snapshotFromState`, so a new key the file format gains
+ *  fails to compile until a record or that function says what goes in it. */
+type RecordedBehaviorKey = Exclude<keyof BehaviorSection, "config" | "options" | "morse_profiles" | "hold_trigger_positions" | "morses" | "combos" | "forks" | "macros">;
+
+/** What the records of a file section put in it, by their file keys. */
+function recordedIn(image: KeyboardImage, section: "behaviors"): Pick<BehaviorSection, RecordedBehaviorKey> {
+  const entries = WHOLE_ITEMS.flatMap(({ kind, file }) => (file?.section === section ? [[file.key, image[kind]] as const] : []));
+  return Object.fromEntries(entries) as Pick<BehaviorSection, RecordedBehaviorKey>;
+}
+
+/** A behaviors section that says nothing about any table: each left as the keyboard holds it. */
+export function emptyBehaviors(): BehaviorSection {
+  const recorded = Object.fromEntries(WHOLE_ITEMS.flatMap(({ file }) => (file?.section === "behaviors" ? [[file.key, undefined]] : [])));
+  return {
+    ...(recorded as Pick<BehaviorSection, RecordedBehaviorKey>),
+    config: undefined, options: undefined, morse_profiles: undefined, hold_trigger_positions: undefined,
+    morses: undefined, combos: undefined, forks: undefined, macros: undefined,
   };
 }
 

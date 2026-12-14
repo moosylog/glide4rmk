@@ -5,6 +5,7 @@ import type { DeviceCapabilities, LightingMutableState, LightingState, MorseProf
 import type { RynkSession } from "../session/types";
 import { normalizePointingConfig } from "../model/pointing";
 import type { KeyboardImage } from "./image";
+import { WHOLE_ITEMS, type WholeKind } from "./kinds";
 
 /** Which parts this keyboard has. The workbench's io features fit this shape. */
 export interface ImageFeatures {
@@ -110,15 +111,11 @@ export interface ReadImage extends KeyboardImage {
 }
 
 /** Slot counts a read learns on the way; the capability set takes them from the connect read. */
-export interface ReadSizes {
-  morseProfiles?: number;
-  holdTriggerPositions?: number;
-  autoMouseLayers?: number;
-}
+export type ReadSizes = Partial<Record<"morseProfiles" | "holdTriggerPositions" | WholeKind, number>>;
 
 /** The parts read one by one, each with the words a failed read is reported in
  *  and whether the firmware may lack it (a failure that says so is no fault). */
-export const READ_PARTS = {
+const NAMED_PARTS = {
   metadata: { label: "layer metadata", optional: true },
   encoders: { label: "encoders", optional: false },
   combos: { label: "combos", optional: false },
@@ -126,7 +123,6 @@ export const READ_PARTS = {
   forks: { label: "fork table", optional: false },
   macroOps: { label: "macros", optional: false },
   behaviorOptions: { label: "behavior options", optional: true },
-  autoMouseLayers: { label: "auto-mouse layers", optional: true },
   pointing: { label: "pointing configuration", optional: true },
   scenes: { label: "lighting scenes", optional: false },
   runtimeConditionalScenes: { label: "conditional lighting scenes", optional: false },
@@ -141,7 +137,13 @@ export const READ_PARTS = {
   program: { label: "effect program", optional: false },
 } as const satisfies Record<string, { label: string; optional: boolean }>;
 
-export type ReadPart = keyof typeof READ_PARTS;
+export type ReadPart = keyof typeof NAMED_PARTS | WholeKind;
+
+/** Each part's read: those named here and those a record defines (sync/kinds). */
+export const READ_PARTS: Record<ReadPart, { label: string; optional: boolean }> = {
+  ...NAMED_PARTS,
+  ...(Object.fromEntries(WHOLE_ITEMS.map(({ kind, read }) => [kind, { label: read.label, optional: read.optional }])) as Record<WholeKind, { label: string; optional: boolean }>),
+};
 
 /** A part's read that failed, handed to `ReadOptions.onFailedRead`. */
 export interface FailedRead {
@@ -161,6 +163,9 @@ export interface ReadOptions {
 }
 
 type PartReader = <T>(part: ReadPart, run: () => Promise<T>, empty: T) => Promise<T>;
+
+/** What a record's read gives (sync/kinds). */
+type WholeRead = { value: unknown; size?: number };
 
 const strict: PartReader = (_part, run) => run();
 
@@ -182,7 +187,7 @@ export async function readImage(session: RynkSession, features: ImageFeatures, o
   const read = options.onFailedRead ? tolerant(options.onFailedRead) : strict;
   const each = <T,>(count: number, run: (index: number) => Promise<T>) =>
     Promise.all(Array.from({ length: count }, (_, index) => run(index)));
-  const [metadata, layerKeymaps, layerState, combos, morse, forks, behaviorOptions, autoMouse, pointing, macroOps] =
+  const [metadata, layerKeymaps, layerState, combos, morse, forks, behaviorOptions, whole, pointing, macroOps] =
     await Promise.all([
       features.layerMetadata ? read("metadata", () => each(caps.num_layers, (layer) => session.keymap.getLayerMetadata(layer)), []) : none<never>(),
       session.keymap.readAll(),
@@ -191,7 +196,7 @@ export async function readImage(session: RynkSession, features: ImageFeatures, o
       caps.max_morses > 0 ? read("morse", () => session.morse.readAll(), []) : none<never>(),
       caps.max_forks > 0 ? read("forks", () => session.forks.readAll(), []) : none<never>(),
       read("behaviorOptions", () => session.behavior.options(), null),
-      read("autoMouseLayers", () => session.behavior.autoMouseLayers(), null),
+      Promise.all(WHOLE_ITEMS.map((item) => read<WholeRead>(item.kind, () => item.read.run(session), { value: item.read.empty }))),
       // Read as the draft keeps it (`normalizePointingConfig`), so an unchanged configuration compares equal.
       features.pointingSupported ? read("pointing", async () => normalizePointingConfig(await session.pointing.get()), null) : Promise.resolve(null),
       // A keyboard without macro space holds an empty region.
@@ -225,12 +230,15 @@ export async function readImage(session: RynkSession, features: ImageFeatures, o
     forks,
     ...(macroOps ? { macroOps } : {}),
     behaviorOptions,
-    autoMouseLayers: autoMouse?.configs ?? [],
+    ...(Object.fromEntries(WHOLE_ITEMS.map(({ kind }, index) => [kind, whole[index].value])) as Pick<KeyboardImage, WholeKind>),
     scenes,
     runtimeConditionalScenes,
     wakeLayers: outputMode?.wake_layers ?? 0,
     pointing,
     ...settings.parts,
-    sizes: { ...settings.sizes, ...(autoMouse ? { autoMouseLayers: autoMouse.capacity } : {}) },
+    sizes: {
+      ...settings.sizes,
+      ...Object.fromEntries(WHOLE_ITEMS.flatMap(({ kind }, index) => (whole[index].size === undefined ? [] : [[kind, whole[index].size]]))),
+    },
   };
 }
