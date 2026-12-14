@@ -8,7 +8,8 @@ export const behaviorOptions = {
   kind: "behaviorOptions",
   description: "Keyboard-wide behavior choices, such as the three layers of the tri-layer and the prior-idle time.",
   read: { label: "behavior options", optional: true, run: async (session) => ({ value: await session.behavior.options() }), empty: null },
-  write: (session, value) => session.behavior.setOptions(value),
+  // Never sent unread: an item null on your side is not compared (`bothHold`).
+  write: (session, value) => (value ? session.behavior.setOptions(value) : Promise.reject(new Error("behavior options were not read"))),
   phase: "change",
   remapLayers: (options, mapping): BehaviorOptions => ({
     ...structuredClone(options),

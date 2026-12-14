@@ -77,12 +77,7 @@ function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
       return { area: "profiles" };
     case "pointing":
       return { area: "pointing" };
-    case "lightingState":
-    case "extension":
-    case "extensionOverlay":
     case "effectParam":
-    case "program":
-    case "layerPolicy":
     case "wakeLayers":
       return { area: "lightingControls" };
   }

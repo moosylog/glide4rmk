@@ -18,9 +18,6 @@ import type {
   EncoderAction,
   Fork,
   KeyAction,
-  LightingExtensionState,
-  LightingLayerPolicy,
-  LightingMutableState,
   LightingSceneCell,
   MacroOp,
   Morse,
@@ -30,7 +27,7 @@ import type {
 import { keymapSegments } from "../session/flash-writes";
 import type { LayerMetadata, RuntimeLightingRule } from "../session/types";
 import type { KeyboardImage, SlotTable } from "./image";
-import { bothHold, WHOLE_ITEMS, type WholeKind } from "./kinds";
+import { bothHold, WHOLE_ITEMS, type Stored, type WholeKind } from "./kinds";
 
 export type SyncStep =
   | { kind: "slot"; table: "combos"; index: number; value: ComboDefinition }
@@ -49,16 +46,10 @@ export type SyncStep =
   | { kind: "rules"; value: RuntimeLightingRule[] }
   /** A profile set, or deleted (null). */
   | { kind: "morseProfile"; index: number; value: MorseProfileEntry | null }
-  | { kind: "layerPolicy"; value: LightingLayerPolicy }
-  | { kind: "lightingState"; value: LightingMutableState }
-  | { kind: "extension"; value: LightingExtensionState }
-  | { kind: "extensionOverlay"; value: number | null }
-  | { kind: "effectParam"; effect: number; index: number; value: number }
-  /** The whole effect program, loaded at once. */
-  | { kind: "program"; value: number[] };
+  | { kind: "effectParam"; effect: number; index: number; value: number };
 
 /** A part stored whole (sync/kinds): written with its record's call. */
-export type WholeStep = { [K in WholeKind]: { kind: K; value: NonNullable<KeyboardImage[K]> } }[WholeKind];
+export type WholeStep = { [K in WholeKind]: { kind: K; value: Stored<K> } }[WholeKind];
 
 export type StepKind = SyncStep["kind"];
 
@@ -148,15 +139,6 @@ function planSettings(from: KeyboardImage, to: KeyboardImage, out: Record<"creat
     if (!both("morseProfiles") || same(from.morseProfiles![index] ?? null, value ?? null)) return;
     (value ? out.create : out.remove).push({ kind: "morseProfile", index, value: value ?? null });
   });
-  const whole = <K extends "layerPolicy" | "lightingState" | "extension" | "extensionOverlay">(kind: K) => {
-    if (both(kind) && !same(from[kind], to[kind])) out.change.push({ kind, value: to[kind] } as SyncStep);
-  };
-  whole("layerPolicy");
-  whole("lightingState");
-  // Loaded before an effect that runs it is chosen.
-  if (both("program") && !same(from.program, to.program)) out.change.push({ kind: "program", value: to.program! });
-  whole("extension");
-  whole("extensionOverlay");
   for (const [key, values] of Object.entries(to.effectParams ?? {})) {
     const effect = Number(key);
     const before = from.effectParams?.[effect];

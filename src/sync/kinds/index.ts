@@ -8,11 +8,12 @@ import { autoMouseLayers } from "./auto-mouse-layers";
 import { behavior } from "./behavior";
 import { behaviorOptions } from "./behavior-options";
 import { holdTriggerPositions } from "./hold-trigger-positions";
+import { extension, extensionOverlay, layerPolicy, lightingState, program } from "./lighting-controls";
 import type { WholeItem } from "./types";
 
-export type { ReviewArea, WholeItem, WritePhase } from "./types";
+export type { ReviewArea, Stored, WholeItem, WritePhase } from "./types";
 
-const RECORDS = [behaviorOptions, autoMouseLayers, behavior, holdTriggerPositions] as const;
+const RECORDS = [behaviorOptions, autoMouseLayers, behavior, holdTriggerPositions, layerPolicy, lightingState, program, extension, extensionOverlay] as const;
 
 /** The parts of the image stored as one item and defined by a record. */
 export type WholeKind = (typeof RECORDS)[number]["kind"];
@@ -27,6 +28,12 @@ export const WHOLE_ITEMS: readonly WholeItem<WholeKind>[] = RECORDS;
 export const EVERY_ASKED = Object.fromEntries(
   WHOLE_ITEMS.flatMap(({ kind, read }) => (read.asked ? [[kind, true]] : [])),
 ) as Record<AskedKind, true>;
+
+/** What opening a keyboard asks for: every part read only when asked for, but
+ *  those the keyboard's reports give it (`read.fromReports`). */
+export const ASKED_AT_CONNECT = Object.fromEntries(
+  WHOLE_ITEMS.flatMap(({ kind, read }) => (read.asked ? [[kind, !read.fromReports]] : [])),
+) as Record<AskedKind, boolean>;
 
 const BY_KIND = new Map<string, WholeItem<WholeKind>>(WHOLE_ITEMS.map((item) => [item.kind, item]));
 
@@ -60,5 +67,5 @@ export function remapWholeItems(image: Pick<KeyboardImage, WholeKind>, mapping: 
  *  null), and the keyboard's side was read (not absent). A part a keyboard may
  *  lack is absent from the image when it was not read (ADR 0018). */
 export function bothHold(from: KeyboardImage, to: KeyboardImage, kind: WholeKind): boolean {
-  return from[kind] !== undefined && to[kind] !== undefined && to[kind] !== null;
+  return from[kind] !== undefined && to[kind] !== undefined && (to[kind] !== null || recordOf(kind).nullIsValue === true);
 }

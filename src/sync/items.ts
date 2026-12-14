@@ -27,12 +27,7 @@ export type SyncItem =
   | { kind: "pointing" }
   | { kind: "wakeLayers" }
   | { kind: "morseProfile"; index: number }
-  | { kind: "layerPolicy" }
-  | { kind: "lightingState" }
-  | { kind: "extension" }
-  | { kind: "extensionOverlay" }
-  | { kind: "effectParam"; effect: number; index: number }
-  | { kind: "program" };
+  | { kind: "effectParam"; effect: number; index: number };
 
 export type ItemKind = SyncItem["kind"];
 
@@ -175,11 +170,6 @@ export function differences(from: KeyboardImage, to: KeyboardImage): ItemChange[
   if (both("morseProfiles")) {
     to.morseProfiles!.forEach((entry, index) => check({ kind: "morseProfile", index }, from.morseProfiles![index] ?? null, entry ?? null));
   }
-  if (both("layerPolicy")) check({ kind: "layerPolicy" }, from.layerPolicy, to.layerPolicy);
-  if (both("lightingState")) check({ kind: "lightingState" }, from.lightingState, to.lightingState);
-  if (both("extension")) check({ kind: "extension" }, from.extension, to.extension);
-  if (both("extensionOverlay")) check({ kind: "extensionOverlay" }, from.extensionOverlay, to.extensionOverlay);
-  if (both("program")) check({ kind: "program" }, from.program, to.program);
   for (const [key, values] of Object.entries(to.effectParams ?? {})) {
     const effect = Number(key);
     const before = from.effectParams?.[effect];

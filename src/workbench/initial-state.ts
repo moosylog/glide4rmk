@@ -8,7 +8,8 @@ import { noLabels } from "../model/behavior-labels";
 import type { LightingReports } from "../model/reports";
 import { mutableLighting, type KeyboardImage } from "../sync";
 
-type Reported = Pick<LightingReports, "state" | "outputMode" | "extension" | "extensionLayers" | "params">;
+/** The reports that give parts of the image: all but the firmware's own lights and the overlay. */
+type Reported = Omit<LightingReports, "controls" | "compiledScenes" | "conditionalScenes" | "compiledPolicy" | "overlay">;
 
 /** The parts of an image the lighting reports hold: the controls, the wake
  *  layers, the effect and its overlay, each read effect's parameter values.

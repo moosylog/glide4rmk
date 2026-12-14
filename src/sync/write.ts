@@ -58,23 +58,8 @@ async function writeStep(session: RynkSession, step: SyncStep, onCells: CellProg
       return;
     case "morseProfile":
       return step.value ? session.behavior.setProfile(step.value) : session.behavior.deleteProfile(step.index);
-    case "layerPolicy":
-      await session.lighting.scenes.setLayerPolicy(step.value);
-      return;
-    case "lightingState":
-      await session.lighting.setState(step.value);
-      return;
-    case "extension":
-      await session.lighting.setExtensionState(step.value);
-      return;
-    case "extensionOverlay":
-      await session.lighting.setExtensionLayers(step.value ?? undefined);
-      return;
     case "effectParam":
       await session.lighting.setExtensionParam(step.effect, step.index, step.value);
-      return;
-    case "program":
-      await session.lighting.writeProgram(step.value);
       return;
   }
 }
