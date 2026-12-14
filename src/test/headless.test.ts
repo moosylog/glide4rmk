@@ -106,6 +106,16 @@ describe("without the screens: what works today (todo 57)", () => {
     });
   });
 
+  it("Send with nobody to ask leaves a change made on the keyboard since, and keeps yours in the draft", async () => {
+    await withTestWorkbench(glove80Board, { mode: "draft" }, async ({ io, session, state }) => {
+      expect(await io.writeKeys([{ layer: 0, row: 0, col: 0, action: key("F13") }])).toMatchObject({ ok: true });
+      await session.keymap.setKey(0, 0, 0, key("F14"));
+      expect(await io.applyBatch()).toMatchObject({ ok: true, waiting: 1 });
+      expect(await keyOn(session, 0, 0)).toEqual(key("F14"));
+      expect(waiting(state())).toBeGreaterThan(0);
+    });
+  });
+
   it("sends in Live at once, and Undo puts the keyboard back", async () => {
     await withTestWorkbench(glove80Board, { mode: "live" }, async ({ io, session, state }) => {
       const before = await keyOn(session, 0, 0);
@@ -133,17 +143,6 @@ describe("without the screens: what works today (todo 57)", () => {
 });
 
 describe("without the screens: what a caller cannot do yet (docs/plans/reviewer-points.md)", () => {
-  it.fails("Send with nobody to ask leaves a change made on the keyboard since (todo 68)", async () => {
-    await withTestWorkbench(glove80Board, { mode: "draft" }, async ({ io, session, state }) => {
-      expect(await io.writeKeys([{ layer: 0, row: 0, col: 0, action: key("F13") }])).toMatchObject({ ok: true });
-      await session.keymap.setKey(0, 0, 0, key("F14"));
-      // Without the screen's confirmOverwrite, sendStaged writes over it and answers ok.
-      await io.applyBatch();
-      expect(await keyOn(session, 0, 0)).toEqual(key("F14"));
-      expect(waiting(state())).toBeGreaterThan(0);
-    });
-  });
-
   it.fails("a single key write is judged by Guard without the screen's wrapper (todo 69)", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, bundle }) => {
       // writeKeys refuses this (above); setKey relies on ui/guard/guardIo.ts and takes it.
