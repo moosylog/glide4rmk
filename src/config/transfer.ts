@@ -79,7 +79,7 @@ export function readImport({ text, bundle, state, catalog }: ImportArgs): Layout
       paramEffects: [...new Set((snapshot.lighting?.effects ? snapshot.lighting.effect_params : []).map(({ effect }) => effect))],
     },
     onto: (current, want, pointingUnread) =>
-      layoutOnto(snapshot, want, { caps: bundle.caps, state: current, pointingUnread }),
+      layoutOnto(snapshot, want, { caps: bundle.caps, capacities: bundle, state: current, pointingUnread }),
   };
 }
 

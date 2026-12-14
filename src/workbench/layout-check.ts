@@ -36,15 +36,15 @@ export { macroSendsNothing, morseSendsNothing };
 
 /** Builds `LayoutCheckInput` from the open workbench's current wanted state. */
 export function layoutCheckInputOf(
-  state: Pick<WorkbenchState, "want" | "labels" | "morseProfileCapacity">,
-  bundle: Pick<ConnectedBundle, "caps" | "model" | "incompleteReads">,
+  state: Pick<WorkbenchState, "want" | "labels">,
+  bundle: Pick<ConnectedBundle, "caps" | "model" | "incompleteReads" | "morseProfileCapacity">,
   options?: { savedCheck?: SavedCheck | null; savedFormat?: string },
 ): LayoutCheckInput {
   return {
     image: state.want,
     cols: bundle.caps.num_cols,
     physicalKeys: bundle.model.keys.map(({ row, col }) => ({ row, col })),
-    profileCount: state.morseProfileCapacity > 0 ? state.morseProfileCapacity : undefined,
+    profileCount: bundle.morseProfileCapacity > 0 ? bundle.morseProfileCapacity : undefined,
     labels: state.labels,
     incompleteReads: bundle.incompleteReads,
     savedCheck: options?.savedCheck ?? null,

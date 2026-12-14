@@ -614,8 +614,6 @@ describe("snapshotFromState", () => {
       lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
       lightingExtension: { revision: 1, effect_count: 2, palette_count: 2, state: lighting.effects! },
       lightingExtensionLayers: { overlay: lighting.overlay },
-      morseProfileCapacity: 16,
-      morseHoldTriggerPositionCapacity: 32,
     } });
 
     const snapshot = snapshotFromState(state);
@@ -668,7 +666,6 @@ describe("snapshotFromState", () => {
       },
       lightingState: null,
       lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
-      morseHoldTriggerPositionCapacity: null,
     } });
 
     expect(renderDocument(snapshotFromState(state), CATALOG, "toml", named)).not.toContain(
@@ -705,7 +702,6 @@ describe("snapshotFromState", () => {
       lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
       lightingExtension: null,
       lightingExtensionLayers: null,
-      morseHoldTriggerPositionCapacity: null,
     } });
 
     const again = parseDocument(exportDocument(state, CATALOG, "toml"), CATALOG);
@@ -721,7 +717,6 @@ describe("snapshotFromState", () => {
       base: { scenes: [], runtimeConditionalScenes: [] },
       lightingState: { revision: 1, output_enabled: true, output_brightness: lighting.brightness, background: lighting.background, overlay_len: 0 },
       lightingOutputMode: { mode: lighting.output_mode, powered: true, wake_active: false, effective_enabled: true },
-      morseHoldTriggerPositionCapacity: null,
     } });
     expect(snapshotFromState(state).lighting?.scenes).toEqual([red(7)]);
   });

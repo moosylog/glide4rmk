@@ -148,7 +148,7 @@ export function snapshotFromState(
       options: state.want.behaviorOptions ?? undefined,
       morse_profiles: structuredClone(morseProfilesOf(state)),
       hold_trigger_positions:
-        state.morseHoldTriggerPositionCapacity === null
+        state.want.holdTriggerPositions === undefined
           ? undefined
           : holdTriggerPositionsOf(state),
       auto_mouse_layers: state.want.autoMouseLayers,

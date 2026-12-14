@@ -63,7 +63,7 @@ Eight fields and about 20 action kinds. `base`, `want`, `basedOn` and `history` 
 
 | Step | Moves | Fields | Action kinds | Size |
 |---|---|---|---|---|
-| S1 | The three capacities leave the state; `capacityOf` reads them from the capability set (the first "define once") | 28 → 25 | 50 | S |
+| S1 | The three capacities leave the state; they are the connect bundle's, which the capability set reads too (the first "define once"; #175) | 28 → 25 | 50 | S |
 | S2 | `labels`, `modules`, `keyGroups` → `notes: LayoutNotes`; `workbench/notes.ts` stops mapping field by field | 25 → 23 | 50 | S |
 | S3 | The ten lighting reports and `device` → `reports`; the nine report actions → one `reported` with the part it carries | 23 → 13 | 50 → 42 | M |
 | S4 | The nine busy actions → one `busy` with what changed (`model/busy-state.ts` keeps the shape) | 13 | 42 → 34 | S |

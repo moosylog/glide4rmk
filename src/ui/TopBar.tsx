@@ -272,12 +272,12 @@ function PropertiesButton({ className }: { className: string }) {
 /** Check my layout (todo 31): opens one list of what looks wrong, with a count badge. */
 function CheckLayoutButton() {
   const { bundle, state } = useWorkbench();
-  const { want, labels, morseProfileCapacity } = state;
+  const { want, labels } = state;
   const open = useCheckLayoutOpen();
   const term = useTerms();
   const { counts } = useMemo(
-    () => checkLayout(layoutCheckInputOf({ want, labels, morseProfileCapacity }, bundle)),
-    [want, labels, morseProfileCapacity, bundle],
+    () => checkLayout(layoutCheckInputOf({ want, labels }, bundle)),
+    [want, labels, bundle],
   );
   const iconTone = counts.error > 0 ? "text-danger" : counts.warning > 0 ? "text-warn" : "text-ok";
   return (
