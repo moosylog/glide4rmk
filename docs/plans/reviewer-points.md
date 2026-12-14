@@ -1,6 +1,6 @@
 # Plan: what a critical reviewer would raise (todo 57)
 
-**Status:** Proposed. Read before anything here is fixed. Checked against the code on `master` at `3462fed` (14 December 2026), not against `architecture-evaluation.md`. Where that page, `ARCHITECTURE.md` or `AGENTS.md` says otherwise, the code wins and this page says so. The numbers are in one dated section at the end, as the evaluation keeps them.
+**Status:** Accepted (read 14 December 2026, #170). Checked against the code on `master` at `3462fed` (14 December 2026), not against `architecture-evaluation.md`. Where that page, `ARCHITECTURE.md` or `AGENTS.md` says otherwise, the code wins and this page says so. The numbers are in one dated section at the end, as the evaluation keeps them.
 
 The aim behind every step: RMK and Rynk will keep changing and more boards will come, so each thing is defined once (a keyboard item, a board, a wire type, a capacity, a Guard rule), and the workbench works the same with or without the screens, so WebMCP, Flows and the screens are three callers of one thing.
 
