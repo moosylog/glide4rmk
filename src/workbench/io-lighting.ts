@@ -80,16 +80,16 @@ export function lightingIo(context: IoContext): LightingIo {
     setLightingState(mutable) {
       if (realtime.enabled()) return realtime.commit([{ item: { kind: "lightingState" }, value: mutable }]);
       if (draft([{ item: { kind: "lightingState" }, value: mutable }])) return;
-      void commitValues(context, [{ item: { kind: "lightingState" }, value: mutable }], { judged: true });
+      void commitValues(context, [{ item: { kind: "lightingState" }, value: mutable }]);
     },
     setScenePolicy(policy) {
       if (draft([{ item: { kind: "layerPolicy" }, value: policy }])) return;
-      void commitValues(context, [{ item: { kind: "layerPolicy" }, value: policy }], { judged: true });
+      void commitValues(context, [{ item: { kind: "layerPolicy" }, value: policy }]);
     },
     setWakeLayers(layers) {
       const drafted = draft([{ item: { kind: "wakeLayers" }, value: layers }]);
       if (drafted) return Promise.resolve(drafted);
-      return commitValues(context, [{ item: { kind: "wakeLayers" }, value: layers }], { judged: true });
+      return commitValues(context, [{ item: { kind: "wakeLayers" }, value: layers }]);
     },
     setExtensionState(extension, params = [], overlay) {
       const values = [
@@ -100,7 +100,7 @@ export function lightingIo(context: IoContext): LightingIo {
       if (realtime.enabled()) return realtime.commit(values);
       if (draft(values)) return;
       // Live: one commit through Send's path, which writes only the parts that changed (todo 2).
-      void commitValues(context, values, { judged: true }).then((done) => {
+      void commitValues(context, values).then((done) => {
         if (!done.ok) return;
         const now = getState();
         const effect = extensionOf(now)?.state.effect;

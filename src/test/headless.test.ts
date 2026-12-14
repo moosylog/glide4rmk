@@ -116,6 +116,19 @@ describe("without the screens: what works today (todo 57)", () => {
     });
   });
 
+  it("a single key write is judged by Guard with nobody to ask", async () => {
+    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, bundle }) => {
+      expect(await io.setKey(0, 0, 1, layerOn(bundle.caps.num_layers + 3))).toMatchObject({ ok: false, guarded: true });
+    });
+  });
+
+  it("Guard's refusal says what it found, as data a caller can act on", async () => {
+    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, bundle }) => {
+      const refused = await io.writeKeys([{ layer: 0, row: 0, col: 1, action: layerOn(bundle.caps.num_layers + 3) }]);
+      expect(refused).toMatchObject({ reason: "stopped", findings: [expect.objectContaining({ tier: "stop" })] });
+    });
+  });
+
   it("sends in Live at once, and Undo puts the keyboard back", async () => {
     await withTestWorkbench(glove80Board, { mode: "live" }, async ({ io, session, state }) => {
       const before = await keyOn(session, 0, 0);
@@ -143,20 +156,6 @@ describe("without the screens: what works today (todo 57)", () => {
 });
 
 describe("without the screens: what a caller cannot do yet (docs/plans/reviewer-points.md)", () => {
-  it.fails("a single key write is judged by Guard without the screen's wrapper (todo 69)", async () => {
-    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, bundle }) => {
-      // writeKeys refuses this (above); setKey relies on ui/guard/guardIo.ts and takes it.
-      expect(await io.setKey(0, 0, 1, layerOn(bundle.caps.num_layers + 3))).toMatchObject({ ok: false, guarded: true });
-    });
-  });
-
-  it.fails("Guard's refusal says what it found, as data a caller can act on (todo 69)", async () => {
-    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, bundle }) => {
-      const refused = await io.writeKeys([{ layer: 0, row: 0, col: 1, action: layerOn(bundle.caps.num_layers + 3) }]);
-      expect(refused).toHaveProperty("findings");
-    });
-  });
-
   it.fails("Draft and Live are switched through io, not a dispatch (todo 70)", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async ({ io }) => {
       expect(typeof (io as unknown as Record<string, unknown>).setLive).toBe("function");

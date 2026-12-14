@@ -6,6 +6,7 @@ import { sendStaged } from "./draft/send";
 import { canTravel } from "./draft/selectors";
 import { draftGroups, draftSize } from "./draft/changes";
 import { applyOperation, commitValues } from "./apply";
+import { judgeSend, judgeTravel, judgeValues } from "./guard-io";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
 import { busyOf } from "../model/busy-state";
 
@@ -19,17 +20,15 @@ export function keyIo(context: IoContext): KeyIo {
     return sendStaged({ session, getState, dispatch, features }, options);
   };
 
-  const setKey = (layer: number, row: number, col: number, action: KeyAction): Promise<IoWriteResult> => {
-    const staging = getState();
-    if (staging.batchMode) {
-      if (busyOf(staging).batchBusy) {
-        return Promise.resolve({ ok: false, message: "Batch apply is in progress" });
-      }
-      dispatch({ type: "keyStage", layer, row, col, action });
-      return Promise.resolve({ ok: true });
-    }
-    // Live: one commit through Send's path; Guard in front of the io judged it (todo 2).
-    return commitValues(context, [{ item: { kind: "key", layer, offset: row * cols + col }, value: action }], { judged: true });
+  const setKey = async (layer: number, row: number, col: number, action: KeyAction): Promise<IoWriteResult> => {
+    const values = [{ item: { kind: "key" as const, layer, offset: row * cols + col }, value: action }];
+    // Live: one commit through Send's path, judged by Guard (todo 2, 69).
+    if (!getState().batchMode) return commitValues(context, values);
+    const pass = await judgeValues(context, values);
+    if (!pass.ok) return pass;
+    if (busyOf(getState()).batchBusy) return { ok: false, message: "Batch apply is in progress" };
+    dispatch({ type: "keyStage", layer, row, col, action });
+    return { ok: true };
   };
 
   return {
@@ -38,10 +37,14 @@ export function keyIo(context: IoContext): KeyIo {
       return applyOperation(context, "set_keys", { keys: edits });
     },
     async travel(direction) {
-      const state = getState();
-      if (!canTravel(state, direction)) {
+      if (!canTravel(getState(), direction)) {
         return { ok: false, message: `Nothing to ${direction} now` };
       }
+      // Undo and Redo are edits like any other: what they would make is judged.
+      const pass = await judgeTravel(context, direction);
+      if (!pass.ok) return pass;
+      const state = getState();
+      if (!canTravel(state, direction)) return { ok: false, message: `Nothing to ${direction} now` };
       const { changes } = (direction === "undo" ? state.history.past : state.history.future).at(-1)!;
       dispatch({ type: "historyTravel", direction });
       // Live: the keyboard follows through the one write path (ADR 0018).
@@ -51,7 +54,11 @@ export function keyIo(context: IoContext): KeyIo {
       return { ok: true };
     },
     async applyBatch(options) {
-      const sent = await send(options);
+      const pass = await judgeSend(context);
+      if (!pass.ok) return pass;
+      // Asks before overwriting what the keyboard changed, when the caller can ask (the screen).
+      const confirm = context.confirmOverwrite;
+      const sent = await send(confirm ? { confirmOverwrite: (items) => confirm(items, getState()), ...options } : options);
       const waiting = draftSize(draftGroups(getState()));
       return waiting > 0 ? { ...sent, waiting } : sent;
     },
@@ -61,13 +68,15 @@ export function keyIo(context: IoContext): KeyIo {
         () => {},
       );
     },
-    setEncoder(layer, id, action) {
-      const state = getState();
-      if (state.batchMode) {
-        if (!busyOf(state).batchBusy) dispatch({ type: "encoderStage", layer, id, action });
-        return;
-      }
-      void commitValues(context, [{ item: { kind: "encoder", layer, id }, value: action }], { judged: true });
+    // An encoder can turn a layer on, so it is judged too.
+    async setEncoder(layer, id, action) {
+      const values = [{ item: { kind: "encoder" as const, layer, id }, value: action }];
+      if (!getState().batchMode) return commitValues(context, values);
+      const pass = await judgeValues(context, values);
+      if (!pass.ok) return pass;
+      if (busyOf(getState()).batchBusy) return { ok: false, message: "Batch apply is in progress" };
+      dispatch({ type: "encoderStage", layer, id, action });
+      return { ok: true };
     },
   };
 }
