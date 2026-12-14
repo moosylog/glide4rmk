@@ -8,6 +8,7 @@
 import { discardValues, keptPatch, layerLightingActions } from "./draft/changes";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
 import { destinationOf, refused } from "./io-result";
+import { inDraft } from "../model/link-state";
 
 type DraftIo = Pick<
   WorkbenchIo,
@@ -18,7 +19,7 @@ const lacks = (what: string): IoWriteResult => refused("unsupported", `This keyb
 
 export function draftIo({ session, getState, dispatch, cols, features }: IoContext): DraftIo {
   // In Live these wait in the draft for Live's own send a moment later (workbench/host.ts).
-  const done = (): IoWriteResult => ({ ok: true, went: destinationOf(session.kind === "offline", getState().batchMode) });
+  const done = (): IoWriteResult => ({ ok: true, went: destinationOf(session.kind === "offline", inDraft(getState())) });
   return {
     paintLights(layer, paint, erase = []) {
       if (!features.scenesSupported) return lacks("layer lighting");

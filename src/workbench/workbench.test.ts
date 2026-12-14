@@ -112,9 +112,9 @@ describe("try-out lights", () => {
   const lit = (led: number, r: number, ttl?: number) => ({ led_id: led, effect: solid(r), ttl_ms: ttl });
 
   it("change only the try-out lights: never the draft, what you want or the history", () => {
-    const before = baseState({ reports: { lighting: { overlay: { 1: lit(1, 1) } } }, tryOut: { 1: lit(1, 1) } });
+    const before = baseState({ reports: { lighting: { overlay: { 1: lit(1, 1) } } }, link: { tryOut: { 1: lit(1, 1) } } });
     const s = reducer(before, { type: "tryOutSet", cells: [lit(2, 2, 5000)], erase: [1] });
-    expect(s.tryOut).toEqual({ 2: lit(2, 2, 5000) });
+    expect(s.link.tryOut).toEqual({ 2: lit(2, 2, 5000) });
     expect(s.reports.lighting.overlay).toBe(before.reports.lighting.overlay);
     expect(s.want).toEqual(before.want);
     expect(draftEditCount(s)).toBe(0);
@@ -122,24 +122,24 @@ describe("try-out lights", () => {
   });
 
   it("follow the keyboard while nothing waits to be sent, whatever time a light has left", () => {
-    let s = baseState({ reports: { lighting: { overlay: { 1: lit(1, 1, 5000) } } }, tryOut: { 1: lit(1, 1, 5000) } });
+    let s = baseState({ reports: { lighting: { overlay: { 1: lit(1, 1, 5000) } } }, link: { tryOut: { 1: lit(1, 1, 5000) } } });
     s = reducer(s, { type: "reported", part: { kind: "lighting", state: LIGHTING, overlay: [lit(1, 1, 3200)] } });
-    expect(s.tryOut).toEqual({ 1: lit(1, 1, 3200) });
+    expect(s.link.tryOut).toEqual({ 1: lit(1, 1, 3200) });
     // The light ran out on the keyboard.
     s = reducer(s, { type: "reported", part: { kind: "lighting", state: LIGHTING, overlay: [] } });
-    expect(s.tryOut).toEqual({});
+    expect(s.link.tryOut).toEqual({});
   });
 
   it("keep a change still waiting to be sent through a read of the keyboard", () => {
     let s = baseState();
     s = reducer(s, { type: "tryOutSet", cells: [lit(2, 2)], erase: [] });
     s = reducer(s, { type: "reported", part: { kind: "lighting", state: LIGHTING, overlay: [] } });
-    expect(s.tryOut).toEqual({ 2: lit(2, 2) });
+    expect(s.link.tryOut).toEqual({ 2: lit(2, 2) });
     s = reducer(s, { type: "tryOutSent", state: LIGHTING, cells: [lit(2, 2)] });
-    expect(s.reports.lighting.overlay).toEqual(s.tryOut);
+    expect(s.reports.lighting.overlay).toEqual(s.link.tryOut);
     s = reducer(s, { type: "tryOutCleared", state: LIGHTING });
     expect(s.reports.lighting.overlay).toEqual({});
-    expect(s.tryOut).toEqual({});
+    expect(s.link.tryOut).toEqual({});
   });
 });
 
@@ -328,7 +328,7 @@ describe("pointing configuration state", () => {
   });
 
   it("keeps staged pointing in the draft until the keyboard copy is reloaded", async () => {
-    let state = baseState({ base: { pointing: pointing(2) }, want: { pointing: pointing(2, 9) }, batchMode: true });
+    let state = baseState({ base: { pointing: pointing(2) }, want: { pointing: pointing(2, 9) }, link: { mode: "draft" } });
     expect(draftOf(state).changes.map(({ item }) => item.kind)).toEqual(["pointing"]);
     const session = { pointing: { get: vi.fn(async () => pointing(3, 4)) } } as unknown as RynkSession;
     const dispatch = (action: WorkbenchAction) => {
@@ -343,7 +343,7 @@ describe("pointing configuration state", () => {
 
   it("recovers a config the connect-time read failed to fetch", async () => {
     let state = baseState({
-      busy: { pointingError: "io error: Other" },
+      link: { busy: { pointingError: "io error: Other" } },
     });
     const session = {
       pointing: { get: vi.fn(async () => pointing(4)) },
@@ -384,7 +384,7 @@ describe("batch mode", () => {
   });
 
   it("stages key edits locally with last-write-wins over one device baseline", () => {
-    let s = baseState({ want: { layers: [["No", "No"], []] }, batchMode: true });
+    let s = baseState({ want: { layers: [["No", "No"], []] }, link: { mode: "draft" } });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("A") });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("B") });
 
@@ -394,7 +394,7 @@ describe("batch mode", () => {
   });
 
   it("unstages a key edited back to what the device holds", () => {
-    let s = baseState({ want: { layers: [[key("A"), "No"], []] }, batchMode: true });
+    let s = baseState({ want: { layers: [[key("A"), "No"], []] }, link: { mode: "draft" } });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("B") });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("A") });
 
@@ -405,7 +405,7 @@ describe("batch mode", () => {
   it("discard restores staged keys and encoders to their device values", () => {
     const read: EncoderAction[] = [];
     read[1] = enc("A");
-    let s = baseState({ want: { layers: [[key("A"), "No"], []], encoders: [read, []] }, batchMode: true });
+    let s = baseState({ want: { layers: [[key("A"), "No"], []], encoders: [read, []] }, link: { mode: "draft" } });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("B") });
     s = reducer(s, { type: "encoderStage", layer: 0, id: 1, action: enc("B") });
     // An encoder never read before staging has no baseline to restore.
@@ -420,25 +420,25 @@ describe("batch mode", () => {
     expect(s.want.encoders[0][2]).toBeUndefined();
   });
 
-  it("refuses to leave batch mode while edits are staged", () => {
-    let s = baseState({ want: { layers: [["No", "No"], []] }, batchMode: true });
+  it("refuses to leave Draft while edits are staged", () => {
+    let s = baseState({ want: { layers: [["No", "No"], []] }, link: { mode: "draft" } });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("A") });
 
-    expect(reducer(s, { type: "batchMode", enabled: false }).batchMode).toBe(true);
+    expect(reducer(s, { type: "linkMode", mode: "live" }).link.mode).toBe("draft");
 
     s = reducer(s, { type: "batchDiscard" });
-    expect(reducer(s, { type: "batchMode", enabled: false }).batchMode).toBe(false);
+    expect(reducer(s, { type: "linkMode", mode: "live" }).link.mode).toBe("live");
   });
 
   it("lets undo travel through drafted edits, but not while the draft is being sent", () => {
-    let s = baseState({ want: { layers: [["No", "No"], []] }, batchMode: true });
+    let s = baseState({ want: { layers: [["No", "No"], []] }, link: { mode: "draft" } });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 1, action: key("B") });
     expect(canTravel(s, "undo")).toBe(true);
     expect(canTravel(reducer(s, { type: "busy", busy: started("batch") }), "undo")).toBe(false);
   });
 
   it("does not let undo travel while a layer operation runs", () => {
-    let s = baseState({ want: { layers: [["No", "No"], []] }, batchMode: true });
+    let s = baseState({ want: { layers: [["No", "No"], []] }, link: { mode: "draft" } });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 1, action: key("B") });
     const running = reducer(s, { type: "busy", busy: started("layer") });
     expect(canTravel(running, "undo")).toBe(false);

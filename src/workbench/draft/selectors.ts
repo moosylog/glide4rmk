@@ -5,6 +5,7 @@ import type { WorkbenchState } from "../../model/workbench-state";
 import { pointingConfigsEqual } from "../../model/pointing";
 import { draftOf } from "./base";
 import { busyOf } from "../../model/busy-state";
+import { inDraft } from "../../model/link-state";
 
 /** How many keys, encoders and slots the draft changes, unsent. */
 export function draftEditCount(state: WorkbenchState): number {
@@ -38,10 +39,10 @@ export function canTravel(state: WorkbenchState, direction: "undo" | "redo"): bo
  *  changed them too): those wait for the next edit or an explicit Send. */
 export function liveSendDue(state: WorkbenchState): boolean {
   const busy = busyOf(state);
-  return !state.batchMode && !busy.batchBusy && !busy.lightingBusy && busy.batchError === null && draftOf(state).changes.length > 0;
+  return !inDraft(state) && !busy.batchBusy && !busy.lightingBusy && busy.batchError === null && draftOf(state).changes.length > 0;
 }
 
 /** Live: whether changes a send left behind wait for an explicit Send. */
 export function sendWaits(state: WorkbenchState): boolean {
-  return !state.batchMode && busyOf(state).batchError !== null && draftOf(state).changes.length > 0;
+  return !inDraft(state) && busyOf(state).batchError !== null && draftOf(state).changes.length > 0;
 }

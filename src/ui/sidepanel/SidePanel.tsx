@@ -31,6 +31,7 @@ import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
 import { layerMetadataOf } from "../../model/wanted";
 import { finished } from "../../model/busy-state";
 import { LayerDetails } from "../details/RowDetails";
+import { inDraft } from "../../model/link-state";
 
 /** GLIDE's drop line (its .drop-line-before/after): where a dragged layer lands,
  *  a 3 px accent line with a glow in the gap above or below the row. */
@@ -100,7 +101,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
     ? "This keyboard cannot change its layers yet"
     : busy.layerBusy
       ? "Wait for the layer change in progress"
-      : !state.batchMode && pointingDraftDirty(state)
+      : !inDraft(state) && pointingDraftDirty(state)
         ? "Wait for the pointing changes to reach the keyboard"
         : null;
 

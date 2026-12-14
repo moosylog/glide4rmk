@@ -12,6 +12,7 @@ import { ioFeaturesFor, keepingCurrent, makeIo, type IoOptions, type WorkbenchIo
 import { makeWorkbenchReducer } from "./reducer";
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { draftOf } from "./draft/base";
+import { withLink } from "../model/link-state";
 
 const letter = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 
@@ -189,7 +190,7 @@ describe("behavior operations (ADR 0020)", () => {
     try {
       const bundle = await openBundle(session);
       const reducer = makeWorkbenchReducer(bundle.caps.num_cols);
-      const screen = { current: { ...initialWorkbenchState(bundle), batchMode: false } };
+      const screen = { current: withLink(initialWorkbenchState(bundle), { mode: "live" }) };
       // Like React: what is dispatched reaches the screen's state only later.
       const queued: WorkbenchAction[] = [];
       const render = () => (screen.current = queued.splice(0).reduce(reducer, screen.current));

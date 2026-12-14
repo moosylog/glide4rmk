@@ -26,6 +26,7 @@ import { browserJq } from "./browserJq";
 import { FlowResultBar, FlowResultBody } from "./FlowResult";
 import { closeFlows, flowsStartCategory } from "./store";
 import { useTerms } from "../terms";
+import { inDraft } from "../../model/link-state";
 
 let jq: JqRunner | null = null;
 const jqRunner = (): JqRunner => (jq ??= browserJq());
@@ -175,7 +176,7 @@ export function FlowsWindow() {
     body = <p className="py-6 text-center text-body italic text-mute">Loading Flows…</p>;
   } else if (selected) {
     body = run
-      ? <FlowResultBody flow={selected} run={run} drafted={state.batchMode} />
+      ? <FlowResultBody flow={selected} run={run} drafted={inDraft(state)} />
       : <FlowDetail flow={selected} values={values[selected.uid] ?? {}} onChange={(id, value) => setValues((current) => ({ ...current, [selected.uid]: { ...current[selected.uid], [id]: value } }))} />;
     footer = run
       ? <FlowResultBar run={run} category={selected.category} onDone={closeFlows} onUndo={() => void undo(selected)} onTryAgain={() => clearRun(selected.uid)} onBack={() => setUid(null)} />

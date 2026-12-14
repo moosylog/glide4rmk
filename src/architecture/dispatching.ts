@@ -6,10 +6,12 @@
 //
 // An edit is an action that changes what you want: the ones the reducer makes
 // a step of the history (`COMMITS` in workbench/reducer.ts, ADR 0018), plus
-// Undo/Redo and putting a kept draft back. A screen's own state (`select`,
-// `mode`, `uiLayer`, `hoverLeds`, Draft or Live, a stroke opening) and status
-// (reads, progress, errors and their dismissal, live topics, try-out) are not
-// edits and stay allowed.
+// Undo/Redo and putting a kept draft back. Draft or Live (`linkMode`) is no
+// edit but is the io's alone: `io.setLive` refuses leaving Draft while it holds
+// edits (model/link-state.ts), so a screen never dispatches it either. A
+// screen's own state (`select`, `mode`, `uiLayer`, `hoverLeds`, a stroke
+// opening) and status (reads, progress, errors and their dismissal, live
+// topics, try-out) are not edits and stay allowed.
 //
 // Counted in a screen:
 //  - an action literal of an edit type (`{ type: "paint", … }`), wherever it
@@ -35,12 +37,15 @@ export const EDIT_ACTIONS: ReadonlyArray<WorkbenchAction["type"]> = [
   "lightingStateSet",
 ];
 
+/** Actions only `io` dispatches, though they change no layout: Draft or Live. */
+export const IO_ONLY_ACTIONS: ReadonlyArray<WorkbenchAction["type"]> = ["linkMode"];
+
 export const DISPATCH_RULE = "ui-never-dispatches-edits";
 
 export const DISPATCH_WHY =
-  "Change the layout through io (useWorkbench().io), which asks Guard and keeps Draft and Live; a screen dispatches only its own state.";
+  "Change the layout, or switch Draft and Live, through io (useWorkbench().io), which asks Guard and keeps Draft and Live; a screen dispatches only its own state.";
 
-const EDIT_LITERAL = new RegExp(`\\btype\\s*:\\s*["'](${EDIT_ACTIONS.join("|")})["']`, "g");
+const EDIT_LITERAL = new RegExp(`\\btype\\s*:\\s*["'](${[...EDIT_ACTIONS, ...IO_ONLY_ACTIONS].join("|")})["']`, "g");
 // `dispatch(` followed by anything but an object literal.
 const OPAQUE_DISPATCH = /\bdispatch\s*\(\s*(?!\{)([\w$.]+)/g;
 

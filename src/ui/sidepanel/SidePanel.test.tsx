@@ -24,7 +24,7 @@ function panel(overrides: Record<string, unknown> = {}) {
       },
       uiLayer: 1,
       reports: { device: { currentLayer: 0 } },
-      busy: { layerBusy: false, layerError: null },
+      link: { busy: { layerBusy: false, layerError: null } },
       ...overrides,
     },
     dispatch: () => {},
@@ -56,6 +56,6 @@ describe("side panel", () => {
   });
 
   it("shows a layer error under the list", () => {
-    expect(panel({ busy: { layerError: "Layer is still used" } })).toContain("Layer is still used");
+    expect(panel({ link: { busy: { layerError: "Layer is still used" } } })).toContain("Layer is still used");
   });
 });

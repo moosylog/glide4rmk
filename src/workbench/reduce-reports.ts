@@ -13,6 +13,7 @@ import { sameOverlayLights } from "../model/lighting/compare";
 import type { KeyboardImage } from "../sync";
 import { withLightingRead, withRead } from "./draft/base";
 import { cellsToRecord } from "./lighting-drafts";
+import { tryOutOf, withLink } from "../model/link-state";
 
 export function reduceReported(state: WorkbenchState, part: ReportedPart): WorkbenchState {
   switch (part.kind) {
@@ -44,7 +45,7 @@ function withDeviceReports(state: WorkbenchState, parts: Partial<DeviceReports>)
 function withLightingReadOf(state: WorkbenchState, read: LightingRead): WorkbenchState {
   const reported = state.reports.lighting;
   const overlay = cellsToRecord(read.overlay);
-  const nothingWaits = sameOverlayLights(state.tryOut, reported.overlay);
+  const nothingWaits = sameOverlayLights(tryOutOf(state), reported.overlay);
   const counted = withLightingReports(state, {
     outputMode: read.outputMode ?? reported.outputMode,
     extension: read.extension ?? reported.extension,
@@ -57,10 +58,9 @@ function withLightingReadOf(state: WorkbenchState, read: LightingRead): Workbenc
     ...(read.extension ? { extension: read.extension.state } : {}),
     ...(read.extensionLayers ? { extensionOverlay: read.extensionLayers.overlay ?? null } : {}),
   });
-  return {
-    ...withLightingReports(withLightingRead(stored, read.state), { overlay }),
-    tryOut: nothingWaits ? { ...overlay } : state.tryOut,
-  };
+  return withLink(withLightingReports(withLightingRead(stored, read.state), { overlay }), {
+    tryOut: nothingWaits ? { ...overlay } : tryOutOf(state),
+  });
 }
 
 function withParams(state: WorkbenchState, effect: number, items: Extract<ReportedPart, { kind: "params" }>["items"]): WorkbenchState {

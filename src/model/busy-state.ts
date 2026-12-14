@@ -1,7 +1,7 @@
 // What the workbench is busy writing, and why the last write of each kind
 // failed: Send, a layer operation, a lighting transaction, the pointing
 // configuration. Never drafted, never sent, outside the history
-// (docs/adr/0032-workbench-state-groups.md). Pure.
+// (docs/adr/0032-workbench-state-groups.md); kept in the link (model/link-state.ts). Pure.
 
 /** How far a write has got: step `step` of `steps` is being written; while
  *  it is the layer lights, `cells` says how many of them have not reached
@@ -43,11 +43,11 @@ export function finished(kind: BusyKind, error: string | null): Partial<BusyFlag
 }
 
 /** The busy and error flags, as screens and io read them. */
-export function busyOf(state: { readonly busy: BusyFlags }): BusyFlags {
-  return state.busy;
+export function busyOf(state: { readonly link: { readonly busy: BusyFlags } }): BusyFlags {
+  return state.link.busy;
 }
 
 /** The flags with `parts` set. */
-export function withBusy<S extends { readonly busy: BusyFlags }>(state: S, parts: Partial<BusyFlags>): S {
-  return { ...state, busy: { ...state.busy, ...parts } };
+export function withBusy<S extends { readonly link: { readonly busy: BusyFlags } }>(state: S, parts: Partial<BusyFlags>): S {
+  return { ...state, link: { ...state.link, busy: { ...state.link.busy, ...parts } } };
 }

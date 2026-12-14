@@ -9,6 +9,7 @@ import { keptCells } from "../model/lighting/try-out";
 import { errorMessage } from "../session/errors";
 import { applyOperation } from "./apply";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
+import { tryOutOf } from "../model/link-state";
 
 /** How long a try-out change waits for more before it is sent. */
 export const TRY_OUT_PAUSE_MS = 200;
@@ -20,7 +21,7 @@ export function tryOutIo(context: IoContext): TryOutIo {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let sending = false;
 
-  const waiting = () => !overlaysEqual(getState().tryOut, getState().reports.lighting.overlay);
+  const waiting = () => !overlaysEqual(tryOutOf(getState()), getState().reports.lighting.overlay);
   const cancel = () => {
     if (timer !== null) clearTimeout(timer);
     timer = null;
@@ -40,7 +41,7 @@ export function tryOutIo(context: IoContext): TryOutIo {
     timer = null;
     if (sending || !waiting()) return;
     sending = true;
-    const cells = Object.values(getState().tryOut);
+    const cells = Object.values(tryOutOf(getState()));
     try {
       dispatch({ type: "tryOutSent", state: await session.lighting.replaceOverlay(cells), cells });
       sending = false;
@@ -69,7 +70,7 @@ export function tryOutIo(context: IoContext): TryOutIo {
     },
     clearTryOut: clear,
     async keepTryOut(layer) {
-      const cells = keptCells(getState().tryOut);
+      const cells = keptCells(tryOutOf(getState()));
       if (cells.length === 0) return refused("nothing", "No try-out lights to keep");
       const kept = await applyOperation(context, "set_key_effects", { layer, cells });
       if (!kept.ok) return kept;

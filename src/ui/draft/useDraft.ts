@@ -10,6 +10,7 @@ import { draftGroups, draftSize, type DraftGroup } from "../../workbench/draft/c
 import { liveSendDue, sendWaits } from "../../workbench/draft/selectors";
 import { UNATTENDED } from "../../workbench/draft/send";
 import { useTerms } from "../terms";
+import { inDraft } from "../../model/link-state";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -27,7 +28,7 @@ export function useDraft() {
   return {
     /** A file has no keyboard to send to: everything is the file's. */
     offline: bundle.session.kind === "offline",
-    live: !state.batchMode,
+    live: !inDraft(state),
     groups,
     size,
     sending,

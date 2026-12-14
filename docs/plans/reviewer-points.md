@@ -67,7 +67,7 @@ Eight fields and about 20 action kinds. `base`, `want`, `basedOn` and `history` 
 | S2 | `labels`, `modules`, `keyGroups` → `notes: LayoutNotes`; `workbench/notes.ts` stops mapping field by field (#176) | 25 → 23 | 50 | S |
 | S3 | The ten lighting reports and `device` → `reports`; the nine report actions → one `reported` with the part it carries (ADR 0069; #177) | 23 → 13 | 50 → 42 | M |
 | S4 | The nine busy actions → one `busy` with what changed (`model/busy-state.ts` keeps the shape; ADR 0070, #178) | 13 | 42 → 34 | S |
-| S5 | `batchMode`, `busy`, `tryOut` → `link`; `batchMode` → `linkMode`, and `io.setLive` (with todo 70) so no screen dispatches it | 13 → 11 | 34 | M |
+| S5 | `batchMode`, `busy`, `tryOut` → `link`; `batchMode` → `linkMode`, and `io.setLive` (with todo 70) so no screen dispatches it (`model/link-state.ts`, ADR 0074; #182) | 13 → 11 | 34 | M |
 | S6 | The ten one-kind draft edits → `wantSet` (io computes the items, as `workbench/io-drafts.ts` already does for most), `batchDiscard` and `draftRestore` stay; the four reads (`draftStored`, `realtimeStored`, `pointingReloaded`, `encoderLoaded`) → one `read` | 11 | 34 → 21 | M |
 | S7 | `mode`, `uiLayer`, `selection`, `hoverLeds` → `view`; `mode` and `uiLayer` → one `show` | 11 → 8 | 21 → 20 | M |
 

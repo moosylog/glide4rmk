@@ -91,21 +91,23 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
         otherHalf: null,
       },
     },
-    tryOut: { ...lighting.overlay },
     selection: null,
     history: emptyHistory(),
     notes: { labels: noLabels(), modules: [], keyGroups: {} },
-    batchMode: bundle.session.kind !== "offline", // a keyboard starts in Draft (ADR 0010)
-    busy: {
-      batchBusy: false,
-      sendProgress: null,
-      batchError: null,
-      layerBusy: false,
-      layerError: null,
-      lightingBusy: false,
-      lightingError: null,
-      pointingBusy: false,
-      pointingError: bundle.pointingReadError ?? null,
+    link: {
+      mode: bundle.session.kind === "offline" ? "live" : "draft", // a keyboard starts in Draft (ADR 0010)
+      busy: {
+        batchBusy: false,
+        sendProgress: null,
+        batchError: null,
+        layerBusy: false,
+        layerError: null,
+        lightingBusy: false,
+        lightingError: null,
+        pointingBusy: false,
+        pointingError: bundle.pointingReadError ?? null,
+      },
+      tryOut: { ...lighting.overlay },
     },
     hoverLeds: null,
   };

@@ -132,9 +132,9 @@ describe("without the screens: what works today (todo 57)", () => {
   it("switches Draft and Live through io", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async ({ io, state }) => {
       expect(io.setLive(true)).toMatchObject({ ok: true });
-      expect(state().batchMode).toBe(false);
+      expect(state().link.mode).toBe("live");
       expect(io.setLive(false)).toMatchObject({ ok: true });
-      expect(state().batchMode).toBe(true);
+      expect(state().link.mode).toBe("draft");
     });
   });
 

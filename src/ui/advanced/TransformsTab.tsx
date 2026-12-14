@@ -12,6 +12,7 @@ import { CenterScroll } from "./bits";
 import { planOsSwap, planKeyCount, planSize, type TransformPlan } from "../../model/transforms";
 import { macroOpsOf } from "../../model/wanted";
 import { useTerms, useWording } from "../terms";
+import { inDraft } from "../../model/link-state";
 
 type RunState =
   | { phase: "idle" }
@@ -53,7 +54,7 @@ export function TransformsTab({ nav }: { nav: ReactNode }) {
     if (changes === 0 || busy) return;
     setRun({ phase: "running" });
     const result = await io.apply("apply_transform", choice);
-    if (result.ok) setRun({ phase: "done", changes, drafted: state.batchMode });
+    if (result.ok) setRun({ phase: "done", changes, drafted: inDraft(state) });
     else setRun(result.guarded ? { phase: "idle" } : { phase: "error", message: result.message });
   };
 

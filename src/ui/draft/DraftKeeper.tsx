@@ -12,6 +12,7 @@ import { liveSendDue } from "../../workbench/draft/selectors";
 import { earlierDraft, setEarlier } from "./earlier";
 import { useDraft } from "./useDraft";
 import { useLink } from "./link";
+import { inDraft } from "../../model/link-state";
 
 export function DraftKeeper() {
   const { state, io, keeping } = useWorkbench();
@@ -46,8 +47,8 @@ export function DraftKeeper() {
   // Without the keyboard, everything waits in the draft (ADR 0012).
   const { lost } = useLink();
   useEffect(() => {
-    if (lost && !state.batchMode) io.setLive(false);
-  }, [lost, state.batchMode, io]);
+    if (lost && !inDraft(state)) io.setLive(false);
+  }, [lost, inDraft(state), io]);
 
   // Ask before closing the page with changes not on the keyboard.
   useEffect(() => {

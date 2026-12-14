@@ -8,6 +8,7 @@ import type { KeyAction } from "../model/wire";
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { selectionWith } from "../model/key-selection";
 import { busyOf, withBusy } from "../model/busy-state";
+import { withLink } from "../model/link-state";
 import { draftEditCount } from "./draft/selectors";
 import { sameValue } from "../model/deep-equal";
 import { reduceReported } from "./reduce-reports";
@@ -100,11 +101,11 @@ export function makeWorkbenchReducer(cols: number) {
       }
       case "historyStroke":
         return { ...state, history: { ...state.history, stroke: act.open ? "open" : "none" } };
-      case "batchMode": {
+      case "linkMode": {
         // Leaving Draft needs the drafted keys, encoders and slots sent or
         // discarded, never silently written or dropped.
-        if (!act.enabled && draftEditCount(state) > 0) return state;
-        return withBusy({ ...state, batchMode: act.enabled }, { batchError: null });
+        if (act.mode === "live" && draftEditCount(state) > 0) return state;
+        return withBusy(withLink(state, { mode: act.mode }), { batchError: null });
       }
       case "keyStage":
         return withWant(state, { ...state.want, layers: setLayerKey(state.want.layers, cols, act.layer, act.row, act.col, act.action) });
