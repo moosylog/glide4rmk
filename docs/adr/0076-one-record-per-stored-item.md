@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted (#185). Second step of todo 71 (`docs/plans/reviewer-points.md`); ADR 0075 was the first. Amended with the behavior settings (#186): parts read only when asked for, the comparison rule, the slot counts on the capability facts, the guard on the plumbing files. Amended with the lighting controls (#187): a null that is a value, parts the connect read takes from the reports, records without a file place. Amended with the pointing configuration and the wake layers (#PR): a part read behind the flag that says the keyboard has it, a record's own comparison, the guard's item contexts.
+**History:** Accepted (#185). Second step of todo 71 (`docs/plans/reviewer-points.md`); ADR 0075 was the first. Amended with the behavior settings (#186): parts read only when asked for, the comparison rule, the slot counts on the capability facts, the guard on the plumbing files. Amended with the lighting controls (#187): a null that is a value, parts the connect read takes from the reports, records without a file place. Amended with the pointing configuration and the wake layers (#188): a part read behind the flag that says the keyboard has it, a record's own comparison, the guard's item contexts.
 
 ## Context
 
