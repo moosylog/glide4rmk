@@ -35,8 +35,8 @@ import { Workbench } from "./Workbench";
 // The workbench opens on the keymap; the section to open instead is set here
 // before each drawing. Nothing else about the starting state changes.
 const opened = vi.hoisted(() => ({ section: "keymap" as SectionId }));
-vi.mock("../workbench", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../workbench")>();
+vi.mock("../workbench/initial-state", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../workbench/initial-state")>();
   return {
     ...actual,
     initialWorkbenchState: (bundle: ConnectedBundle) => ({

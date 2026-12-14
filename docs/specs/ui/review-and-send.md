@@ -30,7 +30,7 @@ Review & send window
 | Send, Discard, turning Live on | `src/ui/draft/useDraft.ts`, `src/workbench/draft/send.ts` |
 | The other half after a send that changed lights (ADR 0064) | `src/ui/draft/OtherHalfPill.tsx`, `src/workbench/draft/other-half.ts` |
 | Try-out lights left on the keyboard | `src/ui/draft/TryOutPill.tsx`, `src/ui/draft/useClearTryOutOnClose.ts` |
-| The kept draft, Live's own send, the question before closing the page | `src/ui/draft/DraftKeeper.tsx` |
+| The kept draft, Live's send when the page is hidden, the question before closing the page | `src/ui/draft/DraftKeeper.tsx` |
 | The question before overwriting a change made on the keyboard | `src/ui/guard/words.ts` (`overwriteRequest`) |
 
 ## States

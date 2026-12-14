@@ -14,7 +14,7 @@ import { useTerms } from "../terms";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function useDraft() {
-  const { bundle, state, dispatch, io } = useWorkbench();
+  const { bundle, state, io } = useWorkbench();
   const busy = useBusy();
   const latest = useRef(state);
   latest.current = state;
@@ -85,7 +85,7 @@ export function useDraft() {
     },
 
     async setLive(live: boolean) {
-      if (!live) return dispatch({ type: "batchMode", enabled: true });
+      if (!live) return void io.setLive(false);
       if (size > 0) return;
       const yes = await askConfirm({
         title: "Send each change to the keyboard at once?",
@@ -95,7 +95,7 @@ export function useDraft() {
           "Planning many changes? Stay in Draft: Send writes them all in one go.",
         confirmLabel: "Turn on Live",
       });
-      if (yes) dispatch({ type: "batchMode", enabled: false });
+      if (yes) io.setLive(true);
     },
   };
 

@@ -5,15 +5,14 @@
 
 import { readFileSync } from "node:fs";
 import "./wasm";
-import { resolveCapabilities, firmwareFactsOf, type CapabilitySet } from "../capabilities";
+import type { CapabilitySet } from "../capabilities";
 import { mockProvider, type BoardSpec } from "../session/mock/board";
 import type { OfflineBoardOptions } from "../session/offline/board";
 import { openOfflineDocument } from "../session/offline/document";
 import type { RynkSession } from "../session/types";
 import type { ConnectedBundle, WorkbenchAction, WorkbenchState } from "../model/workbench-state";
-import { initialWorkbenchState } from "../workbench/initial-state";
-import { ioFeaturesFor, makeIo, type IoOptions, type WorkbenchIo } from "../workbench/io";
-import { makeWorkbenchReducer } from "../workbench/reducer";
+import type { IoOptions, WorkbenchIo } from "../workbench/io";
+import { openWorkbench, type WorkbenchHost } from "../workbench/host";
 import { flowBoard, type FlowEnvironment } from "../workbench/flows";
 import { openBundle } from "../workbench/open";
 import { nodeJq } from "./jq";
@@ -63,6 +62,8 @@ export interface TestWorkbench {
   dispatch: (action: WorkbenchAction) => void;
   /** Every action dispatched, oldest first. */
   dispatched: WorkbenchAction[];
+  /** The workbench itself (workbench/host.ts), as the screens open it. */
+  host: WorkbenchHost;
   /** Hears every dispatch, after the state changed (a mounted screen re-renders on it). */
   subscribe: (listener: () => void) => () => void;
   /** What the keyboard can do, as the screens ask it. */
@@ -93,33 +94,25 @@ export async function openTestWorkbench(board: TestBoard, options: TestWorkbench
   try {
     const bundle = await openBundle(session);
     options.connected?.(bundle);
-    let state: WorkbenchState = { ...initialWorkbenchState(bundle), batchMode: options.mode === "draft" };
-    const reducer = makeWorkbenchReducer(bundle.caps.num_cols);
-    const dispatched: WorkbenchAction[] = [];
-    const listeners = new Set<() => void>();
-    const subscribe = (listener: () => void) => {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    };
-    const dispatch = (action: WorkbenchAction) => {
-      state = reducer(state, action);
-      dispatched.push(action);
-      for (const listener of listeners) listener();
-    };
     const extra = typeof options.io === "function" ? options.io(bundle) : options.io;
-    const io = makeIo(session, () => state, dispatch, {
-      cols: bundle.caps.num_cols, onDisconnect: () => {}, features: ioFeaturesFor(bundle), ...extra,
-    });
-    const capabilities = resolveCapabilities(firmwareFactsOf(bundle));
-    const ids = capabilities.list().map(({ id }) => id as string);
+    // The same workbench the screens open (todo 70); not listening to topics, so
+    // a test's own writes to the session do not read the keyboard again behind its back.
+    const dispatched: WorkbenchAction[] = [];
+    const host = openWorkbench(bundle, { mode: options.mode, io: extra, onDispatch: (action) => dispatched.push(action) });
+    const dispatch = host.dispatch;
+    const ids = host.capabilities.list().map(({ id }) => id as string);
     const has = (id: string) => ids.includes(id);
     return {
-      session, bundle, io, state: () => state, dispatch, dispatched, subscribe, capabilities,
+      session, bundle, io: host.io, state: host.state, dispatch, dispatched, subscribe: host.subscribe, capabilities: host.capabilities, host,
       // As the Flows window builds it: the board with the layout's modules and marked key groups now.
       get flows(): FlowEnvironment {
+        const state = host.state();
         return { jq: nodeJq, board: flowBoard(bundle, ids, state.modules, state.keyGroups), has };
       },
-      close: () => session.close(),
+      close: () => {
+        host.end();
+        return session.close();
+      },
     };
   } catch (error) {
     await session.close();

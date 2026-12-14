@@ -12,7 +12,7 @@ The aim behind every step: RMK and Rynk will keep changing and more boards will 
 4. Then what WebMCP reads and calls: inputs as JSON Schema (todo 75), read-only queries (todo 76), and WebMCP itself (todo 48).
 5. Apart from these, any time: the converter loaded only when needed (todo 77), the main chunk split (todo 21), replayed keyboards (todo 78), the WASM from a release (todo 79), words per screen (todo 42).
 
-The first three PRs are todo 68, 69 and 70 (see [Order](#order)).
+The first three PRs are todo 68, 69 and 70 (see [Order](#order)): done in #171, #173 and #174, with what they left in todo 80 and 81.
 
 ## What the code says that the pages do not
 
