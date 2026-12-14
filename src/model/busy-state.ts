@@ -29,6 +29,19 @@ export interface BusyFlags {
   pointingError: string | null;
 }
 
+/** The kinds of write the flags follow: each has its `…Busy` and `…Error` flag. */
+export type BusyKind = "batch" | "layer" | "lighting" | "pointing";
+
+/** A write of `kind` starts: busy, its last error cleared (a send also its progress). */
+export function started(kind: BusyKind): Partial<BusyFlags> {
+  return { [`${kind}Busy`]: true, [`${kind}Error`]: null, ...(kind === "batch" ? { sendProgress: null } : {}) };
+}
+
+/** A write of `kind` is over: not busy, and why it failed (null: it did not). */
+export function finished(kind: BusyKind, error: string | null): Partial<BusyFlags> {
+  return { [`${kind}Busy`]: false, [`${kind}Error`]: error, ...(kind === "batch" ? { sendProgress: null } : {}) };
+}
+
 /** The busy and error flags, as screens and io read them. */
 export function busyOf(state: { readonly busy: BusyFlags }): BusyFlags {
   return state.busy;

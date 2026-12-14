@@ -5,7 +5,7 @@ import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { withLightingRead, withRead, withWant } from "./draft/base";
 import { withLightingReports } from "../model/reports";
 import { cellsToRecord, layerSceneCells, lightingDraftFor, withLayerDraft } from "./lighting-drafts";
-import { busyOf, withBusy } from "../model/busy-state";
+import { withBusy } from "../model/busy-state";
 
 /** A lighting write the keyboard answered: nothing is being written, nothing failed. */
 const DONE = { lightingBusy: false, lightingError: null } as const;
@@ -14,7 +14,6 @@ const LIGHTING_ACTION_TYPES = [
   "paint",
   "erase",
   "draftReset",
-  "lightingBusy",
   "tryOutSet",
   "tryOutSent",
   "tryOutCleared",
@@ -48,8 +47,6 @@ export function reduceLighting(state: WorkbenchState, act: LightingAction): Work
     }
     case "draftReset":
       return withBusy(withLayerDraft(state, act.layer, layerSceneCells(state.base.scenes, act.layer)), { lightingError: null });
-    case "lightingBusy":
-      return withBusy(state, { lightingBusy: act.busy, lightingError: act.error === undefined ? busyOf(state).lightingError : act.error });
     case "tryOutSet": {
       const tryOut = { ...state.tryOut };
       for (const led of act.erase) delete tryOut[led];

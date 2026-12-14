@@ -7,7 +7,7 @@ import { errorMessage } from "../session/errors";
 import { commitValues } from "./apply";
 import { judgeValues } from "./guard-io";
 import type { IoContext, WorkbenchIo } from "./io";
-import { busyOf } from "../model/busy-state";
+import { busyOf, finished, started } from "../model/busy-state";
 
 type SettingsIo = Pick<
   WorkbenchIo,
@@ -38,14 +38,14 @@ export function settingsIo(context: IoContext): SettingsIo {
       if (busyOf(getState()).pointingBusy) {
         return { ok: false, message: "a pointing write is already running" };
       }
-      dispatch({ type: "pointingWriteStart" });
+      dispatch({ type: "busy", busy: started("pointing") });
       try {
         const config = await session.pointing.get();
         dispatch({ type: "pointingReloaded", config });
         return { ok: true };
       } catch (error) {
         const message = errorMessage(error);
-        dispatch({ type: "pointingWriteErr", message });
+        dispatch({ type: "busy", busy: finished("pointing", message) });
         return { ok: false, message };
       }
     },
