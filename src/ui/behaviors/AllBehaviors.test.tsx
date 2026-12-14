@@ -15,7 +15,7 @@ const parts = {
       layers: [[{ Morse: 0 } as KeyAction, "No" as KeyAction]],
       morse: [tap("A"), tap("B"), emptyMorse()],
     },
-    labels: withLabel(noLabels(), "morse", 1, { name: "Spare", description: "for later" }),
+    notes: { labels: withLabel(noLabels(), "morse", 1, { name: "Spare", description: "for later" }) },
   },
 };
 

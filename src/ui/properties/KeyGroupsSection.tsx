@@ -35,7 +35,7 @@ export function KeyGroupsSection({ label }: { label: string }) {
       </p>
       <div className="flex flex-col gap-1.5">
         {KEY_GROUP_NAMES.map((name) => {
-          const marked = state.keyGroups[name]?.length ?? 0;
+          const marked = state.notes.keyGroups[name]?.length ?? 0;
           return (
             <div key={name} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-raised px-4 py-2">
               <span className="min-w-0">
@@ -47,12 +47,12 @@ export function KeyGroupsSection({ label }: { label: string }) {
                   variant="outline"
                   disabled={chosen.length === 0}
                   reason={chosen.length === 0 ? "Select the keys on the keymap first" : undefined}
-                  onClick={() => io.setKeyGroups(withGroupMarked(state.keyGroups, name, chosen))}
+                  onClick={() => io.setKeyGroups(withGroupMarked(state.notes.keyGroups, name, chosen))}
                 >
                   {chosen.length ? `Mark ${keys(chosen.length)}` : "Mark"}
                 </Button>
                 {marked > 0 && (
-                  <Button variant="ghost" onClick={() => io.setKeyGroups(withGroupMarked(state.keyGroups, name, []))}>
+                  <Button variant="ghost" onClick={() => io.setKeyGroups(withGroupMarked(state.notes.keyGroups, name, []))}>
                     Clear
                   </Button>
                 )}

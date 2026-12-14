@@ -28,7 +28,7 @@ export function KeyBehavior({ action, doubleTapFork }: { action: KeyAction; doub
   let name: string;
   if ("Morse" in action) {
     kind = termFor(LIBRARY_KINDS.morse.one, wording);
-    name = labelAt(state.labels, "morse", action.Morse)?.name || `${kind} ${action.Morse}`;
+    name = labelAt(state.notes.labels, "morse", action.Morse)?.name || `${kind} ${action.Morse}`;
   } else if ("TapHold" in action) {
     kind = term("behavior.tapHold");
     name = timing?.source.kind === "profile" ? timing.source.name : term("profile.default");
@@ -55,7 +55,7 @@ export function KeyBehavior({ action, doubleTapFork }: { action: KeyAction; doub
         const when = modifierText(fork.match_any.modifiers, keyText.os) || "its condition";
         return (
           <span key={index} className="truncate text-small text-mute">
-            {forkWord} {labelAt(state.labels, "forks", index)?.name || index}: with {when}, {keyText.glyph(fork.positive_output).text || "nothing"}
+            {forkWord} {labelAt(state.notes.labels, "forks", index)?.name || index}: with {when}, {keyText.glyph(fork.positive_output).text || "nothing"}
           </span>
         );
       })}

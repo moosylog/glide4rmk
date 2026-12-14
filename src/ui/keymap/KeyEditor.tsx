@@ -153,7 +153,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
           slots={shown}
           active={slot}
           offerDoubleTap={capabilities.has("keys.doubleTap")}
-          doubleTapVia={viaFork ? labelAt(state.labels, "forks", viaFork.fork)?.name || `fork ${viaFork.fork}` : null}
+          doubleTapVia={viaFork ? labelAt(state.notes.labels, "forks", viaFork.fork)?.name || `fork ${viaFork.fork}` : null}
           gear={gearSlot ? { slot: gearSlot, open: timingOpen, onToggle: () => setTimingOpen((open) => !open) } : null}
           onSelect={setSlot}
           onSwap={(from, to) => {

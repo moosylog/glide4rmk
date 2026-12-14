@@ -50,7 +50,7 @@ export function MacroEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
   const slot = focus === "new" ? null : focus;
   const at = slot ?? (free >= 0 ? free : region.length);
   const original = useMemo<DecodedMacro>(() => (slot === null ? { steps: [] } : decodeMacros([region[slot] ?? []])[0]), [slot, region]);
-  const ownName = slot === null ? "" : (labelAt(state.labels, "macros", slot)?.name ?? "");
+  const ownName = slot === null ? "" : (labelAt(state.notes.labels, "macros", slot)?.name ?? "");
   const [draft, setDraft] = useState<DecodedMacro>(() => structuredClone(original));
   const [name, setName] = useState(ownName);
   const [selected, setSelected] = useState(slot === null ? "add" : ROOT);

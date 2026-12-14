@@ -126,7 +126,7 @@ export function CheckLayoutWindow() {
       cols: bundle.caps.num_cols,
       metadata: layerMetadataOf(state),
       keys: bundle.model.keys,
-      labels: state.labels,
+      labels: state.notes.labels,
       profiles: morseProfilesOf(state),
     }),
     [wording, bundle, state],

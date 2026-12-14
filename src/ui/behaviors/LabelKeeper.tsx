@@ -28,9 +28,9 @@ export function LabelKeeper() {
 
   useEffect(() => {
     if (offline || loaded.current !== key) return;
-    const timer = setTimeout(() => writeSetting(key, labelsToText(state.labels)), 400);
+    const timer = setTimeout(() => writeSetting(key, labelsToText(state.notes.labels)), 400);
     return () => clearTimeout(timer);
-  }, [state.labels, key, offline]);
+  }, [state.notes.labels, key, offline]);
 
   return null;
 }

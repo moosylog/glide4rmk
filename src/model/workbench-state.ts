@@ -7,7 +7,6 @@
 // later phase. The reducer and io that use them are in src/workbench (ADR 0017).
 
 import type { MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
-import type { BehaviorLabels } from "./behavior-labels";
 import type {
   AutoMouseLayerConfig,
   BatteryStatus,
@@ -56,7 +55,6 @@ import type {
 import type { BoardProfile } from "./boards";
 import type { KeyboardModel } from "./keyboard";
 import type { KeyboardImage, PatchEntry, SyncItem } from "../sync";
-import type { MarkedKeyGroups } from "./boards/marked-groups";
 import type { History, LayoutNotes } from "./history";
 import type { BusyFlags, WriteProgress } from "./busy-state";
 import type { DeviceReports, OtherHalf } from "./device-state";
@@ -235,12 +233,10 @@ export interface WorkbenchState {
   selection: Selection | null;
   /** Every commit, for Undo and Redo, in Draft, Live and a file alike (ADR 0018). */
   history: History;
-  /** The behaviors' names and descriptions (ADR 0020): beside what you want, never sent. */
-  labels: BehaviorLabels;
-  /** The add-on modules the layout turns on (`lh-cirque`; ADR 0028). */
-  modules: readonly string[];
-  /** The key groups the person marked, for a board the registry does not know (ADR 0057). */
-  keyGroups: MarkedKeyGroups;
+  /** What the layout keeps beside the keys, never sent (`LayoutNotes`, model/history.ts):
+   *  the behaviors' names and descriptions (ADR 0020), the add-on modules it turns on
+   *  (ADR 0028) and the key groups the person marked (ADR 0057). */
+  notes: LayoutNotes;
   /** Draft mode (ADR 0010): edits change what you want, and Send writes the
    *  difference; in Live each edit is written at once. */
   batchMode: boolean;

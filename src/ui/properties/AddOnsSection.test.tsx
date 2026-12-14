@@ -8,7 +8,7 @@ const profile = (addOns: BoardProfile["addOns"]) => ({ boardProfile: { addOns } 
 
 describe("Layout properties: add-ons", () => {
   it("switches the Glove80's touchpad modules for this layout", () => {
-    const html = renderInWorkbench(<AddOnsSection label="" />, { bundle: profile(GLOVE80_ADD_ONS), state: { modules: ["rh-cirque"] } });
+    const html = renderInWorkbench(<AddOnsSection label="" />, { bundle: profile(GLOVE80_ADD_ONS), state: { notes: { modules: ["rh-cirque"] } } });
     expect(html).toContain("Left touchpad");
     expect(html).toMatch(/role="switch" aria-checked="false"[\s\S]*Left touchpad[\s\S]*Not fitted/);
     expect(html).toMatch(/role="switch" aria-checked="true"[\s\S]*Right touchpad[\s\S]*Fitted: the touchpad module, saved with this layout/);

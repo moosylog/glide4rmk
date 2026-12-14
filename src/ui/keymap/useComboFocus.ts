@@ -52,14 +52,14 @@ export function useComboFocus() {
   return {
     index,
     /** Its name, else C and its slot. */
-    title: comboTitle(state.labels, index),
+    title: comboTitle(state.notes.labels, index),
     combo,
     maxKeys,
     keys: comboTriggerCount(combo),
     needs: comboNeeds(combo),
     twins: comboTwins(state.want.combos, index),
     /** The combos with the same keys, as the app names them. */
-    twinTitles: comboTwins(state.want.combos, index).map((twin) => comboTitle(state.labels, twin)),
+    twinTitles: comboTwins(state.want.combos, index).map((twin) => comboTitle(state.notes.labels, twin)),
     /** The layers it works on, lowest first; undefined when it works on every layer. */
     layers: comboLayers(combo),
     layer,
@@ -92,7 +92,7 @@ export function useComboFocus() {
     discard() {
       close();
       if (!inUse) return;
-      const before = asOne.map(({ slot }) => ({ slot, combo: state.want.combos[slot], name: labelAt(state.labels, "combos", slot)?.name ?? "" }));
+      const before = asOne.map(({ slot }) => ({ slot, combo: state.want.combos[slot], name: labelAt(state.notes.labels, "combos", slot)?.name ?? "" }));
       void io.apply("set_combos", { combos: asOne.map(({ slot }) => ({ slot, combo: emptyCombo() })) });
       showToast("Combo discarded", { action: { label: "Undo", run: () => void io.apply("set_combos", { combos: before }) } });
     },

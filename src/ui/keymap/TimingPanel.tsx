@@ -50,11 +50,11 @@ export function TimingPanel({
 
   const { source } = timing;
   const name =
-    source.kind === "profile" ? source.name : source.kind === "morse" ? (labelAt(state.labels, "morse", source.index)?.name ?? "") : "";
+    source.kind === "profile" ? source.name : source.kind === "morse" ? (labelAt(state.notes.labels, "morse", source.index)?.name ?? "") : "";
   const kind = termFor(LIBRARY_KINDS[source.kind === "morse" ? "morse" : "profiles"].one, wording);
   const copies = source.kind === "default" || (shared && onlyThisKey);
   const tapHold = typeof action === "object" && "TapHold" in action ? action.TapHold : null;
-  const taken = source.kind === "morse" ? namesOf(state.labels, "morse") : morseProfilesOf(state).map((entry) => entry.name);
+  const taken = source.kind === "morse" ? namesOf(state.notes.labels, "morse") : morseProfilesOf(state).map((entry) => entry.name);
   const copied = copyName(name, keyName, taken);
   const changed = !same(draft, timing.profile);
 

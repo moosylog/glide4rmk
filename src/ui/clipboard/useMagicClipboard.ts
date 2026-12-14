@@ -40,7 +40,7 @@ export function useMagicClipboard() {
   const { bundle, state, io, dispatch } = useWorkbench();
   const term = useTerms();
   const held = useHeldClip();
-  const facts = () => ({ board: bundle.boardProfile?.id ?? null, labels: state.labels });
+  const facts = () => ({ board: bundle.boardProfile?.id ?? null, labels: state.notes.labels });
 
   const hold = (clip: AnyClip, text: string) => {
     magicClipboard.copied(heldOf(clip, text));

@@ -133,7 +133,7 @@ describe("the clipboard bar", () => {
     let gloveText = "";
     let upperThumbText = "";
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ state }) => {
-      const facts = { board: "glove80", cols: 14, labels: state().labels };
+      const facts = { board: "glove80", cols: 14, labels: state().notes.labels };
       gloveText = serializeKeyClip(copyKeys(state().want, facts, 0, [{ row: 3, col: 1 }, { row: 3, col: 2 }, { row: 3, col: 6 }]));
       upperThumbText = serializeKeyClip(copyKeys(state().want, facts, 0, [{ row: 3, col: 1 }, { row: 0, col: 6 }]));
     });

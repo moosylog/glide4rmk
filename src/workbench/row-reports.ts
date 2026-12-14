@@ -21,7 +21,7 @@ import type { UsedBehavior } from "./key-report";
 import { lightingDraftFor } from "./lighting-drafts";
 import { analyzeUsage, usageInputOf, type SiteRef } from "./usage";
 
-export type RowReportState = Pick<WorkbenchState, "want" | "labels">;
+export type RowReportState = Pick<WorkbenchState, "want" | "notes">;
 
 /** One place that activates a layer or uses a behavior, structured so a screen
  *  can name keys by board address and combos/forks by label. */
@@ -105,9 +105,9 @@ function toReportSite(site: SiteRef, state: RowReportState, cols: number): Repor
     return { kind: "cell", layer: target.layer, row: target.row, col: target.col, action, label };
   }
   if (target.kind === "combo") {
-    return { kind: "combo", index: target.index, name: labelName(labelAt(state.labels, "combos", target.index)), label };
+    return { kind: "combo", index: target.index, name: labelName(labelAt(state.notes.labels, "combos", target.index)), label };
   }
-  return { kind: "fork", index: target.index, name: labelName(labelAt(state.labels, "forks", target.index)), label };
+  return { kind: "fork", index: target.index, name: labelName(labelAt(state.notes.labels, "forks", target.index)), label };
 }
 
 function collectUsedBehaviors(state: RowReportState, refs: readonly Ref[], actionsForForks: readonly KeyAction[]): UsedBehavior[] {
@@ -122,9 +122,9 @@ function collectUsedBehaviors(state: RowReportState, refs: readonly Ref[], actio
   };
   for (const ref of refs) {
     if (ref.kind === "morse" && morse[ref.index]) {
-      add(`morse:${ref.index}`, { kind: "morse", index: ref.index, name: labelName(labelAt(state.labels, "morse", ref.index)), morse: morse[ref.index] });
+      add(`morse:${ref.index}`, { kind: "morse", index: ref.index, name: labelName(labelAt(state.notes.labels, "morse", ref.index)), morse: morse[ref.index] });
     } else if (ref.kind === "macro") {
-      add(`macro:${ref.index}`, { kind: "macro", index: ref.index, name: labelName(labelAt(state.labels, "macros", ref.index)) });
+      add(`macro:${ref.index}`, { kind: "macro", index: ref.index, name: labelName(labelAt(state.notes.labels, "macros", ref.index)) });
     } else if (ref.kind === "profile") {
       const entry = profiles.find((candidate) => candidate.index === ref.index);
       add(`profile:${ref.index}`, { kind: "profile", index: ref.index, name: entry?.name || null, profile: entry?.profile ?? null });
@@ -132,7 +132,7 @@ function collectUsedBehaviors(state: RowReportState, refs: readonly Ref[], actio
   }
   for (const action of actionsForForks) {
     for (const index of keyForks(action, forks)) {
-      add(`fork:${index}`, { kind: "fork", index, name: labelName(labelAt(state.labels, "forks", index)), fork: forks[index] });
+      add(`fork:${index}`, { kind: "fork", index, name: labelName(labelAt(state.notes.labels, "forks", index)), fork: forks[index] });
     }
   }
   return out;
@@ -182,7 +182,7 @@ export function buildLayerReport(state: RowReportState, cols: number, layer: num
     const active = groupLayers(state.want.combos, slots);
     if (active !== undefined && !active.includes(layer)) return [];
     const index = slots[0];
-    return [{ index, slots, name: labelName(labelAt(state.labels, "combos", index)), combo: state.want.combos[index] }];
+    return [{ index, slots, name: labelName(labelAt(state.notes.labels, "combos", index)), combo: state.want.combos[index] }];
   });
 
   const isDefault = layer === state.want.defaultLayer;
@@ -224,7 +224,7 @@ export function buildComboReport(state: RowReportState, cols: number, slot: numb
   return {
     index,
     slots,
-    name: labelName(labelAt(state.labels, "combos", index)),
+    name: labelName(labelAt(state.notes.labels, "combos", index)),
     match: comboIsActions(combo) ? "actions" : "positions",
     positions: comboIsActions(combo) ? [] : combo.Positions.positions,
     actions: comboIsActions(combo) ? combo.Actions.actions : [],
@@ -249,13 +249,13 @@ export function buildBehaviorReport(state: RowReportState, cols: number, kind: B
     morse: state.want.morse,
     forks: state.want.forks,
     profiles,
-    labels: state.labels,
+    labels: state.notes.labels,
   };
   const row = behaviorRows(kind, rowsInput).find((candidate) => candidate.index === index);
   const base: BehaviorReportBase = {
     index,
     name: row?.ownName ?? ownBehaviorName(kind, index, rowsInput),
-    description: row?.description ?? labelAt(state.labels, kind, index)?.description ?? "",
+    description: row?.description ?? labelAt(state.notes.labels, kind, index)?.description ?? "",
     uses: row ? row.uses : kind === "forks" ? null : 0,
     use: row?.use ?? (kind === "forks" ? "used" : "unused"),
     usedBy: (row?.places ?? []).map((site) => toReportSite(site, state, cols)),

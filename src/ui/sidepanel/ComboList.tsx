@@ -63,7 +63,7 @@ export function ComboList() {
   const [layerFilter, setLayerFilter] = useState<number | null>(null);
   const [renaming, setRenaming] = useState<number | null>(null);
   const [details, setDetails] = useState<number | null>(null);
-  const title = (index: number) => comboTitle(state.labels, index);
+  const title = (index: number) => comboTitle(state.notes.labels, index);
   const capacity = useCapability("combos")?.slots ?? 0;
   const editing = state.selection?.type === "combo" ? state.selection.index : null;
   const used = state.want.combos.filter((combo) => !comboIsEmpty(combo)).length;
@@ -81,7 +81,7 @@ export function ComboList() {
     .filter(
       ({ combo, slots }) =>
         !needle ||
-        `${slots.map((slot) => `c${slot}`).join(" ")} ${labelAt(state.labels, "combos", slots[0])?.name ?? ""} ${keyText.describe(comboOutput(combo))}`
+        `${slots.map((slot) => `c${slot}`).join(" ")} ${labelAt(state.notes.labels, "combos", slots[0])?.name ?? ""} ${keyText.describe(comboOutput(combo))}`
           .toLowerCase()
           .includes(needle),
     );
@@ -108,7 +108,7 @@ export function ComboList() {
   /** Deletes the combo on every layer it is on, as one change. */
   const remove = (index: number) => {
     const slots = groups.find((group) => group.includes(index)) ?? [index];
-    const before = slots.map((slot) => ({ slot, combo: state.want.combos[slot], name: labelAt(state.labels, "combos", slot)?.name ?? "" }));
+    const before = slots.map((slot) => ({ slot, combo: state.want.combos[slot], name: labelAt(state.notes.labels, "combos", slot)?.name ?? "" }));
     if (editing !== null && slots.includes(editing)) dispatch({ type: "select", selection: null });
     void io.apply("set_combos", { combos: slots.map((slot) => ({ slot, combo: emptyCombo() })) });
     showToast(term("combo.deleted", { name: title(index) }), { action: { label: "Undo", run: () => void io.apply("set_combos", { combos: before }) } });
@@ -166,7 +166,7 @@ export function ComboList() {
         <ComboCard
           key={index}
           index={index}
-          name={labelAt(state.labels, "combos", index)?.name ?? ""}
+          name={labelAt(state.notes.labels, "combos", index)?.name ?? ""}
           renaming={renaming === index}
           onRename={(name) => void rename(index, name)}
           onRenameEnd={() => setRenaming(null)}

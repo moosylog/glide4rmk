@@ -29,7 +29,7 @@ describe("key groups the person marks", () => {
         .map(({ row, col }) => ({ row, col }));
       expect(home).toHaveLength(8);
       const sent = bench.dispatched.length;
-      io.setKeyGroups(withGroupMarked(state().keyGroups, "home_row", home));
+      io.setKeyGroups(withGroupMarked(state().notes.keyGroups, "home_row", home));
       expect(state().history.past).toHaveLength(1);
       expect(state().basedOn).toEqual([]);
       expect(bench.dispatched.slice(sent).map(({ type }) => type)).toEqual(["notesSet"]);
@@ -44,7 +44,7 @@ describe("key groups the person marks", () => {
 
       await io.travel("undo");
       await io.travel("undo");
-      expect(state().keyGroups).toEqual({});
+      expect(state().notes.keyGroups).toEqual({});
     });
   });
 

@@ -11,7 +11,7 @@ export function AddOnsSection({ label }: { label: string }) {
   const { bundle, state, io } = useWorkbench();
   const places = bundle.boardProfile?.addOns ?? [];
   if (places.length === 0) return null;
-  const fitted = new Set(fittedAddOns(places, state.modules).map(({ id }) => id));
+  const fitted = new Set(fittedAddOns(places, state.notes.modules).map(({ id }) => id));
 
   return (
     <>
@@ -29,7 +29,7 @@ export function AddOnsSection({ label }: { label: string }) {
               name={place.label}
               state={fitted.has(place.id) ? `Fitted: the ${place.noun} module, saved with this layout` : `Not fitted`}
               on={fitted.has(place.id)}
-              onChange={(on) => io.setModules(withPlace(places, state.modules, place, on))}
+              onChange={(on) => io.setModules(withPlace(places, state.notes.modules, place, on))}
             />
           ),
         )}

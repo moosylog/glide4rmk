@@ -17,7 +17,7 @@ describe("the click harness", () => {
     await page.run(() => page.bench.io.setModules(["rh-cirque"]));
     await page.run(() => page.bench.io.travel("undo"));
     expect(pads(page)).toEqual([]);
-    expect(page.state().modules).toEqual([]);
+    expect(page.state().notes.modules).toEqual([]);
   });
 
   it("mounts a screen that redraws after that test", async () => {

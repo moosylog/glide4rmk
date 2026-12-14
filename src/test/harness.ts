@@ -107,7 +107,7 @@ export async function openTestWorkbench(board: TestBoard, options: TestWorkbench
       // As the Flows window builds it: the board with the layout's modules and marked key groups now.
       get flows(): FlowEnvironment {
         const state = host.state();
-        return { jq: nodeJq, board: flowBoard(bundle, ids, state.modules, state.keyGroups), has };
+        return { jq: nodeJq, board: flowBoard(bundle, ids, state.notes.modules, state.notes.keyGroups), has };
       },
       close: () => {
         host.end();
