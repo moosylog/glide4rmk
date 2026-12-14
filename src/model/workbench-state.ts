@@ -146,8 +146,6 @@ export interface ConnectedBundle {
   /** Largest effect program the extension's Custom effect runs; null when the firmware runs none. */
   programCapacity: number | null;
   morseProfileCapacity: number;
-  /** null when firmware predates runtime positional hold triggers. */
-  morseHoldTriggerPositionCapacity: number | null;
   /** The slot counts the read found (`ReadSizes`, sync/read.ts): a file's
    *  entries for a sized item may not outnumber them. */
   sizes: ReadSizes;

@@ -92,8 +92,9 @@ export interface FactSource {
     bulk_transfer_supported: boolean;
   };
   morseProfileCapacity: number;
-  /** Hold-trigger keys all profiles share; null when the firmware has no such table. */
-  morseHoldTriggerPositionCapacity: number | null;
+  /** The slot counts the read found: the hold-trigger keys all profiles share
+   *  (absent when the firmware has no such table). */
+  sizes: { holdTriggerPositions?: number };
 }
 
 /** A read that came back `null` means the firmware does not have the surface. */
@@ -119,7 +120,7 @@ export function firmwareFactsOf(source: FactSource): FirmwareFacts {
     macrosWritable: source.caps.macros_writable,
     forkSlots: source.caps.max_forks,
     profileSlots: source.morseProfileCapacity,
-    holdTriggerSlots: source.morseHoldTriggerPositionCapacity,
+    holdTriggerSlots: source.sizes.holdTriggerPositions ?? null,
     bleProfiles: source.caps.ble_enabled ? source.caps.num_ble_profiles : null,
     comboSlots: source.caps.max_combos,
     comboKeys: source.caps.max_combo_keys,

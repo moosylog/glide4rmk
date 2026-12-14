@@ -5,10 +5,10 @@ import type { DeviceCapabilities, LightingMutableState, LightingState, MorseProf
 import type { RynkSession } from "../session/types";
 import { normalizePointingConfig } from "../model/pointing";
 import type { KeyboardImage } from "./image";
-import { WHOLE_ITEMS, type WholeKind } from "./kinds";
+import { EVERY_ASKED, WHOLE_ITEMS, type AskedKind, type WholeKind } from "./kinds";
 
 /** Which parts this keyboard has. The workbench's io features fit this shape. */
-export interface ImageFeatures {
+export interface ImageFeatures extends Partial<Record<AskedKind, boolean>> {
   scenesSupported: boolean;
   conditionalScenesSupported: boolean;
   pointingSupported: boolean;
@@ -17,10 +17,9 @@ export interface ImageFeatures {
   layerMetadata?: boolean;
   /** Read the macro region too (it is written as one item). */
   macros?: boolean;
-  /** The optional parts to read too (ADR 0018); see `partsOf`. */
-  behavior?: boolean;
+  /** The optional parts to read too (ADR 0018); see `partsOf`. A part a record
+   *  defines is asked for by its kind (`AskedKind`). */
   morseProfiles?: boolean;
-  holdTriggerPositions?: boolean;
   layerPolicy?: boolean;
   lightingState?: boolean;
   extension?: boolean;
@@ -36,9 +35,8 @@ export function partsOf(image: KeyboardImage): Partial<ImageFeatures> {
   return {
     layerMetadata: image.metadata.length > 0,
     macros: image.macroOps !== undefined,
-    behavior: image.behavior !== undefined,
+    ...Object.fromEntries(Object.keys(EVERY_ASKED).map((kind) => [kind, image[kind as AskedKind] !== undefined])),
     morseProfiles: image.morseProfiles !== undefined,
-    holdTriggerPositions: image.holdTriggerPositions !== undefined,
     layerPolicy: image.layerPolicy !== undefined,
     lightingState: image.lightingState !== undefined,
     extension: image.extension !== undefined,
@@ -57,10 +55,9 @@ export async function readSettings(session: RynkSession, features: ImageFeatures
 async function settingsOf(session: RynkSession, features: ImageFeatures, read: PartReader): Promise<{ parts: Partial<KeyboardImage>; sizes: ReadSizes }> {
   const when = <T,>(part: ReadPart, wanted: boolean | undefined, run: () => Promise<T>) =>
     wanted ? read<T | undefined>(part, run, undefined) : Promise.resolve(undefined);
-  const [behavior, profiles, holdTriggers, sceneStatus, lighting, extension, layers, params, program] = await Promise.all([
-    when("behavior", features.behavior, () => session.behavior.get()),
+  const [recorded, profiles, sceneStatus, lighting, extension, layers, params, program] = await Promise.all([
+    readRecords(session, features, read, "asked"),
     when("morseProfiles", features.morseProfiles, () => session.behavior.profiles()),
-    when("holdTriggerPositions", features.holdTriggerPositions, () => session.behavior.holdTriggerPositions()),
     when("layerPolicy", features.layerPolicy, () => session.lighting.scenes.sceneStatus()),
     when("lightingState", features.lightingState, () => session.lighting.state()),
     when("extension", features.extension, () => session.lighting.extension()),
@@ -68,17 +65,12 @@ async function settingsOf(session: RynkSession, features: ImageFeatures, read: P
     Promise.all((features.paramEffects ?? []).map(async (effect) => [effect, (await session.lighting.extensionParams(effect)).map((param) => param.value)] as const)),
     when("program", features.program, () => session.lighting.readProgram()),
   ]);
-  const parts: Partial<KeyboardImage> = {};
-  const sizes: ReadSizes = {};
-  if (behavior) parts.behavior = behavior;
+  const parts: Partial<KeyboardImage> = { ...recorded.parts };
+  const sizes: ReadSizes = { ...recorded.sizes };
   if (profiles) {
     sizes.morseProfiles = profiles.capacity;
     // No profile slots: nothing to compare or write.
     if (profiles.capacity > 0) parts.morseProfiles = profileSlots(profiles.capacity, profiles.entries);
-  }
-  if (holdTriggers) {
-    sizes.holdTriggerPositions = holdTriggers.capacity;
-    parts.holdTriggerPositions = holdTriggers.positions;
   }
   if (sceneStatus) parts.layerPolicy = sceneStatus.policy;
   if (lighting) parts.lightingState = mutableLighting(lighting);
@@ -87,6 +79,23 @@ async function settingsOf(session: RynkSession, features: ImageFeatures, read: P
   if (params.length > 0) parts.effectParams = Object.fromEntries(params);
   if (program) parts.program = program;
   return { parts, sizes };
+}
+
+/** The parts a record defines (sync/kinds): those always read, or those read
+ *  only when asked for (`read.asked`) and asked for. A part whose read gave
+ *  nothing is left out. */
+async function readRecords(session: RynkSession, features: ImageFeatures, read: PartReader, which: "always" | "asked"): Promise<{ parts: Partial<KeyboardImage>; sizes: ReadSizes }> {
+  const asked = (kind: string): kind is AskedKind => kind in EVERY_ASKED;
+  const items = WHOLE_ITEMS.filter(({ kind }) => (which === "asked" ? asked(kind) && features[kind] : !asked(kind)));
+  const results = await Promise.all(items.map((item) => read<WholeRead>(item.kind, () => item.read.run(session), { value: item.read.empty })));
+  const parts: Partial<Record<WholeKind, unknown>> = {};
+  const sizes: ReadSizes = {};
+  items.forEach(({ kind }, index) => {
+    const { value, size } = results[index];
+    if (value !== undefined) parts[kind] = value;
+    if (size !== undefined) sizes[kind] = size;
+  });
+  return { parts: parts as Partial<KeyboardImage>, sizes };
 }
 
 /** Profiles by slot, null where a slot is empty. */
@@ -111,7 +120,7 @@ export interface ReadImage extends KeyboardImage {
 }
 
 /** Slot counts a read learns on the way; the capability set takes them from the connect read. */
-export type ReadSizes = Partial<Record<"morseProfiles" | "holdTriggerPositions" | WholeKind, number>>;
+export type ReadSizes = Partial<Record<"morseProfiles" | WholeKind, number>>;
 
 /** The parts read one by one, each with the words a failed read is reported in
  *  and whether the firmware may lack it (a failure that says so is no fault). */
@@ -122,14 +131,11 @@ const NAMED_PARTS = {
   morse: { label: "morse table", optional: false },
   forks: { label: "fork table", optional: false },
   macroOps: { label: "macros", optional: false },
-  behaviorOptions: { label: "behavior options", optional: true },
   pointing: { label: "pointing configuration", optional: true },
   scenes: { label: "lighting scenes", optional: false },
   runtimeConditionalScenes: { label: "conditional lighting scenes", optional: false },
   wakeLayers: { label: "lighting output mode", optional: true },
-  behavior: { label: "behavior timing", optional: true },
   morseProfiles: { label: "morse profiles", optional: true },
-  holdTriggerPositions: { label: "morse hold-trigger positions", optional: true },
   layerPolicy: { label: "lighting scene status", optional: true },
   lightingState: { label: "lighting state", optional: false },
   extension: { label: "lighting extension", optional: true },
@@ -187,7 +193,7 @@ export async function readImage(session: RynkSession, features: ImageFeatures, o
   const read = options.onFailedRead ? tolerant(options.onFailedRead) : strict;
   const each = <T,>(count: number, run: (index: number) => Promise<T>) =>
     Promise.all(Array.from({ length: count }, (_, index) => run(index)));
-  const [metadata, layerKeymaps, layerState, combos, morse, forks, behaviorOptions, whole, pointing, macroOps] =
+  const [metadata, layerKeymaps, layerState, combos, morse, forks, recorded, pointing, macroOps] =
     await Promise.all([
       features.layerMetadata ? read("metadata", () => each(caps.num_layers, (layer) => session.keymap.getLayerMetadata(layer)), []) : none<never>(),
       session.keymap.readAll(),
@@ -195,8 +201,7 @@ export async function readImage(session: RynkSession, features: ImageFeatures, o
       caps.max_combos > 0 ? read("combos", () => session.combos.readAll(), []) : none<never>(),
       caps.max_morses > 0 ? read("morse", () => session.morse.readAll(), []) : none<never>(),
       caps.max_forks > 0 ? read("forks", () => session.forks.readAll(), []) : none<never>(),
-      read("behaviorOptions", () => session.behavior.options(), null),
-      Promise.all(WHOLE_ITEMS.map((item) => read<WholeRead>(item.kind, () => item.read.run(session), { value: item.read.empty }))),
+      readRecords(session, features, read, "always"),
       // Read as the draft keeps it (`normalizePointingConfig`), so an unchanged configuration compares equal.
       features.pointingSupported ? read("pointing", async () => normalizePointingConfig(await session.pointing.get()), null) : Promise.resolve(null),
       // A keyboard without macro space holds an empty region.
@@ -229,16 +234,12 @@ export async function readImage(session: RynkSession, features: ImageFeatures, o
     morse,
     forks,
     ...(macroOps ? { macroOps } : {}),
-    behaviorOptions,
-    ...(Object.fromEntries(WHOLE_ITEMS.map(({ kind }, index) => [kind, whole[index].value])) as Pick<KeyboardImage, WholeKind>),
+    ...(recorded.parts as Pick<KeyboardImage, WholeKind>),
     scenes,
     runtimeConditionalScenes,
     wakeLayers: outputMode?.wake_layers ?? 0,
     pointing,
     ...settings.parts,
-    sizes: {
-      ...settings.sizes,
-      ...Object.fromEntries(WHOLE_ITEMS.flatMap(({ kind }, index) => (whole[index].size === undefined ? [] : [[kind, whole[index].size]]))),
-    },
+    sizes: { ...settings.sizes, ...recorded.sizes },
   };
 }

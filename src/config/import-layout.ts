@@ -30,8 +30,8 @@ export interface ImportedLayout {
 /** The keyboard's facts an import is checked against. */
 export interface LayoutLimits {
   caps: Pick<DeviceCapabilities, "max_macros" | "macro_space_size" | "max_morses" | "max_combos" | "max_forks">;
-  /** How many profiles and hold-trigger positions (null: none kept) it keeps, and the slot counts the read found. */
-  capacities: Pick<ConnectedBundle, "morseProfileCapacity" | "morseHoldTriggerPositionCapacity" | "sizes">;
+  /** How many profiles it keeps, and the slot counts the read found. */
+  capacities: Pick<ConnectedBundle, "morseProfileCapacity" | "sizes">;
   state: { reports: { lighting: Pick<LightingReports, "outputMode" | "controls"> } };
   /** Why the pointing configuration could not be read, when it could not. */
   pointingUnread?: string;
@@ -69,11 +69,15 @@ function recordedOnto(build: Build, values: object | undefined, section: "behavi
   for (const { kind, file } of WHOLE_ITEMS) {
     if (file?.section !== section) continue;
     const value = (values as Record<string, unknown> | undefined)?.[file.key];
-    if (value === undefined || build.image[kind] === undefined) continue;
-    const entries = Array.isArray(value) ? value.length : 1;
+    if (value === undefined) continue;
+    const list = Array.isArray(value);
+    const what = list ? `${file.noun}s` : file.noun;
     const slots = sizes[kind] ?? 0;
-    if (file.sized && entries > slots) build.skipped.push(`${file.noun}s (${entries}; this keyboard holds ${slots})`);
-    else if (set(build, kind, value as KeyboardImage[typeof kind])) build.applied.push(plural(entries, file.noun));
+    const unfit = file.check?.(value as never, sizes);
+    if (build.image[kind] === undefined) build.skipped.push(`${what} (unsupported by this keyboard)`);
+    else if (file.sized && list && value.length > slots) build.skipped.push(`${what} (${value.length}; this keyboard holds ${slots})`);
+    else if (unfit) build.skipped.push(`${what} (${unfit})`);
+    else if (set(build, kind, value as KeyboardImage[typeof kind])) build.applied.push(list ? plural(value.length, file.noun) : file.noun);
   }
 }
 
@@ -83,14 +87,7 @@ function recordedOnto(build: Build, values: object | undefined, section: "behavi
 function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, capacities }: LayoutLimits): void {
   const { applied, skipped } = build;
   // A document parsed by an older wasm build carries no `behaviors` at all.
-  const { config, options, morse_profiles, hold_trigger_positions, morses, combos, forks, macros } =
-    snapshot.behaviors ?? {};
-
-  if (config !== undefined) {
-    if (build.image.behavior === undefined) skipped.push("global behavior timing (unsupported by this keyboard)");
-    else if (set(build, "behavior", config)) applied.push("global behavior timing");
-  }
-  if (options !== undefined && set(build, "behaviorOptions", options)) applied.push("behavior options");
+  const { morse_profiles, morses, combos, forks, macros } = snapshot.behaviors ?? {};
 
   if (morse_profiles !== undefined) {
     const invalid = morse_profiles.find((entry) => entry.index >= capacities.morseProfileCapacity);
@@ -107,25 +104,8 @@ function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, capaciti
     }
   }
 
-  if (hold_trigger_positions !== undefined) {
-    const capacity = capacities.morseHoldTriggerPositionCapacity;
-    const invalid = hold_trigger_positions.find(
-      (position) => position.profile !== 255 && position.profile >= capacities.morseProfileCapacity,
-    );
-    if (capacity === null || build.image.holdTriggerPositions === undefined) {
-      skipped.push("morse hold trigger positions (unsupported by this keyboard)");
-    } else if (hold_trigger_positions.length > capacity) {
-      skipped.push(`morse hold trigger positions (${hold_trigger_positions.length}; this keyboard holds ${capacity})`);
-    } else if (invalid !== undefined) {
-      skipped.push(
-        `morse hold trigger positions (profile ${invalid.profile}; this keyboard holds ${capacities.morseProfileCapacity} profile slots)`,
-      );
-    } else if (set(build, "holdTriggerPositions", hold_trigger_positions)) {
-      applied.push(plural(hold_trigger_positions.length, "morse hold trigger position"));
-    }
-  }
-
-  recordedOnto(build, snapshot.behaviors, "behaviors", capacities.sizes);
+  // The parts a record defines, checked against the slots the keyboard has.
+  recordedOnto(build, snapshot.behaviors, "behaviors", { ...capacities.sizes, morseProfiles: capacities.morseProfileCapacity });
 
   if (macros !== undefined) {
     const size = macroTableSize(macros, caps.max_macros);

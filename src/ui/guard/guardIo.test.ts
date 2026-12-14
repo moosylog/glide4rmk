@@ -2,7 +2,7 @@
 // (questions in Guard's window, toasts for a stop), and Send asks before
 // overwriting what the keyboard changed (`confirmOverwriteOn`).
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { KeyAction } from "../../model/action-types";
 import { testWorkbench } from "../../test/workbench";
 import { withTestWorkbench } from "../../test/harness";
@@ -13,8 +13,9 @@ import { confirmOverwriteOn, guardJudge } from "./guardIo";
 const key = (code: string): KeyAction => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 const mo = (layer: number): KeyAction => ({ Single: { LayerOn: layer } }) as KeyAction;
 
+/** Answers the next question once it is asked; a send reads the keyboard first, so wait for it. */
 const answer = async (yes: boolean) => {
-  for (let i = 0; i < 20 && !getMessages().confirm; i += 1) await Promise.resolve();
+  await vi.waitFor(() => expect(getMessages().confirm).not.toBeNull());
   getMessages().confirm?.resolve(yes);
 };
 

@@ -14,7 +14,7 @@ const none: FactSource = {
   programCapacity: null,
   caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 0, macro_space_size: 0, macros_writable: false, max_forks: 0, ble_enabled: false, num_ble_profiles: 0, max_combos: 0, max_combo_keys: 0, is_split: false, num_split_peripherals: 0, storage_enabled: false, bulk_transfer_supported: false },
   morseProfileCapacity: 0,
-  morseHoldTriggerPositionCapacity: null,
+  sizes: {},
 };
 
 describe("firmwareFactsOf", () => {
@@ -207,7 +207,7 @@ describe("resolveCapabilities", () => {
   });
 
   it("offers hold-trigger keys only when the firmware keeps a table of them", () => {
-    const keys = (capacity: number | null) => resolveCapabilities(firmwareFactsOf({ ...none, morseProfileCapacity: 8, morseHoldTriggerPositionCapacity: capacity }));
+    const keys = (capacity: number | null) => resolveCapabilities(firmwareFactsOf({ ...none, morseProfileCapacity: 8, sizes: capacity === null ? {} : { holdTriggerPositions: capacity } }));
     expect(keys(32).get("behaviors.profiles.holdTriggers")).toEqual({ id: "behaviors.profiles.holdTriggers", slots: 32, reach: "device", readOnly: false });
     expect(keys(null).has("behaviors.profiles.holdTriggers")).toBe(false);
     expect(keys(0).has("behaviors.profiles.holdTriggers")).toBe(false);

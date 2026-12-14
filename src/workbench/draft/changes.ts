@@ -74,13 +74,9 @@ function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
     case "defaultLayer":
       return { area: "layers" };
     case "morseProfile":
-    case "holdTriggerPositions":
       return { area: "profiles" };
     case "pointing":
       return { area: "pointing" };
-    case "behavior":
-    case "behaviorOptions":
-      return { area: "settings" };
     case "lightingState":
     case "extension":
     case "extensionOverlay":

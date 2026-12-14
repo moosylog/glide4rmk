@@ -1,6 +1,5 @@
 import type {
   Action,
-  BehaviorOptions,
   ComboDefinition,
   EncoderAction,
   Fork,
@@ -28,7 +27,6 @@ export interface LayerRewriteSnapshot extends Pick<KeyboardImage, WholeKind> {
   combos: ComboDefinition[];
   morse: Morse[];
   forks: Fork[];
-  behaviorOptions: BehaviorOptions | null;
   scenes: LightingSceneCell[];
   runtimeConditionalScenes: RuntimeLightingRule[];
   compiledScenes: LightingSceneCell[];
@@ -184,14 +182,6 @@ export function remapFork(fork: Fork, mapping: LayerMapping, index: number): For
   };
 }
 
-export function remapBehaviorOptions(options: BehaviorOptions | null, mapping: LayerMapping): BehaviorOptions | null {
-  if (!options) return null;
-  return {
-    ...structuredClone(options),
-    tri_layer: options.tri_layer?.map((layer) => mapLayer(layer, mapping, "tri-layer behavior")) as [number, number, number] | undefined,
-  };
-}
-
 export function remapPointing(pointing: PointingConfig | null, mapping: LayerMapping): PointingConfig | null {
   if (!pointing) return null;
   return {
@@ -311,7 +301,6 @@ export function planLayerRewrite(
     morse: snapshot.morse.map((morse, index) => remapMorse(morse, mapping, index)),
     forks: snapshot.forks.map((fork, index) => remapFork(fork, mapping, index)),
     ...(snapshot.macroOps ? { macroOps: remapMacros(snapshot.macroOps, mapping) } : {}),
-    behaviorOptions: remapBehaviorOptions(snapshot.behaviorOptions, mapping),
     ...remapWholeItems(snapshot, mapping),
     scenes: remapScenes(snapshot.scenes, mapping, snapshot.metadata),
     runtimeConditionalScenes: remapRuntimeRules(snapshot.runtimeConditionalScenes, mapping),

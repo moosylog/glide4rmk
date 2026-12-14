@@ -44,6 +44,9 @@ export interface WholeItem<K extends keyof KeyboardImage> {
     run(session: RynkSession): Promise<{ value: KeyboardImage[K]; size?: number }>;
     /** Its value when a tolerated read failed. */
     empty: KeyboardImage[K];
+    /** Read only when the caller asks for it by its kind (`ImageFeatures`): a
+     *  part some firmware lacks, absent from the image when not read. */
+    asked?: true;
   };
   write(session: RynkSession, value: NonNullable<KeyboardImage[K]>): Promise<void>;
   phase: WritePhase;
@@ -57,7 +60,7 @@ export interface WholeItem<K extends keyof KeyboardImage> {
   file?: {
     section: "behaviors";
     key: string;
-    /** What one entry is called; its plural adds an s. */
+    /** What one entry is called (its plural adds an s), or the part when it is no list. */
     noun: string;
     /** What the part is called, for a person ("the …"). */
     name: string;
@@ -65,5 +68,7 @@ export interface WholeItem<K extends keyof KeyboardImage> {
     sized?: boolean;
     /** Whether MoErgo JSON keeps it: that format holds the behaviors keys name, not keyboard settings. */
     moergoJson: boolean;
+    /** Why a file's value does not fit this keyboard, beyond its slots; null when it does. */
+    check?(value: NonNullable<KeyboardImage[K]>, sizes: Partial<Record<string, number>>): string | null;
   };
 }
