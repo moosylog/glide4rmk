@@ -6,14 +6,11 @@
 
 import { sameValue } from "../model/deep-equal";
 import { normalizePointingConfig, pointingConfigsEqual } from "../model/pointing";
-import { profileSlots } from "../sync/read";
 import { partOf, WHOLE_ITEMS, type FileLimits } from "../sync/kinds";
 import { ITEM_RECORDS } from "../sync/kinds/records";
-import type { FileSection } from "../sync/kinds/indexed";
+import type { FileContext, FileReports, FileSection } from "../sync/kinds/indexed";
 import type { KeyboardImage } from "../sync/image";
-import { ruleFromWire } from "../session/lighting-rules";
 import type { ConnectedBundle } from "../model/workbench-state";
-import type { LightingReports } from "../model/reports";
 import type { DeviceCapabilities } from "../model/wire";
 import type { RuntimeSnapshot } from "./document";
 
@@ -33,7 +30,7 @@ export interface LayoutLimits {
   caps: Pick<DeviceCapabilities, "max_macros" | "macro_space_size" | "max_morses" | "max_combos" | "max_forks">;
   /** How many profiles it keeps, and the slot counts the read found. */
   capacities: Pick<ConnectedBundle, "morseProfileCapacity" | "sizes">;
-  state: { reports: { lighting: Pick<LightingReports, "outputMode" | "controls"> } };
+  state: { reports: FileReports };
   /** Why the pointing configuration could not be read, when it could not. */
   pointingUnread?: string;
 }
@@ -48,12 +45,20 @@ const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ?
 
 export function layoutOnto(snapshot: RuntimeSnapshot, want: KeyboardImage, limits: LayoutLimits): ImportedLayout {
   const build: Build = { image: want, applied: [], skipped: [] };
-  behaviorsOnto(build, snapshot, limits);
+  const context = contextOf(limits);
+  behaviorsOnto(build, snapshot, limits, context);
   pointingOnto(build, snapshot, limits);
   const changedKeys = keysOnto(build, snapshot);
-  filedOnto(build, snapshot, "top");
-  lightingOnto(build, snapshot, limits);
+  filedOnto(build, snapshot, "top", context);
+  // A MoErgo backup carries no lighting; a `glove80.toml` describes the whole managed lighting state.
+  if (snapshot.lighting) filedOnto(build, snapshot.lighting, "lighting", context);
   return { ...build, changedKeys };
+}
+
+/** What the records check a file's values against: the slot counts the read
+ *  found (and the profile slots), the keyboard's sizes, and what it reports. */
+function contextOf({ caps, capacities, state }: LayoutLimits): FileContext {
+  return { reports: state.reports, limits: { sizes: { ...capacities.sizes, morseProfiles: capacities.morseProfileCapacity }, caps } };
 }
 
 /** Sets a part when it differs; true when it did. */
@@ -63,16 +68,22 @@ function set<K extends keyof KeyboardImage>(build: Build, part: K, value: Keyboa
   return true;
 }
 
-/** The items named by index that a file section holds, each put over what you
- *  want as its record says (sync/kinds); a key the file leaves out says nothing. */
-function filedOnto(build: Build, values: object, section: FileSection): void {
-  for (const { file } of ITEM_RECORDS) {
-    const value = file?.section === section ? (values as Record<string, unknown>)[file.key] : undefined;
-    if (file === undefined || value === undefined) continue;
-    const { image, applied, skipped } = file.into(build.image, value);
+/** The parts a file section holds whose record gives their place in a file
+ *  (sync/kinds), each put over what you want as its record says, in the
+ *  section's order; a key the file leaves out says nothing. A change several
+ *  records report under one word (the effect) is said once. */
+function filedOnto(build: Build, values: object, section: FileSection, context: FileContext): void {
+  const places = ITEM_RECORDS.flatMap(({ file }) => (file?.section === section ? [file] : [])).sort((a, b) => a.at - b.at);
+  const said = new Set<string>();
+  for (const place of places) {
+    const { image, applied = [], joins, skipped = [] } = place.into(build.image, values as Record<string, unknown>, context);
     build.image = image;
-    if (applied) build.applied.push(applied);
-    if (skipped) build.skipped.push(skipped);
+    if (joins && !said.has(joins)) {
+      said.add(joins);
+      build.applied.push(joins);
+    }
+    build.applied.push(...applied);
+    build.skipped.push(...skipped);
   }
 }
 
@@ -100,28 +111,15 @@ function recordedOnto(build: Build, values: object | undefined, section: "behavi
 /** The tables a keymap cell addresses by index. A table too large for the
  *  firmware is skipped whole: a truncated morse table is a keymap full of cells
  *  resolving to the wrong behavior. */
-function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps, capacities }: LayoutLimits): void {
+function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps }: LayoutLimits, context: FileContext): void {
   const { applied, skipped } = build;
   // A document parsed by an older wasm build carries no `behaviors` at all.
-  const { morse_profiles, morses, combos, forks } = snapshot.behaviors ?? {};
+  const { morses, combos, forks } = snapshot.behaviors ?? {};
 
-  if (morse_profiles !== undefined) {
-    const invalid = morse_profiles.find((entry) => entry.index >= capacities.morseProfileCapacity);
-    const before = build.image.morseProfiles;
-    if (invalid !== undefined) {
-      skipped.push(`morse profiles (slot ${invalid.index}; this keyboard holds ${capacities.morseProfileCapacity} slots)`);
-    } else if (before !== undefined) {
-      const slots = profileSlots(capacities.morseProfileCapacity, morse_profiles);
-      const changed = slots.filter((entry, index) => !sameValue(before[index] ?? null, entry)).length;
-      if (changed > 0) {
-        build.image = { ...build.image, morseProfiles: slots };
-        applied.push(plural(changed, "morse profile"));
-      }
-    }
-  }
-
-  // The parts a record defines, checked against the slots the keyboard has.
-  recordedOnto(build, snapshot.behaviors, "behaviors", { sizes: { ...capacities.sizes, morseProfiles: capacities.morseProfileCapacity }, caps });
+  // The parts a record defines, checked against the slots the keyboard has:
+  // the profiles by their place, the parts stored whole by their key.
+  filedOnto(build, snapshot.behaviors ?? {}, "behaviors", context);
+  recordedOnto(build, snapshot.behaviors, "behaviors", context.limits);
 
   const table = <T extends "morse" | "combos" | "forks">(kind: T, wanted: KeyboardImage[T] | undefined, capacity: number, noun: string) => {
     if (wanted === undefined) return;
@@ -173,63 +171,3 @@ function keysOnto(build: Build, snapshot: RuntimeSnapshot): number {
   return changed;
 }
 
-/** The lighting a file carries. A MoErgo backup carries none; a `glove80.toml`
- *  describes the whole managed lighting state. */
-function lightingOnto(build: Build, snapshot: RuntimeSnapshot, { state }: LayoutLimits): void {
-  const desired = snapshot.lighting;
-  if (!desired) return;
-  const { applied, skipped } = build;
-
-  const live = build.image.lightingState;
-  if (live && (desired.brightness !== live.output_brightness || !sameValue(desired.background, live.background))) {
-    build.image = {
-      ...build.image,
-      lightingState: { output_enabled: live.output_enabled, output_brightness: desired.brightness, background: desired.background },
-    };
-    applied.push("background");
-  }
-
-  // The three-state output policy is the keyboard's own: it is cycled from the
-  // Magic layer, and nothing writes it.
-  if (state.reports.lighting.outputMode !== null && desired.output_mode !== state.reports.lighting.outputMode.mode) {
-    skipped.push(`output mode (${desired.output_mode}; set it from the keyboard)`);
-  }
-
-  const wakeLayers = desired.wake_layers.reduce((mask, layer) => mask + 2 ** layer, 0);
-  if (state.reports.lighting.outputMode === null) {
-    if (wakeLayers !== state.reports.lighting.controls.wake_layers) {
-      skipped.push("Magic layers (this keyboard does not support runtime wake-layer policy)");
-    }
-  } else if (set(build, "wakeLayers", wakeLayers)) {
-    applied.push(plural(desired.wake_layers.length, "Magic layer"));
-  }
-
-  if (build.image.layerPolicy !== undefined && set(build, "layerPolicy", desired.scene_policy)) applied.push("scene policy");
-
-  filedOnto(build, desired, "lighting");
-
-  const rules = desired.conditional_scenes?.map(ruleFromWire);
-  if (rules !== undefined && set(build, "runtimeConditionalScenes", rules)) applied.push(plural(rules.length, "conditional rule"));
-
-  effectOnto(build, desired);
-}
-
-function effectOnto(build: Build, desired: NonNullable<RuntimeSnapshot["lighting"]>): void {
-  if (!desired.effects || build.image.extension === undefined) return;
-  let changed = set(build, "extension", desired.effects);
-  if (build.image.extensionOverlay !== undefined) changed = set(build, "extensionOverlay", desired.overlay ?? null) || changed;
-
-  let params = 0;
-  for (const { effect, index, value } of desired.effect_params) {
-    const values = build.image.effectParams?.[effect];
-    if (values?.[index] === undefined) {
-      build.skipped.push(`effect ${effect} parameter ${index} (this keyboard has no such parameter)`);
-      continue;
-    }
-    if (values[index] === value) continue;
-    build.image = { ...build.image, effectParams: { ...build.image.effectParams, [effect]: values.map((old, i) => (i === index ? value : old)) } };
-    params += 1;
-  }
-  if (changed || params > 0) build.applied.push("effect");
-  if (params > 0) build.applied.push(plural(params, "effect parameter"));
-}

@@ -1,9 +1,12 @@
 // The lighting controls stored whole: on or off, brightness and background;
 // how layer scenes combine; the effect program; the effect and the effect on
-// top of it. Their file form is the lighting section's, which maps several of
-// its keys onto them together (config/import-layout.ts), so they have no `file`.
+// top of it. Each has its keys of a file's lighting section (`place`), but the
+// effect program, which no file keeps; a change to the effect, the effect on
+// top or an effect's settings is reported once, as the effect.
 
+import { sameValue } from "../../model/deep-equal";
 import { mutableLighting } from "../lighting-state";
+import { withPart } from "./indexed";
 import type { WholeItem } from "./types";
 
 export const layerPolicy = {
@@ -21,6 +24,17 @@ export const layerPolicy = {
   write: (session, value) => session.lighting.scenes.setLayerPolicy(value).then(() => undefined),
   phase: "change",
   review: "lightingControls",
+  place: {
+    section: "lighting",
+    keys: ["scene_policy"],
+    at: 3,
+    name: "the scene policy",
+    out: (image) => ({ scene_policy: image.layerPolicy }),
+    into(image, { scene_policy: value }) {
+      const next = image.layerPolicy !== undefined && value !== undefined ? withPart(image, "layerPolicy", value as typeof image.layerPolicy) : null;
+      return next ? { image: next, applied: ["scene policy"] } : { image };
+    },
+  },
 } satisfies WholeItem<"layerPolicy">;
 
 export const lightingState = {
@@ -31,6 +45,23 @@ export const lightingState = {
   write: (session, value) => session.lighting.setState(value).then(() => undefined),
   phase: "change",
   review: "lightingControls",
+  place: {
+    section: "lighting",
+    keys: ["brightness", "background"],
+    at: 1,
+    name: "the brightness and background",
+    // The keyboard's lighting state with the controls you want.
+    out(image, { lighting: { state } }) {
+      const lit = state && { ...state, ...image.lightingState };
+      return lit ? { brightness: lit.output_brightness, background: lit.background } : {};
+    },
+    into(image, { brightness, background }) {
+      const live = image.lightingState;
+      if (!live || brightness === undefined || (brightness === live.output_brightness && sameValue(background, live.background))) return { image };
+      const lightingState = { output_enabled: live.output_enabled, output_brightness: brightness as number, background: background as typeof live.background };
+      return { image: { ...image, lightingState }, applied: ["background"] };
+    },
+  },
 } satisfies WholeItem<"lightingState">;
 
 /** Loaded before an effect that runs it is chosen: it comes before `extension`. */
@@ -53,6 +84,18 @@ export const extension = {
   write: (session, value) => session.lighting.setExtensionState(value).then(() => undefined),
   phase: "change",
   review: "lightingControls",
+  place: {
+    section: "lighting",
+    keys: ["effects"],
+    at: 6,
+    name: "the effect",
+    // The effect you want where the keyboard reports one.
+    out: (image, { lighting: { extension: report } }) => ({ effects: report ? (image.extension ?? report.state) : undefined }),
+    into(image, { effects }) {
+      const next = effects && image.extension !== undefined ? withPart(image, "extension", effects as typeof image.extension) : null;
+      return next ? { image: next, joins: "effect" } : { image };
+    },
+  },
 } satisfies WholeItem<"extension">;
 
 export const extensionOverlay = {
@@ -68,6 +111,21 @@ export const extensionOverlay = {
     fromReports: true,
   },
   write: (session, value) => session.lighting.setExtensionLayers(value ?? undefined).then(() => undefined),
+  place: {
+    section: "lighting",
+    keys: ["overlay"],
+    at: 7,
+    name: "the effect on top",
+    out: (image, { lighting: { extensionLayers: report } }) => ({
+      overlay: report ? (image.extensionOverlay !== undefined ? (image.extensionOverlay ?? undefined) : report.overlay) : undefined,
+    }),
+    // Only with the effect the file sets, on a keyboard that layers effects.
+    into(image, { effects, overlay }) {
+      const layered = effects && image.extension !== undefined && image.extensionOverlay !== undefined;
+      const next = layered ? withPart(image, "extensionOverlay", (overlay as number | undefined) ?? null) : null;
+      return next ? { image: next, joins: "effect" } : { image };
+    },
+  },
   phase: "change",
   nullIsValue: true,
   review: "lightingControls",

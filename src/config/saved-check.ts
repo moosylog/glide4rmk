@@ -92,7 +92,10 @@ function comparableBehaviors(behaviors: Behaviors, format: ConfigFormat): Behavi
     combos: used(behaviors.combos, comboIsEmpty),
     forks: used(behaviors.forks, noTrigger),
     macros: used(behaviors.macros),
-    morse_profiles: used(behaviors.morse_profiles),
+    // The lists a file need not keep unused entries at the end of, by their records.
+    ...Object.fromEntries(
+      ITEM_RECORDS.flatMap(({ file }) => (file?.section === "behaviors" && file.trimmed ? file.keys.map((key) => [key, used((behaviors as unknown as Record<string, unknown[] | undefined>)[key])]) : [])),
+    ),
   };
   if (format === "moergo-json") {
     // MoErgo JSON keeps the behaviors a key names, not the keyboard's timing settings.
@@ -110,7 +113,8 @@ function comparableLighting(lighting: Lighting): Lighting {
 
 /** What a part of a file is called, for a person. */
 const PARTS: Record<string, string> = {
-  ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "top" ? [[file.key, file.name]] : []))),
+  ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "top" ? file.keys.map((key) => [key, file.name]) : []))),
+  ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "behaviors" ? file.keys.map((key) => [`behaviors.${key}`, file.name]) : []))),
   lighting: "the lights",
   pointing: "the trackpad settings",
   bluetooth_name: "the Bluetooth name",
@@ -119,13 +123,12 @@ const PARTS: Record<string, string> = {
   "behaviors.morses": "the tap patterns",
   "behaviors.combos": "the combos",
   "behaviors.forks": "the forks",
-  "behaviors.morse_profiles": "the tap-hold timing profiles",
   ...Object.fromEntries(WHOLE_ITEMS.flatMap(({ file }) => (file ? [[`${file.section}.${file.key}`, file.name]] : []))),
 };
 
 function differencesBetween(meant: RuntimeSnapshot, back: RuntimeSnapshot, named: RuntimeSnapshot): string[] {
   const found: string[] = [];
-  const names = (named as unknown as Record<string, LayerMetadata[] | undefined>)[layerMetadata.file.key];
+  const names = (named as unknown as Record<string, LayerMetadata[] | undefined>)[layerMetadata.file.keys[0]];
   const layerName = (layer: number) => names?.[layer]?.name || `layer ${layer}`;
   const layers = Math.max(meant.layers.length, back.layers.length);
   for (let layer = 0; layer < layers; layer += 1) {
@@ -143,7 +146,7 @@ function differencesBetween(meant: RuntimeSnapshot, back: RuntimeSnapshot, named
     });
   }
   const parts = (snapshot: RuntimeSnapshot): Record<string, unknown> => ({
-    ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "top" ? [[file.key, (snapshot as unknown as Record<string, unknown>)[file.key]]] : []))),
+    ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "top" ? file.keys.map((key) => [key, (snapshot as unknown as Record<string, unknown>)[key]]) : []))),
     lighting: snapshot.lighting,
     pointing: snapshot.pointing,
     bluetooth_name: snapshot.bluetooth_name,

@@ -48,10 +48,6 @@ function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
       return { area: "encoders", layer: item.layer };
     case "slot":
       return { area: item.table };
-    case "morseProfile":
-      return { area: "profiles" };
-    case "effectParam":
-      return { area: "lightingControls" };
     default:
       throw new Error(`${item.kind} has no record`);
   }

@@ -5,9 +5,9 @@
 // (todo 71). Features that use an item's value (an operation that edits the
 // tri-layer, a screen that shows the auto-mouse layers) name it as they must.
 // The file code is checked for the items whose record gives their place in a
-// file; a part the file maps several keys onto (the lighting controls) is
-// still put there by the file code. The items named by index are checked the
-// same way, with the steps they are written in.
+// file, with every key of it (the lighting controls' several keys too). The
+// items named by index are checked the same way, with the steps they are
+// written in.
 
 import { describe, expect, it } from "vitest";
 import { WHOLE_ITEMS } from "../sync/kinds";
@@ -51,9 +51,12 @@ describe("the record rule itself", () => {
 
 describe("each record-defined item is named only in its record", () => {
   it.each(WHOLE_ITEMS.map((item) => [item.kind, item] as const))("%s", (_kind, item) => {
-    const files = [...PLUMBING, ...(item.file ? FILE_CODE : [])].map((path) => [path, readSource(path)] as const);
-    const names = [item.kind, ...(item.file ? [item.file.key] : [])];
-    const found = files.flatMap(([path, text]) => names.filter((name) => named(name).test(text)).map((name) => `${path}: ${name}`));
+    const files = [...PLUMBING, ...(item.file || item.place ? FILE_CODE : [])].map((path) => [path, readSource(path)] as const);
+    // A place's keys are the file's (the keyboard's reports may share a field
+    // name, `wake_layers`): looked for in the file code only.
+    const inFile = (path: string) => FILE_CODE.includes(path);
+    const names = [[item.kind, () => true] as const, ...(item.file ? [[item.file.key, () => true] as const] : []), ...(item.place?.keys ?? []).map((key) => [key, inFile] as const)];
+    const found = files.flatMap(([path, text]) => names.filter(([name, checked]) => checked(path) && named(name).test(text)).map(([name]) => `${path}: ${name}`));
     expect(found, "Go through the record in src/sync/kinds instead").toEqual([]);
   });
 });
@@ -66,10 +69,14 @@ describe("each record-defined item named by index is named only in its record", 
     const files = [...PLUMBING, ...(record.file ? FILE_CODE : [])].map((path) => [path, readSource(path)] as const);
     // The read names its parts by what it reads (`READ_PARTS`, the scene table
     // as "scenes"): an indexed item's read is not yet its record's, so there
-    // only its kind is looked for.
+    // only its kind is looked for. Its file keys are looked for in the file code.
     const notRead = (path: string) => path !== "src/sync/read.ts";
-    const others = [...record.steps, ...(record.file ? [record.file.key] : [])].map((name) => [name, notRead] as const);
-    const names = [[record.kind, () => true] as const, ...others];
+    const inFile = (path: string) => FILE_CODE.includes(path);
+    const names = [
+      [record.kind, () => true] as const,
+      ...record.steps.map((step) => [step, notRead] as const),
+      ...(record.file?.keys ?? []).map((key) => [key, inFile] as const),
+    ];
     const found = files.flatMap(([path, text]) => names.filter(([name, checked]) => checked(path) && named(name).test(text)).map(([name]) => `${path}: ${name}`));
     expect(found, "Go through the record in src/sync/kinds instead").toEqual([]);
   });

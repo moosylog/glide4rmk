@@ -2,6 +2,7 @@
 // while the output mode keeps them off.
 
 import { remapMask } from "../../model/layer-mapping";
+import { plural, withPart } from "./indexed";
 import type { WholeItem } from "./types";
 
 export const wakeLayers = {
@@ -20,4 +21,32 @@ export const wakeLayers = {
   phase: "change",
   remapLayers: remapMask,
   review: "lightingControls",
+  // With the output mode, which the keyboard keeps: it is cycled from the
+  // Magic layer, and nothing writes it.
+  place: {
+    section: "lighting",
+    keys: ["output_mode", "wake_layers"],
+    at: 2,
+    name: "the Magic layers",
+    out(image, { lighting: { outputMode, controls } }) {
+      const mask = outputMode ? image.wakeLayers : controls.wake_layers;
+      return {
+        output_mode: outputMode?.mode ?? "AlwaysOn",
+        wake_layers: image.layers.flatMap((_, layer) => (((mask >>> layer) & 1) === 1 ? [layer] : [])),
+      };
+    },
+    into(image, { output_mode: mode, wake_layers: layers }, { reports: { lighting: { outputMode, controls } } }) {
+      const skipped: string[] = [];
+      if (outputMode !== null && mode !== undefined && mode !== outputMode.mode) skipped.push(`output mode (${String(mode)}; set it from the keyboard)`);
+      if (layers === undefined) return { image, skipped };
+      const wake = layers as number[];
+      const mask = wake.reduce((sum, layer) => sum + 2 ** layer, 0);
+      if (outputMode === null) {
+        if (mask !== controls.wake_layers) skipped.push("Magic layers (this keyboard does not support runtime wake-layer policy)");
+        return { image, skipped };
+      }
+      const next = withPart(image, "wakeLayers", mask);
+      return next ? { image: next, skipped, applied: [plural(wake.length, "Magic layer")] } : { image, skipped };
+    },
+  },
 } satisfies WholeItem<"wakeLayers">;

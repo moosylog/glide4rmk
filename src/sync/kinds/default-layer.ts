@@ -21,9 +21,10 @@ export const defaultLayer = {
   review: () => ({ area: "layers" }),
   file: {
     section: "top",
-    key: "default_layer",
+    keys: ["default_layer"],
+    at: 2,
     name: "the default layer",
-    out: (image) => image.defaultLayer,
-    into: (image, value) => ({ image: { ...image, defaultLayer: value as number } }),
+    out: (image) => ({ default_layer: image.defaultLayer }),
+    into: (image, { default_layer: value }) => ({ image: value === undefined ? image : { ...image, defaultLayer: value as number } }),
   },
 } satisfies ItemRecord<DefaultLayerItem, DefaultLayerStep>;

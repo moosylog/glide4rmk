@@ -23,11 +23,10 @@ import type {
 } from "../vendor/moergo-config-wasm/moergo_config_wasm";
 import { boardForMatrixCells } from "../model/boards/transfer";
 import type { LightingTopology, RynkSession } from "../session/types";
-import { ruleToWire } from "../session/lighting-rules";
 import { normalizePointingConfig } from "../model/pointing";
 import { partOf, WHOLE_ITEMS } from "../sync/kinds";
 import { ITEM_RECORDS } from "../sync/kinds/records";
-import type { FileSection } from "../sync/kinds/indexed";
+import type { FileReports, FileSection } from "../sync/kinds/indexed";
 import type { KeyboardImage } from "../sync/image";
 import { withBlinkDuties } from "../model/lighting/effect";
 import { withFileBlinkDuties } from "./blink-duty";
@@ -35,15 +34,7 @@ import { withOffTimings } from "./off-timings";
 import { withKnownKeyNames } from "./zmk-key-aliases";
 import type { WorkbenchState } from "../model/workbench-state";
 import { initWasm as initRynkWasm } from "../session/wasm";
-import {
-  extensionLayersOf,
-  extensionOf,
-  lightingControlsOf,
-  lightingStateOf,
-  morseProfilesOf,
-  outputModeOf,
-  scenePolicyOf,
-} from "../model/wanted";
+import { lightingStateOf, scenePolicyOf } from "../model/wanted";
 
 export type { ConfigFormat, ExtensionCatalog, ImportNote, ParsedConfig, RuntimeSnapshot };
 
@@ -100,33 +91,13 @@ export function snapshotFromState(
   if (board === undefined || state.want.layers.some((layer) => layer.length !== layerSize)) {
     throw new Error(`Cannot export unsupported or inconsistent matrix size ${layerSize ?? 0}.`);
   }
-  const lightingState = lightingStateOf(state);
-  const outputMode = outputModeOf(state);
-  const wakeMask = outputMode?.wake_layers ?? lightingControlsOf(state).wake_layers;
-  const scenePolicy = scenePolicyOf(state);
-  // A file holds each blink at the duty it runs at (a stored 128 is 100).
+  // The lighting section is the records' (sync/kinds), each with its keys;
+  // a keyboard without a lighting state or layer scenes has none. A file holds
+  // each blink at the duty it runs at (a stored 128 is 100).
   const lighting =
-    lightingState === null || scenePolicy === null
+    lightingStateOf(state) === null || scenePolicyOf(state) === null
       ? undefined
-      : withBlinkDuties({
-          brightness: lightingState.output_brightness,
-          output_mode: outputMode?.mode ?? "AlwaysOn",
-          wake_layers: state.want.layers.flatMap((_, layer) =>
-            ((wakeMask >>> layer) & 1) === 1 ? [layer] : [],
-          ),
-          scene_policy: scenePolicy,
-          background: lightingState.background,
-          effects: extensionOf(state)?.state,
-          overlay: extensionLayersOf(state)?.overlay,
-          // A snapshot taken from the device asserts no parameter writes: the
-          // values are already whatever the device holds, and the renderer
-          // reads them back out of the catalog.
-          effect_params: [],
-          ...(filedIn(state.want, "lighting") as Pick<Lighting, "scenes">),
-          // Distinguish "no such table in this firmware" from an empty one; a
-          // file naming rules conflicts with the former and not the latter.
-          conditional_scenes: state.want.runtimeConditionalScenes.map(ruleToWire),
-        });
+      : withBlinkDuties(filedIn(state.want, state.reports, "lighting") as unknown as Lighting);
   return {
     // The device reports no BLE advertising name and the renderer does not fall
     // back to the file being replaced, so a round-trip only keeps one a caller
@@ -138,15 +109,14 @@ export function snapshotFromState(
     // The default layer and the layer names (undefined where the firmware keeps
     // none, which leaves an export taking its labels from the file being
     // replaced), as their records put them (sync/kinds).
-    ...(filedIn(state.want, "top") as Pick<RuntimeSnapshot, FiledTopKey>),
+    ...(filedIn(state.want, state.reports, "top") as Pick<RuntimeSnapshot, FiledTopKey>),
     lighting,
     pointing: state.want.pointing ? normalizePointingConfig(state.want.pointing) : undefined,
     // Live state always describes all three, so an export never renders a file
     // that would read as "leave them alone" when it meant to record them.
     // The parts a record defines (sync/kinds) go under their own file keys.
     behaviors: {
-      ...recordedIn(state.want, "behaviors"),
-      morse_profiles: structuredClone(morseProfilesOf(state)),
+      ...recordedIn(state.want, state.reports, "behaviors"),
       morses: state.want.morse,
       combos: state.want.combos,
       forks: state.want.forks,
@@ -161,28 +131,32 @@ type Lighting = NonNullable<RuntimeSnapshot["lighting"]>;
  *  or that function says what goes in it. */
 type FiledTopKey = Exclude<keyof RuntimeSnapshot, "bluetooth_name" | "rows" | "cols" | "layers" | "lighting" | "pointing" | "behaviors">;
 
-/** What the records of items named by index put in a file section, by their file keys. */
-function filedIn(image: KeyboardImage, section: FileSection): Record<string, unknown> {
-  return Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === section ? [[file.key, file.out(image)]] : [])));
+/** What the records with a file place put in a file section, by their file keys. */
+function filedIn(image: KeyboardImage, reports: FileReports, section: FileSection): Record<string, unknown> {
+  return Object.assign({}, ...ITEM_RECORDS.flatMap(({ file }) => (file?.section === section ? [file.out(image, reports)] : []))) as Record<string, unknown>;
 }
 /** The keys of the behaviors section a record defines (sync/kinds): every key
  *  not written out in `snapshotFromState`, so a new key the file format gains
  *  fails to compile until a record or that function says what goes in it. */
-type RecordedBehaviorKey = Exclude<keyof BehaviorSection, "morse_profiles" | "morses" | "combos" | "forks">;
+type RecordedBehaviorKey = Exclude<keyof BehaviorSection, "morses" | "combos" | "forks">;
 
-/** What the records of a file section put in it, by their file keys. */
-function recordedIn(image: KeyboardImage, section: "behaviors"): Pick<BehaviorSection, RecordedBehaviorKey> {
+/** What the records of a file section put in it, by their file keys: the parts
+ *  stored whole under their one key, the items named by index as their place says. */
+function recordedIn(image: KeyboardImage, reports: FileReports, section: "behaviors"): Pick<BehaviorSection, RecordedBehaviorKey> {
   // A part the keyboard lacks (absent) or could not read (null) says nothing.
   const entries = WHOLE_ITEMS.flatMap((record) => (record.file?.section === section ? [[record.file.key, image[partOf(record)] ?? undefined] as const] : []));
-  return Object.fromEntries(entries) as Pick<BehaviorSection, RecordedBehaviorKey>;
+  return { ...Object.fromEntries(entries), ...filedIn(image, reports, section) } as Pick<BehaviorSection, RecordedBehaviorKey>;
 }
 
 /** A behaviors section that says nothing about any table: each left as the keyboard holds it. */
 export function emptyBehaviors(): BehaviorSection {
-  const recorded = Object.fromEntries(WHOLE_ITEMS.flatMap(({ file }) => (file?.section === "behaviors" ? [[file.key, undefined]] : [])));
+  const keys = [
+    ...WHOLE_ITEMS.flatMap(({ file }) => (file?.section === "behaviors" ? [file.key] : [])),
+    ...ITEM_RECORDS.flatMap(({ file }) => (file?.section === "behaviors" ? file.keys : [])),
+  ];
   return {
-    ...(recorded as Pick<BehaviorSection, RecordedBehaviorKey>),
-    morse_profiles: undefined, morses: undefined, combos: undefined, forks: undefined,
+    ...(Object.fromEntries(keys.map((key) => [key, undefined])) as Pick<BehaviorSection, RecordedBehaviorKey>),
+    morses: undefined, combos: undefined, forks: undefined,
   };
 }
 

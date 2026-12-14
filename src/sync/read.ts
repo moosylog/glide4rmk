@@ -2,7 +2,8 @@
 // flash, so every write is planned against a fresh read, never a kept copy.
 
 import type { CapabilityId } from "../capabilities/types";
-import type { DeviceCapabilities, MorseProfileEntry } from "../model/wire";
+import type { DeviceCapabilities } from "../model/wire";
+import { profileSlots } from "./kinds/morse-profile";
 import type { RynkSession } from "../session/types";
 import type { KeyboardImage } from "./image";
 import { EVERY_ASKED, partOf, WHOLE_ITEMS, type AskedKind, type ReadCaps, type WholeKind, type WholePart } from "./kinds";
@@ -104,12 +105,7 @@ async function readRecords(
   return { parts: parts as Partial<KeyboardImage>, sizes };
 }
 
-/** Profiles by slot, null where a slot is empty. */
-export function profileSlots(capacity: number, entries: readonly MorseProfileEntry[]): (MorseProfileEntry | null)[] {
-  const slots: (MorseProfileEntry | null)[] = Array.from({ length: capacity }, () => null);
-  for (const entry of entries) slots[entry.index] = entry;
-  return slots;
-}
+export { profileSlots } from "./kinds/morse-profile";
 
 
 /** A read image, with the layer state the layer rules need. */
