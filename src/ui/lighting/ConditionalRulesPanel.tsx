@@ -21,7 +21,7 @@ import { Button, SectionLabel } from "../kit";
 import { useCapabilities, useCapability } from "../use-capabilities";
 import { PlusIcon } from "../icons";
 import { previewFromDevice, runtimeConditionalRuleMatches, runtimeConditionalSupported } from "../../model/lighting/firmware-rules";
-import { keyAddressWithLegend } from "../key-address";
+import { keyAddressWithLegend } from "../../model/key-address";
 import { layerName } from "../layer-names";
 import { appendRule, moveRule, newRule, removeRule, replaceRule, type Rule, type Rules } from "../../model/lighting/rules";
 import { useTextContext } from "../useKeyText";
@@ -132,7 +132,7 @@ export function ConditionalRulesPanel() {
         onClick={add}
       >
         <PlusIcon size={12} />
-        Add rule
+        {term("rules.add")}
       </Button>
 
       <MoveLayerRules rules={rules} numLayers={numLayers} nameOf={nameOf} onRules={setRules} />

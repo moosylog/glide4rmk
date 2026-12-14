@@ -30,6 +30,8 @@ import { useComboFocus } from "./keymap/useComboFocus";
 import { KeyEditor } from "./keymap/KeyEditor";
 import { useEditorBeside } from "./keymap/EditorPanel";
 import { PREFERENCES, usePreference } from "./preferences";
+import { CheckLayoutWindow } from "./check/CheckLayoutWindow";
+import { useCheckLayoutOpen } from "./check/store";
 import { useFlowsOpen } from "./flows/store";
 import { SidePanel } from "./sidepanel/SidePanel";
 import { SpinnerIcon } from "./icons";
@@ -248,6 +250,7 @@ export function Workbench({
   const area = currentArea ?? areas[0];
   // The phone's side-panel drawer, and the side panel's width elsewhere.
   const [drawer, setDrawer] = useState(false);
+  const checkOpen = useCheckLayoutOpen();
   const flowsOpen = useFlowsOpen();
   const sidePane = usePaneSize(SETTING_KEYS.sidePanelWidth, 300, 220, 440);
   const panelRight = usePreference(PREFERENCES.sidePanelSide) === "right";
@@ -375,6 +378,7 @@ export function Workbench({
           onKeymap={() => dispatch({ type: "mode", mode: "keymap" })}
           onDrawer={section === "keymap" ? () => setDrawer(true) : undefined}
         />
+        {checkOpen && <CheckLayoutWindow />}
         {flowsOpen && (
           <Suspense fallback={null}>
             <FlowsWindow />

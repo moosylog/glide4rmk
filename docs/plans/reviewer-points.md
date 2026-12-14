@@ -86,11 +86,11 @@ Eight fields and about 20 action kinds. `base`, `want`, `basedOn` and `history` 
 | `ui/behaviors/LabelKeeper.tsx`, `ui/properties/NotesKeeper.tsx` | Keep the behavior labels and notes per keyboard, read at connect | The host, through the same storage (todo 70) | Yes, for names on a connected keyboard |
 | `ui/flows/FlowsWindow.tsx` | Builds the Flow environment (`flowBoard`), as the harness does too | The host (todo 70) | Yes |
 | `ui/lighting/whereItGoes.ts` | Says whether a change went to the file, the draft or the keyboard | A field of the io's result (todo 69) | Yes: a caller must know whether to Send |
-| `ui/key-address.ts` | A key's place in words, also Guard's | `model/` (todo 50) | With todo 69 (Guard's findings name keys) |
-| `ui/keymap/action-catalog.ts` | The curated system and lighting actions, with hints | `model/` (todo 50) | With todo 75 (enums and descriptions) |
-| `ui/keymap/pickSearch.ts` | Finds keys, layers and behaviors by name | `model/` (todo 50) | With todo 76 ("find the volume key") |
-| `ui/keymap/layer-kinds.ts` | How a key switches a layer, in GLIDE's words | `model/` (todo 50) | Later |
-| `ui/clipboard/clipBar.ts` | Whether a paste fits | `operations/` beside the paste operations (todo 50) | Later: the operations already refuse what does not fit |
+| `model/key-address.ts` | A key's place in words, also Guard's | Moved to `model/` (#158) | With todo 69 (Guard's findings name keys) |
+| `model/action-catalog.ts` | The curated system and lighting actions, with hints | Moved to `model/` (#158) | With todo 75 (enums and descriptions) |
+| `ui/keymap/pickSearch.ts` | Finds keys, layers and behaviors by name | Left in `ui/` by #158; `model/` when todo 76 needs it | With todo 76 ("find the volume key") |
+| `ui/keymap/layer-kinds.ts` | How a key switches a layer, in GLIDE's words | Its rules in `model/layer-kinds.ts` (#158), the words stay | Later |
+| `ui/clipboard/clipBar.ts` | Whether a paste fits | Left in `ui/` by #158 | Later: the operations already refuse what does not fit |
 | `ui/draft/useHistory.ts` | A Paint stroke is one Undo step (`historyStroke`) | `io.beginStroke`/`endStroke` (with S6) | Only for a caller that paints |
 | `ui/matrix-poll.ts`, `ui/device/` | The screens' own session reads (matrix, peripheral status, auto-switch, split latency) | Read-only queries (todo 76) | Yes for "how is the battery" |
 | `ui/live/characters.ts`, `ui/locale.ts` | What character a key types in an OS layout | `model/` when todo 35 needs it | No |
@@ -101,7 +101,7 @@ Eight fields and about 20 action kinds. `base`, `want`, `basedOn` and `history` 
 
 **What fixing it means.** The rows marked yes leave first, as todo 69 and 70; the rest as todo 50 already says, when a caller needs them. The share of `ui/` drops little: the measure is that no row says yes.
 
-**Cost:** S to M per row. **Items:** todo 50 (as listed, minus `numberEntry.ts`), 69, 70 (new).
+**Cost:** S to M per row. **Items:** todo 50 (done in #158), 69, 70.
 
 ### 3. The simulated board is a second firmware
 

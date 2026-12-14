@@ -16,7 +16,7 @@ import { Button, SectionLabel, Segmented, cx } from "../kit";
 import { PickKey } from "./PickKey";
 import { ProfileSelect } from "./ProfileSelect";
 import { isTapPattern } from "./pickKey";
-import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "./action-catalog";
+import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "../../model/action-catalog";
 import { useKeyText } from "../useKeyText";
 import { termFor, useWording, type TermId, type Wording } from "../terms";
 import { useCapabilities } from "../use-capabilities";
@@ -104,7 +104,7 @@ function PickList<T extends string>({
   items,
   onPick,
 }: {
-  items: Array<{ id: T; label: string; hint: string; danger?: boolean }>;
+  items: ReadonlyArray<{ readonly id: T; readonly label: string; readonly hint: string; readonly danger?: boolean }>;
   onPick: (id: T) => void;
 }) {
   return (
@@ -225,7 +225,7 @@ function tabsFor(has: (id: "behaviors.macros" | "behaviors.morse" | "lighting.st
   const out: Array<{ id: Tab; label: string }> = [
     { id: "keys", label: term("pick.keys") },
     { id: "mods", label: term("pick.mods") },
-    { id: "layers", label: "Layers" },
+    { id: "layers", label: term("layers.heading") },
     { id: "behavior", label: term("pick.behavior") },
     { id: "advanced", label: term("behavior.tapHold") },
   ];

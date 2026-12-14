@@ -25,10 +25,12 @@ What GLIDE4RMK took from GLIDE, feature by feature: GLIDE's files (in `moosylog/
 | `board-geometry` | Glove80 and Go60 geometry | `dev/core/boards/boards.generated.js` `dev/boards` | `src/model/boards` `src/session/mock/glove80.ts` `src/session/offline/go60.ts` | a685f3d | #44 |
 | `flow-mirror-halves` | Mirror halves Flow | `dev/flows/shared/mirror-halves.flows` | `flows/shared/mirror-halves.flows` `src/model/boards/key-groups.ts` | 0e41d34 | #36 |
 | `wording` | Two voices, Friendly \| ZMK pill | `dev/core/zmk/terms.js` `dev/ui/hooks.js` | `src/ui/terms.ts` `src/ui/WordingPill.tsx` `src/architecture/wording.ts` | 8ae7bab | #57 |
-| `key-details` | Key details (Show details…) | `dev/ui/keyDetails.jsx` `dev/core/zmk/keyReport.js` | `src/ui/keymap/KeyDetails.tsx` `src/ui/keymap/keyDetailsText.ts` `src/workbench/key-report.ts` `src/workbench/key-report-file.ts` | 49f3102 | #58 |
+| `key-details` | Key, layer, combo and behavior details (Show details…) | `dev/ui/keyDetails.jsx` `dev/core/zmk/keyReport.js` `dev/ui/layerMenu.jsx` `dev/ui/comboMenu.jsx` | `src/ui/keymap/KeyDetails.tsx` `src/ui/keymap/keyDetailsText.ts` `src/ui/details/DetailsDialog.tsx` `src/ui/details/RowDetails.tsx` `src/ui/details/rowDetailsText.ts` `src/workbench/key-report.ts` `src/workbench/key-report-file.ts` `src/workbench/row-reports.ts` `src/workbench/row-reports-file.ts` | 49f3102 | #58, #165 |
 | `key-clipboard` | The Magic Clipboard: keys (groups keeping their shape, including across Glove80 ↔ Go60), Paste style, layers, combos and behaviors, with what they use; groups picked in the lists; the clipboard bar and the paste-target outline | `dev/core/integrity/clipboard.js` `dev/core/integrity/clipboardMulti.js` `dev/core/boards/keyGrid.js` `dev/ui/groupClip.js` `dev/ui/keyMenu.jsx` `dev/ui/layerMenu.jsx` `dev/ui/comboMenu.jsx` `docs/specs/magic-clipboard.md` | `src/model/clip.ts` `src/model/key-grid.ts` `src/model/boards/transfer.ts` `src/operations/clipboard.ts` `src/operations/clip-behaviors.ts` `src/operations/paste-keys.ts` `src/model/clip-groups.ts` `src/operations/clip-layers.ts` `src/operations/paste-layers.ts` `src/operations/paste-combos.ts` `src/operations/clips.ts` `src/ui/keymap/useKeyClipboard.ts` `src/ui/clipboard/` | c92e5a4 | #62, #64, #65, #155, #163 |
 | `crash-screen` | Crash screen: the error to copy, the layout to download | `dev/ui/crashScreen.jsx` | `src/ui/CrashScreen.tsx` `src/ui/crash-kept.ts` `src/workbench/save-file.ts` | 7b34297 | #128 |
 | `code-dock` | Read-only code dock beside the canvas: the open layer's layout file text, with Rynk fallback and Copy | `dev/ui/codeDock.jsx` | `src/ui/keymap/CodeDock.tsx` `src/ui/keymap/codeDockStore.ts` `src/workbench/key-report-file.ts` `src/config/toml-fragment.ts` | unknown | #159 |
+| `github-import` | GitHub and URL import: open or import a public TOML or MoErgo JSON layout from a GitHub, Gist, or direct link | `dev/ui/githubImport.jsx` | `src/config/url-import.ts` `src/ui/UrlImportDialog.tsx` `src/ui/FileMenus.tsx` `src/ui/ConnectScreen.tsx` `src/ui/transfer-actions.ts` | unknown | #161 |
+| `check-layout` | Check my layout: unreachable layers, broken references, keys that send nothing, unused behaviors, saved-file check | `dev/core/checks/` | `src/workbench/layout-check.ts` `src/workbench/layout-check-keys.ts` `src/workbench/layout-check-types.ts` `src/workbench/layout-check-saved.ts` `src/ui/check` `src/ui/terms-check.ts` | unknown | #166 |
 
 ## Not ported yet
 
@@ -37,15 +39,12 @@ What RMK allows for each; the order to build them is `docs/todo.md`, "GLIDE pari
 | Feature | GLIDE files | What RMK allows | Todo |
 | --- | --- | --- | --- |
 | "What do you want to do?", how-to videos | `dev/ui/quickTips.js` `dev/ui/tipSearch.js` | All of it: tips are data, Flows are searchable | 24 |
-| Layer, combo and behavior details | `dev/ui/layerMenu.jsx` `dev/ui/comboMenu.jsx` | All of it (GLIDE has details on keys only) | 25 |
 | GLIDE Flows | `dev/flows/shared/` | Most, as operations. Not: what needs a compiled setting (mouse layer scaling), Unicode that needs the host's input method | 26, 27 |
 | Key colours, labels, icons | `dev/ui/appearanceTab.jsx` `dev/ui/iconPicker.jsx` | Only beside the keys: the keyboard and its layout file keep none of it | 30 |
-| Check my layout | `dev/core/checks/` | All of it: Guard's rules, the usage report and the saved-file check find most | 31 |
 | Printing and pictures | `dev/ui/printSheet.jsx` `dev/core/print/` | All of it: the canvas is drawn from data | 32 |
 | Board conversion with your own mapping | `dev/ui/convertBoard.jsx` `dev/ui/boardMapping.jsx` | Partly there: Convert to Go60 | 33 |
 | Theme editor | `dev/ui/themeEditor.jsx` | All of it: themes are data (ADR 0014) | 34 |
 | A layout's language | `dev/core/locale/` | All of it: key faces already follow a language | 35 |
-| GitHub import | `dev/ui/githubImport.jsx` | Layout files only; RMK's `keyboard.toml` has no includes to follow | 36 |
 | Other-layout conversion | `dev/ui/convertOther.jsx` `dev/core/convert/` | A parser per format | 38 |
 | Feature catalog and `offer()` | `dev/core/policy/offer.js` | Capabilities are the RMK half of it | 14 |
 | ZMK Studio | `dev/ui/studio*.jsx` | Not ported: GLIDE4RMK's session talks to RMK directly | — |

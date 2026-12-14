@@ -28,7 +28,7 @@ export interface DetailsSection {
 
 const MAX_LISTED = 8;
 
-function listed(lines: string[]): string[] {
+export function listed(lines: string[]): string[] {
   return lines.length > MAX_LISTED ? [...lines.slice(0, MAX_LISTED), `and ${lines.length - MAX_LISTED} more`] : lines;
 }
 
@@ -44,7 +44,7 @@ function slotLines(report: KeyReport, words: DetailsWords): string[] {
   return shown.length > 1 ? shown.map(([id, action]) => `${words.term(id)}: ${words.describeAction(action)}`) : [];
 }
 
-function behaviorLine(used: KeyReport["behaviors"][number], words: DetailsWords): string {
+export function behaviorLine(used: KeyReport["behaviors"][number], words: DetailsWords): string {
   const kind = words.kind(used.kind === "morse" ? "morse" : used.kind === "macro" ? "macros" : used.kind === "fork" ? "forks" : "profiles");
   const own = used.name ?? `${kind} ${used.index}`;
   const named = used.name ? `${kind} ${own}` : own;
@@ -53,10 +53,10 @@ function behaviorLine(used: KeyReport["behaviors"][number], words: DetailsWords)
   return named;
 }
 
-function lightLine(report: KeyReport): string | null {
+function lightLine(report: KeyReport, words: DetailsWords): string | null {
   if (!report.light) return null;
   const light = keyLightOf(report.light.effect);
-  if (light.kind === "off") return "Off";
+  if (light.kind === "off") return words.term("keyLight.off");
   if (light.kind === "color") return `${rgbToHex(light.color).toUpperCase()}${light.effect === "Solid" ? "" : ` · ${light.effect}`}`;
   return null;
 }
@@ -81,7 +81,7 @@ export function keyDetailsSections(report: KeyReport, words: DetailsWords): Deta
     "details.reachedFrom",
     report.reachedFrom.map((from) => ("combo" in from ? `${words.term("section.combos")} ${from.combo}` : `${words.layer(from.layer)}, ${words.where(from.row, from.col)} — ${words.describe(from.action)}`)),
   );
-  add("details.light", [lightLine(report)]);
+  add("details.light", [lightLine(report, words)]);
   return sections;
 }
 

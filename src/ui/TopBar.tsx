@@ -2,8 +2,9 @@
 // name, Open and Save, the screens that open over the keymap, then history,
 // batch, live status, display settings and Close.
 
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import type { BatteryStatus } from "../model/device-state";
+import { checkLayout, layoutCheckInputOf } from "../workbench/layout-check";
 import { useDevice, useWorkbench } from "./state";
 import { useSharedDocumentTransfer } from "./transfer-actions";
 import { openProperties, usePropertiesTab } from "./properties/store";
@@ -24,9 +25,11 @@ import {
   MenuIcon,
   PowerIcon,
   RedoIcon,
+  ShieldIcon,
   UndoIcon,
   Wordmark,
 } from "./icons";
+import { openCheckLayout, useCheckLayoutOpen } from "./check/store";
 import { openFlows, useFlowsOpen } from "./flows/store";
 import { toggleCodeDock, useCodeDockOpen } from "./keymap/codeDockStore";
 import { FileMenus } from "./FileMenus";
@@ -138,7 +141,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onDrawer}
-            title="Layers and combos"
+            title={term("sidepanel.title")}
             className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-raised px-2 py-1.5 text-body font-semibold text-ink sm:hidden"
           >
             <MenuIcon size={14} />
@@ -213,6 +216,7 @@ export function TopBar({
           <div className="h-6 w-px bg-line-soft" />
           <CodeDockButton onKeymap={onKeymap} />
           <SettingsPanel />
+          <CheckLayoutButton />
           <FlowsButton />
           {offline && (
             <Button variant="ghost" onClick={io.disconnect} title="Close file">
@@ -261,6 +265,51 @@ function PropertiesButton({ className }: { className: string }) {
       className={cx("-ml-1.5 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink hover:bg-hover max-sm:ml-0", className)}
     >
       <SlidersIcon size={16} />
+    </button>
+  );
+}
+
+/** Check my layout (todo 31): opens one list of what looks wrong, with a count badge. */
+function CheckLayoutButton() {
+  const { bundle, state } = useWorkbench();
+  const { want, labels, morseProfileCapacity } = state;
+  const open = useCheckLayoutOpen();
+  const term = useTerms();
+  const { counts } = useMemo(
+    () => checkLayout(layoutCheckInputOf({ want, labels, morseProfileCapacity }, bundle)),
+    [want, labels, morseProfileCapacity, bundle],
+  );
+  const iconTone = counts.error > 0 ? "text-danger" : counts.warning > 0 ? "text-warn" : "text-ok";
+  return (
+    <button
+      type="button"
+      data-testid="check-layout-open"
+      onClick={() => openCheckLayout()}
+      aria-pressed={open}
+      aria-label={term("check.title")}
+      title={term("check.title")}
+      className={cx(
+        "flex shrink-0 cursor-pointer items-center gap-x-1.5 rounded-xl border px-2.5 py-1.5 text-body font-semibold text-ink transition-all max-sm:px-2",
+        open ? "border-accent bg-raised" : "border-line-strong hover:border-mute hover:bg-hover",
+      )}
+    >
+      <ShieldIcon size={15} className={cx("shrink-0", iconTone)} />
+      <span className="max-xl:hidden">{term("check.buttonLabel")}</span>
+      {counts.total > 0 && (
+        <span
+          data-testid="check-layout-count"
+          className={cx(
+            "tnum rounded-full px-1.5 py-0.5 text-caption font-semibold leading-none",
+            counts.error > 0
+              ? "bg-danger-dim text-danger"
+              : counts.warning > 0
+                ? "bg-accent-dim text-warn"
+                : "bg-raised text-mute",
+          )}
+        >
+          {counts.total}
+        </span>
+      )}
     </button>
   );
 }

@@ -15,6 +15,9 @@ import { useSyncExternalStore } from "react";
 import { SETTING_KEYS, createSetting } from "./settings";
 import { createWorkbenchStore } from "./workbench-store";
 import { LIGHTING_TERMS } from "./terms-lighting";
+import { CHECK_TERMS } from "./terms-check";
+import { DEVICE_TERMS } from "./terms-device";
+import { KEYMAP_TERMS } from "./terms-keymap";
 
 export type Wording = "technical" | "friendly";
 
@@ -34,6 +37,9 @@ export interface Term {
 // Area names sit in the narrow rail, so they stay short in both voices.
 export const TERMS = {
   ...LIGHTING_TERMS,
+  ...CHECK_TERMS,
+  ...DEVICE_TERMS,
+  ...KEYMAP_TERMS,
   "area.layout": { technical: "Keymap", friendly: "Layout" },
   "area.behaviors": { technical: "Behaviors", friendly: "Behaviors" },
   "area.device": { technical: "Device", friendly: "Keyboard" },
@@ -60,9 +66,6 @@ export const TERMS = {
   "send.live": { technical: "Live", friendly: "Live" },
   // The keyboard a layout is for (Layout properties → Details).
   "layout.keyboard": { technical: "Keyboard", friendly: "Keyboard" },
-  // Bluetooth host slots: RMK calls them profiles, which are not tap-timing profiles.
-  "ble.profiles": { technical: "BLE profiles", friendly: "Bluetooth profiles" },
-  "ble.profile": { technical: "Profile", friendly: "Bluetooth profile" },
   // The key picker: its tabs that are not one word in both voices (ActionEditor), and its group of keys that control the keyboard.
   "editor.dragToSwap": { technical: "Drag a card onto another to swap what they send.", friendly: "Drag a card onto another to swap them." },
   "editor.swapGrip": { technical: "Drag onto another card to swap (Alt + ↑/↓)", friendly: "Drag onto another card to swap what they do (Alt + ↑/↓)" },
@@ -75,35 +78,6 @@ export const TERMS = {
   "pick.behavior": { technical: "Transparent or none", friendly: "Empty" },
   "pick.system": { technical: "System", friendly: "Keyboard" },
   "pick.lighting": { technical: "RGB", friendly: "Light keys" },
-  // The Device screen (ui/device/): what the keyboard can do, and how it is connected. {count} is a number.
-  "device.capabilities": { technical: "Capabilities", friendly: "What it can do" },
-  "device.matrix": { technical: "Matrix", friendly: "Key grid" },
-  "device.encoders": { technical: "Encoders", friendly: "Knobs" },
-  "device.macroSpace": { technical: "Macro space", friendly: "Room for macros" },
-  "device.leds": { technical: "LEDs", friendly: "Key lights" },
-  "device.storage": { technical: "persistent storage", friendly: "keeps changes" },
-  "device.lighting": { technical: "RGB lighting", friendly: "RGB lights" },
-  "device.split": { technical: "split · {count}p", friendly: "{halves} halves" },
-  "device.bluetooth": { technical: "BLE · {count} profiles", friendly: "Bluetooth · {count} profiles" },
-  "device.bulk": { technical: "bulk transfer", friendly: "fast transfer" },
-  "device.centralHalf": { technical: "central half", friendly: "main half" },
-  "device.preferred": { technical: "Preferred output", friendly: "Typing goes to" },
-  "device.followCable": { technical: "Auto-switch transport", friendly: "Follow the cable" },
-  "device.followCableHint": {
-    technical: "Plugging USB in prefers USB; unplugging prefers BLE again. Output keys still override it until the cable next moves.",
-    friendly: "Plugging USB in switches typing to USB and unplugging hands it back to Bluetooth. Output keys still override it until the cable next moves.",
-  },
-  // The Bluetooth card: what you can do with a profile (its state stays RMK's word). {slot} is the profile's number.
-  "ble.active": { technical: "selected", friendly: "in use" },
-  "ble.switch": { technical: "Switch", friendly: "Type here" },
-  "ble.switchTitle": { technical: "Make profile {slot} the active BLE connection", friendly: "Type to the computer paired on profile {slot}" },
-  "ble.forget": { technical: "Clear bond", friendly: "Forget computer" },
-  "ble.forgetTitle": { technical: "Clear the bond stored in profile {slot}", friendly: "Forget the computer paired on profile {slot}" },
-  "ble.forgetAll": { technical: "Clear all", friendly: "Forget all" },
-  "ble.forgetAllTitle": { technical: "Clear every host bond (split-half and dongle bonds stay)", friendly: "Forget every paired computer" },
-  "ble.confirmForgetAll": { technical: "Confirm clear all", friendly: "Forget every computer" },
-  "ble.peripherals": { technical: "Peripherals", friendly: "Other halves" },
-  "ble.peripheral": { technical: "Peripheral {n}", friendly: "Half {n}" },
   // Lighting being edited (rules, background, lights on or off, effects): in the draft until Send.
   "rules.notSent": { technical: "not sent", friendly: "waits for Send" },
   "lighting.revert": { technical: "Revert", friendly: "Undo these changes" },
@@ -142,9 +116,8 @@ export const TERMS = {
   "behavior.layerModTap": { technical: "Layer-mod-tap", friendly: "Layer and modifier on hold" },
   // Row menus in the lists (layers, combos, behaviors). Delete stays a plain word: it is also a key's name.
   "menu.rename": { technical: "Rename", friendly: "Rename" },
-  "combo.edit": { technical: "Edit on the keyboard", friendly: "Edit on the keyboard" },
-  "combo.name": { technical: "Combo name", friendly: "Combo name" },
-  "combo.deleted": { technical: "Combo {name} deleted", friendly: "Combo {name} deleted" },
+  // A macro step tab (homonym of lightTiming.step).
+  "macro.step": { technical: "Step", friendly: "Step" },
   // A slot or output with nothing in it yet.
   "action.none": { technical: "nothing yet", friendly: "nothing yet" },
   // How a key switches a layer (ui/keymap/layer-kinds.ts): RMK's names, and GLIDE's words.
@@ -167,6 +140,34 @@ export const TERMS = {
   },
   "file.openConfirm": { technical: "Open the file", friendly: "Open the file" },
   "file.couldNotOpen": { technical: "Could not open {name}", friendly: "Could not open {name}" },
+  // Opening or importing a layout from a public link (GitHub, Gist, or direct URL).
+  "urlImport.openButton": { technical: "Open from link…", friendly: "Open from link…" },
+  "urlImport.fromFile": { technical: "From a file…", friendly: "From a file…" },
+  "urlImport.fromLink": { technical: "From GitHub or a link…", friendly: "From GitHub or a link…" },
+  "urlImport.fromLinkHint": {
+    technical: "Public GitHub, Gist, or direct .toml / .json URL",
+    friendly: "Paste a public GitHub, Gist, or layout file link",
+  },
+  "urlImport.moreOpen": { technical: "More ways to open", friendly: "More ways to open" },
+  "urlImport.moreImport": { technical: "More ways to import", friendly: "More ways to import" },
+  "urlImport.titleOpen": { technical: "Open layout from a link", friendly: "Open a layout from a link" },
+  "urlImport.titleImport": { technical: "Import layout from a link", friendly: "Import a layout from a link" },
+  "urlImport.description": {
+    technical: "Paste a public GitHub file, GitHub Gist, or direct .toml or .json URL.",
+    friendly: "Paste a link to a public layout file on GitHub, Gist, or the web (.toml or .json).",
+  },
+  "urlImport.label": { technical: "Layout URL", friendly: "Layout link" },
+  "urlImport.placeholder": {
+    technical: "https://github.com/owner/repo/blob/main/layout.toml",
+    friendly: "https://github.com/owner/repo/blob/main/layout.toml",
+  },
+  "urlImport.submitOpen": { technical: "Open layout", friendly: "Open layout" },
+  "urlImport.submitImport": { technical: "Import layout", friendly: "Import layout" },
+  "urlImport.downloading": { technical: "Downloading…", friendly: "Downloading…" },
+  "urlImport.emptyReason": {
+    technical: "Paste a link to a .toml or .json layout file",
+    friendly: "Paste a link to a .toml or .json layout file",
+  },
   // The crash screen: an error while drawing the page (ui/CrashScreen.tsx, as GLIDE's).
   "crash.title": { technical: "Something went wrong", friendly: "Something went wrong" },
   "crash.kept": {
@@ -204,11 +205,6 @@ export const TERMS = {
   "fork.pickHeld": { technical: "Pick a modifier to match", friendly: "Pick the modifier to hold" },
   // History, in the top bar.
   "history.covers": { technical: "Undo covers every change, in Draft and Live.", friendly: "Undo takes back any change, one at a time." },
-  // Review & send: what is on the keyboard already.
-  "review.atOnce": {
-    technical: "The Device screen's Bluetooth, auto-switch and split latency write at once; the rest waits for Send.",
-    friendly: "The Keyboard screen's Bluetooth and split settings save at once; the rest waits for Send.",
-  },
   // Send under way (the connection chip, Review & send): the layer lights go in chunks, then the keyboard stores them all at once.
   "send.cellsLeft": { technical: "Sending scene cells… {left} of {total} left", friendly: "Sending key lights… {left} of {total} left" },
   // The connection chip, after lights were sent to a split keyboard: what its other half shows (state.device.otherHalf).
@@ -236,6 +232,14 @@ export const TERMS = {
   "details.uses": { technical: "Uses", friendly: "Uses" },
   "details.reachedFrom": { technical: "Activated by", friendly: "Reached from" },
   "details.light": { technical: "RGB", friendly: "Key light" },
+  "details.show": { technical: "Show details…", friendly: "Show details…" },
+  "details.reachesLayers": { technical: "Activates layers", friendly: "Switches to layers" },
+  "details.comboTriggers": { technical: "Combo triggers", friendly: "Keys pressed together" },
+  "details.comboOutput": { technical: "Output action", friendly: "Does when pressed" },
+  "details.comboLayers": { technical: "Active layers", friendly: "Active on" },
+  "details.comboWindow": { technical: "Combo window", friendly: "Press within" },
+  "details.macroOps": { technical: "Macro operations", friendly: "Macro steps" },
+  "details.morseActions": { technical: "Pattern actions", friendly: "Tap actions" },
   // How a behavior is used (the library's rows, All your behaviors, ADR 0053). {count} is a number.
   "usage.times": { technical: "{count}×", friendly: "{count}×" },
   "usage.notUsed": { technical: "not used", friendly: "not used" },
@@ -337,6 +341,9 @@ export function normalizeWording(value: unknown): Wording {
 /** Values for a term's `{placeholders}`. */
 export type TermValues = Readonly<Record<string, string | number>>;
 
+/** Lookup function returned by `useTerms()`. */
+export type TermLookup = (id: TermId, values?: TermValues) => string;
+
 /** A term in the given voice, its `{placeholders}` filled from `values`. */
 export function termFor(id: TermId, wording: Wording, values?: TermValues): string {
   const text: string = TERMS[id][wording];
@@ -387,7 +394,7 @@ export function useSavedWording(): Wording {
 
 /** The lookup screens use: `const term = useTerms(); term("mode.keymap")`,
  *  or with values: `term("lighting.setupsInFlows", { board: name })`. */
-export function useTerms(): (id: TermId, values?: TermValues) => string {
+export function useTerms(): TermLookup {
   const wording = useWording();
   return (id, values) => termFor(id, wording, values);
 }

@@ -25,6 +25,7 @@ import { ListPaste, PickBar } from "../clipboard/ListClipboard";
 import { onClipKeys } from "../clipboard/listKeys";
 import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
 import { layerMetadataOf } from "../../model/wanted";
+import { ComboDetails } from "../details/RowDetails";
 
 type View = "cards" | "list";
 const comboView = createSetting<View>(SETTING_KEYS.comboView, (raw) => (raw === "list" ? "list" : "cards"));
@@ -61,6 +62,7 @@ export function ComboList() {
   const [query, setQuery] = useState("");
   const [layerFilter, setLayerFilter] = useState<number | null>(null);
   const [renaming, setRenaming] = useState<number | null>(null);
+  const [details, setDetails] = useState<number | null>(null);
   const title = (index: number) => comboTitle(state.labels, index);
   const capacity = useCapability("combos")?.slots ?? 0;
   const editing = state.selection?.type === "combo" ? state.selection.index : null;
@@ -123,7 +125,7 @@ export function ComboList() {
         reason={`All ${capacity} combos are in use: delete one first`}
         className="w-full border-dashed border-line-strong py-2.5 font-semibold text-mute hover:text-ink"
       >
-        <PlusIcon size={12} /> Create {term("section.combos").toLowerCase().replace(/s$/, "")}
+        <PlusIcon size={12} /> {term("combo.create")}
       </Button>
       {used > 0 && (
         <>
@@ -141,7 +143,7 @@ export function ComboList() {
               aria-label="Show combos on"
               className="min-w-0 flex-1 rounded-lg border border-line bg-well px-2 py-1.5 text-body text-ink"
             >
-              <option value="">All Layers</option>
+              <option value="">{term("combo.allLayers")}</option>
               {Array.from({ length: bundle.caps.num_layers }, (_, layer) => (
                 <option key={layer} value={layer}>
                   {layerName(layerMetadataOf(state), layer)}
@@ -156,7 +158,7 @@ export function ComboList() {
       <PickBar kind="combos" count={pick.picked.size} copied={pick.copied} onCopy={() => copy([...pick.picked])} onClear={pick.clear} />
       {used === 0 && editing === null && (
         <p className="px-1 pt-2 text-small leading-relaxed text-faint">
-          No combos yet. A combo does something when several keys are pressed together.
+          {term("combo.empty")}
         </p>
       )}
       {used > 0 && rows.length === 0 && <p className="px-1 pt-2 text-small text-faint">No combos match.</p>}
@@ -191,6 +193,7 @@ export function ComboList() {
             "-",
             { id: "copy", label: copyLabel("combos", pick.rowsFor(menu.at.id).length, term) },
             { id: "paste", label: listPasteLabel(magic.held, "combos", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },
+            { id: "details", label: term("details.show") },
             "-",
             { id: "delete", label: "Delete", danger: true },
           ]}
@@ -200,13 +203,15 @@ export function ComboList() {
             else if (id === "rename") setRenaming(menu.at.id);
             else if (id === "copy") copy(pick.rowsFor(menu.at.id));
             else if (id === "paste") paste();
+            else if (id === "details") setDetails(menu.at.id);
             else if (id === "delete") remove(menu.at.id);
           }}
           onClose={menu.close}
         />
       )}
+      {details !== null && <ComboDetails slot={details} onClose={() => setDetails(null)} />}
       <p className="px-1 pt-1 text-caption text-faint">
-        {used} of {capacity} used
+        {term("combo.used", { used, capacity })}
       </p>
     </div>
   );

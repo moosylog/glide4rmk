@@ -6,7 +6,7 @@ import type { KeyView } from "../../model/keyboard";
 import { comboIsPositions, samePosition } from "../../model/combos";
 import { slotsOf } from "../../model/key-slots";
 
-import { keyAddressLabel } from "../key-address";
+import { keyAddressLabel } from "../../model/key-address";
 import { useWorkbench } from "../state";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
@@ -49,7 +49,7 @@ export function KeyHoverCard({ keyView }: { keyView: KeyView }) {
       )}
       {combos > 0 && (
         <span className="rounded-md border border-line px-1.5 py-0.5 text-small font-semibold text-mute">
-          In {combos} combo{combos === 1 ? "" : "s"}
+          {combos === 1 ? term("keyHover.comboOne") : term("keyHover.comboMany", { count: combos })}
         </span>
       )}
     </div>
