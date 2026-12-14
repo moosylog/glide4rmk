@@ -43,7 +43,8 @@ export function useKeyLights() {
   const preview = useMemo(() => targetPreviewEffects(layer, draft, state.reports.lighting.compiledScenes), [layer, draft, state.reports.lighting.compiledScenes]);
   const tryOut = useTryOut();
   const trying = tryOut.on;
-  const shown = useMemo(() => (trying ? withTryOut(preview, tryOutOf(state)) : preview), [trying, preview, tryOutOf(state)]);
+  const tried = tryOutOf(state);
+  const shown = useMemo(() => (trying ? withTryOut(preview, tried) : preview), [trying, preview, tried]);
   const storedOf = (led: number): KeyLight => keyLightOf(preview.get(led), statusLightOf(rules, layer, led));
 
   const nodes = useMemo(() => ledNodesOf(bundle), [bundle]);
@@ -67,9 +68,9 @@ export function useKeyLights() {
     /** What the canvas lights: the stored lights, with the try-out lights over them while trying out. */
     shown,
     /** The light the tab edits for a key: its try-out light while trying out, else its stored one. */
-    lightOf: (led: number): KeyLight => (trying ? tryOutLightOf(tryOutOf(state)[led]) : storedOf(led)),
+    lightOf: (led: number): KeyLight => (trying ? tryOutLightOf(tried[led]) : storedOf(led)),
     /** The light a key shows on the canvas. */
-    shownOf: (led: number): KeyLight => (trying && tryOutOf(state)[led] ? tryOutLightOf(tryOutOf(state)[led]) : storedOf(led)),
+    shownOf: (led: number): KeyLight => (trying && tried[led] ? tryOutLightOf(tried[led]) : storedOf(led)),
 
     /** Gives keys a light: a try-out light while trying out, else a stored one on the
      *  layer shown, one change judged and undone as one. */

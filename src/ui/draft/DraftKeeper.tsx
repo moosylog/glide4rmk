@@ -46,9 +46,10 @@ export function DraftKeeper() {
 
   // Without the keyboard, everything waits in the draft (ADR 0012).
   const { lost } = useLink();
+  const drafting = inDraft(state);
   useEffect(() => {
-    if (lost && !inDraft(state)) io.setLive(false);
-  }, [lost, inDraft(state), io]);
+    if (lost && !drafting) io.setLive(false);
+  }, [lost, drafting, io]);
 
   // Ask before closing the page with changes not on the keyboard.
   useEffect(() => {
