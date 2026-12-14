@@ -1,7 +1,7 @@
 // Reading what a keyboard stores, as one image (ADR 0012). Reading costs no
 // flash, so every write is planned against a fresh read, never a kept copy.
 
-import type { DeviceCapabilities, LightingMutableState, LightingState, MorseProfileEntry } from "../model/wire";
+import type { DeviceCapabilities, MorseProfileEntry } from "../model/wire";
 import type { RynkSession } from "../session/types";
 import { normalizePointingConfig } from "../model/pointing";
 import type { KeyboardImage } from "./image";
@@ -20,14 +20,8 @@ export interface ImageFeatures extends Partial<Record<AskedKind, boolean>> {
   /** The optional parts to read too (ADR 0018); see `partsOf`. A part a record
    *  defines is asked for by its kind (`AskedKind`). */
   morseProfiles?: boolean;
-  layerPolicy?: boolean;
-  lightingState?: boolean;
-  extension?: boolean;
-  extensionOverlay?: boolean;
   /** The effects whose parameters to read. */
   paramEffects?: number[];
-  /** The effect program. */
-  program?: boolean;
 }
 
 /** Which optional parts an image holds, so a read can hold the same. */
@@ -37,12 +31,7 @@ export function partsOf(image: KeyboardImage): Partial<ImageFeatures> {
     macros: image.macroOps !== undefined,
     ...Object.fromEntries(Object.keys(EVERY_ASKED).map((kind) => [kind, image[kind as AskedKind] !== undefined])),
     morseProfiles: image.morseProfiles !== undefined,
-    layerPolicy: image.layerPolicy !== undefined,
-    lightingState: image.lightingState !== undefined,
-    extension: image.extension !== undefined,
-    extensionOverlay: image.extensionOverlay !== undefined,
     paramEffects: Object.keys(image.effectParams ?? {}).map(Number),
-    program: image.program !== undefined,
     ...(image.pointing ? { pointingSupported: true } : {}),
   };
 }
@@ -55,15 +44,10 @@ export async function readSettings(session: RynkSession, features: ImageFeatures
 async function settingsOf(session: RynkSession, features: ImageFeatures, read: PartReader): Promise<{ parts: Partial<KeyboardImage>; sizes: ReadSizes }> {
   const when = <T,>(part: ReadPart, wanted: boolean | undefined, run: () => Promise<T>) =>
     wanted ? read<T | undefined>(part, run, undefined) : Promise.resolve(undefined);
-  const [recorded, profiles, sceneStatus, lighting, extension, layers, params, program] = await Promise.all([
+  const [recorded, profiles, params] = await Promise.all([
     readRecords(session, features, read, "asked"),
     when("morseProfiles", features.morseProfiles, () => session.behavior.profiles()),
-    when("layerPolicy", features.layerPolicy, () => session.lighting.scenes.sceneStatus()),
-    when("lightingState", features.lightingState, () => session.lighting.state()),
-    when("extension", features.extension, () => session.lighting.extension()),
-    when("extensionOverlay", features.extensionOverlay, () => session.lighting.extensionLayers()),
     Promise.all((features.paramEffects ?? []).map(async (effect) => [effect, (await session.lighting.extensionParams(effect)).map((param) => param.value)] as const)),
-    when("program", features.program, () => session.lighting.readProgram()),
   ]);
   const parts: Partial<KeyboardImage> = { ...recorded.parts };
   const sizes: ReadSizes = { ...recorded.sizes };
@@ -72,12 +56,7 @@ async function settingsOf(session: RynkSession, features: ImageFeatures, read: P
     // No profile slots: nothing to compare or write.
     if (profiles.capacity > 0) parts.morseProfiles = profileSlots(profiles.capacity, profiles.entries);
   }
-  if (sceneStatus) parts.layerPolicy = sceneStatus.policy;
-  if (lighting) parts.lightingState = mutableLighting(lighting);
-  if (extension) parts.extension = extension.state;
-  if (layers) parts.extensionOverlay = layers.overlay ?? null;
   if (params.length > 0) parts.effectParams = Object.fromEntries(params);
-  if (program) parts.program = program;
   return { parts, sizes };
 }
 
@@ -105,10 +84,6 @@ export function profileSlots(capacity: number, entries: readonly MorseProfileEnt
   return slots;
 }
 
-/** The part of the lighting state a write sets. */
-export function mutableLighting(state: LightingState): LightingMutableState {
-  return { output_enabled: state.output_enabled, output_brightness: state.output_brightness, background: { ...state.background } };
-}
 
 /** A read image, with the layer state the layer rules need. */
 export interface ReadImage extends KeyboardImage {
@@ -136,11 +111,6 @@ const NAMED_PARTS = {
   runtimeConditionalScenes: { label: "conditional lighting scenes", optional: false },
   wakeLayers: { label: "lighting output mode", optional: true },
   morseProfiles: { label: "morse profiles", optional: true },
-  layerPolicy: { label: "lighting scene status", optional: true },
-  lightingState: { label: "lighting state", optional: false },
-  extension: { label: "lighting extension", optional: true },
-  extensionOverlay: { label: "lighting extension layers", optional: true },
-  program: { label: "effect program", optional: false },
 } as const satisfies Record<string, { label: string; optional: boolean }>;
 
 export type ReadPart = keyof typeof NAMED_PARTS | WholeKind;

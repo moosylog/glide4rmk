@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted (#185). Second step of todo 71 (`docs/plans/reviewer-points.md`); ADR 0075 was the first. Amended with the behavior settings (#186): parts read only when asked for, the comparison rule, the slot counts on the capability facts, the guard on the plumbing files.
+**History:** Accepted (#185). Second step of todo 71 (`docs/plans/reviewer-points.md`); ADR 0075 was the first. Amended with the behavior settings (#186): parts read only when asked for, the comparison rule, the slot counts on the capability facts, the guard on the plumbing files. Amended with the lighting controls (#187): a null that is a value, parts the connect read takes from the reports, records without a file place.
 
 ## Context
 
@@ -20,7 +20,10 @@ A kind of stored item was named wherever something happens to it: its field of t
 - **A file entry that does not fit the keyboard** is skipped with the record's own reason (`file.check`), besides too many entries for the slots (`file.sized`) and a part the keyboard lacks.
 - **The capability facts read the slot counts from `sizes` too:** the bundle's hold-trigger capacity field is gone.
 - **The guard looks at the plumbing files** (read, compare, plan, write, open, layer rewrites, Review & send, the file): an item named there as a string, or a file key of more than one word named at all, fails it. Features that use an item's value name it as they must.
-- `autoMouseLayers` was the first record; the behavior settings (`behaviorOptions`, `behavior`, `holdTriggerPositions`) followed. The rest follow by group (todo 71), each moving into `WHOLE_ITEMS` or, for items named by index (a key, a slot, a layer's lights, a profile, an effect's parameter), a record kind of its own.
+- **Null is a value for some parts** (`nullIsValue`: no overlay effect): such an item is compared and written when you want null, where for the rest null means the part could not be read.
+- **A part the keyboard's reports give at connect** (`read.fromReports`: the lighting state, the effect, the effect on top, the layer policy from the scene status) is not read again by the connect read (`ASKED_AT_CONNECT`).
+- **A record has a file place only where one file key is the whole part.** The lighting section maps several keys onto the lighting controls together (brightness and background into one part, the effect, its overlay and parameters counted as one change), so the file code still puts them there; the guard checks the file code only for records with a file place.
+- `autoMouseLayers` was the first record; the behavior settings (`behaviorOptions`, `behavior`, `holdTriggerPositions`) and the lighting controls (`layerPolicy`, `lightingState`, `program`, `extension`, `extensionOverlay`) followed. The rest follow by group (todo 71), each moving into `WHOLE_ITEMS` or, for items named by index (a key, a slot, a layer's lights, a profile, an effect's parameter), a record kind of its own.
 
 ## Alternatives
 
@@ -30,7 +33,7 @@ A kind of stored item was named wherever something happens to it: its field of t
 ## Consequences
 
 - A new item stored whole is a field of `KeyboardImage`, a record and its session call.
-- Within the change phase, the records are written in their list's order: the behavior timing and the hold-trigger keys now go before the pointing configuration and the lights, which reference neither.
+- Within the change phase, the records are written in their list's order: the behavior timing, the hold-trigger keys and the lighting controls now go before the pointing configuration, the wake layers and the layer lights, which reference none of them. The effect program still goes before the effect that runs it.
 - Its JSON Schema for WebMCP joins the record with todo 75.
 
 ## Kept true by

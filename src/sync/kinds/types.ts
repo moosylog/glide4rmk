@@ -29,6 +29,9 @@ export type ReviewArea =
  *  after the keys stop using it (docs/specs/sync.md, Write order). */
 export type WritePhase = "create" | "change" | "remove";
 
+/** A part's value as a write takes it: null only where null is a value (`nullIsValue`). */
+export type Stored<K extends keyof KeyboardImage> = Exclude<KeyboardImage[K], undefined>;
+
 /** A part of the image stored as one item, written whole. */
 export interface WholeItem<K extends keyof KeyboardImage> {
   /** Its part of the image, and its item's kind: one item, the part whole. */
@@ -47,9 +50,15 @@ export interface WholeItem<K extends keyof KeyboardImage> {
     /** Read only when the caller asks for it by its kind (`ImageFeatures`): a
      *  part some firmware lacks, absent from the image when not read. */
     asked?: true;
+    /** Opening a keyboard takes it from the keyboard's reports (the lighting
+     *  reports, the scene status), which it reads anyway: the connect read does
+     *  not read it again (ADR 0075). */
+    fromReports?: true;
   };
-  write(session: RynkSession, value: NonNullable<KeyboardImage[K]>): Promise<void>;
+  write(session: RynkSession, value: Stored<K>): Promise<void>;
   phase: WritePhase;
+  /** Null is a value to write (no overlay effect), not a part that could not be read. */
+  nullIsValue?: true;
   /** Its value with every layer it names moved; throws naming it when one is deleted. */
   remapLayers?(value: NonNullable<KeyboardImage[K]>, mapping: LayerMapping): NonNullable<KeyboardImage[K]>;
   review: ReviewArea;

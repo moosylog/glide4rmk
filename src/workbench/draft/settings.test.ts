@@ -30,7 +30,7 @@ describe("settings in Draft (ADR 0018)", () => {
       expect((await session.lighting.state()).output_brightness).toBe(before.output_brightness);
       expect(lightingStateOf(state())?.output_brightness).toBe(brightness);
       expect(outputModeOf(state())?.wake_layers).toBe(wake);
-      expect(kinds(state())).toEqual(["wakeLayers", "lightingState"]);
+      expect(new Set(kinds(state()))).toEqual(new Set(["wakeLayers", "lightingState"]));
       expect(draftGroups(state())).toEqual([{ area: "lightingControls", count: 2 }]);
 
       expect(await io.applyBatch()).toMatchObject({ ok: true });

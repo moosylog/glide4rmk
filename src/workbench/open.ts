@@ -31,7 +31,7 @@ import type { ConnectedBundle } from "../model/workbench-state";
 import { errorMessage } from "../session/errors";
 import { initConfigWasm } from "../config/document";
 import { readImage, type KeyboardImage } from "../sync";
-import { EVERY_ASKED } from "../sync/kinds";
+import { ASKED_AT_CONNECT } from "../sync/kinds";
 import { reportedParts } from "./initial-state";
 
 const EMPTY_TOPOLOGY: LightingTopology = {
@@ -208,7 +208,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
   const read = await readImage(session, {
     layerMetadata: true,
     macros: true,
-    ...EVERY_ASKED,
+    ...ASKED_AT_CONNECT,
     morseProfiles: true,
     // A failed pointing read is not proof that the firmware lacks the feature:
     // its reason is kept, so the trackpad inspector can offer a re-read.
