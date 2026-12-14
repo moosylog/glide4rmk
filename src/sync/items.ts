@@ -7,18 +7,15 @@
 // item has in one, and an image with some items set. Pure.
 
 import { sameValue } from "../model/deep-equal";
-import type { KeyboardImage, SlotTable } from "./image";
+import type { KeyboardImage } from "./image";
 import { ITEM_RECORDS, itemRecordOf, type IndexedItem } from "./kinds/records";
 import type { WholeKind } from "./kinds";
 
-/** One stored item, named the same way everywhere. */
+/** One stored item, named the same way everywhere. Every kind has a record (sync/kinds). */
 export type SyncItem =
-  | { kind: "key"; layer: number; offset: number }
-  | { kind: "encoder"; layer: number; id: number }
-  | { kind: "slot"; table: SlotTable; index: number }
-  /** An item named by index, defined by its record (sync/kinds). */
+  /** An item named by index: a key, an encoder, a slot, a layer's name or lights, the default layer, a profile, an effect's parameter. */
   | IndexedItem
-  /** A part stored whole, defined by its record (sync/kinds). */
+  /** A part stored whole. */
   | { kind: WholeKind };
 
 export type ItemKind = SyncItem["kind"];
@@ -30,61 +27,25 @@ export interface ItemChange {
   to: unknown;
 }
 
-/** An item's name as a map key: `key:0:12`, `rules`. */
+/** An item's name as a map key: `key:0:12`, `rules`. A kind no record has
+ *  (a kept draft of some other build) is named by its kind. */
 export function itemKey(item: SyncItem): string {
-  const record = itemRecordOf(item.kind);
-  if (record) return record.key(item);
-  switch (item.kind) {
-    case "key":
-      return `key:${item.layer}:${item.offset}`;
-    case "encoder":
-      return `encoder:${item.layer}:${item.id}`;
-    case "slot":
-      return `slot:${item.table}:${item.index}`;
-    default:
-      return item.kind;
-  }
+  return itemRecordOf(item.kind)?.key(item) ?? item.kind;
 }
 
 /** The value an item has in an image; undefined when the image does not hold it. */
 export function valueAt(image: KeyboardImage, item: SyncItem): unknown {
   const record = itemRecordOf(item.kind);
-  if (record) return record.valueAt(image, item);
-  switch (item.kind) {
-    case "key":
-      return image.layers[item.layer]?.[item.offset];
-    case "encoder":
-      return image.encoders[item.layer]?.[item.id];
-    case "slot":
-      return image[item.table][item.index];
-  }
-}
-
-const replaced = <T,>(list: readonly T[], index: number, value: T): T[] => {
-  const next = [...list];
-  next[index] = value;
-  return next;
-};
-
-function withValue(image: KeyboardImage, item: SyncItem, value: unknown): KeyboardImage {
-  const record = itemRecordOf(item.kind);
-  if (record) return record.withValue(image, item, value);
-  switch (item.kind) {
-    case "key":
-      return { ...image, layers: replaced(image.layers, item.layer, replaced(image.layers[item.layer] ?? [], item.offset, value as never)) };
-    case "encoder":
-      return { ...image, encoders: replaced(image.encoders, item.layer, replaced(image.encoders[item.layer] ?? [], item.id, value as never)) };
-    case "slot":
-      return { ...image, [item.table]: replaced(image[item.table] as unknown[], item.index, value) };
-    default:
-      return image;
-  }
+  return record ? record.valueAt(image, item) : (image as unknown as Record<string, unknown>)[item.kind];
 }
 
 /** The image with each item set to its value. */
 export function withValues(image: KeyboardImage, values: Iterable<{ item: SyncItem; value: unknown }>): KeyboardImage {
   let next = image;
-  for (const { item, value } of values) next = withValue(next, item, value);
+  for (const { item, value } of values) {
+    const record = itemRecordOf(item.kind);
+    next = record ? record.withValue(next, item, value) : ({ ...next, [item.kind]: value } as KeyboardImage);
+  }
   return next;
 }
 
@@ -93,21 +54,11 @@ export function withValues(image: KeyboardImage, values: Iterable<{ item: SyncIt
  *  not compared, as the planner does not write it (ADR 0012). */
 export function differences(from: KeyboardImage, to: KeyboardImage): ItemChange[] {
   const out: ItemChange[] = [];
-  const check = (item: SyncItem, a: unknown, b: unknown, same = sameValue) => {
-    if (!same(a, b)) out.push({ item, from: a, to: b });
-  };
-  to.layers.forEach((cells, layer) =>
-    cells.forEach((action, offset) => check({ kind: "key", layer, offset }, from.layers[layer]?.[offset], action)),
-  );
-  to.encoders.forEach((row, layer) =>
-    row.forEach((action, id) => check({ kind: "encoder", layer, id }, from.encoders[layer]?.[id], action)),
-  );
-  for (const table of ["combos", "morse", "forks"] as const) {
-    to[table].forEach((value, index) => check({ kind: "slot", table, index }, from[table][index], value));
-  }
   for (const record of ITEM_RECORDS) {
+    const same = record.same ?? sameValue;
     for (const item of record.list(from, to)) {
-      check(item as SyncItem, record.valueAt(from, item), record.valueAt(to, item), record.same ?? sameValue);
+      const [a, b] = [record.valueAt(from, item), record.valueAt(to, item)];
+      if (!same(a, b)) out.push({ item: item as SyncItem, from: a, to: b });
     }
   }
   return out;

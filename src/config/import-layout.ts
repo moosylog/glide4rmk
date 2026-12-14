@@ -8,6 +8,7 @@ import { sameValue } from "../model/deep-equal";
 import { normalizePointingConfig, pointingConfigsEqual } from "../model/pointing";
 import { partOf, WHOLE_ITEMS, type FileLimits } from "../sync/kinds";
 import { ITEM_RECORDS } from "../sync/kinds/records";
+import { slot } from "../sync/kinds/slot";
 import type { FileContext, FileReports, FileSection } from "../sync/kinds/indexed";
 import type { KeyboardImage } from "../sync/image";
 import type { ConnectedBundle } from "../model/workbench-state";
@@ -46,10 +47,10 @@ const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ?
 export function layoutOnto(snapshot: RuntimeSnapshot, want: KeyboardImage, limits: LayoutLimits): ImportedLayout {
   const build: Build = { image: want, applied: [], skipped: [] };
   const context = contextOf(limits);
-  behaviorsOnto(build, snapshot, limits, context);
+  behaviorsOnto(build, snapshot, context);
   pointingOnto(build, snapshot, limits);
-  const changedKeys = keysOnto(build, snapshot);
-  filedOnto(build, snapshot, "top", context);
+  // The keys, the layer names and the default layer.
+  const changedKeys = filedOnto(build, snapshot, "top", context);
   // A MoErgo backup carries no lighting; a `glove80.toml` describes the whole managed lighting state.
   if (snapshot.lighting) filedOnto(build, snapshot.lighting, "lighting", context);
   return { ...build, changedKeys };
@@ -70,13 +71,16 @@ function set<K extends keyof KeyboardImage>(build: Build, part: K, value: Keyboa
 
 /** The parts a file section holds whose record gives their place in a file
  *  (sync/kinds), each put over what you want as its record says, in the
- *  section's order; a key the file leaves out says nothing. A change several
- *  records report under one word (the effect) is said once. */
-function filedOnto(build: Build, values: object, section: FileSection, context: FileContext): void {
-  const places = ITEM_RECORDS.flatMap(({ file }) => (file?.section === section ? [file] : [])).sort((a, b) => a.at - b.at);
+ *  section's order (those `which` takes, by their order); a key the file leaves out says
+ *  nothing. A change several records report under one word (the effect) is
+ *  said once. Gives how many keys changed. */
+function filedOnto(build: Build, values: object, section: FileSection, context: FileContext, which: (at: number) => boolean = () => true): number {
+  const places = ITEM_RECORDS.flatMap(({ file }) => (file?.section === section && which(file.at) ? [file] : [])).sort((a, b) => a.at - b.at);
   const said = new Set<string>();
+  let keys = 0;
   for (const place of places) {
-    const { image, applied = [], joins, skipped = [] } = place.into(build.image, values as Record<string, unknown>, context);
+    const { image, applied = [], joins, skipped = [], keys: changed = 0 } = place.into(build.image, values as Record<string, unknown>, context);
+    keys += changed;
     build.image = image;
     if (joins && !said.has(joins)) {
       said.add(joins);
@@ -85,6 +89,7 @@ function filedOnto(build: Build, values: object, section: FileSection, context: 
     build.applied.push(...applied);
     build.skipped.push(...skipped);
   }
+  return keys;
 }
 
 /** The parts a record defines (sync/kinds) that a file's `section` holds, by
@@ -108,39 +113,15 @@ function recordedOnto(build: Build, values: object | undefined, section: "behavi
   }
 }
 
-/** The tables a keymap cell addresses by index. A table too large for the
- *  firmware is skipped whole: a truncated morse table is a keymap full of cells
- *  resolving to the wrong behavior. */
-function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, { caps }: LayoutLimits, context: FileContext): void {
-  const { applied, skipped } = build;
+/** The behaviors section: the profiles, then the parts stored whole, then the
+ *  slots of the tables keys address by index, each checked against what the
+ *  keyboard holds. */
+function behaviorsOnto(build: Build, snapshot: RuntimeSnapshot, context: FileContext): void {
   // A document parsed by an older wasm build carries no `behaviors` at all.
-  const { morses, combos, forks } = snapshot.behaviors ?? {};
-
-  // The parts a record defines, checked against the slots the keyboard has:
-  // the profiles by their place, the parts stored whole by their key.
-  filedOnto(build, snapshot.behaviors ?? {}, "behaviors", context);
+  const section = snapshot.behaviors ?? {};
+  filedOnto(build, section, "behaviors", context, (at) => at < slot.file.at);
   recordedOnto(build, snapshot.behaviors, "behaviors", context.limits);
-
-  const table = <T extends "morse" | "combos" | "forks">(kind: T, wanted: KeyboardImage[T] | undefined, capacity: number, noun: string) => {
-    if (wanted === undefined) return;
-    if (wanted.length > capacity) {
-      skipped.push(`${noun} (${wanted.length}; this keyboard holds ${capacity})`);
-      return;
-    }
-    const next = [...build.image[kind]] as unknown[];
-    let changed = 0;
-    wanted.forEach((value, index) => {
-      if (sameValue(next[index], value)) return;
-      next[index] = value;
-      changed += 1;
-    });
-    if (changed === 0) return;
-    build.image = { ...build.image, [kind]: next };
-    applied.push(`${changed} ${noun} slot${changed === 1 ? "" : "s"}`);
-  };
-  table("morse", morses, caps.max_morses, "morse");
-  table("combos", combos, caps.max_combos, "combo");
-  table("forks", forks, caps.max_forks, "fork");
+  filedOnto(build, section, "behaviors", context, (at) => at >= slot.file.at);
 }
 
 function pointingOnto(build: Build, snapshot: RuntimeSnapshot, { pointingUnread }: LayoutLimits): void {
@@ -157,17 +138,4 @@ function pointingOnto(build: Build, snapshot: RuntimeSnapshot, { pointingUnread 
   build.applied.push("pointing configuration");
 }
 
-/** The file's layers over the wanted ones; layers it does not list are left alone. */
-function keysOnto(build: Build, snapshot: RuntimeSnapshot): number {
-  let changed = 0;
-  const layers = build.image.layers.map((cells, layer) => {
-    const file = snapshot.layers[layer];
-    if (!file) return cells;
-    const differing = file.filter((action, offset) => !sameValue(cells[offset], action)).length;
-    changed += differing;
-    return differing > 0 ? structuredClone(file) : cells;
-  });
-  build.image = { ...build.image, layers };
-  return changed;
-}
 

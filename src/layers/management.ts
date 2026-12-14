@@ -1,5 +1,4 @@
 import type {
-  Action,
   ComboDefinition,
   EncoderAction,
   Fork,
@@ -10,12 +9,12 @@ import type {
 } from "../model/wire";
 import type { LayerMetadata } from "../session/types";
 import type { KeyboardImage } from "../sync/image";
-import { mapActionLayers, mapKeyActionLayers } from "../domain";
 import { layerName } from "../model/layer-names";
-import { EVERY_LAYER } from "../model/combos";
-import { mapLayer, remapMask, type LayerMapping } from "../model/layer-mapping";
+import { mapLayer, type LayerMapping } from "../model/layer-mapping";
 import type { WholePart } from "../sync/kinds";
 import { relayered } from "../sync/kinds/records";
+
+export { remapKeyAction } from "../sync/kinds/layer-remap";
 
 export interface LayerRewriteSnapshot extends Pick<KeyboardImage, WholePart> {
   metadata: LayerMetadata[];
@@ -40,8 +39,6 @@ export type LayerStructureOperation =
   | { type: "move"; layer: number; to: number }
   | { type: "delete"; layer: number };
 
-const noEncoder = (): EncoderAction => ({ clockwise: "No", counter_clockwise: "No" });
-
 function occupiedPrefix(metadata: LayerMetadata[]): number {
   const count = metadata.findIndex((slot) => !slot.occupied);
   const occupied = count < 0 ? metadata.length : count;
@@ -49,21 +46,6 @@ function occupiedPrefix(metadata: LayerMetadata[]): number {
     throw new Error("layer metadata is sparse; compact it before editing layer structure");
   }
   return occupied;
-}
-
-function remapAction(action: Action, mapping: LayerMapping, path: string): Action {
-  // The domain knows which actions carry a layer; this only says what to do with it.
-  return structuredClone(mapActionLayers(action, (layer) => mapLayer(layer, mapping, path)));
-}
-
-export function remapKeyAction(
-  action: KeyAction,
-  mapping: LayerMapping,
-  path: string,
-): KeyAction {
-  return structuredClone(
-    mapKeyActionLayers(action, (layer, part) => mapLayer(layer, mapping, part ? `${path} ${part}` : path)),
-  );
 }
 
 function assertImmutableLayerRefsStayPut(
@@ -89,74 +71,6 @@ function assertImmutableLayerRefsStayPut(
       );
     }
   }
-}
-
-/* ---- each part a layer rewrite changes, one at a time ------------------ */
-// planLayerRewrite applies these to the whole keyboard; the draft applies them
-// to one item to undo or redo a layer change (workbench/draft/layer-change.ts).
-
-export function remapEncoder(encoder: EncoderAction, mapping: LayerMapping, path: string): EncoderAction {
-  return {
-    clockwise: remapKeyAction(encoder.clockwise, mapping, path),
-    counter_clockwise: remapKeyAction(encoder.counter_clockwise, mapping, path),
-  };
-}
-
-export function remapCombo(
-  definition: ComboDefinition,
-  mapping: LayerMapping,
-  index: number,
-): ComboDefinition {
-  if ("Actions" in definition) {
-    const combo = definition.Actions;
-    return {
-      Actions: {
-        ...combo,
-        actions: combo.actions.map((action, actionIndex) =>
-          remapKeyAction(action, mapping, `combo ${index} trigger ${actionIndex}`),
-        ),
-        output: remapKeyAction(combo.output, mapping, `combo ${index} output`),
-        layers: remapComboLayers(combo.layers, mapping, index),
-      },
-    };
-  }
-  const combo = definition.Positions;
-  return {
-    Positions: {
-      ...combo,
-      positions: structuredClone(combo.positions),
-      output: remapKeyAction(combo.output, mapping, `combo ${index} output`),
-      layers: remapComboLayers(combo.layers, mapping, index),
-    },
-  };
-}
-
-/** A combo's layer mask after the move; every layer it names must survive. */
-function remapComboLayers(mask: number, mapping: LayerMapping, index: number): number {
-  if (mask >>> 0 === EVERY_LAYER) return EVERY_LAYER;
-  let remapped = 0;
-  for (let layer = 0; layer < 32; layer += 1) {
-    if (((mask >>> layer) & 1) === 0) continue;
-    remapped |= 1 << mapLayer(layer, mapping, `combo ${index}`);
-  }
-  return remapped >>> 0;
-}
-
-export function remapMorse(morse: Morse, mapping: LayerMapping, index: number): Morse {
-  return {
-    ...structuredClone(morse),
-    actions: morse.actions.map(([pattern, action]) => [pattern, remapAction(action, mapping, `morse ${index}`)]),
-  };
-}
-
-export function remapFork(fork: Fork, mapping: LayerMapping, index: number): Fork {
-  return {
-    ...structuredClone(fork),
-    layers: fork.layers === 0xffffffff ? fork.layers : remapMask(fork.layers, mapping),
-    trigger: remapKeyAction(fork.trigger, mapping, `fork ${index} trigger`),
-    negative_output: remapKeyAction(fork.negative_output, mapping, `fork ${index} negative`),
-    positive_output: remapKeyAction(fork.positive_output, mapping, `fork ${index} positive`),
-  };
 }
 
 /**
@@ -198,37 +112,19 @@ export function planLayerRewrite(
   assertImmutableLayerRefsStayPut(snapshot, mapping);
 
   const capacity = snapshot.metadata.length;
-  const keyCount = snapshot.layers[0]?.length ?? 0;
-  const encoderCount = snapshot.encoders[0]?.length ?? 0;
   if (snapshot.layers.length !== capacity || snapshot.encoders.length !== capacity) {
     throw new Error("layer transaction snapshot does not cover the full firmware capacity");
   }
 
-  const layers = Array.from({ length: capacity }, (_, destination) => {
-    const source = order[destination];
-    if (source === undefined) return Array.from({ length: keyCount }, () => "Transparent" as KeyAction);
-    return snapshot.layers[source].map((action, key) =>
-      remapKeyAction(action, mapping, `layer ${source} key ${key}`),
-    );
-  });
-  const encoders = Array.from({ length: capacity }, (_, destination) => {
-    const source = order[destination];
-    if (source === undefined) return Array.from({ length: encoderCount }, noEncoder);
-    return snapshot.encoders[source].map((encoder, index) => remapEncoder(encoder, mapping, `layer ${source} encoder ${index}`));
-  });
   return {
     ...snapshot,
     order,
-    layers,
-    encoders,
     activeLayers: snapshot.activeLayers.map((layer) =>
       mapLayer(layer, mapping, "active layer state"),
     ),
-    combos: snapshot.combos.map((combo, index) => remapCombo(combo, mapping, index)),
-    morse: snapshot.morse.map((morse, index) => remapMorse(morse, mapping, index)),
-    forks: snapshot.forks.map((fork, index) => remapFork(fork, mapping, index)),
-    // The layer names, the default layer, the layer lights and the parts
-    // stored whole, each as its record moves it (sync/kinds).
+    // The keys, encoders and slots, the layer names, the default layer, the
+    // layer lights and the parts stored whole, each as its record moves it
+    // (sync/kinds).
     ...relayered(snapshot, { order, mapping }),
   };
 }

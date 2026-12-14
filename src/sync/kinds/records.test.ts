@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layout } from "../../test/image";
+import { layout, row } from "../../test/image";
 import type { LightingSceneCell } from "../../model/wire";
 import { ITEM_RECORDS, itemRecordOf, relayered, stepRecordOf } from "./records";
 import { WHOLE_ITEMS } from ".";
@@ -10,8 +10,8 @@ describe("the records of items named by index", () => {
   it("are one per kind, the whole parts between the items tied to a layer and the tables, and each step written by one record", () => {
     const kinds = ITEM_RECORDS.map(({ kind }) => kind);
     expect(new Set(kinds).size).toBe(kinds.length);
-    expect(kinds.slice(0, 3)).toEqual(["layerMetadata", "defaultLayer", "lighting"]);
-    expect(kinds.slice(3, -2)).toEqual(WHOLE_ITEMS.map(({ kind }) => kind));
+    expect(kinds.slice(0, 6)).toEqual(["key", "encoder", "slot", "layerMetadata", "defaultLayer", "lighting"]);
+    expect(kinds.slice(6, -2)).toEqual(WHOLE_ITEMS.map(({ kind }) => kind));
     expect(kinds.slice(-2)).toEqual(["morseProfile", "effectParam"]);
     for (const record of ITEM_RECORDS) for (const step of record.steps) expect(stepRecordOf(step)).toBe(record);
   });
@@ -31,6 +31,18 @@ describe("the records of items named by index", () => {
     expect(lights.plan(from, to, 1)).toEqual([{ phase: "change", step: { kind: "scenes", value: to.scenes } }]);
     // LED 2 lost, LED 3 gained.
     expect(lights.count!(layer1, lights.valueAt(from, layer1), lights.valueAt(to, layer1))).toBe(2);
+  });
+
+  it("plan a changed key as its whole row, and nothing for an unchanged row", () => {
+    const from = layout().layer("Base", row("A B C D")).build();
+    const keys = itemRecordOf("key")!;
+    const item = { kind: "key", layer: 0, offset: 1 } as { kind: string };
+    const to = keys.withValue(from, item, "Transparent");
+    const cols = 2;
+    const plan = keys.plan(from, to, cols);
+    expect(plan).toEqual([{ phase: "change", step: { kind: "keys", layer: 0, row: 0, actions: to.layers[0].slice(0, cols) } }]);
+    expect(keys.stored!(plan[0].step)).toBeGreaterThan(0);
+    expect(keys.plan(from, from, cols)).toEqual([]);
   });
 
   it("move the layer names, the default layer and the layer lights with their layers", () => {

@@ -113,7 +113,7 @@ function comparableLighting(lighting: Lighting): Lighting {
 
 /** What a part of a file is called, for a person. */
 const PARTS: Record<string, string> = {
-  ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "top" ? file.keys.map((key) => [key, file.name]) : []))),
+  ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "top" && !file.itemized ? file.keys.map((key) => [key, file.name]) : []))),
   ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "behaviors" ? file.keys.map((key) => [`behaviors.${key}`, file.name]) : []))),
   lighting: "the lights",
   pointing: "the trackpad settings",
@@ -146,7 +146,7 @@ function differencesBetween(meant: RuntimeSnapshot, back: RuntimeSnapshot, named
     });
   }
   const parts = (snapshot: RuntimeSnapshot): Record<string, unknown> => ({
-    ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "top" ? file.keys.map((key) => [key, (snapshot as unknown as Record<string, unknown>)[key]]) : []))),
+    ...Object.fromEntries(ITEM_RECORDS.flatMap(({ file }) => (file?.section === "top" && !file.itemized ? file.keys.map((key) => [key, (snapshot as unknown as Record<string, unknown>)[key]]) : []))),
     lighting: snapshot.lighting,
     pointing: snapshot.pointing,
     bluetooth_name: snapshot.bluetooth_name,

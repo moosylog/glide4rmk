@@ -59,6 +59,8 @@ export interface FileApplied {
   joins?: string;
   /** What it left out, and why. */
   skipped?: string[];
+  /** How many keys it changed, which the import counts apart from `applied`. */
+  keys?: number;
 }
 
 /** An item's place in a layout file: the keys of its section it puts there,
@@ -73,6 +75,8 @@ export interface FilePlace {
   name: string;
   /** A list a file need not keep unused entries at the end of (the saved-file check trims them). */
   trimmed?: true;
+  /** The saved-file check compares it item by item itself, naming each (the keys). */
+  itemized?: true;
   /** Its keys' values in an export; undefined says nothing (the keyboard keeps none). */
   out(image: KeyboardImage, reports: FileReports): Record<string, unknown>;
   /** What you want with the section's values put over it; a key the file leaves out says nothing. */
@@ -108,10 +112,12 @@ export interface ItemRecord<I extends { kind: string }, S extends { kind: string
   write(session: RynkSession, step: S, onCells: CellProgress): Promise<void>;
   /** What a step carries, for a message about a write that failed there ("Layer 2's name"). */
   words?(step: S): string;
+  /** How many flash items a step stores; one by default (a key row: its segments). */
+  stored?(step: S): number;
   /** How many cells a step writes one by one, where the keyboard reports them (the scene table). */
   cells?(step: S): number;
   /** Its value with every layer it names moved, where it names one; throws naming it when one is deleted. */
-  remapValue?(value: unknown, mapping: LayerMapping): unknown;
+  remapValue?(value: unknown, mapping: LayerMapping, item: I): unknown;
   /** Its part of an image after a layer move: items tied to a layer move with it. */
   relayer?(image: KeyboardImage, move: LayerMove): Partial<KeyboardImage>;
   /** Where Review & send counts an item. */
