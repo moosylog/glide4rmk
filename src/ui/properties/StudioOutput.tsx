@@ -17,6 +17,7 @@ import { openProperties } from "./store";
 import { rememberEffectsOn } from "./useEffectsDraft";
 import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
 import { budgetWords } from "../lighting/budget-words";
+import { inDraft } from "../../model/link-state";
 
 const studioField = "rounded-lg border border-line bg-well px-2 py-1 text-body text-ink";
 
@@ -33,7 +34,7 @@ function RunOnKeyboard({ studio }: { studio: Studio }) {
     setBusy(true);
     const result = await studio.run();
     setBusy(false);
-    if (result.ok) showToast(term(state.batchMode ? "studio.ranDraft" : "studio.ran", { effect: name }), { tone: "ok" });
+    if (result.ok) showToast(term(inDraft(state) ? "studio.ranDraft" : "studio.ran", { effect: name }), { tone: "ok" });
     else if (!result.guarded) showToast(result.message, { tone: "danger" });
   }
 
@@ -76,7 +77,7 @@ function PutOnLayer({ studio }: { studio: Studio }) {
     const result = await studio.put();
     setBusy(false);
     // Draft keeps it until Send; Live has sent it by now (ADR 0055).
-    const said = state.batchMode ? "studio.putDraft" : "studio.put";
+    const said = inDraft(state) ? "studio.putDraft" : "studio.put";
     const replaced = had > 0 ? term("studio.putReplaced", { count: had }) : "";
     if (result.ok) {
       const text = term(said, { effect: studio.effect?.label ?? "The effect", layer: target, count: lit, replaced });
@@ -172,7 +173,7 @@ function NoCustomEffect({ effects }: { effects: number }) {
     // top is kept (todo 65); Draft keeps it for Send (ADR 0019).
     rememberEffectsOn(bundle.info.serial_number, extension.state.value);
     io.setExtensionState({ ...extension.state, value: 0 }, [], extensionLayersOf(state)?.overlay);
-    showToast(term(state.batchMode ? "studio.effectOffDraft" : "studio.effectOffDone"), { tone: "ok" });
+    showToast(term(inDraft(state) ? "studio.effectOffDraft" : "studio.effectOffDone"), { tone: "ok" });
   }
 
   return (

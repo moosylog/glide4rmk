@@ -8,6 +8,7 @@
 import { useWorkbench } from "../state";
 import { PREFERENCES, usePreference } from "../preferences";
 import type { ChangeDestination } from "../../workbench";
+import { inDraft } from "../../model/link-state";
 
 export type LightingChange = "controls" | "stored";
 
@@ -20,7 +21,7 @@ export function useWhereItGoes(): (change: LightingChange) => WhereItGoes {
   return (change) => {
     if (bundle.session.kind === "offline") return "rgb.inFile";
     if (change === "controls" && realtime) return "rgb.onKeyboard";
-    return state.batchMode ? "rgb.inDraft" : "rgb.onKeyboard";
+    return inDraft(state) ? "rgb.inDraft" : "rgb.onKeyboard";
   };
 }
 

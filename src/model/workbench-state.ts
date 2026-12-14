@@ -55,6 +55,7 @@ import type { KeyboardModel } from "./keyboard";
 import type { KeyboardImage, PatchEntry, SyncItem } from "../sync";
 import type { History, LayoutNotes } from "./history";
 import type { BusyFlags } from "./busy-state";
+import type { Link, LinkMode } from "./link-state";
 import type { ReportedPart, Reports } from "./reports";
 
 /** The screen on show: one section of one area (src/ui/areas.ts). */
@@ -203,10 +204,6 @@ export interface WorkbenchState {
    *  device reports, never drafted or sent; read through `lightingReportsOf`,
    *  `deviceOf` and the selectors in model/wanted.ts. */
   reports: Reports;
-  /** Try-out lights as wanted, keyed by LED id: the overlay, never stored and
-   *  outside the draft and the history; `io` sends them after a short pause.
-   *  Follows the reported overlay while nothing waits to be sent. */
-  tryOut: Record<number, LightingOverlayCell>;
   selection: Selection | null;
   /** Every commit, for Undo and Redo, in Draft, Live and a file alike (ADR 0018). */
   history: History;
@@ -214,12 +211,10 @@ export interface WorkbenchState {
    *  the behaviors' names and descriptions (ADR 0020), the add-on modules it turns on
    *  (ADR 0028) and the key groups the person marked (ADR 0057). */
   notes: LayoutNotes;
-  /** Draft mode (ADR 0010): edits change what you want, and Send writes the
-   *  difference; in Live each edit is written at once. */
-  batchMode: boolean;
-  /** What is being written and why the last write failed (model/busy-state.ts):
-   *  read through `busyOf`, never drafted or sent. */
-  busy: BusyFlags;
+  /** How this workbench reaches the keyboard (model/link-state.ts): Draft or
+   *  Live (ADR 0010), set only by `io.setLive`; what is busy (`busyOf`); the
+   *  try-out lights (`tryOutOf`). Never drafted or sent. */
+  link: Link;
   /** LED ids to highlight (zone hover). */
   hoverLeds: number[] | null;
 }
@@ -243,7 +238,9 @@ export type WorkbenchAction =
   | { type: "historyTravel"; direction: "undo" | "redo" }
   /** A Paint stroke opens (pointer down) or closes: its changes are one step. */
   | { type: "historyStroke"; open: boolean }
-  | { type: "batchMode"; enabled: boolean }
+  /** Draft or Live; dispatched only by `io.setLive`, which asks nothing and refuses
+   *  leaving Draft while it holds edits. */
+  | { type: "linkMode"; mode: LinkMode }
   /** Draft edits: what you want changes; the keyboard is not written. */
   | { type: "keyStage"; layer: number; row: number; col: number; action: KeyAction }
   | { type: "encoderStage"; layer: number; id: number; action: EncoderAction }

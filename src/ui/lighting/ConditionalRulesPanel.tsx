@@ -30,6 +30,7 @@ import { RuleList } from "./rules/RuleList";
 import { MoveLayerRules } from "./rules/MoveLayerRules";
 import { RuleEditor } from "./rules/RuleEditor";
 import { extensionOf, layerMetadataOf, outputModeOf } from "../../model/wanted";
+import { inDraft } from "../../model/link-state";
 
 const DEFAULT_EFFECT = { Solid: { color: { r: 40, g: 160, b: 255 } } } as const;
 
@@ -109,7 +110,7 @@ export function ConditionalRulesPanel() {
     <div>
       <div className="flex items-center justify-between">
         <SectionLabel>{term("rgb.statusRules")}</SectionLabel>
-        {dirty && state.batchMode && <span className="text-caption text-warn">{term("rules.notSent")}</span>}
+        {dirty && inDraft(state) && <span className="text-caption text-warn">{term("rules.notSent")}</span>}
       </div>
       <p className="mt-1 text-small leading-relaxed text-faint">{term("rgb.statusRulesLine", { rules: rules.length, capacity: ruleTable.slots })}</p>
 

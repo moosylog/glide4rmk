@@ -16,6 +16,7 @@ import { draftOf } from "./draft/base";
 import type { IoContext, IoFeatures, IoWriteResult, WorkbenchIo } from "./io";
 import { busyOf, finished, started } from "../model/busy-state";
 import { layerMetadataOf } from "../model/wanted";
+import { inDraft } from "../model/link-state";
 
 type LayerIo = Pick<
   WorkbenchIo,
@@ -77,7 +78,7 @@ export function layerIo(context: IoContext): LayerIo {
     if (busyOf(before).lightingBusy || busyOf(before).batchBusy) {
       return rejectLayerOperation("busy", "wait for pending device writes before editing layers");
     }
-    const blocked = before.batchMode ? null : liveBlocked(before);
+    const blocked = inDraft(before) ? null : liveBlocked(before);
     if (blocked) return rejectLayerOperation("busy", blocked);
     dispatch({ type: "select", selection: null });
     dispatch({ type: "busy", busy: started("layer") });
@@ -99,7 +100,7 @@ export function layerIo(context: IoContext): LayerIo {
     // The default layer decides which layers are reached, so it is judged too.
     async setDefaultLayer(layer) {
       const values = [{ item: { kind: "defaultLayer" as const }, value: layer }];
-      if (!getState().batchMode) return commitValues(context, values);
+      if (!inDraft(getState())) return commitValues(context, values);
       const pass = await judgeValues(context, values);
       if (!pass.ok) return pass;
       return draft(values) ?? commitValues(context, values);

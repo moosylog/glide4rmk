@@ -14,6 +14,7 @@ import { destinationOf, refused, SENDING, type IoResult, type IoWriteResult } fr
 import type { LayoutNotes } from "../model/history";
 import { notesChange, notesOf } from "./notes";
 import { busyOf } from "../model/busy-state";
+import { inDraft } from "../model/link-state";
 
 /** Guard's say on a change from what you want now to `after` (`guardOf`, the
  *  io's default); `passEverything` lets everything go ahead, for tests that ask for it.
@@ -60,7 +61,7 @@ export interface CommitOptions {
 export async function commitImage(context: IoContext, after: KeyboardImage, options: CommitOptions = {}): Promise<IoWriteResult> {
   const { getState, dispatch } = context;
   if (busyOf(getState()).batchBusy) return SENDING;
-  const went = (): IoWriteResult => ({ ok: true, went: destinationOf(context.session.kind === "offline", getState().batchMode) });
+  const went = (): IoWriteResult => ({ ok: true, went: destinationOf(context.session.kind === "offline", inDraft(getState())) });
   const before = getState().want;
   const notesBefore = notesOf(getState());
   const change = patchBetween(before, after);
@@ -73,7 +74,7 @@ export async function commitImage(context: IoContext, after: KeyboardImage, opti
   if (!pass.ok) return pass;
   if (busyOf(getState()).batchBusy) return SENDING;
   dispatch({ type: "commit", image: after, layerOrder: options.layerOrder, notes: options.notes });
-  if (getState().batchMode) return went();
+  if (inDraft(getState())) return went();
 
   const send = () => sendStaged(context, { settingNow: change.map(({ item }) => item) });
   const sent = await send();

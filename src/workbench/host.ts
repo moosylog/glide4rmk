@@ -16,6 +16,7 @@ import { UNATTENDED } from "./draft/send";
 import { keepWorkbench, notesOnOpen, type WorkbenchKeeping, type WorkbenchStorage } from "./keeping";
 import { flowEnvironmentOf, type FlowEnvironment } from "./flows";
 import type { JqRunner } from "../operations/flows";
+import { withLink } from "../model/link-state";
 
 /** How long Live waits after the last change before it sends what waits (ADR 0022). */
 export const LIVE_PAUSE_MS = 600;
@@ -60,7 +61,7 @@ export interface WorkbenchHost {
 export function openWorkbench(bundle: ConnectedBundle, options: HostOptions = {}): WorkbenchHost {
   const reducer = makeWorkbenchReducer(bundle.caps.num_cols);
   const initial = initialWorkbenchState(bundle);
-  let state: WorkbenchState = options.mode ? { ...initial, batchMode: options.mode === "draft" } : initial;
+  let state: WorkbenchState = options.mode ? withLink(initial, { mode: options.mode }) : initial;
   const listeners = new Set<() => void>();
   let ended = false;
   let pause: ReturnType<typeof setTimeout> | null = null;

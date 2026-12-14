@@ -8,12 +8,13 @@ import { tryOutPlan } from "../../model/lighting/try-out";
 import { useWorkbench } from "../state";
 import { useCapability } from "../use-capabilities";
 import { lightView, useLightView } from "./lightView";
+import { tryOutOf } from "../../model/link-state";
 
 export function useTryOut() {
   const { bundle, state, io } = useWorkbench();
   const view = useLightView();
   const offered = useCapability("lighting.overlay") !== undefined && bundle.session.kind !== "offline";
-  const lit = new Set([...Object.keys(state.tryOut), ...Object.keys(state.reports.lighting.overlay)]).size;
+  const lit = new Set([...Object.keys(tryOutOf(state)), ...Object.keys(state.reports.lighting.overlay)]).size;
   return {
     offered,
     on: offered && view.tryingOut,
@@ -21,7 +22,7 @@ export function useTryOut() {
     /** Keys with a try-out light, here or on the keyboard. */
     lit,
     /** How many try-out lights can be kept on a layer. */
-    keepable: Object.keys(state.tryOut).length,
+    keepable: Object.keys(tryOutOf(state)).length,
     turn(on: boolean) {
       lightView.setTryingOut(on);
       // A brush of a stored-only light paints nothing while trying out.

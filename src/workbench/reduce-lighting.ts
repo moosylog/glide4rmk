@@ -6,6 +6,7 @@ import { withLightingRead, withRead, withWant } from "./draft/base";
 import { withLightingReports } from "../model/reports";
 import { cellsToRecord, layerSceneCells, lightingDraftFor, withLayerDraft } from "./lighting-drafts";
 import { withBusy } from "../model/busy-state";
+import { tryOutOf, withLink } from "../model/link-state";
 
 /** A lighting write the keyboard answered: nothing is being written, nothing failed. */
 const DONE = { lightingBusy: false, lightingError: null } as const;
@@ -48,15 +49,15 @@ export function reduceLighting(state: WorkbenchState, act: LightingAction): Work
     case "draftReset":
       return withBusy(withLayerDraft(state, act.layer, layerSceneCells(state.base.scenes, act.layer)), { lightingError: null });
     case "tryOutSet": {
-      const tryOut = { ...state.tryOut };
+      const tryOut = { ...tryOutOf(state) };
       for (const led of act.erase) delete tryOut[led];
       for (const cell of act.cells) tryOut[cell.led_id] = cell;
-      return withBusy({ ...state, tryOut }, { lightingError: null });
+      return withBusy(withLink(state, { tryOut }), { lightingError: null });
     }
     case "tryOutSent":
       return withBusy(withLightingReports(withLightingRead(state, act.state), { overlay: cellsToRecord(act.cells) }), { lightingError: null });
     case "tryOutCleared":
-      return withBusy({ ...withLightingReports(withLightingRead(state, act.state), { overlay: {} }), tryOut: {} }, { lightingError: null });
+      return withBusy(withLink(withLightingReports(withLightingRead(state, act.state), { overlay: {} }), { tryOut: {} }), { lightingError: null });
     case "tryOutFailed":
       return withBusy(state, { lightingError: act.error });
     case "conditionalDraft":

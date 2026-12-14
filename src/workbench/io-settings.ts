@@ -9,6 +9,7 @@ import { commitValues } from "./apply";
 import { judgeValues } from "./guard-io";
 import type { IoContext, WorkbenchIo } from "./io";
 import { busyOf, finished, started } from "../model/busy-state";
+import { inDraft } from "../model/link-state";
 
 type SettingsIo = Pick<
   WorkbenchIo,
@@ -24,7 +25,7 @@ export function settingsIo(context: IoContext): SettingsIo {
   return {
     async setSlot(kind, index, value) {
       const values = [{ item: { kind: "slot" as const, table: kind, index }, value }];
-      if (!getState().batchMode) return commitValues(context, values);
+      if (!inDraft(getState())) return commitValues(context, values);
       // A morse, combo or fork slot can turn a layer on, so it is judged too.
       const pass = await judgeValues(context, values);
       if (!pass.ok) return pass;

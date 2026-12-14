@@ -8,7 +8,7 @@ import { layerMetadataOf } from "../model/wanted";
 describe("the test workbench", () => {
   it("opens a simulated board in the mode asked, with the real io", async () => {
     await withTestWorkbench(glove80Board, { mode: "live" }, async ({ io, state, session }) => {
-      expect(state().batchMode).toBe(false);
+      expect(state().link.mode).toBe("live");
       await io.setKey(0, 0, 0, key("F13"));
       expect((await session.keymap.readAll())[0].actions[0]).toEqual(key("F13"));
     });
@@ -16,7 +16,7 @@ describe("the test workbench", () => {
 
   it("opens the plain Glove80: three layers, no home-row mods, no combos, no tap dances", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ state, flows }) => {
-      expect(state().batchMode).toBe(true);
+      expect(state().link.mode).toBe("draft");
       expect((layerMetadataOf(state()) ?? []).filter((layer) => layer.occupied).map((layer) => layer.name)).toEqual(["Base", "Lower", "Upper"]);
       expect(state().want.layers.flat().some((action) => typeof action === "object" && action !== null && ("TapHold" in action || "Morse" in action))).toBe(false);
       expect(state().want.combos.every(comboIsEmpty)).toBe(true);

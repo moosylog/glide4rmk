@@ -29,6 +29,11 @@ describe("the dispatching rule itself", () => {
     expect(found.map((f) => f.to)).toEqual(["paint#1", "conditionalDraftReset#1", "dispatch(action)#1"].sort());
   });
 
+  it("finds Draft or Live switched by a screen: only io.setLive does that", () => {
+    const found = findEditDispatches({ "src/ui/a.tsx": 'dispatch({ type: "linkMode", mode: "live" });' });
+    expect(found.map((f) => f.to)).toEqual(["linkMode#1"]);
+  });
+
   it("numbers repeats, so another edit of the same kind is a new entry", () => {
     const found = findEditDispatches({ "src/ui/a.tsx": 'dispatch({ type: "erase" }); dispatch({ type: "erase" });' });
     expect(found.map((f) => f.to)).toEqual(["erase#1", "erase#2"]);

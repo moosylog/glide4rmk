@@ -27,6 +27,7 @@ import { askConfirm } from "./messages/store";
 import type { TransferReport } from "./TransferReport";
 import { profileById } from "../model/boards/profiles";
 import type { BoardDocumentTools } from "../model/boards/profiles";
+import { inDraft } from "../model/link-state";
 
 const boardLabel = (id: string) => profileById(id)?.name ?? id;
 
@@ -165,7 +166,7 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
       const modules = parsed.converted ? undefined : modulesFromFile(text, format);
       // And the key groups it marks (ADR 0057), which name this board's keys.
       const keyGroups = parsed.converted ? undefined : keyGroupsFromFile(text, format);
-      const drafting = state.batchMode;
+      const drafting = inDraft(state);
       const { layout, written } = await io.importLayout(parsed, { labels, modules, keyGroups });
       if (!written.ok) {
         setReport({ outcome: "error", headline: `Could not import ${source.name}`, detail: written.message });

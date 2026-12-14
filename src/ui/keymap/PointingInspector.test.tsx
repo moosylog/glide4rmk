@@ -15,7 +15,7 @@ function markup(state: DeepPartial<WorkbenchState>): string {
     state: {
       selection: { type: "pointing", id: 0 },
       uiLayer: 0,
-      busy: { pointingBusy: false, pointingError: null },
+      link: { busy: { pointingBusy: false, pointingError: null } },
       ...state,
     },
     dispatch: () => {},
@@ -31,7 +31,7 @@ function markup(state: DeepPartial<WorkbenchState>): string {
 
 describe("trackpad inspector without a pointing config", () => {
   it("reports the read failure and offers a retry", () => {
-    const html = markup({ busy: { pointingError: "io error: Other" } });
+    const html = markup({ link: { busy: { pointingError: "io error: Other" } } });
 
     expect(html).toContain("io error: Other");
     expect(html).toContain("Retry read");

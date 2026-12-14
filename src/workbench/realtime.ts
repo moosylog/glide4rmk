@@ -16,6 +16,7 @@ import { errorMessage } from "../session/errors";
 import type { IoContext } from "./io";
 import { SENDING, type IoWriteResult } from "./io-result";
 import { busyOf, finished } from "../model/busy-state";
+import { inDraft } from "../model/link-state";
 
 // The effect program goes with them, so the Custom effect is never chosen without the program it runs (ADR 0050).
 export const REALTIME_KINDS: ReadonlySet<ItemKind> = new Set(["lightingState", "extension", "extensionOverlay", "effectParam", "program"]);
@@ -85,7 +86,7 @@ export function realtimeWriter(
       dispatch({ type: "busy", busy: finished("lighting", message) });
       // Live has no draft to keep them in: put back what the keyboard holds.
       const after = getState();
-      if (!after.batchMode) {
+      if (!inDraft(after)) {
         const back = latest.map(({ item }) => ({ item, value: valueAt(after.base, item) }));
         dispatch({ type: "commit", image: withValues(after.want, back), join: true });
       }

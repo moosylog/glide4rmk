@@ -30,7 +30,7 @@ function markup(ledId: number, writable = true): string {
       },
       uiLayer: 0,
       reports: { lighting: { compiledScenes } },
-      busy: { lightingBusy: false, lightingError: null },
+      link: { busy: { lightingBusy: false, lightingError: null } },
     },
     dispatch: () => {},
     io: {},

@@ -51,6 +51,7 @@ import { deviceIo, type SplitLatencyResult } from "./io-device";
 import { realtimeWriter, type RealtimeWriter } from "./realtime";
 import { busyOf } from "../model/busy-state";
 import { destinationOf, refused, SENDING, type IoResult, type IoWriteResult } from "./io-result";
+import { inDraft } from "../model/link-state";
 
 /** How the workbench narrates a change: React's dispatch has this type, and so
  *  can anything else that keeps a workbench. */
@@ -284,7 +285,7 @@ export function makeIo(
 ): WorkbenchIo {
   const draft: IoContext["draft"] = (values) => {
     const state = getState();
-    if (!state.batchMode) return null;
+    if (!inDraft(state)) return null;
     if (busyOf(state).batchBusy) return SENDING;
     dispatch({ type: "wantSet", values });
     return { ok: true, went: destinationOf(session.kind === "offline", true) };
@@ -301,10 +302,10 @@ export function makeIo(
     setLive(live) {
       if (live && session.kind === "offline") return refused("unsupported", "A file has no keyboard to send to");
       if (busyOf(getState()).batchBusy) return SENDING;
-      if (getState().batchMode === !live) return { ok: true };
+      if (inDraft(getState()) === !live) return { ok: true };
       // Live starts from an empty draft: what waits is sent, or dropped, first.
       if (live && draftSize(draftGroups(getState())) > 0) return refused("busy", "Send or discard the draft first");
-      dispatch({ type: "batchMode", enabled: !live });
+      dispatch({ type: "linkMode", mode: live ? "live" : "draft" });
       return { ok: true };
     },
     ...keyIo(context),

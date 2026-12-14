@@ -5,13 +5,14 @@
 import { useEffect, useRef } from "react";
 import { useWorkbench } from "../state";
 import { useTryOut } from "../keymap/useTryOut";
+import { tryOutOf } from "../../model/link-state";
 
 /** Clears the keyboard's try-out lights when the window closes, best effort. */
 export function useClearTryOutOnClose() {
   const { state, io } = useWorkbench();
   const tryOut = useTryOut();
   const lit = useRef(false);
-  lit.current = tryOut.offered && Object.keys(state.reports.lighting.overlay).length + Object.keys(state.tryOut).length > 0;
+  lit.current = tryOut.offered && Object.keys(state.reports.lighting.overlay).length + Object.keys(tryOutOf(state)).length > 0;
   useEffect(() => {
     const leave = () => {
       if (lit.current) void io.clearTryOut();
