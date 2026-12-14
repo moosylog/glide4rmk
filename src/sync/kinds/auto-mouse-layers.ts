@@ -4,7 +4,7 @@ import type { AutoMouseLayerConfig } from "../../model/wire";
 import { mapLayer } from "../../model/layer-mapping";
 import type { WholeItem } from "./types";
 
-export const autoMouseLayers: WholeItem<"autoMouseLayers"> = {
+export const autoMouseLayers = {
   kind: "autoMouseLayers",
   description: "The layers turned on while a pointing device moves, and for how long after it stops.",
   read: {
@@ -26,4 +26,4 @@ export const autoMouseLayers: WholeItem<"autoMouseLayers"> = {
   review: "settings",
   needs: "pointing",
   file: { section: "behaviors", key: "auto_mouse_layers", noun: "auto-mouse layer", name: "the automatic mouse layers", sized: true, moergoJson: false },
-};
+} satisfies WholeItem<"autoMouseLayers">;

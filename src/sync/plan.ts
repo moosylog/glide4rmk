@@ -14,8 +14,6 @@ const same = sameValue;
 import { comboIsEmpty } from "../model/combos";
 import { forkIsEmpty, morseIsEmpty } from "../model/slots";
 import type {
-  BehaviorConfig,
-  BehaviorOptions,
   ComboDefinition,
   EncoderAction,
   Fork,
@@ -26,7 +24,6 @@ import type {
   LightingSceneCell,
   MacroOp,
   Morse,
-  MorseHoldTriggerPosition,
   MorseProfileEntry,
   PointingConfig,
 } from "../model/wire";
@@ -45,16 +42,13 @@ export type SyncStep =
   | { kind: "keys"; layer: number; row: number; actions: KeyAction[] }
   | { kind: "encoder"; layer: number; id: number; action: EncoderAction }
   | { kind: "defaultLayer"; layer: number }
-  | { kind: "behaviorOptions"; value: BehaviorOptions }
   | WholeStep
   | { kind: "pointing"; value: PointingConfig }
   | { kind: "wakeLayers"; value: number }
   | { kind: "scenes"; value: LightingSceneCell[] }
   | { kind: "rules"; value: RuntimeLightingRule[] }
-  | { kind: "behavior"; value: BehaviorConfig }
   /** A profile set, or deleted (null). */
   | { kind: "morseProfile"; index: number; value: MorseProfileEntry | null }
-  | { kind: "holdTriggerPositions"; value: MorseHoldTriggerPosition[] }
   | { kind: "layerPolicy"; value: LightingLayerPolicy }
   | { kind: "lightingState"; value: LightingMutableState }
   | { kind: "extension"; value: LightingExtensionState }
@@ -130,9 +124,6 @@ export function planSync(from: KeyboardImage, to: KeyboardImage, cols: number): 
     }),
   );
   if (from.defaultLayer !== to.defaultLayer) change.push({ kind: "defaultLayer", layer: to.defaultLayer });
-  if (to.behaviorOptions && !same(from.behaviorOptions, to.behaviorOptions)) {
-    change.push({ kind: "behaviorOptions", value: to.behaviorOptions });
-  }
   const phases = { create, change, remove };
   for (const { kind, phase } of WHOLE_ITEMS) {
     if (bothHold(from, to, kind) && !same(from[kind], to[kind])) phases[phase].push({ kind, value: to[kind]! } as WholeStep);
@@ -157,11 +148,9 @@ function planSettings(from: KeyboardImage, to: KeyboardImage, out: Record<"creat
     if (!both("morseProfiles") || same(from.morseProfiles![index] ?? null, value ?? null)) return;
     (value ? out.create : out.remove).push({ kind: "morseProfile", index, value: value ?? null });
   });
-  const whole = <K extends "behavior" | "holdTriggerPositions" | "layerPolicy" | "lightingState" | "extension" | "extensionOverlay">(kind: K) => {
+  const whole = <K extends "layerPolicy" | "lightingState" | "extension" | "extensionOverlay">(kind: K) => {
     if (both(kind) && !same(from[kind], to[kind])) out.change.push({ kind, value: to[kind] } as SyncStep);
   };
-  whole("behavior");
-  whole("holdTriggerPositions");
   whole("layerPolicy");
   whole("lightingState");
   // Loaded before an effect that runs it is chosen.

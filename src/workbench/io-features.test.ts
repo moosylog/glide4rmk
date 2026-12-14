@@ -45,6 +45,7 @@ describe("ioFeaturesFor", () => {
                   lightingOutputMode,
                   caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 0, macro_space_size: 0, macros_writable: false, max_forks: 0 },
                   morseProfileCapacity: 0,
+                  sizes: {},
                 } as unknown as ConnectedBundle;
                 expect(ioFeaturesFor(bundle)).toEqual(legacy(bundle));
                 checked += 1;
@@ -63,6 +64,7 @@ describe("ioFeaturesFor", () => {
       lightingOutputMode: null,
       caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 16, macro_space_size: 512, macros_writable: true, max_forks: 0 },
       morseProfileCapacity: 0,
+      sizes: {},
     } as unknown as ConnectedBundle;
     expect(ioFeaturesFor(bundle).macroSpace).toEqual({ slots: 16, bytes: 512 });
   });
@@ -77,6 +79,7 @@ describe("ioFeaturesFor", () => {
       lightingOutputMode: null,
       caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 0, macro_space_size: 0, macros_writable: false, max_forks: 0 },
       morseProfileCapacity: 0,
+      sizes: {},
     };
     expect(
       ioFeaturesFor({ ...base, sceneStatus: { capacity: 160 }, sceneStyleStatus: { capacity: 64 } } as unknown as ConnectedBundle).sceneStyleCapacity,

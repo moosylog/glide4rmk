@@ -22,14 +22,11 @@ export type SyncItem =
   | { kind: "rules" }
   | { kind: "macros" }
   | { kind: "defaultLayer" }
-  | { kind: "behaviorOptions" }
   /** A part stored whole, defined by its record (sync/kinds). */
   | { kind: WholeKind }
   | { kind: "pointing" }
   | { kind: "wakeLayers" }
-  | { kind: "behavior" }
   | { kind: "morseProfile"; index: number }
-  | { kind: "holdTriggerPositions" }
   | { kind: "layerPolicy" }
   | { kind: "lightingState" }
   | { kind: "extension" }
@@ -170,17 +167,14 @@ export function differences(from: KeyboardImage, to: KeyboardImage): ItemChange[
   check({ kind: "rules" }, from.runtimeConditionalScenes, to.runtimeConditionalScenes);
   if (to.macroOps && from.macroOps) check({ kind: "macros" }, from.macroOps, to.macroOps);
   check({ kind: "defaultLayer" }, from.defaultLayer, to.defaultLayer);
-  if (to.behaviorOptions) check({ kind: "behaviorOptions" }, from.behaviorOptions, to.behaviorOptions);
   for (const { kind } of WHOLE_ITEMS) if (bothHold(from, to, kind)) check({ kind }, from[kind], to[kind]);
   if (to.pointing) check({ kind: "pointing" }, from.pointing, to.pointing, (a, b) => sameValue(pointingBody(a as PointingConfig), pointingBody(b as PointingConfig)));
   check({ kind: "wakeLayers" }, from.wakeLayers, to.wakeLayers);
   // The parts a keyboard may lack: compared only when both images hold them.
   const both = <K extends keyof KeyboardImage>(part: K) => from[part] !== undefined && to[part] !== undefined;
-  if (both("behavior")) check({ kind: "behavior" }, from.behavior, to.behavior);
   if (both("morseProfiles")) {
     to.morseProfiles!.forEach((entry, index) => check({ kind: "morseProfile", index }, from.morseProfiles![index] ?? null, entry ?? null));
   }
-  if (both("holdTriggerPositions")) check({ kind: "holdTriggerPositions" }, from.holdTriggerPositions, to.holdTriggerPositions);
   if (both("layerPolicy")) check({ kind: "layerPolicy" }, from.layerPolicy, to.layerPolicy);
   if (both("lightingState")) check({ kind: "lightingState" }, from.lightingState, to.lightingState);
   if (both("extension")) check({ kind: "extension" }, from.extension, to.extension);

@@ -5,14 +5,28 @@
 import type { LayerMapping } from "../../model/layer-mapping";
 import type { KeyboardImage } from "../image";
 import { autoMouseLayers } from "./auto-mouse-layers";
+import { behavior } from "./behavior";
+import { behaviorOptions } from "./behavior-options";
+import { holdTriggerPositions } from "./hold-trigger-positions";
 import type { WholeItem } from "./types";
 
 export type { ReviewArea, WholeItem, WritePhase } from "./types";
 
-export const WHOLE_ITEMS = [autoMouseLayers] as const;
+const RECORDS = [behaviorOptions, autoMouseLayers, behavior, holdTriggerPositions] as const;
 
 /** The parts of the image stored as one item and defined by a record. */
-export type WholeKind = (typeof WHOLE_ITEMS)[number]["kind"];
+export type WholeKind = (typeof RECORDS)[number]["kind"];
+
+/** Those read only when asked for by their kind (`read.asked`). */
+export type AskedKind = Extract<(typeof RECORDS)[number], { read: { asked: true } }>["kind"];
+
+/** Every record, in write order within its phase. */
+export const WHOLE_ITEMS: readonly WholeItem<WholeKind>[] = RECORDS;
+
+/** Every part read only when asked for, asked for: a read of all the keyboard holds. */
+export const EVERY_ASKED = Object.fromEntries(
+  WHOLE_ITEMS.flatMap(({ kind, read }) => (read.asked ? [[kind, true]] : [])),
+) as Record<AskedKind, true>;
 
 const BY_KIND = new Map<string, WholeItem<WholeKind>>(WHOLE_ITEMS.map((item) => [item.kind, item]));
 
@@ -36,12 +50,15 @@ export function remapWholeItems(image: Pick<KeyboardImage, WholeKind>, mapping: 
   const out: Partial<Record<WholeKind, unknown>> = {};
   for (const item of WHOLE_ITEMS) {
     const value = image[item.kind];
-    out[item.kind] = value !== undefined && value !== null && item.remapLayers ? item.remapLayers(value, mapping) : value;
+    if (value === undefined) continue;
+    out[item.kind] = value !== null && item.remapLayers ? item.remapLayers(value as never, mapping) : value;
   }
   return out as Pick<KeyboardImage, WholeKind>;
 }
 
-/** Whether two images both hold an item's part: a part either lacks is not compared or written. */
+/** Whether an item is compared, and so written: you want a value for it (not
+ *  null), and the keyboard's side was read (not absent). A part a keyboard may
+ *  lack is absent from the image when it was not read (ADR 0018). */
 export function bothHold(from: KeyboardImage, to: KeyboardImage, kind: WholeKind): boolean {
-  return from[kind] !== undefined && from[kind] !== null && to[kind] !== undefined && to[kind] !== null;
+  return from[kind] !== undefined && to[kind] !== undefined && to[kind] !== null;
 }

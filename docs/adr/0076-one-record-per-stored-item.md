@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted. Second step of todo 71 (`docs/plans/reviewer-points.md`); ADR 0075 was the first.
+**History:** Accepted (#185). Second step of todo 71 (`docs/plans/reviewer-points.md`); ADR 0075 was the first. Amended with the behavior settings (#186): parts read only when asked for, the comparison rule, the slot counts on the capability facts, the guard on the plumbing files.
 
 ## Context
 
@@ -15,7 +15,12 @@ A kind of stored item was named wherever something happens to it: its field of t
 - **The read's slot counts go on the bundle as one value,** `sizes` (`ReadSizes`), instead of a capacity field per item.
 - **The layer mapping helpers move to `model/layer-mapping.ts`,** so a record can rewrite its layers without importing the layer planner, which goes through the records.
 - **A guard** (`src/architecture/item-records.test.ts`) fails when a record-defined item's kind or file key is named outside its record, the image, the session, the generated types and the test helpers.
-- `autoMouseLayers` is the first record. The rest follow by group (todo 71), each moving into `WHOLE_ITEMS` or, for items named by index (a key, a slot, a layer's lights, a profile, an effect's parameter), a record kind of its own.
+- **A part some firmware lacks is read only when asked for, by its kind** (`read.asked`; `ImageFeatures` takes the kinds, `EVERY_ASKED` asks for all of them at connect), and is absent from the image when not read.
+- **An item is compared, and so written, when you want a value for it (not null) and the keyboard's side was read (not absent)** (`bothHold`).
+- **A file entry that does not fit the keyboard** is skipped with the record's own reason (`file.check`), besides too many entries for the slots (`file.sized`) and a part the keyboard lacks.
+- **The capability facts read the slot counts from `sizes` too:** the bundle's hold-trigger capacity field is gone.
+- **The guard looks at the plumbing files** (read, compare, plan, write, open, layer rewrites, Review & send, the file): an item named there as a string, or a file key of more than one word named at all, fails it. Features that use an item's value name it as they must.
+- `autoMouseLayers` was the first record; the behavior settings (`behaviorOptions`, `behavior`, `holdTriggerPositions`) followed. The rest follow by group (todo 71), each moving into `WHOLE_ITEMS` or, for items named by index (a key, a slot, a layer's lights, a profile, an effect's parameter), a record kind of its own.
 
 ## Alternatives
 
@@ -25,6 +30,7 @@ A kind of stored item was named wherever something happens to it: its field of t
 ## Consequences
 
 - A new item stored whole is a field of `KeyboardImage`, a record and its session call.
+- Within the change phase, the records are written in their list's order: the behavior timing and the hold-trigger keys now go before the pointing configuration and the lights, which reference neither.
 - Its JSON Schema for WebMCP joins the record with todo 75.
 
 ## Kept true by

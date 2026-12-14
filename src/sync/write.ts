@@ -42,8 +42,6 @@ async function writeStep(session: RynkSession, step: SyncStep, onCells: CellProg
       return session.keymap.setEncoder(step.id, step.layer, step.action);
     case "defaultLayer":
       return session.keymap.setDefaultLayer(step.layer);
-    case "behaviorOptions":
-      return session.behavior.setOptions(step.value);
     case "pointing": {
       const current = await session.pointing.get();
       await session.pointing.set({ ...step.value, revision: current.revision });
@@ -58,12 +56,8 @@ async function writeStep(session: RynkSession, step: SyncStep, onCells: CellProg
     case "rules":
       await session.lighting.conditionalScenes.replace(step.value);
       return;
-    case "behavior":
-      return session.behavior.set(step.value);
     case "morseProfile":
       return step.value ? session.behavior.setProfile(step.value) : session.behavior.deleteProfile(step.index);
-    case "holdTriggerPositions":
-      return session.behavior.setHoldTriggerPositions(step.value);
     case "layerPolicy":
       await session.lighting.scenes.setLayerPolicy(step.value);
       return;

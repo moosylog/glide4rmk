@@ -101,8 +101,7 @@ function neutralBundle(): Record<string, unknown> {
     lightingExtensionLayers: null,
     programCapacity: null,
     morseProfileCapacity: 0,
-    morseHoldTriggerPositionCapacity: 0,
-    sizes: {},
+    sizes: { holdTriggerPositions: 0 },
     ledIndicator: null,
     modifierState: null,
   };
