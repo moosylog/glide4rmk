@@ -3,7 +3,6 @@ import {
   describeMaintenanceMode,
   describeSplitTransport,
   deviceOf,
-  withDevice,
   type DeviceReports,
 } from "./device-state";
 
@@ -22,12 +21,8 @@ const reports: DeviceReports = {
 };
 
 describe("device reports", () => {
-  it("take the parts a report gives and keep the rest", () => {
-    const state = { device: reports, other: 1 };
-    const next = withDevice(state, { activeLayers: [0, 2], currentLayer: 2 });
-    expect(deviceOf(next)).toEqual({ ...reports, activeLayers: [0, 2], currentLayer: 2 });
-    expect(next.other).toBe(1);
-    expect(deviceOf(state)).toBe(reports);
+  it("are read from the reports", () => {
+    expect(deviceOf({ reports: { device: reports } })).toBe(reports);
   });
 
   it("summarises maintenance mode with its default when the two differ", () => {

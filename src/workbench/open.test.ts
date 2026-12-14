@@ -82,8 +82,8 @@ describe("connect-time snapshot", () => {
       expect(bundle.maintenanceMode).toEqual(maintenanceMode);
       expect(bundle.splitTransport).toEqual(splitTransport);
       const state = initialWorkbenchState(bundle);
-      expect(state.device.maintenanceMode).toEqual(maintenanceMode);
-      expect(state.device.splitTransport).toEqual(splitTransport);
+      expect(state.reports.device.maintenanceMode).toEqual(maintenanceMode);
+      expect(state.reports.device.splitTransport).toEqual(splitTransport);
       expect(bundle.incompleteReads).toEqual([]);
     } finally {
       await session.close();

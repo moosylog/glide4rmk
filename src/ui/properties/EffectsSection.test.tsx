@@ -9,6 +9,7 @@ import { mockProvider, type BoardSpec } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";
 import { ortho60Board } from "../../session/mock/ortho60";
 import { renderInWorkbench } from "../../test/workbench";
+import type { DeepPartial } from "../../test/state";
 import { initialWorkbenchState } from "../../workbench";
 import { openBundle } from "../../workbench/open";
 import { EffectsSection } from "./EffectsSection";
@@ -26,7 +27,7 @@ async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void):
   }
 }
 
-function draw(bundle: ConnectedBundle, state: Partial<WorkbenchState> = {}): string {
+function draw(bundle: ConnectedBundle, state: DeepPartial<WorkbenchState> = {}): string {
   return renderInWorkbench(<EffectsSection />, { bundle, state });
 }
 
@@ -103,7 +104,7 @@ describe("RGB Effects", () => {
   it("greys out the effect's settings while effects are off", async () => {
     await onBoard(glove80Board, (bundle) => {
       const extension = bundle.lightingExtension!;
-      const html = draw(bundle, { lightingExtension: { ...extension, state: { ...extension.state, value: 0 } } });
+      const html = draw(bundle, { reports: { lighting: { extension: { ...extension, state: { ...extension.state, value: 0 } } } } });
       expect(html).toMatch(/role="switch" aria-checked="false".*?>Effects<\/span><span[^>]*>Off</);
       expect(html).toContain("<fieldset disabled");
     });

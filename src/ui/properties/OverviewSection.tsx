@@ -79,7 +79,7 @@ export function OverviewSection() {
   const sources: ReactNode[] = [];
 
   const rules = state.want.runtimeConditionalScenes;
-  const builtRules = state.conditionalScenes.length;
+  const builtRules = state.reports.lighting.conditionalScenes.length;
   if (capabilities.has("lighting.rules") || builtRules > 0) {
     const keys = ruleKeys(rules);
     const what = term("rgb.status");
@@ -121,7 +121,7 @@ export function OverviewSection() {
     );
   }
 
-  const builtCells = state.compiledScenes.length;
+  const builtCells = state.reports.lighting.compiledScenes.length;
   if (scenes || builtCells > 0) {
     const budget = sceneBudget(state.want.scenes, scenes?.slots ?? 0);
     const layers = layerShares(budget, metadata);
@@ -182,7 +182,7 @@ export function OverviewSection() {
 
   const pool = scenes?.styles;
   const poolUsed = pool !== undefined ? differentLights(state.want.scenes) : 0;
-  const otherHalf = state.device.otherHalf;
+  const otherHalf = state.reports.device.otherHalf;
 
   return (
     <div className="flex flex-col gap-5">

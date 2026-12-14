@@ -102,23 +102,23 @@ export function openWorkbench(bundle: ConnectedBundle, options: HostOptions = {}
     bundle.session.onTopic((event) => {
       if (ended || !listening) return;
       if ("LayerChange" in event) io.refreshLayerState();
-      else if ("BatteryStatusChange" in event) dispatch({ type: "topicBattery", battery: event.BatteryStatusChange });
+      else if ("BatteryStatusChange" in event) dispatch({ type: "reported", part: { kind: "device", device: { battery: event.BatteryStatusChange } } });
       else if ("ConnectionChange" in event) {
-        dispatch({ type: "topicConnection", connection: event.ConnectionChange });
+        dispatch({ type: "reported", part: { kind: "device", device: { connection: event.ConnectionChange } } });
         void io.refreshDeviceState();
       } else if ("LightingChange" in event) {
         io.refreshLighting();
         void io.refreshDeviceState();
       }
-      else if ("LedIndicatorChange" in event) dispatch({ type: "topicLedIndicator", indicator: event.LedIndicatorChange });
-      else if ("ModifierChange" in event) dispatch({ type: "topicModifier", modifiers: event.ModifierChange });
+      else if ("LedIndicatorChange" in event) dispatch({ type: "reported", part: { kind: "device", device: { ledIndicator: event.LedIndicatorChange } } });
+      else if ("ModifierChange" in event) dispatch({ type: "reported", part: { kind: "device", device: { modifierState: event.ModifierChange } } });
       else if ("SleepState" in event) void io.refreshDeviceState();
     });
     // Subscribed first, then read again what a topic could have changed since the connect read.
     if (capabilities.has("lighting.state")) io.refreshLighting();
     // Old firmware rejects this additive read and keeps the matrix fallback.
     bundle.session.device.modifierState().then(
-      (modifiers) => listening && dispatch({ type: "topicModifier", modifiers }),
+      (modifiers) => listening && dispatch({ type: "reported", part: { kind: "device", device: { modifierState: modifiers } } }),
       () => {},
     );
     if (onDisconnect) bundle.session.onDisconnect(() => listening && onDisconnect());

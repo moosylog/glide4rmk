@@ -21,7 +21,7 @@ const draw = (ledId: number) =>
     bundle: { sceneStatus: { capacity: 100 } },
     state: {
       uiLayer: 0,
-      compiledScenes: [OWN, FAST, STEADY, OLD].map((effect, led_id) => ({ layer: 0, led_id, effect })),
+      reports: { lighting: { compiledScenes: [OWN, FAST, STEADY, OLD].map((effect, led_id) => ({ layer: 0, led_id, effect })) } },
     },
   });
 

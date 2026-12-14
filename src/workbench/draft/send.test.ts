@@ -1,4 +1,5 @@
 import { withTestWorkbench } from "../../test/harness";
+import type { ReportedPart } from "../../model/reports";
 import { describe, expect, it, vi } from "vitest";
 import { storedSegmentsOf } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";
@@ -21,14 +22,15 @@ interface Harness {
   io: ReturnType<typeof makeIo>;
   state: () => WorkbenchState;
   dispatch: (action: WorkbenchAction) => void;
-  /** Resolves once an action of this type has been dispatched. */
-  seen: (type: WorkbenchAction["type"]) => Promise<void>;
+  /** Resolves once an action of this type (a report: carrying this part) has been dispatched. */
+  seen: (type: WorkbenchAction["type"], part?: ReportedPart["kind"]) => Promise<void>;
 }
 
 /** A simulated Glove80 in Draft (or Live), with the io the workbench uses. */
 async function inDraft(check: (h: Harness) => Promise<void>, draft = true, board = glove80Board) {
   await withTestWorkbench(board, { mode: draft ? "draft" : "live" }, ({ session, io, state, dispatch, dispatched }) => {
-    const seen = (type: WorkbenchAction["type"]) => vi.waitFor(() => expect(dispatched.map((action) => action.type)).toContain(type));
+    const seen = (type: WorkbenchAction["type"], part?: ReportedPart["kind"]) =>
+      vi.waitFor(() => expect(dispatched.map((action) => (action.type === "reported" ? `${action.type}:${action.part.kind}` : action.type))).toContain(part ? `${type}:${part}` : type));
     return check({ session, io, state, dispatch, seen });
   });
 }
@@ -122,7 +124,7 @@ describe("Send", () => {
       expect(await io.setWakeLayers(mine)).toEqual({ ok: true });
       await session.lighting.setWakeLayers(theirs); // changed elsewhere meanwhile
       io.refreshLighting();
-      await seen("lightingRefresh");
+      await seen("reported", "lighting");
       let asked: unknown[] = [];
       const result = await io.applyBatch({ confirmOverwrite: async (items) => { asked = items; return false; } });
       expect(asked).toEqual([{ kind: "wakeLayers" }]);
@@ -138,7 +140,7 @@ describe("Send", () => {
       expect(await io.setWakeLayers(mine)).toEqual({ ok: true });
       await session.lighting.setWakeLayers(mine);
       io.refreshLighting();
-      await seen("lightingRefresh");
+      await seen("reported", "lighting");
       expect(draftOf(state()).changes).toEqual([]);
     });
   });
@@ -184,7 +186,7 @@ describe("Send", () => {
       expect(await io.setWakeLayers(mine)).toEqual({ ok: true });
       await session.lighting.setWakeLayers(theirs); // changed elsewhere meanwhile
       io.refreshLighting();
-      await seen("lightingRefresh");
+      await seen("reported", "lighting");
       io.discard({ area: "lightingControls", count: 1 });
       expect(outputModeOf(state())?.wake_layers).toBe(theirs);
       expect(draftOf(state()).changes).toEqual([]);

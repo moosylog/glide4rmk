@@ -1,18 +1,19 @@
 // The workbench reducer: every change to the open workbench is an action, and
 // topic events and read-backs from the keyboard arrive here too. This
-// file has keys, key history, Draft, encoders, layers and topics; lighting and
-// settings have their own parts (reduce-lighting.ts, reduce-settings.ts).
+// file has keys, key history, Draft, encoders and layers; lighting, settings and
+// what the keyboard reports have their own parts (reduce-lighting.ts,
+// reduce-settings.ts, reduce-reports.ts).
 
 import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { selectionWith } from "../model/key-selection";
 import { busyOf, withBusy } from "../model/busy-state";
-import { withDevice, type DeviceReports } from "../model/device-state";
 import { draftEditCount } from "./draft/selectors";
 import { sameValue } from "../model/deep-equal";
+import { reduceReported } from "./reduce-reports";
 import { applyPatch, itemKey, patchBetween, valueAt, withValues, type SyncItem } from "../sync";
 import { recordStep, travel } from "./draft/history";
-import { atBase, withBase, withBasisInUse, withRead, withStored, withWant } from "./draft/base";
+import { atBase, withBase, withBasisInUse, withStored, withWant } from "./draft/base";
 import { labelsFor } from "./labels";
 import { notesOf, withNotes } from "./notes";
 import { isLightingAction, reduceLighting } from "./reduce-lighting";
@@ -149,32 +150,8 @@ export function makeWorkbenchReducer(cols: number) {
         return withBusy(state, { layerBusy: false, layerError: act.message });
       case "layerOperationDone":
         return withBusy(state, { layerBusy: false, layerError: null });
-      case "topicLayers":
-        return withDevice(withRead(state, { defaultLayer: act.defaultLayer }), {
-          activeLayers: act.activeLayers,
-          layerStateComplete: act.complete,
-          currentLayer: Math.max(act.defaultLayer, ...act.activeLayers),
-        });
-      case "topicBattery":
-        return withDevice(state, { battery: act.battery });
-      case "topicConnection":
-        return withDevice(state, { connection: act.connection });
-      case "topicLedIndicator":
-        return withDevice(state, { ledIndicator: act.indicator });
-      case "topicModifier":
-        return withDevice(state, { modifierState: act.modifiers });
-      case "otherHalfChecked":
-        return withDevice(state, { otherHalf: act.otherHalf });
-      case "deviceStateRefreshed": {
-        const next: Partial<DeviceReports> = {};
-        if (act.maintenanceMode !== undefined && !sameValue(state.device.maintenanceMode, act.maintenanceMode)) {
-          next.maintenanceMode = act.maintenanceMode;
-        }
-        if (act.splitTransport !== undefined && !sameValue(state.device.splitTransport, act.splitTransport)) {
-          next.splitTransport = act.splitTransport;
-        }
-        return Object.keys(next).length > 0 ? withDevice(state, next) : state;
-      }
+      case "reported":
+        return reduceReported(state, act.part);
       default:
         return state;
     }

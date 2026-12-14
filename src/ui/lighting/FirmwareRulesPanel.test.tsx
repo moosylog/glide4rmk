@@ -13,11 +13,15 @@ describe("firmware rule legends", () => {
       },
       state: {
         want: { layers: [[{ Single: { Key: { Hid: "A" } } }], [{ Single: { Key: { Hid: "B" } } }]], defaultLayer: 0 },
-        device: { activeLayers: [1], battery: "Unavailable", peripheralBattery: "Unavailable" },
-        compiledScenes: [{ layer: 0, led_id: 4, effect: { Solid: { color: { r: 255, g: 0, b: 0 } } } }],
-        conditionalScenes: [],
-        lightingOutputMode: null,
-        lightingControls: { wake_layers: 0 },
+        reports: {
+          device: { activeLayers: [1], battery: "Unavailable", peripheralBattery: "Unavailable" },
+          lighting: {
+            compiledScenes: [{ layer: 0, led_id: 4, effect: { Solid: { color: { r: 255, g: 0, b: 0 } } } }],
+            conditionalScenes: [],
+            outputMode: null,
+            controls: { wake_layers: 0 },
+          },
+        },
       },
     });
 

@@ -11,7 +11,7 @@ export function useClearTryOutOnClose() {
   const { state, io } = useWorkbench();
   const tryOut = useTryOut();
   const lit = useRef(false);
-  lit.current = tryOut.offered && Object.keys(state.applied).length + Object.keys(state.tryOut).length > 0;
+  lit.current = tryOut.offered && Object.keys(state.reports.lighting.overlay).length + Object.keys(state.tryOut).length > 0;
   useEffect(() => {
     const leave = () => {
       if (lit.current) void io.clearTryOut();

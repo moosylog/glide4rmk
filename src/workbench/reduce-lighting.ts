@@ -1,10 +1,9 @@
-// The reducer's lighting part: the device's lighting state, the try-out
-// lights (the overlay), layer drafts, scenes, rules, the extension effect.
+// The reducer's lighting part: the try-out lights (the overlay), layer drafts,
+// rules, realtime writes read back. What the keyboard reports is reduce-reports.ts.
 
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
-import { sameOverlayLights } from "../model/lighting/compare";
 import { withLightingRead, withRead, withWant } from "./draft/base";
-import type { KeyboardImage } from "../sync";
+import { withLightingReports } from "../model/reports";
 import { cellsToRecord, layerSceneCells, lightingDraftFor, withLayerDraft } from "./lighting-drafts";
 import { busyOf, withBusy } from "../model/busy-state";
 
@@ -12,7 +11,6 @@ import { busyOf, withBusy } from "../model/busy-state";
 const DONE = { lightingBusy: false, lightingError: null } as const;
 
 const LIGHTING_ACTION_TYPES = [
-  "lightingRefresh",
   "paint",
   "erase",
   "draftReset",
@@ -23,7 +21,6 @@ const LIGHTING_ACTION_TYPES = [
   "tryOutFailed",
   "conditionalDraft",
   "conditionalDraftReset",
-  "extensionParamsLoaded",
   "hoverLeds",
   "lightingStateSet",
   "realtimeStored",
@@ -39,30 +36,6 @@ export function isLightingAction(act: WorkbenchAction): act is LightingAction {
 
 export function reduceLighting(state: WorkbenchState, act: LightingAction): WorkbenchState {
   switch (act.type) {
-    case "lightingRefresh": {
-      const applied = cellsToRecord(act.overlay);
-      const nothingWaits = sameOverlayLights(state.tryOut, state.applied);
-      // The reports are the keyboard's; what it stores is read, and what you
-      // want follows it where you had not changed it (ADR 0018, 0058).
-      const counted = {
-        ...state,
-        lightingOutputMode: act.outputMode ?? state.lightingOutputMode,
-        lightingExtension: act.extension ?? state.lightingExtension,
-        lightingExtensionLayers: act.extensionLayers ?? state.lightingExtensionLayers,
-      };
-      const stored = withRead(counted, {
-        ...(act.scenes ? { scenes: act.scenes } : {}),
-        ...(act.runtimeConditional ? { runtimeConditionalScenes: act.runtimeConditional } : {}),
-        ...(act.outputMode ? { wakeLayers: act.outputMode.wake_layers } : {}),
-        ...(act.extension ? { extension: act.extension.state } : {}),
-        ...(act.extensionLayers ? { extensionOverlay: act.extensionLayers.overlay ?? null } : {}),
-      });
-      return {
-        ...withLightingRead(stored, act.state),
-        applied,
-        tryOut: nothingWaits ? { ...applied } : state.tryOut,
-      };
-    }
     case "paint": {
       const draft = { ...lightingDraftFor(state, act.layer) };
       for (const cell of act.cells) draft[cell.led_id] = cell;
@@ -84,27 +57,15 @@ export function reduceLighting(state: WorkbenchState, act: LightingAction): Work
       return withBusy({ ...state, tryOut }, { lightingError: null });
     }
     case "tryOutSent":
-      return withBusy({ ...withLightingRead(state, act.state), applied: cellsToRecord(act.cells) }, { lightingError: null });
+      return withBusy(withLightingReports(withLightingRead(state, act.state), { overlay: cellsToRecord(act.cells) }), { lightingError: null });
     case "tryOutCleared":
-      return withBusy({ ...withLightingRead(state, act.state), applied: {}, tryOut: {} }, { lightingError: null });
+      return withBusy({ ...withLightingReports(withLightingRead(state, act.state), { overlay: {} }), tryOut: {} }, { lightingError: null });
     case "tryOutFailed":
       return withBusy(state, { lightingError: act.error });
     case "conditionalDraft":
       return withBusy(withWant(state, { ...state.want, runtimeConditionalScenes: act.cells }), { lightingError: null });
     case "conditionalDraftReset":
       return withBusy(withWant(state, { ...state.want, runtimeConditionalScenes: state.base.runtimeConditionalScenes }), { lightingError: null });
-    case "extensionParamsLoaded": {
-      const values = act.items.map((param) => param.value);
-      const known = state.extensionParams[act.effect];
-      // An effect read for the first time is what the keyboard holds; one read
-      // again is a read like any other: drafted values stay.
-      if (!known || known.length !== values.length) {
-        const effectParams = (image: KeyboardImage) => ({ ...image, effectParams: { ...image.effectParams, [act.effect]: values } });
-        return { ...state, base: effectParams(state.base), want: effectParams(state.want), extensionParams: { ...state.extensionParams, [act.effect]: act.items } };
-      }
-      const next = withRead(state, { effectParams: { ...state.base.effectParams, [act.effect]: values } });
-      return { ...next, extensionParams: { ...next.extensionParams, [act.effect]: act.items } };
-    }
     case "hoverLeds":
       return { ...state, hoverLeds: act.leds };
     case "lightingStateSet":

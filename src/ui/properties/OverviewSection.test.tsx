@@ -2,6 +2,7 @@
 // Lights switch and brightness, the light sources top to bottom with their
 // state in plain words, and what the keyboard holds.
 
+import type { LightingReports } from "../../model/reports";
 import { describe, expect, it } from "vitest";
 import type { ConnectedBundle, WorkbenchState } from "../../model/workbench-state";
 import type { LightingEffect } from "../../model/lighting-types";
@@ -27,6 +28,11 @@ async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void):
   }
 }
 
+/** The reports with some lighting reports changed. */
+function withLighting(state: WorkbenchState, lighting: Partial<LightingReports>): WorkbenchState["reports"] {
+  return { ...state.reports, lighting: { ...state.reports.lighting, ...lighting } };
+}
+
 function draw(bundle: ConnectedBundle, change: (state: WorkbenchState) => Partial<WorkbenchState> = () => ({})): string {
   const state = initialWorkbenchState(bundle);
   return renderInWorkbench(<OverviewSection />, { bundle, state: { ...state, ...change(state) } });
@@ -50,7 +56,7 @@ describe("the RGB Overview", () => {
   it("says the keyboard stays dark while the lights are off, and that a wake layer still lights it", async () => {
     await onBoard(glove80Board, (bundle) => {
       const html = draw(bundle, (state) => ({
-        lightingState: { ...state.lightingState!, output_enabled: false },
+        reports: withLighting(state, { state: { ...state.reports.lighting.state!, output_enabled: false } }),
         want: { ...state.want, lightingState: { ...state.want.lightingState!, output_enabled: false } },
       }));
       expect(html).toContain("Off: the keyboard stays dark");
@@ -85,7 +91,7 @@ describe("the RGB Overview", () => {
     await onBoard(glove80Board, (bundle) => {
       const names = bundle.extensionEffectNames;
       const html = draw(bundle, (state) => ({
-        lightingExtensionLayers: { ...state.lightingExtensionLayers!, overlay: 1 },
+        reports: withLighting(state, { extensionLayers: { ...state.reports.lighting.extensionLayers!, overlay: 1 } }),
         want: { ...state.want, extensionOverlay: 1 },
       }));
       const effect = source(html, "effect");
@@ -106,7 +112,7 @@ describe("the RGB Overview", () => {
 
   it("says what the other half shows", async () => {
     await onBoard(glove80Board, (bundle) => {
-      const html = draw(bundle, (state) => ({ device: { ...state.device, otherHalf: "behind" } }));
+      const html = draw(bundle, (state) => ({ reports: { ...state.reports, device: { ...state.reports.device, otherHalf: "behind" } } }));
       expect(html).toContain(termFor("send.otherHalfBehind", "technical"));
     });
   });

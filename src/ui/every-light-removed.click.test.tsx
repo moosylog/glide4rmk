@@ -86,7 +86,7 @@ describe.each(BOARDS)("every light removed from its own screen, on the %s", (_, 
 
     // Tried-out lights: the connection chip's Clear.
     await page.click(within(page, "[data-try-out-left]", "Clear"));
-    await page.until(() => Object.keys(page.state().applied).length === 0, "no try-out lights");
+    await page.until(() => Object.keys(page.state().reports.lighting.overlay).length === 0, "no try-out lights");
 
     // The effect: RGB Effects' switch, then its Apply.
     await page.click(page.page.querySelector('[role="switch"]')!);

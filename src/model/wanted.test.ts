@@ -33,18 +33,18 @@ describe("what you want, as the screens read it", () => {
   });
 
   it("puts the wanted lighting values over the keyboard's report", () => {
-    const state = testState({ state: { lightingState: LIGHTING } });
+    const state = testState({ state: { reports: { lighting: { state: LIGHTING } } } });
     const want = { ...state.want, lightingState: { output_enabled: false, output_brightness: 40, background: LIGHTING.background } };
-    expect(lightingStateOf({ want, lightingState: LIGHTING })).toEqual({ ...LIGHTING, output_enabled: false, output_brightness: 40 });
-    expect(lightingStateOf({ want: { ...want, lightingState: undefined }, lightingState: null })).toBeNull();
+    expect(lightingStateOf({ want, reports: { ...state.reports, lighting: { ...state.reports.lighting, state: LIGHTING } } })).toEqual({ ...LIGHTING, output_enabled: false, output_brightness: 40 });
+    expect(lightingStateOf({ want: { ...want, lightingState: undefined }, reports: { ...state.reports, lighting: { ...state.reports.lighting, state: null } } })).toBeNull();
     const mode = { mode: "AlwaysOn", powered: true, wake_active: false, effective_enabled: true, wake_layers: 1 } as never;
-    expect(outputModeOf({ want: { ...want, wakeLayers: 6 }, lightingOutputMode: mode })).toMatchObject({ wake_layers: 6, mode: "AlwaysOn" });
+    expect(outputModeOf({ want: { ...want, wakeLayers: 6 }, reports: { ...state.reports, lighting: { ...state.reports.lighting, outputMode: mode } } })).toMatchObject({ wake_layers: 6, mode: "AlwaysOn" });
   });
 
   it("gives each read effect's parameters with the values you want", () => {
     const param = { name: "Size", min: 0, max: 10, default: 5, value: 5 } as never;
     const state = testState();
-    expect(extensionParamsOf({ want: { ...state.want, effectParams: { 2: [9] } }, extensionParams: { 2: [param] } })).toEqual({
+    expect(extensionParamsOf({ want: { ...state.want, effectParams: { 2: [9] } }, reports: { ...state.reports, lighting: { ...state.reports.lighting, params: { 2: [param] } } } })).toEqual({
       2: [{ name: "Size", min: 0, max: 10, default: 5, value: 9 }],
     });
   });

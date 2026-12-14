@@ -35,7 +35,7 @@ function unsafeToRewrite(state: WorkbenchState, features: IoFeatures): string | 
   if (features.pointingSupported && state.want.pointing === null) {
     return "pointing configuration could not be read, so layer references cannot be rewritten safely";
   }
-  if (state.lightingState !== null && !features.lightingOutputSupported) {
+  if (state.reports.lighting.state !== null && !features.lightingOutputSupported) {
     return "lighting wake layers could not be read, so layer references cannot be rewritten safely";
   }
   return null;
@@ -121,10 +121,8 @@ export function layerIo(context: IoContext): LayerIo {
       session.keymap.layerState().then(
         (snapshot) =>
           dispatch({
-            type: "topicLayers",
-            defaultLayer: snapshot.defaultLayer,
-            activeLayers: snapshot.activeLayers,
-            complete: snapshot.complete,
+            type: "reported",
+            part: { kind: "layers", defaultLayer: snapshot.defaultLayer, activeLayers: snapshot.activeLayers, complete: snapshot.complete },
           }),
         () => {},
       );

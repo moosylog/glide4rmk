@@ -75,7 +75,7 @@ export async function loadCatalog(
   effectNames: string[],
   paletteNames: string[],
 ): Promise<ExtensionCatalog> {
-  if (state.lightingExtension === null) return { effects: [], palettes: [], params: [] };
+  if (state.reports.lighting.extension === null) return { effects: [], palettes: [], params: [] };
   const params: EffectParamSet[] = [];
   for (let effect = 0; effect < effectNames.length; effect += 1) {
     const items = await session.lighting.extensionParams(effect);

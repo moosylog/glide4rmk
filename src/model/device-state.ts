@@ -90,11 +90,6 @@ export function selectedBle(connection: ConnectionStatus): SelectedBle {
 }
 
 /** The keyboard's live reports, as screens and io read them. */
-export function deviceOf(state: { readonly device: DeviceReports }): DeviceReports {
-  return state.device;
-}
-
-/** The reports with `parts` as the keyboard now gives them. */
-export function withDevice<S extends { readonly device: DeviceReports }>(state: S, parts: Partial<DeviceReports>): S {
-  return { ...state, device: { ...state.device, ...parts } };
+export function deviceOf(state: { readonly reports: { readonly device: DeviceReports } }): DeviceReports {
+  return state.reports.device;
 }

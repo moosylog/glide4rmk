@@ -28,8 +28,8 @@ export function lightingIo(context: IoContext): LightingIo {
   // renders as no extra controls rather than an error.
   const loadParams = (effect: number) => {
     session.lighting.extensionParams(effect).then(
-      (items) => dispatch({ type: "extensionParamsLoaded", effect, items }),
-      () => dispatch({ type: "extensionParamsLoaded", effect, items: [] }),
+      (items) => dispatch({ type: "reported", part: { kind: "params", effect, items } }),
+      () => dispatch({ type: "reported", part: { kind: "params", effect, items: [] } }),
     );
   };
 
@@ -38,16 +38,16 @@ export function lightingIo(context: IoContext): LightingIo {
     refreshLighting() {
       Promise.all([
         session.lighting.state(),
-        session.lighting.outputMode().catch(() => getState().lightingOutputMode),
-        session.lighting.readOverlay().catch(() => Object.values(getState().applied)),
+        session.lighting.outputMode().catch(() => getState().reports.lighting.outputMode),
+        session.lighting.readOverlay().catch(() => Object.values(getState().reports.lighting.overlay)),
         features.scenesSupported
           ? session.lighting.scenes.readScenes().catch(() => getState().base.scenes)
           : Promise.resolve(undefined),
         features.extensionSupported
-          ? session.lighting.extension().catch(() => getState().lightingExtension)
+          ? session.lighting.extension().catch(() => getState().reports.lighting.extension)
           : Promise.resolve(undefined),
         features.extensionSupported
-          ? session.lighting.extensionLayers().catch(() => getState().lightingExtensionLayers)
+          ? session.lighting.extensionLayers().catch(() => getState().reports.lighting.extensionLayers)
           : Promise.resolve(undefined),
         features.conditionalScenesSupported
           ? session.lighting.conditionalScenes
@@ -65,14 +65,8 @@ export function lightingIo(context: IoContext): LightingIo {
           runtimeConditional,
         ]) =>
           dispatch({
-            type: "lightingRefresh",
-            state: lightingState,
-            outputMode,
-            overlay,
-            scenes,
-            extension,
-            extensionLayers,
-            runtimeConditional,
+            type: "reported",
+            part: { kind: "lighting", state: lightingState, outputMode, overlay, scenes, extension, extensionLayers, runtimeConditional },
           }),
         () => {},
       );
@@ -94,7 +88,7 @@ export function lightingIo(context: IoContext): LightingIo {
     setExtensionState(extension, params = [], overlay) {
       const values = [
         { item: { kind: "extension" as const }, value: extension },
-        ...(getState().lightingExtensionLayers ? [{ item: { kind: "extensionOverlay" as const }, value: overlay ?? null }] : []),
+        ...(getState().reports.lighting.extensionLayers ? [{ item: { kind: "extensionOverlay" as const }, value: overlay ?? null }] : []),
         ...params.map(({ effect, index, value }) => ({ item: { kind: "effectParam" as const, effect, index }, value })),
       ];
       if (realtime.enabled()) return realtime.commit(values);
