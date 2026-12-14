@@ -3,6 +3,7 @@
 // you want (ADR 0018); in Live each is one commit sent at once through Send's
 // path (todo 2).
 
+import { destinationOf, refused, SENDING } from "./io-result";
 import { errorMessage } from "../session/errors";
 import { commitValues } from "./apply";
 import { judgeValues } from "./guard-io";
@@ -26,8 +27,10 @@ export function settingsIo(context: IoContext): SettingsIo {
       if (!getState().batchMode) return commitValues(context, values);
       // A morse, combo or fork slot can turn a layer on, so it is judged too.
       const pass = await judgeValues(context, values);
-      if (pass.ok && !busyOf(getState()).batchBusy) dispatch({ type: "slotStage", kind, index, value });
-      return pass;
+      if (!pass.ok) return pass;
+      if (busyOf(getState()).batchBusy) return SENDING;
+      dispatch({ type: "slotStage", kind, index, value });
+      return { ok: true, went: destinationOf(session.kind === "offline", true) };
     },
     setBehavior(config) {
       const drafted = whole("behavior", config);
@@ -36,7 +39,7 @@ export function settingsIo(context: IoContext): SettingsIo {
     },
     async reloadPointingConfig() {
       if (busyOf(getState()).pointingBusy) {
-        return { ok: false, message: "a pointing write is already running" };
+        return refused("busy", "a pointing write is already running");
       }
       dispatch({ type: "busy", busy: started("pointing") });
       try {
@@ -46,7 +49,7 @@ export function settingsIo(context: IoContext): SettingsIo {
       } catch (error) {
         const message = errorMessage(error);
         dispatch({ type: "busy", busy: finished("pointing", message) });
-        return { ok: false, message };
+        return refused("failed", message);
       }
     },
   };

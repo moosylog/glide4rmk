@@ -124,20 +124,20 @@ describe("parseLayoutUrl", () => {
   });
 
   it("rejects empty, malformed, non-http(s), credentialed, repository, and non-layout URLs", () => {
-    expect(parseLayoutUrl("   ")).toEqual({ ok: false, message: expect.stringContaining("Paste a link") });
-    expect(parseLayoutUrl("not a url")).toEqual({ ok: false, message: expect.stringContaining("not a valid web address") });
-    expect(parseLayoutUrl("file:///etc/passwd.toml")).toEqual({ ok: false, message: expect.stringContaining("http:// and https://") });
-    expect(parseLayoutUrl("javascript:alert(1)")).toEqual({ ok: false, message: expect.stringContaining("http:// and https://") });
-    expect(parseLayoutUrl("ftp://example.com/layout.toml")).toEqual({ ok: false, message: expect.stringContaining("http:// and https://") });
-    expect(parseLayoutUrl("https://user:pass@example.com/layout.toml")).toEqual({ ok: false, message: expect.stringContaining("username or password") });
-    expect(parseLayoutUrl("https://github.com/owner/repo")).toEqual({ ok: false, message: expect.stringContaining("open the .toml or .json file on GitHub") });
-    expect(parseLayoutUrl("https://github.com/owner/repo/tree/main/layouts")).toEqual({ ok: false, message: expect.stringContaining("open the .toml or .json file on GitHub") });
-    expect(parseLayoutUrl("https://github.com/owner/repo/blob/main/config/board.keymap")).toEqual({ ok: false, message: expect.stringContaining("only .toml and .json") });
-    expect(parseLayoutUrl("https://raw.githubusercontent.com/owner/repo/main")).toEqual({ ok: false, message: expect.stringContaining("does not point to a file") });
-    expect(parseLayoutUrl("https://gist.github.com/octocat")).toEqual({ ok: false, message: expect.stringContaining("not a profile page") });
-    expect(parseLayoutUrl("https://gist.githubusercontent.com/octocat/0123456789abcdef0123456789abcdef")).toEqual({ ok: false, message: expect.stringContaining("does not point to a raw gist file") });
-    expect(parseLayoutUrl("https://example.com/")).toEqual({ ok: false, message: expect.stringContaining("does not point to a .toml or .json") });
-    expect(parseLayoutUrl("https://example.com/readme.md")).toEqual({ ok: false, message: expect.stringContaining("only .toml and .json") });
+    expect(parseLayoutUrl("   ")).toMatchObject({ ok: false, message: expect.stringContaining("Paste a link") });
+    expect(parseLayoutUrl("not a url")).toMatchObject({ ok: false, message: expect.stringContaining("not a valid web address") });
+    expect(parseLayoutUrl("file:///etc/passwd.toml")).toMatchObject({ ok: false, message: expect.stringContaining("http:// and https://") });
+    expect(parseLayoutUrl("javascript:alert(1)")).toMatchObject({ ok: false, message: expect.stringContaining("http:// and https://") });
+    expect(parseLayoutUrl("ftp://example.com/layout.toml")).toMatchObject({ ok: false, message: expect.stringContaining("http:// and https://") });
+    expect(parseLayoutUrl("https://user:pass@example.com/layout.toml")).toMatchObject({ ok: false, message: expect.stringContaining("username or password") });
+    expect(parseLayoutUrl("https://github.com/owner/repo")).toMatchObject({ ok: false, message: expect.stringContaining("open the .toml or .json file on GitHub") });
+    expect(parseLayoutUrl("https://github.com/owner/repo/tree/main/layouts")).toMatchObject({ ok: false, message: expect.stringContaining("open the .toml or .json file on GitHub") });
+    expect(parseLayoutUrl("https://github.com/owner/repo/blob/main/config/board.keymap")).toMatchObject({ ok: false, message: expect.stringContaining("only .toml and .json") });
+    expect(parseLayoutUrl("https://raw.githubusercontent.com/owner/repo/main")).toMatchObject({ ok: false, message: expect.stringContaining("does not point to a file") });
+    expect(parseLayoutUrl("https://gist.github.com/octocat")).toMatchObject({ ok: false, message: expect.stringContaining("not a profile page") });
+    expect(parseLayoutUrl("https://gist.githubusercontent.com/octocat/0123456789abcdef0123456789abcdef")).toMatchObject({ ok: false, message: expect.stringContaining("does not point to a raw gist file") });
+    expect(parseLayoutUrl("https://example.com/")).toMatchObject({ ok: false, message: expect.stringContaining("does not point to a .toml or .json") });
+    expect(parseLayoutUrl("https://example.com/readme.md")).toMatchObject({ ok: false, message: expect.stringContaining("only .toml and .json") });
   });
 });
 

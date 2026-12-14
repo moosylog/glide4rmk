@@ -335,7 +335,7 @@ describe("pointing configuration state", () => {
       state = reducer(state, action);
     };
     const io = makeIo(session, () => state, dispatch, { cols: 2, onDisconnect: () => {} });
-    await expect(io.reloadPointingConfig()).resolves.toEqual({ ok: true });
+    await expect(io.reloadPointingConfig()).resolves.toMatchObject({ ok: true });
     expect(state.base.pointing?.revision).toBe(3);
     expect(pointingDraftDirty(state)).toBe(false);
     expect(draftOf(state).changes).toEqual([]);
@@ -353,7 +353,7 @@ describe("pointing configuration state", () => {
     };
     const io = makeIo(session, () => state, dispatch, { cols: 2, onDisconnect: () => {} });
 
-    await expect(io.reloadPointingConfig()).resolves.toEqual({ ok: true });
+    await expect(io.reloadPointingConfig()).resolves.toMatchObject({ ok: true });
     expect(state.base.pointing?.revision).toBe(4);
     expect(state.want.pointing).not.toBeNull();
     expect(busyOf(state).pointingError).toBeNull();

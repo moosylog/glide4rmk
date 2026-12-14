@@ -15,7 +15,8 @@ import { showToast } from "../messages/store";
 import { layerName } from "../layer-names";
 import { effectColor, wireHsvCss } from "../lighting/decor";
 import { useLightActions } from "../lighting/useLightActions";
-import { useWhereItGoes } from "../lighting/whereItGoes";
+import { whereItWent } from "../lighting/whereItGoes";
+import type { ChangeDestination } from "../../workbench";
 import { keySources, type KeySource } from "../../model/lighting/compositor";
 import { extensionOf, layerMetadataOf, lightingStateOf } from "../../model/wanted";
 
@@ -39,7 +40,6 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
   const term = useTerms();
   const busy = useBusy().lightingBusy;
   const actions = useLightActions();
-  const where = useWhereItGoes();
   const lighting = lightingStateOf(state);
   const extension = extensionOf(state);
   const rules = state.want.runtimeConditionalScenes;
@@ -60,7 +60,7 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
     </Button>
   );
   /** "Status lights removed from this key in the draft: press Send". */
-  const removed = (what: string, place = term(where("stored"))) => showToast(term("rgb.keyCleared", { what, where: place }), { tone: "ok" });
+  const removed = (what: string, went: ChangeDestination) => showToast(term("rgb.keyCleared", { what, where: term(whereItWent(went)) }), { tone: "ok" });
 
   const rowOf = (source: KeySource): ReactNode => {
     switch (source.kind) {
@@ -68,8 +68,8 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
         const what = term("rgb.status");
         const remove = async () => {
           const result = await io.apply("set_rules", { rules: rules.filter((rule) => rule.cell.led_id !== led) });
-          if (result.ok) removed(what);
-          else actions.said(result, "rgb.cleared", what, "stored");
+          if (result.ok) removed(what, result.went);
+          else actions.said(result, "rgb.cleared", what);
         };
         return <Row kind={source.kind} name={what} line={term("rgb.keyStatusLine", { count: source.count })} action={button("Remove", () => void remove())} />;
       }
@@ -78,7 +78,7 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
       case "tryOut": {
         const clear = () => {
           io.tryOut([], [led]);
-          removed(term("rgb.tryOut"), term("rgb.onKeyboard"));
+          removed(term("rgb.tryOut"), "keyboard");
         };
         return <Row kind={source.kind} name={term("rgb.tryOut")} line={term("rgb.keyTryOutLine")} swatch={effectColor(source.effect)} action={button("Clear", clear)} />;
       }
@@ -86,8 +86,8 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
         const what = term("rgb.layers");
         const remove = async () => {
           const result = await io.apply("clear_scene_cells", { layers: [layer], leds: [led] });
-          if (result.ok) removed(what);
-          else actions.said(result, "rgb.cleared", what, "stored");
+          if (result.ok) removed(what, result.went);
+          else actions.said(result, "rgb.cleared", what);
         };
         return (
           <Row

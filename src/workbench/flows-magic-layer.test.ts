@@ -47,7 +47,7 @@ describe("MoErgo Magic layer on the Glove80", () => {
     });
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, flows }) => {
       // A layout's own layer named Magic: its keys MoErgo's table leaves alone stay.
-      expect(await io.apply("rename_layer", { layer: 2, name: "Magic" })).toEqual({ ok: true });
+      expect(await io.apply("rename_layer", { layer: 2, name: "Magic" })).toMatchObject({ ok: true });
       const own = state().want.layers[2];
       const run = await io.runFlow(flow, {}, flows);
       expect(run).toMatchObject({ ok: true, message: expect.stringContaining("Magic is the Glove80's Magic layer") });
@@ -128,9 +128,9 @@ describe("MoErgo Magic layer on the Go60", () => {
 describe("MoErgo Magic layer, status lights only", () => {
   it("keeps the layer's keys, its scene and its other lights, and adds the status lights where MoErgo puts them", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, flows }) => {
-      expect(await io.apply("rename_layer", { layer: 2, name: "Magic" })).toEqual({ ok: true });
+      expect(await io.apply("rename_layer", { layer: 2, name: "Magic" })).toMatchObject({ ok: true });
       // A light of your own on the layer, on a key the Magic layer does not light (LED 38: the left outer column, row 5).
-      expect(await io.apply("set_key_light", { layer: 2, leds: [38], light: { kind: "lock", lock: "caps_lock", on: { r: 0, g: 0, b: 255 }, off: null } })).toEqual({ ok: true });
+      expect(await io.apply("set_key_light", { layer: 2, leds: [38], light: { kind: "lock", lock: "caps_lock", on: { r: 0, g: 0, b: 255 }, off: null } })).toMatchObject({ ok: true });
       const before = state().want;
       const run = await io.runFlow(flow, { what: "lights" }, flows);
       expect(run).toMatchObject({ ok: true, message: expect.stringContaining("its keys are as they were") });

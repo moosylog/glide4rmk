@@ -10,7 +10,7 @@ describe("the condition rules reach the keyboard only through the write path (to
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, session }) => {
       const before = await session.lighting.conditionalScenes.read();
       const rules = [...before, rule(5)];
-      expect(io.setRules(rules)).toEqual({ ok: true });
+      expect(io.setRules(rules)).toMatchObject({ ok: true });
       expect(await session.lighting.conditionalScenes.read()).toEqual(before);
       expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(await session.lighting.conditionalScenes.read()).toHaveLength(rules.length);

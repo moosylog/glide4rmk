@@ -90,7 +90,7 @@ export function OverviewSection() {
         confirmLabel: "Remove",
         danger: true,
       });
-      if (yes) said(await io.apply("set_rules", { rules: [] }), "rgb.cleared", what, "stored");
+      if (yes) said(await io.apply("set_rules", { rules: [] }), "rgb.cleared", what);
     };
     sources.push(
       <Source
@@ -133,7 +133,7 @@ export function OverviewSection() {
         confirmLabel: term("rgb.clearLightsConfirm"),
         danger: true,
       });
-      if (yes) said(await io.apply("clear_scene_cells", {}), "rgb.cleared", what, "stored");
+      if (yes) said(await io.apply("clear_scene_cells", {}), "rgb.cleared", what);
     };
     sources.push(
       <Source

@@ -23,7 +23,7 @@ function program(): number[] {
 describe("an effect program", () => {
   it("in Live: is loaded and run at once, and the keyboard holds what was read back", async () => {
     await withTestWorkbench(glove80Board, { mode: "live" }, async ({ io, state, session }) => {
-      expect(await io.apply("run_effect_program", { program: program(), effect: CUSTOM })).toEqual({ ok: true });
+      expect(await io.apply("run_effect_program", { program: program(), effect: CUSTOM })).toMatchObject({ ok: true });
       expect(await session.lighting.readProgram()).toEqual(program());
       expect((await session.lighting.extension()).state.effect).toBe(CUSTOM);
       expect(state().base.program).toEqual(program());
@@ -33,12 +33,12 @@ describe("an effect program", () => {
 
   it("in Draft: waits for Send as one change, and Undo takes it back", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async ({ io, state, session }) => {
-      expect(await io.apply("run_effect_program", { program: program(), effect: CUSTOM })).toEqual({ ok: true });
+      expect(await io.apply("run_effect_program", { program: program(), effect: CUSTOM })).toMatchObject({ ok: true });
       expect(draftOf(state()).changes.map((change) => change.item.kind).sort()).toEqual(["extension", "program"]);
       expect(await session.lighting.readProgram()).toEqual([]);
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
       expect(draftOf(state()).changes).toEqual([]);
-      expect(await io.travel("redo")).toEqual({ ok: true });
+      expect(await io.travel("redo")).toMatchObject({ ok: true });
       expect((await io.applyBatch()).ok).toBe(true);
       expect(await session.lighting.readProgram()).toEqual(program());
       expect(effectProgramOf(state())).toEqual(program());
@@ -49,6 +49,7 @@ describe("an effect program", () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io }) => {
       expect(await io.apply("run_effect_program", { program: program(), effect: CUSTOM })).toEqual({
         ok: false,
+        reason: "invalid",
         message: "This keyboard does not run effect programs.",
       });
     });

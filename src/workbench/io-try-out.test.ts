@@ -94,7 +94,7 @@ describe("try-out lights", () => {
     await onBoard(true, async (io, state, session) => {
       tryOn(io, RED, [3, 4]);
       await sent();
-      expect(await io.clearTryOut()).toEqual({ ok: true });
+      expect(await io.clearTryOut()).toMatchObject({ ok: true });
       expect(await session.lighting.readOverlay()).toEqual([]);
       expect(state().reports.lighting.overlay).toEqual({});
       expect(state().tryOut).toEqual({});
@@ -106,12 +106,12 @@ describe("try-out lights", () => {
       tryOn(io, RED, [3], 5000);
       tryOn(io, BLUE, [4]);
       await sent();
-      expect(await io.keepTryOut(1)).toEqual({ ok: true });
+      expect(await io.keepTryOut(1)).toMatchObject({ ok: true });
       expect(Object.values(lightingDraftFor(state(), 1)).map((cell) => [cell.led_id, cell.ttl_ms])).toEqual([[3, undefined], [4, undefined]]);
       expect(draftOf(state()).changes.map((change) => change.item)).toEqual([{ kind: "lighting", layer: 1 }]);
       expect(state().history.past).toHaveLength(1);
       expect(await session.lighting.readOverlay()).toEqual([]);
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
       expect(lightingDraftFor(state(), 1)).toEqual({});
     });
   });

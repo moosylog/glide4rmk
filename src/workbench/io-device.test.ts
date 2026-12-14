@@ -9,12 +9,12 @@ import { deviceOf } from "../model/device-state";
 describe("device settings go through io, outside the draft", () => {
   it.each(["draft", "live"] as const)("in %s, a Glove80 switches and forgets profiles at once and reads the connection back", async (mode) => {
     await withTestWorkbench(glove80Board, { mode }, async ({ io, session, state }) => {
-      expect(await io.switchBleProfile(2)).toEqual({ ok: true });
+      expect(await io.switchBleProfile(2)).toMatchObject({ ok: true });
       expect((await session.device.connectionStatus()).selected).toBe(2);
       expect(deviceOf(state()).connection?.selected).toBe(2);
-      expect(await io.forgetAllBleProfiles()).toEqual({ ok: true });
+      expect(await io.forgetAllBleProfiles()).toMatchObject({ ok: true });
       expect((await session.device.connectionStatus()).ble.every((profile) => !profile.bonded)).toBe(true);
-      expect(await io.setFollowCable(true)).toEqual({ ok: true });
+      expect(await io.setFollowCable(true)).toMatchObject({ ok: true });
       expect(await session.device.autoSwitchTransport()).toBe(true);
       const policy = { powered: 3, battery: 7, override_latency: undefined };
       const latency = await io.setSplitLatency(policy);
@@ -27,7 +27,7 @@ describe("device settings go through io, outside the draft", () => {
   it("refuses a profile the keyboard does not have", async () => {
     await withTestWorkbench(glove80Board, { mode: "live" }, async ({ io }) => {
       const result = await io.switchBleProfile(99);
-      expect(result).toEqual({ ok: false, message: "This keyboard has no Bluetooth profile 99" });
+      expect(result).toMatchObject({ ok: false, message: "This keyboard has no Bluetooth profile 99" });
     });
   });
 
@@ -41,7 +41,7 @@ describe("device settings go through io, outside the draft", () => {
     await withTestWorkbench(board, { mode: "live" }, async ({ io, dispatched }) => {
       const before = dispatched.length;
       for (const result of [await io.switchBleProfile(0), await io.forgetBleProfile(0), await io.forgetAllBleProfiles(), await io.setFollowCable(true)]) {
-        expect(result).toEqual({ ok: false, message });
+        expect(result).toMatchObject({ ok: false, message });
       }
       expect((await io.setSplitLatency({ powered: 1, battery: 1, override_latency: undefined })).ok).toBe(false);
       expect(dispatched.length).toBe(before);

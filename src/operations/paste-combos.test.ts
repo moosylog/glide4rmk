@@ -81,7 +81,7 @@ describe("pasting combos", () => {
   it("refuses another board's combos, and with no free slot", () => {
     expect(paste(copied([0]), source(), facts("go60"))).toMatchObject({ ok: false, message: expect.stringMatching(/^This combo was copied on a Glove80/) });
     const full = { ...source(), combos: source().combos.slice(0, 2) };
-    expect(paste(copied([0]), full)).toEqual({ ok: false, message: "Nothing was pasted: there is no free combo slot for C0." });
+    expect(paste(copied([0]), full)).toMatchObject({ ok: false, message: "Nothing was pasted: there is no free combo slot for C0." });
   });
 });
 
@@ -99,10 +99,10 @@ describe("a combo's name (ADR 0048)", () => {
     const renamed = runOperation("rename_combo", source(), { slot: 0, name: " Nav on Sym " }, facts());
     expect(renamed.ok && renamed.labels?.combos).toEqual({ 0: { name: "Nav on Sym", description: "" } });
     const taken = runOperation("rename_combo", source(), { slot: 1, name: "nav on sym" }, { ...facts(), labels: named(0, "Nav on Sym") });
-    expect(taken).toEqual({ ok: false, message: "Another combo is called nav on sym" });
+    expect(taken).toMatchObject({ ok: false, message: "Another combo is called nav on sym" });
     const cleared = runOperation("rename_combo", source(), { slot: 0, name: "" }, { ...facts(), labels: named(0, "Nav on Sym") });
     expect(cleared.ok && cleared.labels?.combos).toEqual({});
-    expect(runOperation("rename_combo", source(), { slot: 2, name: "X" }, facts())).toEqual({ ok: false, message: "There is no combo C2" });
+    expect(runOperation("rename_combo", source(), { slot: 2, name: "X" }, facts())).toMatchObject({ ok: false, message: "There is no combo C2" });
   });
 
   it("goes with its slot: deleting the combo forgets it, and an Undo gives it back", () => {

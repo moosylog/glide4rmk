@@ -42,7 +42,7 @@ describe.each(BOARDS)("a prior-idle time of 0 on %s", (_name, open, files) => {
 
       const stored = storedSegmentsOf(session);
       const { layout, written } = await io.importLayout(readImport({ text, bundle, state: state(), catalog }));
-      expect(written).toEqual({ ok: true });
+      expect(written).toMatchObject({ ok: true });
       expect(layout).toMatchObject({ changedKeys: 0, applied: [] });
       expect(storedSegmentsOf(session)).toBe(stored);
       expect((await session.behavior.get()).morse_prior_idle_time_ms).toBe(0);

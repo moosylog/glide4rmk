@@ -68,11 +68,11 @@ describe("one history in Draft", () => {
     await workbench(true, async ({ io, state, dispatch }) => {
       const original = state().want.layers[0][0];
       await io.setKey(0, 0, 0, key("F13"));
-      expect(await io.renameLayer(1, "Nav")).toEqual({ ok: true });
+      expect(await io.renameLayer(1, "Nav")).toMatchObject({ ok: true });
       dispatch({ type: "batchDiscard" });
       expect(draftOf(state()).changes).toEqual([]);
 
-      expect(await io.travel("undo")).toEqual({ ok: true }); // the Discard
+      expect(await io.travel("undo")).toMatchObject({ ok: true }); // the Discard
       expect(state().want.layers[0][0]).toEqual(key("F13"));
       expect(layerMetadataOf(state())![1].name).toBe("Nav");
       await io.travel("undo"); // the name
@@ -98,7 +98,7 @@ describe("one history in Draft", () => {
   it("is left alone by Send", async () => {
     await workbench(true, async ({ io, state }) => {
       await io.setKey(0, 0, 0, key("F13"));
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(state().history.past).toHaveLength(1);
     });
   });
@@ -115,15 +115,15 @@ describe("one history in Live", () => {
       dispatch({ type: "historyStroke", open: false });
       expect(state().history.past).toHaveLength(2);
 
-      expect(await io.travel("undo")).toEqual({ ok: true }); // the whole stroke
+      expect(await io.travel("undo")).toMatchObject({ ok: true }); // the whole stroke
       expect(Object.keys(lightingDraftFor(state(), 1))).not.toContain("3");
       expect(draftOf(state()).changes).toEqual([]);
 
-      expect(await io.travel("undo")).toEqual({ ok: true }); // the key, written back
+      expect(await io.travel("undo")).toMatchObject({ ok: true }); // the key, written back
       expect((await session.keymap.readAll())[0].actions[0]).toEqual(original);
       expect(draftOf(state()).changes).toEqual([]);
 
-      expect(await io.travel("redo")).toEqual({ ok: true });
+      expect(await io.travel("redo")).toMatchObject({ ok: true });
       expect((await session.keymap.readAll())[0].actions[0]).toEqual(key("F13"));
     });
   });

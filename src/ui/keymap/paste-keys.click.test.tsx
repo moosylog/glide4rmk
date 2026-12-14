@@ -59,7 +59,7 @@ describe("copying and pasting several keys", () => {
     expect(selectedKeys(page.state().selection)).toEqual([{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 2, col: 2 }]);
     expect(getMessages().toasts.map((toast) => toast.text)).toContain(termFor("clip.pasted", "technical", { count: 3, layer: "Gaming" }));
 
-    expect(await page.bench.io.travel("undo")).toEqual({ ok: true });
+    expect(await page.bench.io.travel("undo")).toMatchObject({ ok: true });
     expect(page.state().want.layers).toEqual(before);
   });
 

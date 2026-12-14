@@ -47,7 +47,7 @@ describe("realtime lighting (ADR 0019)", () => {
       const before = lightingStateOf(state())!.output_brightness;
       io.setLightingState({ ...lights(state()), output_brightness: before === 7 ? 8 : 7 });
       await io.realtimeSettled();
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
       await io.realtimeSettled();
       expect((await session.lighting.state()).output_brightness).toBe(before);
       expect(draftOf(state()).changes).toEqual([]);
@@ -82,7 +82,7 @@ describe("realtime lighting (ADR 0019)", () => {
       const compiled = compileStudioProgram(effect, defaultParams(effect), { loopMs: 0 });
       if ("error" in compiled) throw new Error(compiled.error);
       const custom = glove80Board.extensionEffects!.effects.indexOf("Custom");
-      expect(await io.apply("run_effect_program", { program: [...compiled.bytes], effect: custom })).toEqual({ ok: true });
+      expect(await io.apply("run_effect_program", { program: [...compiled.bytes], effect: custom })).toMatchObject({ ok: true });
       await io.travel("undo");
       await io.travel("redo");
       await io.realtimeSettled();

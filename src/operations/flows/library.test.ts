@@ -23,9 +23,9 @@ const run = async (script: string, choices: Record<string, unknown> = {}) => {
 
 describe("the Flow library", () => {
   it("names the board's key groups and the keys at them, whatever . is", async () => {
-    expect(await run('[1, 2] | map(group("home_row")[0])')).toEqual({ ok: true, output: [GO60_KEY_GROUPS.home_row[0], GO60_KEY_GROUPS.home_row[0]] });
-    expect(await run('key_at(base_layer; group("home_row")[0]) | [tapped_hid, holds_modifier]')).toEqual({ ok: true, output: ["A", true] });
-    expect(await run('[has_group("home_row"), has_group("function"), has_profile("HRM_pinky_v1_TK"), (layer_named("Nav") == null)]')).toEqual({ ok: true, output: [true, false, true, true] });
+    expect(await run('[1, 2] | map(group("home_row")[0])')).toMatchObject({ ok: true, output: [GO60_KEY_GROUPS.home_row[0], GO60_KEY_GROUPS.home_row[0]] });
+    expect(await run('key_at(base_layer; group("home_row")[0]) | [tapped_hid, holds_modifier]')).toMatchObject({ ok: true, output: ["A", true] });
+    expect(await run('[has_group("home_row"), has_group("function"), has_profile("HRM_pinky_v1_TK"), (layer_named("Nav") == null)]')).toMatchObject({ ok: true, output: [true, false, true, true] });
   });
 
   it("writes actions and operations as GLIDE4RMK takes them", async () => {
@@ -34,7 +34,7 @@ describe("the Flow library", () => {
   });
 
   it("lets a script's own definition win", async () => {
-    expect(await run('def key($hid): "mine"; key("A")')).toEqual({ ok: true, output: "mine" });
+    expect(await run('def key($hid): "mine"; key("A")')).toMatchObject({ ok: true, output: "mine" });
   });
 
   it("counts a script's lines from its own first line", async () => {

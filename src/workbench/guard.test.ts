@@ -75,12 +75,12 @@ describe("Guard is the io's judge unless a caller passes another", () => {
       const fork = { ...state().want.forks[0], trigger: plainKey("Dot"), negative_output: plainKey("Dot"), positive_output: layerOn(top) } as Fork;
       expect(await io.setSlot("forks", 0, fork)).toMatchObject({ ok: true });
       io.setDefaultLayer(1);
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       for (let from = 0; from < used; from += 1) {
         for (let to = 0; to < used; to += 1) {
           if (from === to) continue;
-          expect(await io.moveLayer(from, to), `layer ${from} to ${to}`).toEqual({ ok: true });
-          expect(await io.travel("undo"), `undoing layer ${from} to ${to}`).toEqual({ ok: true });
+          expect(await io.moveLayer(from, to), `layer ${from} to ${to}`).toMatchObject({ ok: true });
+          expect(await io.travel("undo"), `undoing layer ${from} to ${to}`).toMatchObject({ ok: true });
         }
       }
     });
@@ -92,8 +92,8 @@ describe("Guard is the io's judge unless a caller passes another", () => {
       expect(state().want.defaultLayer).toBe(1);
       const fork = { ...state().want.forks[0], positive_output: layerOn(3) } as Fork;
       expect(await io.setSlot("forks", 0, fork)).toMatchObject({ ok: true });
-      expect(await io.moveLayer(3, 1)).toEqual({ ok: true });
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.moveLayer(3, 1)).toMatchObject({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
     });
   });
 

@@ -119,9 +119,9 @@ describe("pasting keys", () => {
       .morse({ ...emptyMorse(), actions: [[1, { Key: { Hid: "Z" } }]] } as Morse)
       .with({ macroOps: [macro("Z")] })
       .build();
-    expect(paste(full, text, { layer: 0, row: 0, col: 0 })).toEqual({ ok: false, message: "Nothing was pasted: no free tap pattern slot for dance." });
+    expect(paste(full, text, { layer: 0, row: 0, col: 0 })).toMatchObject({ ok: false, message: "Nothing was pasted: no free tap pattern slot for dance." });
     const tight = { ...full, morse: [...full.morse, emptyMorse()] };
-    expect(paste(tight, text, { layer: 0, row: 0, col: 0 }, facts(labels, 4))).toEqual({ ok: false, message: "Nothing was pasted: not enough macro space left." });
+    expect(paste(tight, text, { layer: 0, row: 0, col: 0 }, facts(labels, 4))).toMatchObject({ ok: false, message: "Nothing was pasted: not enough macro space left." });
   });
 
   it("brings a copied timing profile with its hold-trigger positions", () => {

@@ -85,7 +85,7 @@ Eight fields and about 20 action kinds. `base`, `want`, `basedOn` and `history` 
 | `ui/draft/useDraft.ts` | Switching Draft and Live (a dispatch, after the screen's question) | `io.setLive` (todo 70, S5); the question stays | **Yes** |
 | The label and notes keepers (`ui/behaviors/`, `ui/properties/`) | Keep the behavior labels and notes per keyboard, read at connect | The host, through the same storage (`workbench/keeping.ts`, #180) | Yes, for names on a connected keyboard |
 | `ui/flows/FlowsWindow.tsx` | Builds the Flow environment (`flowBoard`), as the harness does too | `flowEnvironmentOf` (`workbench/flows.ts`), which the host gives (#180) | Yes |
-| `ui/lighting/whereItGoes.ts` | Says whether a change went to the file, the draft or the keyboard | A field of the io's result (todo 69) | Yes: a caller must know whether to Send |
+| `ui/lighting/whereItGoes.ts` | Says whether a change went to the file, the draft or the keyboard | A field of the io's result: `went` (`workbench/io-result.ts`, #181); the screen keeps only the Apply label's guess before the change | Yes: a caller must know whether to Send |
 | `model/key-address.ts` | A key's place in words, also Guard's | Moved to `model/` (#158) | With todo 69 (Guard's findings name keys) |
 | `model/action-catalog.ts` | The curated system and lighting actions, with hints | Moved to `model/` (#158) | With todo 75 (enums and descriptions) |
 | `ui/keymap/pickSearch.ts` | Finds keys, layers and behaviors by name | Left in `ui/` by #158; `model/` when todo 76 needs it | With todo 76 ("find the volume key") |

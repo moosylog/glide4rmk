@@ -76,7 +76,7 @@ describe("Home-row mods on a layout without their profiles", () => {
       // A Shift-on-hold Z on the bottom row that uses the index finger's profile.
       const shift = { left_ctrl: false, left_shift: true, left_alt: false, left_gui: false, right_ctrl: false, right_shift: false, right_alt: false, right_gui: false };
       const z = { TapHold: [{ Key: { Hid: "Z" } }, { Modifier: shift }, index] } as KeyAction;
-      expect(await io.apply("set_keys", { keys: [{ layer: 0, row: 4, col: 1, action: z }] })).toEqual({ ok: true });
+      expect(await io.apply("set_keys", { keys: [{ layer: 0, row: 4, col: 1, action: z }] })).toMatchObject({ ok: true });
       const removed = await io.runFlow(flows.hrm_remove, {}, env);
       expect(lines(removed)).toContain("Kept HRM_index_v1_TK: other keys still use it");
       expect(profile(state(), "HRM_index_v1_TK")).toBeDefined();

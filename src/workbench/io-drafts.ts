@@ -7,32 +7,34 @@
 
 import { discardValues, keptPatch, layerLightingActions } from "./draft/changes";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
+import { destinationOf, refused } from "./io-result";
 
 type DraftIo = Pick<
   WorkbenchIo,
   "paintLights" | "setLayerLights" | "setRules" | "resetRules" | "setPointing" | "resetPointing" | "discard" | "restoreDraft"
 >;
 
-const lacks = (what: string): IoWriteResult => ({ ok: false, message: `This keyboard has no ${what}` });
-const done: IoWriteResult = { ok: true };
+const lacks = (what: string): IoWriteResult => refused("unsupported", `This keyboard has no ${what}`);
 
-export function draftIo({ getState, dispatch, cols, features }: IoContext): DraftIo {
+export function draftIo({ session, getState, dispatch, cols, features }: IoContext): DraftIo {
+  // In Live these wait in the draft for Live's own send a moment later (workbench/host.ts).
+  const done = (): IoWriteResult => ({ ok: true, went: destinationOf(session.kind === "offline", getState().batchMode) });
   return {
     paintLights(layer, paint, erase = []) {
       if (!features.scenesSupported) return lacks("layer lighting");
       if (paint.length) dispatch({ type: "paint", cells: [...paint], layer });
       if (erase.length) dispatch({ type: "erase", ledIds: [...erase], layer });
-      return done;
+      return done();
     },
     setLayerLights(layer, cells) {
       if (!features.scenesSupported) return lacks("layer lighting");
       for (const action of layerLightingActions(getState(), layer, cells)) dispatch(action);
-      return done;
+      return done();
     },
     setRules(cells) {
       if (!features.conditionalScenesSupported) return lacks("lighting rules");
       dispatch({ type: "conditionalDraft", cells: [...cells] });
-      return done;
+      return done();
     },
     resetRules() {
       dispatch({ type: "conditionalDraftReset" });
@@ -40,7 +42,7 @@ export function draftIo({ getState, dispatch, cols, features }: IoContext): Draf
     setPointing(config) {
       if (!features.pointingSupported) return lacks("pointing device");
       dispatch({ type: "pointingDraftSet", config });
-      return done;
+      return done();
     },
     resetPointing() {
       dispatch({ type: "pointingDraftReset" });

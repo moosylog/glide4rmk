@@ -15,7 +15,7 @@ const WITHOUT_RGB: Array<[string, TestBoard]> = [
 describe("the io's draft edits", () => {
   it("paints, then drops, on a Glove80", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state }) => {
-      expect(io.paintLights(0, [red])).toEqual({ ok: true });
+      expect(io.paintLights(0, [red])).toMatchObject({ ok: true });
       expect(lightingDraftFor(state(), 0)[3]).toBeDefined();
       expect(draftSize(draftGroups(state()))).toBeGreaterThan(0);
       io.discard();

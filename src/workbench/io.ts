@@ -50,20 +50,13 @@ import { settingsIo } from "./io-settings";
 import { deviceIo, type SplitLatencyResult } from "./io-device";
 import { realtimeWriter, type RealtimeWriter } from "./realtime";
 import { busyOf } from "../model/busy-state";
-import type { GuardFinding } from "../domain";
+import { destinationOf, refused, SENDING, type IoResult, type IoWriteResult } from "./io-result";
 
 /** How the workbench narrates a change: React's dispatch has this type, and so
  *  can anything else that keeps a workbench. */
 export type WorkbenchDispatch = (action: WorkbenchAction) => void;
 
-// guarded: Guard said no (ADR 0011), with why (`reason`) and what it found
-// (`findings`), so a caller without the screen can act on it. notes: what an
-// operation says the person should look at (renamed, skipped …).
-export type IoWriteResult =
-  | { ok: true; notes?: string[] }
-  | { ok: false; message: string; guarded?: true; reason?: GuardReason; findings?: readonly GuardFinding[] };
-/** Why Guard said no: the change breaks a reference, the person said no, or nobody was there to ask. */
-export type GuardReason = "stopped" | "rejected" | "unanswered";
+export type { ChangeDestination, GuardReason, IoResult, IoWriteResult, Refusal, RefusalReason } from "./io-result";
 /** A send's result; `waiting`, when changes still wait in the draft after it: how
  *  many, read from the state as it is then (a screen's own copy may not have caught up);
  *  `linkClosed`, when the keyboard stopped answering: the message says what is kept. */
@@ -92,7 +85,7 @@ export interface WorkbenchIo {
   writeKeys(edits: readonly KeyWrite[]): Promise<IoWriteResult>;
   /** Live (each change goes at once) or Draft (changes wait for Send) (ADR 0010, 0022);
    *  refused while the draft is being sent, Live while it has changes, and on a file, which has no keyboard. */
-  setLive(live: boolean): IoWriteResult;
+  setLive(live: boolean): IoResult;
   /** Undo or Redo: the step back or again, as an edit; in Live the keyboard follows (ADR 0018). */
   travel(direction: "undo" | "redo"): Promise<IoWriteResult>;
   /** Send the draft: only what differs from a fresh read, checked for changes made
@@ -111,8 +104,8 @@ export interface WorkbenchIo {
   deleteLayer(layer: number): Promise<IoWriteResult>;
   refreshLayerState(): void;
   refreshLighting(): void;
-  setLightingState(state: LightingMutableState): void;
-  setScenePolicy(policy: LightingLayerPolicy): void;
+  setLightingState(state: LightingMutableState): Promise<IoWriteResult>;
+  setScenePolicy(policy: LightingLayerPolicy): Promise<IoWriteResult>;
   setWakeLayers(layers: number): Promise<IoWriteResult>;
   /** Select an extension effect/palette, then write any staged parameter
    *  values for the selected effect (only when the firmware supports it). */
@@ -120,7 +113,7 @@ export interface WorkbenchIo {
     state: LightingExtensionState,
     params?: ExtensionParamWrite[],
     overlay?: number,
-  ): void;
+  ): Promise<IoWriteResult>;
   /** Read one effect's generic parameter list. Firmware without the parameter
    *  surface records an empty list, which renders as no parameter controls. */
   loadExtensionParams(effect: number): void;
@@ -151,7 +144,7 @@ export interface WorkbenchIo {
    *  resolves once it is in what you want, or on the keyboard. */
   setSlot<K extends SlotKind>(kind: K, index: number, value: SlotValueOf<K>): Promise<IoWriteResult>;
   setBehavior(config: BehaviorConfig): Promise<IoWriteResult>;
-  reloadPointingConfig(): Promise<IoWriteResult>;
+  reloadPointingConfig(): Promise<IoResult>;
   disconnect(): void;
   /* Device settings (ADR 0056): not the layout, so at once in both modes,
    * outside the draft, Undo and Guard; refused without Bluetooth or on a file. */
@@ -292,9 +285,9 @@ export function makeIo(
   const draft: IoContext["draft"] = (values) => {
     const state = getState();
     if (!state.batchMode) return null;
-    if (busyOf(state).batchBusy) return { ok: false, message: "the draft is being sent" };
+    if (busyOf(state).batchBusy) return SENDING;
     dispatch({ type: "wantSet", values });
-    return { ok: true };
+    return { ok: true, went: destinationOf(session.kind === "offline", true) };
   };
   const realtime = realtimeWriter({ session, getState, dispatch, cols }, realtimeLighting);
   const context: IoContext = { session, getState, dispatch, cols, features, judge: judge ?? guardOf(cols), ledNodes, draft, realtime, confirmOverwrite };
@@ -306,11 +299,11 @@ export function makeIo(
     runFlow: async (flow, values, env) => (await import("./flows")).runFlow(context, flow, values, env),
     realtimeSettled: () => realtime.settled(),
     setLive(live) {
-      if (live && session.kind === "offline") return { ok: false, message: "A file has no keyboard to send to" };
-      if (busyOf(getState()).batchBusy) return { ok: false, message: "the draft is being sent" };
+      if (live && session.kind === "offline") return refused("unsupported", "A file has no keyboard to send to");
+      if (busyOf(getState()).batchBusy) return SENDING;
       if (getState().batchMode === !live) return { ok: true };
       // Live starts from an empty draft: what waits is sent, or dropped, first.
-      if (live && draftSize(draftGroups(getState())) > 0) return { ok: false, message: "Send or discard the draft first" };
+      if (live && draftSize(draftGroups(getState())) > 0) return refused("busy", "Send or discard the draft first");
       dispatch({ type: "batchMode", enabled: !live });
       return { ok: true };
     },

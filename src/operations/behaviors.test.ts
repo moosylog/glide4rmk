@@ -71,12 +71,12 @@ describe("creating a behavior", () => {
     const result = ok(run("create_behavior", { kind: "morse", value: morse("C"), name: "home" }, image(), facts(named("morse", 0, "Home"))));
     expect(result.labels?.morse[2].name).toBe("home 2");
     const full = { ...image(), morse: [morse("A"), morse("B")] };
-    expect(run("create_behavior", { kind: "morse", value: morse("C") }, full)).toEqual({ ok: false, message: "Every tap pattern slot is in use" });
+    expect(run("create_behavior", { kind: "morse", value: morse("C") }, full)).toMatchObject({ ok: false, message: "Every tap pattern slot is in use" });
   });
 
   it("adds a macro after the last, within the macro slots and their bytes", () => {
     expect(ok(run("create_behavior", { kind: "macros", value: macro })).image.macroOps).toEqual([macro]);
-    expect(run("create_behavior", { kind: "macros", value: macro }, image(), facts(noLabels(), 4))).toEqual({ ok: false, message: "Not enough macro space left" });
+    expect(run("create_behavior", { kind: "macros", value: macro }, image(), facts(noLabels(), 4))).toMatchObject({ ok: false, message: "Not enough macro space left" });
   });
 
   it("names a profile on the keyboard, a free one when none is given", () => {
@@ -102,8 +102,8 @@ describe("setting, renaming and duplicating", () => {
     const result = ok(run("rename_behavior", { kind: "morse", slot: 0, name: "New" }, image(), facts(labels)));
     expect(result.labels?.morse[0]).toEqual({ name: "New", description: "keep me" });
     expect(result.image).toEqual(image());
-    expect(run("rename_behavior", { kind: "morse", slot: 0, name: "home" }, image(), facts(labels))).toEqual({ ok: false, message: "Another tap pattern is called home" });
-    expect(run("rename_behavior", { kind: "morse", slot: 3, name: "x" })).toEqual({ ok: false, message: "There is no tap pattern 3" });
+    expect(run("rename_behavior", { kind: "morse", slot: 0, name: "home" }, image(), facts(labels))).toMatchObject({ ok: false, message: "Another tap pattern is called home" });
+    expect(run("rename_behavior", { kind: "morse", slot: 3, name: "x" })).toMatchObject({ ok: false, message: "There is no tap pattern 3" });
   });
 
   it("renames a profile on the keyboard, within its length", () => {
@@ -182,8 +182,8 @@ describe("copy and paste", () => {
 
   it("changes nothing when they do not all fit, or the text holds none", () => {
     const full = { ...image(), morse: [morse("A"), morse("B")] };
-    expect(run("paste_behaviors", { text: behaviorsAsText(copied) }, full)).toEqual({ ok: false, message: "No free tap pattern slot for Home" });
-    expect(run("paste_behaviors", { text: "hello" })).toEqual({ ok: false, message: "The clipboard holds no behaviors" });
+    expect(run("paste_behaviors", { text: behaviorsAsText(copied) }, full)).toMatchObject({ ok: false, message: "No free tap pattern slot for Home" });
+    expect(run("paste_behaviors", { text: "hello" })).toMatchObject({ ok: false, message: "The clipboard holds no behaviors" });
     expect(run("paste_behaviors", { text: JSON.stringify({ format: "rynkbench.behaviors", items: [{ kind: "morse", value: {} }] }) })).toEqual({
       ok: false,
       message: "A copied behavior could not be read",
@@ -249,6 +249,6 @@ describe("a profile's keys that make it a hold", () => {
     expect(fast.image.holdTriggerPositions).toEqual([{ profile: 0, row: 0, col: 0 }]);
     const board = ok(run("set_hold_triggers", { keys: [{ row: 0, col: 0 }] }, image(), keyed(4)));
     expect(board.image.holdTriggerPositions).toEqual([{ profile: 0, row: 0, col: 1 }, { profile: 255, row: 0, col: 0 }]);
-    expect(run("set_hold_triggers", { profile: "Nobody", keys: [] }, image(), keyed(4))).toEqual({ ok: false, message: "There is no profile called Nobody" });
+    expect(run("set_hold_triggers", { profile: "Nobody", keys: [] }, image(), keyed(4))).toMatchObject({ ok: false, message: "There is no profile called Nobody" });
   });
 });

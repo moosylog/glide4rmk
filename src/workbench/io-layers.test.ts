@@ -32,7 +32,7 @@ describe("layer transaction preflight", () => {
       const write = vi.spyOn(session.keymap, "setRows");
       const rename = vi.spyOn(session.keymap, "setLayerMetadata");
       expect(await io.deleteLayer(1)).toEqual({
-        ok: false, message: "Lower still has painted lighting; clear it first",
+        ok: false, reason: "invalid", message: "Lower still has painted lighting; clear it first",
       });
       expect(write).not.toHaveBeenCalled();
       expect(rename).not.toHaveBeenCalled();
@@ -44,7 +44,7 @@ describe("layer transaction preflight", () => {
       const before = await session.keymap.readAll();
       const everything = vi.spyOn(session.keymap, "replaceAll");
       vi.spyOn(session.keymap, "setLayerMetadata").mockRejectedValueOnce(new Error("flash failed"));
-      expect(await io.deleteLayer(1)).toEqual({ ok: false, message: "Layer 2's name did not reach the keyboard: flash failed; nothing was changed" });
+      expect(await io.deleteLayer(1)).toMatchObject({ ok: false, message: "Layer 2's name did not reach the keyboard: flash failed; nothing was changed" });
       expect(everything).not.toHaveBeenCalled(); // only what changes is written, and written back (ADR 0012)
       expect(await session.keymap.readAll()).toEqual(before);
       expect((await session.keymap.getLayerMetadata(1)).name).toBe("Lower");
@@ -56,7 +56,7 @@ describe("layer transaction preflight", () => {
       const letter = { Single: { Key: { Hid: "A" } } } as const;
       for (const col of [0, 1, 2]) await session.keymap.setKey(1, 0, col, letter as never);
       const before = storedSegmentsOf(session);
-      expect(await io.moveLayer(1, 2)).toEqual({ ok: true });
+      expect(await io.moveLayer(1, 2)).toMatchObject({ ok: true });
       expect(storedSegmentsOf(session) - before).toBe(2); // the keys leave one row of layer 1 and arrive on one row of layer 2
     });
   });
@@ -71,12 +71,12 @@ describe("a layer operation in Draft", () => {
       const before = storedSegmentsOf(session);
       const rename = vi.spyOn(session.keymap, "setLayerMetadata");
       // The drafted keys move with their layer.
-      expect(await io.moveLayer(1, 2)).toEqual({ ok: true });
+      expect(await io.moveLayer(1, 2)).toMatchObject({ ok: true });
       expect(storedSegmentsOf(session)).toBe(before);
       expect(rename).not.toHaveBeenCalled();
       expect(layerMetadataOf(state())!.slice(1, 3).map((slot) => slot.name)).toEqual([names[2], names[1]]);
       expect(state().want.layers[2].slice(0, 3)).toEqual([letter, letter, letter]);
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(storedSegmentsOf(session) - before).toBe(1); // one row of layer 2: layer 1 never held them on the keyboard
       expect((await session.keymap.getLayerMetadata(2)).name).toBe(names[1]);
       expect(draftOf(state()).changes).toEqual([]);
@@ -85,11 +85,11 @@ describe("a layer operation in Draft", () => {
 
   it("names, macros and settings wait in the draft until Send", async () => {
     await withLayers(async (session, io, state) => {
-      expect(await io.renameLayer(1, "Nav")).toEqual({ ok: true });
+      expect(await io.renameLayer(1, "Nav")).toMatchObject({ ok: true });
       io.setDefaultLayer(2);
       expect((await session.keymap.getLayerMetadata(1)).name).not.toBe("Nav");
       expect(draftOf(state()).changes.map(({ item }) => item.kind)).toEqual(["layerMetadata", "defaultLayer"]);
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect((await session.keymap.getLayerMetadata(1)).name).toBe("Nav");
       expect((await session.keymap.layerState()).defaultLayer).toBe(2);
       expect(draftOf(state()).changes).toEqual([]);
@@ -101,12 +101,12 @@ describe("renaming a layer in Live", () => {
   it("is the rename_layer operation: one change through Send's path, read back, and one Undo step", async () => {
     await withLayers(async (session, io, state) => {
       const before = (await session.keymap.getLayerMetadata(1)).name;
-      expect(await io.renameLayer(1, "Nav")).toEqual({ ok: true });
+      expect(await io.renameLayer(1, "Nav")).toMatchObject({ ok: true });
       expect((await session.keymap.getLayerMetadata(1)).name).toBe("Nav");
       expect(layerMetadataOf(state())![1].name).toBe("Nav");
       expect(draftOf(state()).changes).toEqual([]);
       expect(state().history.past.at(-1)?.changes.map(({ item }) => item.kind)).toEqual(["layerMetadata"]);
-      expect(await io.travel("undo")).toEqual({ ok: true });
+      expect(await io.travel("undo")).toMatchObject({ ok: true });
       expect((await session.keymap.getLayerMetadata(1)).name).toBe(before);
     });
   });
@@ -115,7 +115,7 @@ describe("renaming a layer in Live", () => {
     await withLayers(async (session, io, state) => {
       const taken = layerMetadataOf(state())![2].name;
       const write = vi.spyOn(session.keymap, "setLayerMetadata");
-      expect(await io.renameLayer(1, taken)).toEqual({ ok: false, message: `there is a layer called ${taken} already` });
+      expect(await io.renameLayer(1, taken)).toMatchObject({ ok: false, message: `there is a layer called ${taken} already` });
       expect(write).not.toHaveBeenCalled();
     });
   });
@@ -139,7 +139,7 @@ describe("undo while a layer operation runs", () => {
       waiting = true;
       const running = io.moveLayer(1, 2);
       await vi.waitFor(() => expect(asked).toBe(true));
-      expect(await io.travel("undo")).toEqual({ ok: false, message: "Nothing to undo now" });
+      expect(await io.travel("undo")).toMatchObject({ ok: false, message: "Nothing to undo now" });
       answer();
       expect(await running).toMatchObject({ ok: true });
       expect(state().want.layers[0][0]).toEqual(A);
@@ -158,7 +158,7 @@ describe("a keyboard without a pointing device", () => {
       await withTestWorkbench(board, { mode }, async ({ io, state }) => {
         const names = () => layerMetadataOf(state())!.filter((slot) => slot.occupied).map((slot) => slot.name);
         const [base, second, third] = names();
-        expect(await io.moveLayer(2, 1)).toEqual({ ok: true });
+        expect(await io.moveLayer(2, 1)).toMatchObject({ ok: true });
         expect(names().slice(0, 3)).toEqual([base, third, second]);
         // A delete is judged on what refers to the layer, not refused for want of pointing.
         const deleted = await io.deleteLayer(1);
@@ -173,6 +173,7 @@ describe("a keyboard without a pointing device", () => {
       dispatch({ type: "commit", image: { ...state().want, pointing: null } });
       expect(await io.moveLayer(2, 1)).toEqual({
         ok: false,
+        reason: "failed",
         message: "pointing configuration could not be read, so layer references cannot be rewritten safely",
       });
     });
@@ -191,12 +192,12 @@ describe("a macro that turns a layer on", () => {
       const top = layerMetadataOf(state())!.filter((slot) => slot.occupied).length - 1;
       const macro = (layer: number) => [{ Tap: { LayerOn: layer } }, { Tap: { Key: { Hid: "A" } } }];
       dispatch({ type: "commit", image: { ...state().want, macroOps: [macro(top)] as never } });
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(state().base.macroOps?.[0]).toEqual(macro(top));
 
-      expect(await io.moveLayer(top, 1)).toEqual({ ok: true });
+      expect(await io.moveLayer(top, 1)).toMatchObject({ ok: true });
       expect(state().want.macroOps?.[0]).toEqual(macro(1));
-      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(await io.applyBatch()).toMatchObject({ ok: true });
       expect(state().base.macroOps?.[0]).toEqual(macro(1));
       expect(draftOf(state()).changes).toEqual([]);
     });

@@ -49,7 +49,7 @@ describe("checkLayout", () => {
       expect(canCheckSavedLayout(bundle)).toBe(true);
       const saved = await checkSavedLayout(bundle, state(), { name: "plain" });
       expect(saved).not.toBeNull();
-      expect(saved!.check).toEqual({ ok: true });
+      expect(saved!.check).toMatchObject({ ok: true });
     });
   });
 

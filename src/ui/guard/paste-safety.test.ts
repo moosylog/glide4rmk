@@ -81,7 +81,7 @@ describe("a paste cannot break the layout", () => {
   it("in Live, what the keyboard holds after a paste with copied profiles reads back as what was pasted", async () => {
     const text = serializeKeyClip(await tailorKeyClip());
     await withTestWorkbench(glove80Board, { mode: "live", ...guarded }, async ({ io, state, session }) => {
-      expect(await io.apply("paste_keys", { layer: 0, row: 3, col: 1, text })).toEqual({ ok: true });
+      expect(await io.apply("paste_keys", { layer: 0, row: 3, col: 1, text })).toMatchObject({ ok: true });
       const want = state().want;
       const read = await readImage(session, {
         scenesSupported: false,

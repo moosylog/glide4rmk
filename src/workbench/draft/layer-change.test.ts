@@ -45,7 +45,7 @@ async function withReferences(board: TestBoard, check: (bench: Bench, top: numbe
     expect(await io.setSlot("combos", 0, combo(layerOn(top)))).toMatchObject({ ok: true });
     expect(await io.setSlot("morse", 0, morse)).toMatchObject({ ok: true });
     expect(await io.setSlot("forks", 0, fork)).toMatchObject({ ok: true });
-    expect(await io.applyBatch()).toEqual({ ok: true });
+    expect(await io.applyBatch()).toMatchObject({ ok: true });
     expect(draftOf(state()).changes).toEqual([]);
     await check(bench as Bench, top);
   });
@@ -56,7 +56,7 @@ describe.each(BOARDS)("discarding a layer change on %s", (_, board) => {
     await withReferences(board, async (bench, top) => {
       const { io, state } = bench;
       const base = state().base;
-      expect(await io.moveLayer(top, 1)).toEqual({ ok: true });
+      expect(await io.moveLayer(top, 1)).toMatchObject({ ok: true });
       expect(state().want.combos[0]).toEqual(combo(layerOn(1)));
       // One line in the review window: the rewritten slots have no group of their own.
       expect(draftGroups(state()).map((g) => g.area)).toEqual(["layers"]);
@@ -69,7 +69,7 @@ describe.each(BOARDS)("discarding a layer change on %s", (_, board) => {
   it("keeps an edit made after the move, naming the layer it named", async () => {
     await withReferences(board, async (bench, top) => {
       const { io, state } = bench;
-      expect(await io.moveLayer(top, 1)).toEqual({ ok: true });
+      expect(await io.moveLayer(top, 1)).toMatchObject({ ok: true });
       // After the move, slot 1 is the moved layer; a new combo turns it on.
       expect(await io.setSlot("combos", 1, combo(layerOn(1), [key("E"), key("R")]))).toMatchObject({ ok: true });
       discardLayerChange(bench);
@@ -81,7 +81,7 @@ describe.each(BOARDS)("discarding a layer change on %s", (_, board) => {
   it("discards another group as the keyboard has it, where the moved layers are now", async () => {
     await withReferences(board, async (bench, top) => {
       const { io, state } = bench;
-      expect(await io.moveLayer(top, 1)).toEqual({ ok: true });
+      expect(await io.moveLayer(top, 1)).toMatchObject({ ok: true });
       expect(await io.setSlot("combos", 0, combo(key("X")))).toMatchObject({ ok: true });
       const combos = draftGroups(state()).find((g) => g.area === "combos")!;
       io.discard(combos);

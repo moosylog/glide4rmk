@@ -39,7 +39,7 @@ async function open(board: BoardSpec) {
   await page.dispatch({ type: "uiLayer", layer: 0 });
   const lit = page.bench.bundle.model.keys.filter((key) => key.ledId !== undefined);
   const [from, to] = lit.filter((key) => key.row === lit[0].row);
-  expect(await page.bench.io.apply("set_key_effects", { layer: 0, cells: [{ led: from.ledId!, effect: red }] })).toEqual({ ok: true });
+  expect(await page.bench.io.apply("set_key_effects", { layer: 0, cells: [{ led: from.ledId!, effect: red }] })).toMatchObject({ ok: true });
   return { page, from, to };
 }
 
@@ -70,7 +70,7 @@ describe("Paste style", () => {
       expect(lightOf(page, to.ledId!)).toEqual(red);
       expect(bindingAt(page, to.row, to.col)).toEqual(binding);
 
-      expect(await page.bench.io.travel("undo")).toEqual({ ok: true });
+      expect(await page.bench.io.travel("undo")).toMatchObject({ ok: true });
       expect(lightOf(page, to.ledId!)).toBeUndefined();
     });
   }

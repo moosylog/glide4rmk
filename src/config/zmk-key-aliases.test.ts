@@ -76,7 +76,7 @@ describe("each other name, through the converter", () => {
     await withTestWorkbench(opened.session, { mode: "draft" }, async ({ state, bundle, session }) => {
       const catalog = await loadCatalog(session, state(), bundle.extensionEffectNames, bundle.extensionPaletteNames);
       const saved = exportChecked(state(), catalog, "moergo-json", text, [], bundle.topology);
-      expect(saved.check).toEqual({ ok: true });
+      expect(saved.check).toMatchObject({ ok: true });
       // Saved under the name the converter reads, as the same key: the file opens again as what was saved.
       expect(JSON.stringify((JSON.parse(saved.text) as { layers: unknown[][] }).layers[1][16])).toContain("DOT");
     });

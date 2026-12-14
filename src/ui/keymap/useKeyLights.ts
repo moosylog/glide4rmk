@@ -76,7 +76,8 @@ export function useKeyLights() {
       if (!trying) return io.apply("set_key_light", { layer, leds, light });
       const plan = tryOutPlan(light, leds, tryOut.lifetimeMs);
       if (plan) io.tryOut(plan.cells, plan.erase);
-      return { ok: true };
+      // Try-out lights go only to the keyboard, after a short pause.
+      return { ok: true, went: "keyboard" };
     },
     /** How many keys have a light of their own on the layer shown: a stored colour or a status light. */
     layerLights: new Set([...Object.keys(draft).map(Number), ...statusLightLeds(rules, layer)]).size,

@@ -89,7 +89,7 @@ describe("pasting layers", () => {
       message: "This keyboard has 3 layers in use; adding 3 would go over its 5. Delete a layer first, or copy fewer.",
     });
     expect(paste(copied([1]), source(), facts("go60"))).toMatchObject({ ok: false, message: expect.stringMatching(/^This layer was copied on a Glove80 and can't be pasted on a Go60/) });
-    expect(paste("hello")).toEqual({ ok: false, message: "The clipboard holds no layers." });
+    expect(paste("hello")).toMatchObject({ ok: false, message: "The clipboard holds no layers." });
   });
 });
 
