@@ -96,4 +96,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0077](0077-records-for-items-named-by-index.md) | Records for items named by index | Accepted |
 | [0078](0078-inputs-and-items-as-json-schema.md) | Inputs and stored items as JSON Schema | Accepted |
 | [0079](0079-the-import-in-the-workbench.md) | Importing a file is the workbench's | Accepted |
+| [0080](0080-boards-built-from-profiles.md) | Boards built from their profiles | Proposed |
 <!-- /adr-index -->
