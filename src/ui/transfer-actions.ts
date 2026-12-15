@@ -1,6 +1,7 @@
-// Document import/export orchestration (the top bar's Open, Save and name):
-// an import becomes one commit through the io, the retained source text an
-// export reuses as its template, and the phrasing of the result report.
+// Document import/export on the screen (the top bar's Open, Save and name):
+// the file picker, the retained source text an export reuses as its template,
+// and the phrasing of the result report. Reading a file and committing it is
+// the workbench's (`workbench/import-file.ts`), as the `import_layout` call does.
 // Without a keyboard there is nothing to import into: Open opens the file in
 // place of the open one, as the start menu does (`OpenFile`), so the open
 // file's layer count never limits the next file. With a keyboard, its own
@@ -14,14 +15,12 @@ import type { ImportedLayout, LayoutImport } from "../config/transfer";
 import { fetchLayoutFromUrl, type LayoutText } from "../config/url-import";
 import { documentAdapterFor } from "../config/adapters";
 import { draftEditCount, pointingDraftDirty } from "../workbench";
+import { importLayoutFile } from "../workbench/import-file";
 import { renderSave } from "../workbench/save-file";
 import { downloadSaved } from "./save-download";
 import { keptForCrash } from "./crash-kept";
 import { useWorkbench } from "./state";
 import { useTerms } from "./terms";
-import { labelsFromToml } from "../config/behavior-labels";
-import { modulesFromFile } from "../config/add-ons";
-import { keyGroupsFromFile } from "../config/key-groups";
 import { errorReport } from "./TransferReport";
 import { askConfirm } from "./messages/store";
 import type { TransferReport } from "./TransferReport";
@@ -155,29 +154,18 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
     setReport(null);
     try {
       const text = await readSourceText(source);
-      const loadedCatalog = await catalog();
-      const codec = requireDocumentTools();
-      const format = codec.detectFormat(text);
-      requireDocumentTools(format);
-      const parsed = codec.readImport({ text, bundle, state, catalog: loadedCatalog });
-      // The file's names for its behaviors come with them (ADR 0020).
-      const labels = !parsed.converted && format === "toml" ? labelsFromToml(text) : undefined;
-      // So do its add-on modules (ADR 0028); a file for the other board keeps its own.
-      const modules = parsed.converted ? undefined : modulesFromFile(text, format);
-      // And the key groups it marks (ADR 0057), which name this board's keys.
-      const keyGroups = parsed.converted ? undefined : keyGroupsFromFile(text, format);
       const drafting = inDraft(state);
-      const { layout, written } = await io.importLayout(parsed, { labels, modules, keyGroups });
-      if (!written.ok) {
-        setReport({ outcome: "error", headline: `Could not import ${source.name}`, detail: written.message });
+      const result = await importLayoutFile({ bundle, state: () => state, io }, text);
+      if (!result.ok) {
+        setReport({ outcome: "error", headline: `Could not import ${source.name}`, detail: result.message });
         return;
       }
       // A document for the other board cannot safely serve as this board's
       // later export template: its matrix and layer grids have a different
       // shape. Same-board imports still retain labels and editor-owned JSON.
-      imported.current = parsed.converted ? null : text;
-      if (offline && !parsed.converted) setWorkspaceName(source.name);
-      setReport(importReport(source.name, parsed, layout, offline ? "this workspace" : drafting ? "the draft" : "the keyboard", drafting && !offline));
+      imported.current = result.file.converted ? null : text;
+      if (offline && !result.file.converted) setWorkspaceName(source.name);
+      setReport(importReport(source.name, result.file, result.layout, offline ? "this workspace" : drafting ? "the draft" : "the keyboard", drafting && !offline));
     } catch (error) {
       setReport(errorReport(`Could not import ${source.name}`, error));
     } finally {

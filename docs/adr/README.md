@@ -39,7 +39,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0020](0020-behavior-library.md) | The Behavior Library: names beside the slots, one editor, every edit an operation | Accepted; amended by 0031, 0046 |
 | [0021](0021-keys-by-whole-rows.md) | Keys are written by whole rows | Accepted |
 | [0022](0022-base-basis-and-lives-own-send.md) | The base is the last read; what a draft was based on; Live's own send | Accepted |
-| [0023](0023-a-file-import-is-a-commit.md) | A file import is a commit | Accepted; amended by 0047 |
+| [0023](0023-a-file-import-is-a-commit.md) | A file import is a commit | Accepted; amended by 0047, 0079 |
 | [0024](0024-lighting-tools-on-the-keymap.md) | Lighting tools on the keymap | Accepted |
 | [0025](0025-flows.md) | Flows: jq over a description, operations out | Accepted |
 | [0026](0026-key-editor-behavior-and-timing.md) | The key editor names the behavior, edits its timing, and shows a fork's double tap | Accepted |
@@ -95,4 +95,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0076](0076-one-record-per-stored-item.md) | One record per kind of stored item | Accepted |
 | [0077](0077-records-for-items-named-by-index.md) | Records for items named by index | Accepted |
 | [0078](0078-inputs-and-items-as-json-schema.md) | Inputs and stored items as JSON Schema | Accepted |
+| [0079](0079-the-import-in-the-workbench.md) | Importing a file is the workbench's | Accepted |
 <!-- /adr-index -->

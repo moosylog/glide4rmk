@@ -95,5 +95,5 @@ Each is a todo item; the evidence is in [architecture-evaluation.md](architectur
 - The simulated board is the only keyboard the tests know (todo 22, 78); a real keyboard is checked against the session contract by hand (`src/session/contract.ts`).
 - A board is defined three times: its profile, its simulated board and its offline board; `session/mock/glove80.ts` is the one file over the size limit (todo 73).
 - `model/` takes types from `session/` and `sync/` (todo 83).
-- A caller without the screens reads the layout, the draft and the keyboard's reports through the queries (`workbench/queries.ts`), but cannot read a layout file: Open reads it on the screen (`ui/transfer-actions.ts`).
+- A caller without the screens reads through the queries (`workbench/queries.ts`) and calls through `catalog()` (`workbench/calls.ts`), file imports included, but nothing offers them to an assistant yet (todo 48).
 - The WASM clients come from one CI branch, and the file converter loads with every page (todo 79, 77).

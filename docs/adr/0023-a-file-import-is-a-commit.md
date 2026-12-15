@@ -1,8 +1,8 @@
 # 0023. A file import is a commit
 
-**Status:** Accepted; amended by 0047
+**Status:** Accepted; amended by 0047, 0079
 
-**History:** Accepted. Completes ADR 0019's "imports stop suspending and clearing the history", as a direct commit rather than an operation in the catalog. Narrowed by ADR 0047: without a keyboard, Open opens the file instead.
+**History:** Accepted. Completes ADR 0019's "imports stop suspending and clearing the history", as a direct commit rather than an operation in the catalog. Narrowed by ADR 0047: without a keyboard, Open opens the file instead. Amended by ADR 0079: reading the file is the workbench's, and `import_layout` is a call in the catalog.
 
 ## Context
 
@@ -23,7 +23,7 @@ Importing a layout file onto a connected keyboard wrote part after part from `co
 
 - An import in Live stores only the rows and items that differ; importing the layout the keyboard already holds stores nothing (`io-import.test.ts`).
 - The import's report says whether the file went to the draft, the keyboard or the open file.
-- An import is not in the operation catalog, so WebMCP and Flows cannot call it as they will call operations.
+- An import is not in the operation catalog; a caller imports a file with the `import_layout` call (ADR 0079).
 
 ## Kept true by
 

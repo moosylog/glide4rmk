@@ -1,32 +1,45 @@
 // What a caller without the screens can call (todo 75, ADR 0078): every
 // operation (ADR 0019) and the io's own calls (a key, Undo and Redo, Send, Draft
-// or Live, Discard, a Flow), each with a name, a description and its input as
+// or Live, Discard, a Flow, a file import), each with a name, a description and its input as
 // JSON Schema. `call` checks the input through its nesting, then makes the
 // call through the io, the path a click takes: judged by Guard, in the draft
 // or on the keyboard as the mode says. Flows reach the operations this way
 // already (`io.runFlow`); WebMCP (todo 48) offers this list.
 
-import type { WorkbenchState } from "../model/workbench-state";
+import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 import { KEY_ACTION } from "../model/action-catalog";
 import { about, anyObject, flag, integer, object, optional, present, problemWith, text, type JsonSchema, type Schema } from "../model/schema";
 import { OPERATIONS, operationCatalog, type OperationName } from "../operations";
 import { readFlowFile } from "../operations/flows";
 import { DRAFT_AREA, draftGroups } from "./draft/changes";
 import type { FlowEnvironment } from "./flows";
+import { importLayoutFile } from "./import-file";
 import type { WorkbenchIo } from "./io";
-import { refused, type IoResult } from "./io-result";
+import { refused, type ChangeDestination, type IoResult } from "./io-result";
 import { NOTHING } from "./query";
 
-/** What a call runs on: the open workbench's io and state, and what a Flow runs in. */
+/** What a call runs on: the open workbench (its keyboard, io and state), and what a Flow runs in. */
 export interface CallContext {
+  bundle: ConnectedBundle;
   io: WorkbenchIo;
   state(): WorkbenchState;
   /** Without it, run_flow is refused. */
   flows?: FlowEnvironment;
 }
 
+/** What a file import answers: where it went, and what of the file it applied, skipped or changed on the way. */
+export interface Imported {
+  ok: true;
+  went: ChangeDestination;
+  changed_keys: number;
+  applied: string[];
+  skipped: string[];
+  /** How the layout differs from the file: approximations, and keys of the other board with no place here. */
+  notes: string[];
+}
+
 /** What a call answers: the io's answer to it, which says where a change went or why it was refused. */
-export type CallResult = IoResult | Awaited<ReturnType<WorkbenchIo["runFlow"]>>;
+export type CallResult = IoResult | Imported | Awaited<ReturnType<WorkbenchIo["runFlow"]>>;
 
 interface IoCall<Input> {
   description: string;
@@ -78,6 +91,17 @@ const IO_CALLS = {
       if (area === undefined) return io.discard();
       const group = draftGroups(state()).find((each) => each.area === area && each.layer === layer);
       return group ? io.discard(group) : refused("nothing", `nothing in the draft is in ${area}${layer === undefined ? "" : ` on layer ${layer}`}`);
+    },
+  }),
+  import_layout: call({
+    description:
+      "Imports a layout file onto the open layout, as Open does: its keys, behaviors, lights and settings over what you have, converted when the file is for the other MoErgo board. Guard judges it once, as one change and one Undo step; in Draft it waits for Send.",
+    input: object({ text: about(text(), "The file's contents: a GLIDE4RMK TOML file or a MoErgo layout (JSON).") }),
+    async run(context, { text: file }) {
+      const result = await importLayoutFile(context, file);
+      if (!result.ok) return result;
+      const { changedKeys, applied, skipped } = result.layout;
+      return { ok: true, went: result.went, changed_keys: changedKeys, applied, skipped, notes: result.file.notes.map(({ location, message }) => (location ? `${location}: ${message}` : message)) };
     },
   }),
   run_flow: call({
