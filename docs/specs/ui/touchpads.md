@@ -29,7 +29,8 @@ canvas                        window
 | The window, its title and the states without settings | `src/ui/pointing/TouchpadWindow.tsx`, `touchpadWindow.ts`, `PadIcon.tsx` |
 | The rail: the default, each layer of its own with remove, "+ Add a layer…" | `src/ui/pointing/LayerRail.tsx` |
 | The mode choice, its one-line explanation, what is not shown | `src/ui/pointing/ModeEditor.tsx` |
-| The modes as GLIDE's accent choices with icons; speed (seven steps, exact numbers on request), flips, directions | `src/ui/pointing/ModeEditor.tsx`, `ModeIcon.tsx`, `SpeedField.tsx`, `ModeFields.tsx`, `padWords.ts` |
+| The modes as GLIDE's accent choices with icons, and Reset to default; speed (seven steps, exact numbers on request); direction said by what it does ("Reverse up–down", "Reverse scroll direction", "Swap the left and right keys") with "Your finger → · the pointer ←" under it; directions | `src/ui/pointing/ModeEditor.tsx`, `ModeIcon.tsx`, `SpeedField.tsx`, `ModeFields.tsx`, `padWords.ts` |
+| Swap with the other touchpad (a keyboard with two): both pads' defaults and layers swapped, one Undo step | `src/ui/pointing/TouchpadWindow.tsx`, `swapPointingDevices` in `src/model/pointing.ts` |
 | The keys, as keycaps where the motion goes (Keypad's tap in the middle), each opening the key picker | `src/ui/pointing/KeyPad.tsx` |
 | The button, as GLIDE's click choice: a mouse whose parts are clicked, and left, right, middle, back and forward by name | `src/ui/pointing/ButtonPicker.tsx`, `MouseDrawing.tsx`, `.mouse-*` in `src/index.css` |
 | A board's devices without a place on the drawing, beside an encoder: Configure, remove, add by number | `src/ui/pointing/DeviceList.tsx` |
@@ -48,11 +49,11 @@ canvas                        window
 
 ## What GLIDE has that RMK has not
 
-GLIDE's temporary layer while the pad is used, its click mapper (tap = a chosen click or action) and Turn 90° are ZMK input processors; RMK's pointing configuration has none of them, so the window does not show them. A tap's button is CursorRemap's (under "More"; GLIDE's five buttons, or Nothing) and Keypad's tap key; GLIDE's "Action" on a tap has no RMK equivalent beyond Keypad's key. Swapping the two pads is not ported.
+GLIDE's temporary layer while the pad is used, its click mapper (tap = a chosen click or action) and Turn 90° are ZMK input processors; RMK's pointing configuration has none of them, so the window does not show them. A tap's button is CursorRemap's (under "More"; GLIDE's five buttons, or Nothing) and Keypad's tap key; GLIDE's "Action" on a tap has no RMK equivalent beyond Keypad's key. GLIDE's "Turn off movement" is not ported.
 
 ## Messages
 
-Mode lines and every label are terms (`src/ui/terms-pointing.ts`, both voices); the speed names are GLIDE's ("Very slow" … "Very fast"). A refusal other than Guard's (a Send running) is shown at the window's foot; Guard speaks with its label.
+Mode lines and every label are terms (`src/ui/terms-pointing.ts`), plain in both voices as GLIDE's window is; the RMK voice differs only in the mode names on the canvas, CursorRemap's name, the exact numbers' labels and the read errors; the speed names are GLIDE's ("Very slow" … "Very fast"). A refusal other than Guard's (a Send running) is shown at the window's foot; Guard speaks with its label.
 
 ## Tests
 

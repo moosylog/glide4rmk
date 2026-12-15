@@ -10,6 +10,8 @@ import {
   pointingOverrideLayers,
   setPointingModeOn,
   setPointingOverride,
+  swapPointingDevices,
+  otherPointingDevice,
   POINTING_MODE_CURSOR_REMAP,
   POINTING_MODE_KEYPAD,
   type PointingModeKind,
@@ -31,6 +33,7 @@ import {
   pointingKeys,
   pointingSummary,
   pointingTapButton,
+  pointingMotion,
   switchPointingKind,
   withPointingButton,
   withPointingDirection,
@@ -159,6 +162,27 @@ describe("the button a tap ends up as", () => {
     expect(kinds.map((kind) => pointingTapButton(defaultPointingMode(kind)))).toEqual(["left", "left", null, null, null]);
     expect(pointingTapButton(withPointingButton(defaultPointingMode("Press"), "forward"))).toBe("forward");
     expect(pointingTapButton(withPointingButton(defaultPointingMode("CursorRemap"), "none"))).toBe("none");
+  });
+});
+
+describe("what a mode's motion makes", () => {
+  it("is the pointer, scrolling or keys", () => {
+    expect(ALL.map((kind) => pointingMotion(defaultPointingMode(kind)))).toEqual(["pointer", "scroll", "pointer", "keys", "pointer", "pointer", "keys", "pointer"]);
+  });
+});
+
+describe("swapping the two pads", () => {
+  it("swaps their defaults and every layer's own, and knows the other pad only with two", () => {
+    let config = setPointingModeOn(twoPads(), 0, null, defaultPointingMode("Scroll"));
+    config = setPointingModeOn(config, 0, 2, defaultPointingMode("Caret"));
+    const swapped = swapPointingDevices(config, 0, 1);
+    expect(pointingModeOn(swapped, 1, null)).toEqual(defaultPointingMode("Scroll"));
+    expect(pointingModeOn(swapped, 0, null)).toEqual(defaultPointingMode("Cursor"));
+    expect(pointingOverrideLayers(swapped, 1)).toEqual([2]);
+    expect(pointingOverrideLayers(swapped, 0)).toEqual([]);
+    expect(swapPointingDevices(swapped, 1, 0)).toEqual(config);
+    expect(otherPointingDevice(config, 0)).toBe(1);
+    expect(otherPointingDevice(addPointingDevice(config, 5), 0)).toBeNull();
   });
 });
 
