@@ -47,7 +47,7 @@ function ModeChoice({ kinds, value, onPick }: { kinds: PointingModeKind[]; value
   );
 }
 
-export function ModeEditor({ mode, offered, onChange }: { mode: PointingMode; offered: OfferedModes; onChange: (mode: PointingMode) => void }) {
+export function ModeEditor({ mode, offered, onChange, onReset }: { mode: PointingMode; offered: OfferedModes; onChange: (mode: PointingMode) => void; onReset: () => void }) {
   const { term } = usePadWords();
   const kind = pointingModeKind(mode);
   const inMore = offered.more.includes(kind);
@@ -59,7 +59,18 @@ export function ModeEditor({ mode, offered, onChange }: { mode: PointingMode; of
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <SectionLabel>{term("pad.does")}</SectionLabel>
+        <div className="flex items-center justify-between gap-3">
+          <SectionLabel>{term("pad.does")}</SectionLabel>
+          <button
+            type="button"
+            data-testid="pad-reset"
+            title={term("pad.resetTitle")}
+            onClick={onReset}
+            className="cursor-pointer text-small font-semibold text-mute underline underline-offset-2 hover:text-ink"
+          >
+            {term("pad.reset")}
+          </button>
+        </div>
         <ModeChoice kinds={offered.row} value={inMore ? null : kind} onPick={pick} />
         {offered.more.length > 0 && (
           <>

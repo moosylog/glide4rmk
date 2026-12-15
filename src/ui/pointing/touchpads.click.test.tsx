@@ -65,8 +65,11 @@ describe("the Go60's touchpads", () => {
     await choose(page, testId(page, "pad-speed") as HTMLInputElement, "1");
     await page.until(() => setting(page, "Cursor", "divisor_x") === 2, "slow");
     expect(testId(page, "pad-speed-word")!.textContent).toBe("Slow");
+    expect(testId(page, "pad-flip-x")!.textContent).toBe(termFor("pad.flip.pointer.x", "technical"));
+    expect(testId(page, "pad-flip-shows-x")!.getAttribute("data-to")).toBe("right");
     await page.click(testId(page, "pad-flip-x")!);
     await page.until(() => setting(page, "Cursor", "invert_x") === true, "flipped");
+    expect(testId(page, "pad-flip-shows-x")!.getAttribute("data-to")).toBe("left");
     await page.run(() => page.bench.io.travel("undo"));
     expect(setting(page, "Cursor", "invert_x")).toBe(false);
 
@@ -89,6 +92,16 @@ describe("the Go60's touchpads", () => {
     await page.click(testId(page, "pad-remove-2")!);
     await page.until(() => pointingOverrideLayers(want(page), 0).length === 0, "layer removed");
     expect(testId(page, "pad-row-default")!.getAttribute("aria-pressed")).toBe("true");
+
+    // GLIDE's Reset to default, and Swap with the other touchpad.
+    await page.click(testId(page, "pad-mode-Scroll")!);
+    expect(testId(page, "pad-flip-y")!.textContent).toBe(termFor("pad.flip.scroll.y", "technical"));
+    await page.click(testId(page, "touchpad-swap")!);
+    await page.until(() => pointingModeKind(pointingModeOn(want(page), 1, null)!) === "Scroll", "swapped");
+    expect(pointingModeKind(modeOn(page, null))).toBe("Cursor");
+    await page.click(testId(page, "pad-mode-Press")!);
+    await page.click(testId(page, "pad-reset")!);
+    await page.until(() => pointingModeKind(modeOn(page, null)) === "Cursor", "reset");
 
     // Live: the keyboard ends with what the window shows, and each write carried a change.
     await page.until(() => sent.mock.calls.length > 0 && JSON.stringify(sent.mock.calls.at(-1)![0].devices) === JSON.stringify(normalizePointingConfig(want(page)).devices), "sent", 5000);

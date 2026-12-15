@@ -352,3 +352,30 @@ export function pointingDeviceChanged(a: PointingConfig | null, b: PointingConfi
         ]);
   return of(a) !== of(b);
 }
+
+/** The two devices' settings swapped, their defaults and every layer's own,
+ *  as GLIDE's "Swap with the other touchpad": to make the other pad the main one. */
+export function swapPointingDevices(config: PointingConfig, a: number, b: number): PointingConfig {
+  const devices = activePointingDevices(config);
+  if (!devices.some((device) => device.device_id === a) || !devices.some((device) => device.device_id === b)) {
+    throw new Error(`Devices ${a} and ${b} must both be configured to swap them.`);
+  }
+  const other = (id: number) => (id === a ? b : id === b ? a : id);
+  const byId = new Map(devices.map((device) => [device.device_id, device.mode]));
+  return rebuildPointingConfig(
+    config,
+    devices.map((device) => ({ ...device, mode: byId.get(other(device.device_id))! })),
+    activePointingOverrides(config).map((entry) => ({ ...entry, device_id: other(entry.device_id) })),
+  );
+}
+
+/** The other device of a keyboard with exactly two, or null. */
+export function otherPointingDevice(config: PointingConfig, deviceId: number): number | null {
+  const ids = activePointingDevices(config).map((device) => device.device_id);
+  return ids.length === 2 && ids.includes(deviceId) ? ids.find((id) => id !== deviceId)! : null;
+}
+
+/** GLIDE's Reset to default: plain settings, the pointer moved at normal speed. */
+export function plainPointingMode(): PointingMode {
+  return defaultPointingMode("Cursor");
+}

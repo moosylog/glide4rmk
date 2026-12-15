@@ -12,13 +12,16 @@ import {
   activePointingDevices,
   activePointingOverrides,
   addPointingDevice,
+  plainPointingMode,
   offeredPointingKinds,
+  otherPointingDevice,
   pointingKindsUsed,
   pointingLayersToAdd,
   pointingModeOn,
   pointingOverrideLayers,
   removePointingOverride,
   setPointingModeOn,
+  swapPointingDevices,
 } from "../../model/pointing";
 import { CloseIcon, SpinnerIcon, WarningIcon } from "../icons";
 import { Button } from "../kit";
@@ -76,6 +79,8 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
   const setMode = (next: PointingMode) => void edit((now) => setPointingModeOn(now, deviceId, selected, next));
   const full = config !== null && activePointingOverrides(config).length >= POINTING_OVERRIDE_CAPACITY;
   const layerName = (layer: number) => keyText.layer(layer);
+  const padLabel = usePadLabel();
+  const other = config ? otherPointingDevice(config, deviceId) : null;
 
   let body;
   if (!config) {
@@ -112,7 +117,12 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
           onRemove={(layer) => void edit((now) => removePointingOverride(now, layer, deviceId))}
         />
         <div className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
-          <ModeEditor mode={mode} offered={offeredPointingKinds(bundle.pointingCapabilities?.mode_flags ?? 0, pointingKindsUsed(config))} onChange={setMode} />
+          <ModeEditor
+            mode={mode}
+            offered={offeredPointingKinds(bundle.pointingCapabilities?.mode_flags ?? 0, pointingKindsUsed(config))}
+            onChange={setMode}
+            onReset={() => setMode(plainPointingMode())}
+          />
         </div>
       </div>
     );
@@ -148,6 +158,22 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
           </button>
         </div>
         {body}
+        {configured && other !== null && (
+          <div className="flex shrink-0 items-center border-t border-line px-4 py-3 sm:px-6">
+            <button
+              type="button"
+              data-testid="touchpad-swap"
+              title={term("pad.swapTitle", { other: padLabel(other) })}
+              onClick={() => void edit((now) => swapPointingDevices(now, deviceId, other))}
+              className="flex cursor-pointer items-center gap-1.5 text-small font-semibold text-mute hover:text-ink"
+            >
+              <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M7 7h12l-3-3M17 17H5l3 3" />
+              </svg>
+              {term("pad.swap", { other: padLabel(other) })}
+            </button>
+          </div>
+        )}
         {error && (
           <div className="flex items-start gap-2 border-t border-danger/40 bg-danger-dim/20 px-4 py-2 text-small text-danger sm:px-6">
             <WarningIcon size={13} className="mt-0.5 shrink-0" />

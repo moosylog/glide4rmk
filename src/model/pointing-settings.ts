@@ -141,3 +141,13 @@ export function pointingTapButton(mode: PointingMode): MouseButton | "none" | nu
   if (kind === "Cursor" || kind === "Sniper") return "left";
   return pointingButton(mode)?.button ?? null;
 }
+
+/** What a mode's motion makes, for how its direction is put in words: the
+ *  pointer moves, the page scrolls, or keys are pressed. */
+export type PointingMotion = "pointer" | "scroll" | "keys";
+
+export function pointingMotion(mode: PointingMode): PointingMotion {
+  const kind = pointingModeKind(mode);
+  if (kind === "Scroll") return "scroll";
+  return kind === "Caret" || kind === "Keypad" ? "keys" : "pointer";
+}
