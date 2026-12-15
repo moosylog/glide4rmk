@@ -19,9 +19,6 @@ export const POINTING_TERMS = {
   "pad.noRoom": { technical: "No more layers can have their own setting", friendly: "No more layers can have their own setting" },
   // What the pad does.
   "pad.does": { technical: "What the pad does", friendly: "What the pad does" },
-  "pad.more": { technical: "More", friendly: "More" },
-  // Mode names are RMK's in both voices (ui/pointing/ModeChoice.tsx shows the mode itself); only this one is reworded.
-  "pad.mode.CursorRemap": { technical: "CursorRemap", friendly: "Remapped tap" },
   // One line under the choice, for each mode.
   "pad.explain.Cursor": { technical: "Cursor: your finger moves the pointer.", friendly: "Cursor: your finger moves the pointer." },
   "pad.explain.Scroll": { technical: "Scroll: moving your finger scrolls the page, up and down and sideways.", friendly: "Scroll: moving your finger scrolls the page, up and down and sideways." },
@@ -30,7 +27,6 @@ export const POINTING_TERMS = {
   "pad.explain.Drag": { technical: "Drag: tap to grab, move to drag, tap again to let go.", friendly: "Drag: tap to grab, move to drag, tap again to let go." },
   "pad.explain.Press": { technical: "Press: a button is held while your finger is on the pad, so every stroke drags.", friendly: "Press: a button is held while your finger is on the pad, so every stroke drags." },
   "pad.explain.Keypad": { technical: "Keypad: moving your finger presses the keys you choose, one for each direction; a tap can press one more.", friendly: "Keypad: moving your finger presses the keys you choose, one for each direction; a tap can press one more." },
-  "pad.explain.CursorRemap": { technical: "Remapped tap: the pointer moves as usual; a tap sends the button you choose.", friendly: "Remapped tap: the pointer moves as usual; a tap sends the button you choose." },
   // The word inside the pad on the canvas, under its icon (GLIDE's Move, Scroll). Scroll and Drag are RMK's word in both voices.
   "pad.word.Cursor": { technical: "Cursor", friendly: "Pointer" },
   "pad.word.Sniper": { technical: "Sniper", friendly: "Precise" },
@@ -46,7 +42,8 @@ export const POINTING_TERMS = {
   "pad.summary.Drag": { technical: "Tap to drag", friendly: "Tap to drag" },
   "pad.summary.Press": { technical: "Drags while touched", friendly: "Drags while touched" },
   "pad.summary.Keypad": { technical: "Presses keys", friendly: "Presses keys" },
-  "pad.summary.CursorRemap": { technical: "Pointer, own tap", friendly: "Pointer, own tap" },
+  // A tap that is not a left click, in the summary, as GLIDE's "tap = right click".
+  "pad.tapIs": { technical: "tap = {button}", friendly: "tap = {button}" },
   // Speed: GLIDE's seven steps are named in ui/pointing/SpeedField.tsx (plain words used elsewhere too).
   "pad.slower": { technical: "Slower", friendly: "Slower" },
   "pad.faster": { technical: "Faster", friendly: "Faster" },
@@ -90,10 +87,23 @@ export const POINTING_TERMS = {
   "pad.key.keycode_right": { technical: "Moving right", friendly: "Moving right" },
   "pad.key.keycode_tap": { technical: "A tap", friendly: "A tap" },
   "pad.key.nothing": { technical: "Nothing", friendly: "Nothing" },
+  // When you tap the pad, for every mode (ui/pointing/TapField.tsx).
+  "pad.tap": { technical: "When you tap the pad", friendly: "When you tap the pad" },
+  "pad.tap.fixed": {
+    technical: "In this mode a tap is the pad's own click, a left click. RMK can change the tap's button only while the pad moves the pointer (Cursor).",
+    friendly: "In this mode a tap is a left click. The keyboard can change what a tap clicks only while the pad moves the pointer (Cursor).",
+  },
+  "pad.tap.noRemap": {
+    technical: "This firmware cannot remap the tap (no CursorRemap): a tap is the pad's own click, a left click.",
+    friendly: "This keyboard cannot change what a tap clicks: a tap is a left click.",
+  },
+  "pad.tap.key": { technical: "A tap presses this key:", friendly: "A tap presses this key:" },
+  "pad.tap.drag": { technical: "A tap grabs: the next strokes drag, holding the button below. Another tap lets go.", friendly: "A tap grabs: the next strokes drag, holding the button below. Another tap lets go." },
+  "pad.tap.press": { technical: "Touching the pad holds the button below for as long as your finger is on it; there is no separate tap.", friendly: "Touching the pad holds the button below for as long as your finger is on it; there is no separate tap." },
+  "pad.tap.nothing": { technical: "In this mode a tap does nothing: the pad only presses the arrow keys.", friendly: "In this mode a tap does nothing: the pad only presses the arrow keys." },
   // Buttons, by name.
   "pad.button.Drag": { technical: "Button held while dragging", friendly: "Button held while dragging" },
   "pad.button.Press": { technical: "Button held while touched", friendly: "Button held while touched" },
-  "pad.button.CursorRemap": { technical: "A tap sends", friendly: "A tap sends" },
   "pad.button.left": { technical: "Left click", friendly: "Left click" },
   "pad.button.right": { technical: "Right click", friendly: "Right click" },
   "pad.button.middle": { technical: "Middle click", friendly: "Middle click" },

@@ -1,6 +1,6 @@
 // The keys Caret and Keypad press, drawn where the motion goes: keycaps above,
-// below, left and right of the pad, and Keypad's tap in its middle. Clicking a
-// keycap opens the key picker under them for that key.
+// below, left and right of the pad. Clicking a keycap opens the key picker
+// under them for that key. Keypad's tap key is with the tap (TapField.tsx).
 
 import { useState } from "react";
 import type { HidKeyCode, PointingMode } from "../../model/action-types";
@@ -24,9 +24,9 @@ export function KeyPad({ mode, onChange }: { mode: PointingMode; onChange: (mode
   const { term } = usePadWords();
   const keyText = useKeyText();
   const [open, setOpen] = useState<PointingKeyField | null>(null);
-  const keys = pointingKeys(mode);
+  // The tap's key is "When you tap the pad" (TapField.tsx); here the four directions around the pad.
+  const keys = pointingKeys(mode).filter((key) => key.field !== "keycode_tap");
   if (keys.length === 0) return null;
-  const hasTap = keys.some((key) => key.field === "keycode_tap");
   const cap = (field: PointingKeyField, code: HidKeyCode) => (
     <button
       key={field}
@@ -50,11 +50,9 @@ export function KeyPad({ mode, onChange }: { mode: PointingMode; onChange: (mode
       <SectionLabel>{term("pad.keys")}</SectionLabel>
       <div className="grid w-full max-w-xs grid-cols-3 grid-rows-3 gap-1.5">
         {keys.map(({ field, code }) => cap(field, code))}
-        {!hasTap && (
-          <div className="col-start-2 row-start-2 flex h-14 items-center justify-center rounded-lg border border-dashed border-line-soft text-faint">
-            <PadIcon className="size-6" />
-          </div>
-        )}
+        <div className="col-start-2 row-start-2 flex h-14 items-center justify-center rounded-lg border border-dashed border-line-soft text-faint">
+          <PadIcon className="size-6" />
+        </div>
       </div>
       {open && (
         <div className="rounded-lg border border-line-soft bg-well p-2">

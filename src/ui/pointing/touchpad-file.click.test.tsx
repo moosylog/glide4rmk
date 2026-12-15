@@ -61,10 +61,10 @@ describe("a Go60 file with every touchpad mode", () => {
     expect(await save()).toBe(file);
     await page.click(testId(page, "touchpad-close")!);
 
-    // The right pad: CursorRemap on a layer opens under More by itself; uneven speeds show their numbers.
+    // The right pad: CursorRemap on a layer is Cursor with its tap sending nothing; uneven speeds show their numbers.
     await page.click(page.page.querySelector('[data-pointing-device-id="1"]')!);
     await page.click(testId(page, "pad-row-1")!);
-    expect(testId(page, "pad-more")!.getAttribute("aria-expanded")).toBe("true");
+    expect(testId(page, "pad-mode-Cursor")!.getAttribute("aria-pressed")).toBe("true");
     expect(testId(page, "pad-button-none")!.getAttribute("aria-pressed")).toBe("true");
     await page.click(testId(page, "pad-row-2")!);
     expect(testId(page, "pad-exact")).not.toBeNull();

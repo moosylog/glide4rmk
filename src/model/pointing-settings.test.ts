@@ -34,6 +34,9 @@ import {
   pointingSummary,
   pointingTapButton,
   pointingMotion,
+  pointingTap,
+  pointingRowKind,
+  withPointingTapButton,
   switchPointingKind,
   withPointingButton,
   withPointingDirection,
@@ -46,17 +49,17 @@ const twoPads = (): PointingConfig =>
   addPointingDevice(addPointingDevice({ revision: 1, device_count: 0, devices: [], override_count: 0, overrides: [] }, 0), 1);
 
 describe("which modes the window offers", () => {
-  it("puts Keypad in the row and CursorRemap under More only where the firmware has them", () => {
-    expect(offeredPointingKinds(0, new Set())).toEqual({ row: ["Cursor", "Scroll", "Sniper", "Caret", "Drag", "Press"], more: [] });
+  it("puts Keypad in the row, and lets a tap's button be chosen, only where the firmware has them", () => {
+    expect(offeredPointingKinds(0, new Set())).toEqual({ row: ["Cursor", "Scroll", "Sniper", "Caret", "Drag", "Press"], tapButtons: false });
     expect(offeredPointingKinds(POINTING_MODE_KEYPAD | POINTING_MODE_CURSOR_REMAP, new Set())).toEqual({
       row: ["Cursor", "Scroll", "Sniper", "Caret", "Drag", "Press", "Keypad"],
-      more: ["CursorRemap"],
+      tapButtons: true,
     });
   });
 
   it("offers a mode the file uses even where the firmware does not say it has it, so nothing is lost", () => {
     const config = setPointingOverride(twoPads(), 2, 1, defaultPointingMode("CursorRemap"));
-    expect(offeredPointingKinds(0, pointingKindsUsed(config)).more).toEqual(["CursorRemap"]);
+    expect(offeredPointingKinds(0, pointingKindsUsed(config)).tapButtons).toBe(true);
   });
 });
 
@@ -157,11 +160,36 @@ describe("buttons by name", () => {
 });
 
 describe("the button a tap ends up as", () => {
-  it("is left in Cursor and Sniper, the chosen one in Drag, Press and CursorRemap, and none in the others", () => {
+  it("is left in Cursor, Sniper and Scroll, the chosen one in Drag, Press and CursorRemap, and none in the others", () => {
     const kinds = ["Cursor", "Sniper", "Scroll", "Caret", "Keypad"] as const;
-    expect(kinds.map((kind) => pointingTapButton(defaultPointingMode(kind)))).toEqual(["left", "left", null, null, null]);
+    expect(kinds.map((kind) => pointingTapButton(defaultPointingMode(kind)))).toEqual(["left", "left", "left", null, null]);
     expect(pointingTapButton(withPointingButton(defaultPointingMode("Press"), "forward"))).toBe("forward");
     expect(pointingTapButton(withPointingButton(defaultPointingMode("CursorRemap"), "none"))).toBe("none");
+  });
+});
+
+describe("when you tap the pad", () => {
+  it("says what a tap does in every mode, and only Cursor's button can be chosen", () => {
+    expect(ALL.map((kind) => pointingTap(defaultPointingMode(kind)))).toEqual([
+      { kind: "button", button: "left", choosable: true },
+      { kind: "button", button: "left", choosable: false },
+      { kind: "button", button: "left", choosable: false },
+      { kind: "nothing" },
+      { kind: "drag" },
+      { kind: "press" },
+      { kind: "key", code: "No" },
+      { kind: "button", button: "left", choosable: true },
+    ]);
+  });
+
+  it("turns Cursor into CursorRemap for any other button, motion kept, and back for the left one", () => {
+    const slow = withPointingSpeed(defaultPointingMode("Cursor"), 1);
+    const right = withPointingTapButton(slow, "right");
+    expect(right).toEqual({ CursorRemap: { cursor: (slow as { Cursor: object }).Cursor, primary_button: 2 } });
+    expect(pointingRowKind(right)).toBe("Cursor");
+    expect(withPointingTapButton(right, "none")).toMatchObject({ CursorRemap: { primary_button: 0 } });
+    expect(withPointingTapButton(right, "left")).toEqual(slow);
+    expect(() => withPointingTapButton(defaultPointingMode("Scroll"), "right")).toThrow();
   });
 });
 
