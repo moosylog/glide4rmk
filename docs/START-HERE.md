@@ -13,7 +13,7 @@ npx tsc -b && npx oxlint     # types and lint, before every push
 npm run e2e                  # the browser smoke test (Playwright, Chromium)
 ```
 
-With Nix, `nix develop` then `just` lists everything: `just dev-mocks`, `just check` (lint, tests, build), the Tauri desktop app (`just tauri-run`) and the Android app (`just android-dev`). `npm run wasm` builds the two WASM clients from the flake; without Nix, the setup script copies the ones CI built from the `ci/vendor-wasm-out` branch and warns when they came from another flake (ADR 0033).
+With Nix, `nix develop` then `just` lists everything: `just dev-mocks`, `just check` (lint, tests, build), the Tauri desktop app (`just tauri-run`) and the Android app (`just android-dev`). `npm run wasm` builds the two WASM clients from the flake; without Nix, the setup script takes the ones CI built from the release named by this flake's WASM key, or else from the `ci/vendor-wasm-out` branch, and warns when they came from another flake (ADR 0033, 0082).
 
 **Builds and apps.** `nix build` gives the deployable site; `nix build .#rynkbench-tauri` the desktop app (hidapi and bluest behind the same session commands; on Linux the usual udev rules for raw HID). The Android app (`just android-apk`) reaches a bonded keyboard over BLE through a Kotlin plugin; its generated Gradle project under `src-tauri/gen/android/` is committed, so never re-run `cargo tauri android init`. To move the firmware pin: `XDG_CACHE_HOME="$(mktemp -d)" nix flake update rmk moergo-rmk`, then `just check` and `just nix-check`. Simulated boards are left out of builds unless `VITE_ENABLE_MOCKS=1`.
 
