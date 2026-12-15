@@ -24,7 +24,7 @@ import { Button, ErrorBanner, SectionLabel, TextInput, cx } from "../kit";
 import { CloseIcon, FlowsIcon, SearchIcon } from "../icons";
 import { browserJq } from "./browserJq";
 import { FlowResultBar, FlowResultBody } from "./FlowResult";
-import { closeFlows, flowsStartCategory } from "./store";
+import { closeFlows, flowsStartCategory, flowsStartFlow } from "./store";
 import { useTerms } from "../terms";
 import { inDraft } from "../../model/link-state";
 
@@ -118,12 +118,13 @@ function FlowRow({ flow, showCategory, notFor, onOpen }: { flow: Flow; showCateg
 }
 
 export function FlowsWindow() {
+  const term = useTerms();
   const { bundle, state, io } = useWorkbench();
   const capabilities = useCapabilities();
   const [flows, setFlows] = useState<Flow[] | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
   const [category, setCategory] = useState<string | null>(flowsStartCategory);
-  const [uid, setUid] = useState<string | null>(null);
+  const [uid, setUid] = useState<string | null>(flowsStartFlow);
   const [search, setSearch] = useState("");
   const [values, setValues] = useState<Record<string, Record<string, unknown>>>({});
   const [runs, setRuns] = useState<Record<string, FlowRun>>({});
@@ -168,7 +169,8 @@ export function FlowsWindow() {
     await io.travel("undo");
     clearRun(flow.uid);
   };
-  const back = () => (selected ? setUid(null) : (setCategory(null), setSearch("")));
+  // Back from a Flow goes to its category (it may have been opened at the Flow itself).
+  const back = () => (selected ? (setUid(null), setCategory(selected.category)) : (setCategory(null), setSearch("")));
 
   let body;
   let footer = null;
@@ -224,7 +226,7 @@ export function FlowsWindow() {
           {backLabel ? (
             <button type="button" data-testid="flow-back" onClick={back} className="-ml-2 cursor-pointer truncate rounded-lg px-3 py-2 text-ui font-semibold text-ink transition-colors hover:bg-raised">{backLabel}</button>
           ) : (
-            <h3 className="flex items-center gap-2 text-title font-bold text-ink"><FlowsIcon size={22} className="text-accent" /> Flows Automations</h3>
+            <h3 className="flex items-center gap-2 text-title font-bold text-ink"><FlowsIcon size={22} className="text-accent" /> {term("flows.title")}</h3>
           )}
           <button type="button" data-testid="flow-close" aria-label="Close" onClick={closeFlows} className="shrink-0 cursor-pointer px-2 text-mute hover:text-ink"><CloseIcon size={18} /></button>
         </div>

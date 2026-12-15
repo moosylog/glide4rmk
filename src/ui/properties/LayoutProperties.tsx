@@ -21,6 +21,7 @@ import { StatusLightsSection } from "./StatusLightsSection";
 import { TERMS, useTerms, type TermId } from "../terms";
 import { FirmwareOptions } from "./FirmwareOptions";
 import { closeProperties, openProperties, usePropertiesTab, type PropertiesTab } from "./store";
+import { propertiesTabsOffered } from "../../workbench/properties-tabs";
 
 const EffectsSection = lazy(() =>
   import("./EffectsSection").then((m) => ({ default: m.EffectsSection })),
@@ -65,19 +66,10 @@ export function LayoutProperties() {
   const { bundle, dispatch } = useWorkbench();
   const capabilities = useCapabilities();
   const { workspaceName } = useSharedDocumentTransfer();
-  const offered: Record<PropertiesTab, boolean> = {
-    details: true,
-    options: true,
-    overview: capabilities.has("lighting.state"),
-    layers: capabilities.has("lighting.scenes"),
-    status: capabilities.has("lighting.rules") || capabilities.has("lighting.compiled"),
-    effects: capabilities.has("lighting.extension") || capabilities.has("lighting.state"),
-    studio: capabilities.has("lighting.scenes") || capabilities.has("lighting.program"),
-    insights: bundle.session.kind !== "offline",
-  };
+  const offered = propertiesTabsOffered((id) => capabilities.has(id), bundle.session.kind !== "offline");
   const term = useTerms();
   const said = (text: string | TermId) => (text in TERMS ? term(text as TermId) : text);
-  const tabs = TABS.filter((entry) => offered[entry.id]).map((entry) => ({ ...entry, name: said(entry.name), help: said(entry.help) }));
+  const tabs = TABS.filter((entry) => offered.includes(entry.id)).map((entry) => ({ ...entry, name: said(entry.name), help: said(entry.help) }));
 
   useEffect(() => {
     if (tab === null) return;
@@ -99,13 +91,13 @@ export function LayoutProperties() {
     >
       <div
         role="dialog"
-        aria-label="Layout properties"
+        aria-label={term("properties.title")}
         onClick={(event) => event.stopPropagation()}
         className="flex h-dvh w-full flex-col overflow-hidden border-line bg-panel shadow-2xl sm:h-[92dvh] sm:w-[min(96vw,1100px)] sm:rounded-2xl sm:border"
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
           <div className="min-w-0">
-            <h3 className="truncate text-title font-bold text-ink">Layout properties</h3>
+            <h3 className="truncate text-title font-bold text-ink">{term("properties.title")}</h3>
             <div className="truncate text-body text-mute">
               {workspaceName} · {keyboard} · {bundle.session.kind === "offline" ? "a file" : term("rgb.onKeyboard")}
             </div>
