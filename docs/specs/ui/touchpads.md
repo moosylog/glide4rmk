@@ -33,6 +33,7 @@ canvas                        window
 | Swap with the other touchpad (a keyboard with two): both pads' defaults and layers swapped, one Undo step | `src/ui/pointing/TouchpadWindow.tsx`, `swapPointingDevices` in `src/model/pointing.ts` |
 | The keys, as keycaps where the motion goes (Keypad's tap in the middle), each opening the key picker | `src/ui/pointing/KeyPad.tsx` |
 | The button, as GLIDE's click choice: a mouse whose parts are clicked, and left, right, middle, back and forward by name | `src/ui/pointing/ButtonPicker.tsx`, `MouseDrawing.tsx`, `.mouse-*` in `src/index.css` |
+| A fitted touchpad module (the Glove80's): the device its firmware drives it as, or a window saying the firmware cannot use it yet (ADR 0081) | `src/ui/pointing/usePadsOnCanvas.ts`, `TouchpadWindow.tsx`, `src/model/boards/add-ons.ts` |
 | A board's devices without a place on the drawing, beside an encoder: Configure, remove, add by number | `src/ui/pointing/DeviceList.tsx` |
 | The rules behind all of it | `src/model/pointing.ts` (rail, modes offered), `src/model/pointing-speed.ts`, `src/model/pointing-settings.ts` |
 

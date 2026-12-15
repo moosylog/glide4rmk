@@ -53,9 +53,10 @@ export interface KeyboardCanvasProps {
   pointingDevices?: readonly PointingDeviceView[];
   onBackgroundPointerDown?: () => void;
   /** Add-on modules the layout fits, drawn where the board's profile places
-   *  them (the Glove80's touchpads, ADR 0028); not clickable: their firmware
-   *  device ids are not known until the keyboard reports its pointing devices. */
+   *  them (the Glove80's touchpads, ADR 0028); clickable with `onAddOnActivate` (ADR 0081). */
   addOns?: readonly DrawnAddOn[];
+  addOnDecorFor?: (addOn: DrawnAddOn) => PointingDeviceDecor;
+  onAddOnActivate?: (addOn: DrawnAddOn) => void;
   interactive?: boolean;
   className?: string;
 }
@@ -90,6 +91,8 @@ export function KeyboardCanvas({
   pointingDevices = model.pointingDevices,
   onBackgroundPointerDown,
   addOns = [],
+  addOnDecorFor,
+  onAddOnActivate,
   interactive = true,
   className,
 }: KeyboardCanvasProps) {
@@ -238,7 +241,13 @@ export function KeyboardCanvas({
       ))}
 
       {addOns.map((pad) => (
-        <PointingDeviceShape key={pad.id} device={pad} decor={{}} interactive={false} />
+        <PointingDeviceShape
+          key={pad.id}
+          device={pad}
+          decor={addOnDecorFor?.(pad) ?? {}}
+          interactive={interactive && onAddOnActivate !== undefined}
+          onAddOn={() => onAddOnActivate?.(pad)}
+        />
       ))}
 
       {pointingDevices.map((device) => (

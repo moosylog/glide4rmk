@@ -21,6 +21,12 @@ describe("add-ons", () => {
     expect(withPlace(GO60_ADD_ONS, [], GO60_ADD_ONS[0], false)).toEqual([]);
   });
 
+  it("carry the device a board's firmware drives a module as, and none where it drives none (the Glove80's)", () => {
+    expect(GLOVE80_ADD_ONS.map((place) => place.deviceId)).toEqual([undefined, undefined]);
+    const driven = GLOVE80_ADD_ONS.map((place, i) => ({ ...place, deviceId: i }));
+    expect(drawnAddOns(driven, ["cirque"]).map(({ deviceId }) => deviceId)).toEqual([0, 1]);
+  });
+
   it("draw a fitted module where GLIDE draws it, inside the Glove80's thumb clusters and clear of every key", () => {
     expect(drawnAddOns(GLOVE80_ADD_ONS, [])).toEqual([]);
     expect(drawnAddOns(GLOVE80_ADD_ONS, ["lh-cirque"])).toEqual([{ id: "left-touchpad", label: "Left touchpad", x: 7.2, y: 3.8, radius: 1 }]);

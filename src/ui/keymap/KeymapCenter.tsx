@@ -302,6 +302,8 @@ export function KeymapCenter() {
           }}
           onPointingDeviceActivate={pads.onActivate}
           addOns={addOns}
+          addOnDecorFor={pads.addOnDecorFor}
+          onAddOnActivate={pads.onAddOnActivate}
           onBackgroundPointerDown={() => {
             moves.cancelKeyboardMove();
             // A Paint drag can start off the keys too: it is still one stroke.
