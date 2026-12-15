@@ -42,7 +42,8 @@ describe("the Go60's touchpads", () => {
 
     // On the canvas: the pad's name, what it does on the open layer, and click to configure.
     expect(pad(page, 0)!.textContent).toContain("Left touchpad");
-    expect(pad(page, 0)!.textContent).toContain(termFor("pad.summary.Cursor", "technical"));
+    // The new Go60 layout starts its left pad on Scroll.
+    expect(pad(page, 0)!.textContent).toContain(termFor("pad.summary.Scroll", "technical"));
     expect(pad(page, 1)!.textContent).toContain(termFor("pad.configure", "technical"));
 
     await page.click(pad(page, 0)!);
