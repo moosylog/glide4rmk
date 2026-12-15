@@ -1,6 +1,7 @@
 // The persisted policy that lets the USB cable pick the output transport.
 
 import { useEffect, useState } from "react";
+import { ask } from "../../workbench/queries";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 
@@ -15,7 +16,7 @@ export function AutoSwitchToggle() {
 
   useEffect(() => {
     let cancelled = false;
-    session.device.autoSwitchTransport().then(
+    ask({ bundle: { session } }, "follow_cable", {}).then(
       (next) => {
         if (!cancelled) setEnabled(next);
       },

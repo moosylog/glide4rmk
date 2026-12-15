@@ -2,11 +2,11 @@
 // and your own behaviors whose names match, as in GLIDE. A typed character's
 // own tile comes first. Stays in `ui/` because it builds and filters Pick Key's
 // screen `Tile` / `TileGroup` presentation (`pickTiles.ts`) with UI headings
-// and labels; non-screen callers read layers, behaviors and actions directly
-// from `workbench/behavior-rows.ts`, `model/layer-kinds.ts` and
-// `model/action-catalog.ts`. No React.
+// and labels; what is found is found as the `find` query finds it
+// (`model/find.ts`, todo 76). No React.
 
 import type { Action, Morse } from "../../model/action-types";
+import { hasEveryWord, layersFound } from "../../model/find";
 import { layerAction } from "../../model/layer-kinds";
 import { morseIsEmpty } from "../../model/slots";
 import { actionTile, type Tile, type TileGroup } from "./pickTiles";
@@ -64,22 +64,18 @@ export function allBehaviorTiles(entries: readonly BehaviorEntry[]): TileGroup |
 /** Behavior tiles for a search: each macro and tap pattern whose name or detail
  *  holds every word (a tap pattern is a whole key; narrowTo drops it for a slot). */
 export function behaviorTiles(entries: readonly BehaviorEntry[], query: string): TileGroup | null {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return null;
-  return behaviorGroup(entries.filter((entry) => terms.every((term) => `${entry.name} ${entry.detail}`.toLowerCase().includes(term))));
+  if (!query.trim()) return null;
+  return behaviorGroup(entries.filter((entry) => hasEveryWord(`${entry.name} ${entry.detail}`, query)));
 }
 
 /** Layer tiles for a search: hold, toggle or switch to each layer whose name matches. */
 export function layerTiles(layers: Array<{ index: number; name: string }>, query: string): TileGroup | null {
-  const q = query.trim().toLowerCase();
-  if (!q) return null;
-  const tiles = layers
-    .filter((layer) => `${layer.name} layer ${layer.index}`.toLowerCase().includes(q))
-    .flatMap((layer) => [
-      actionTile(`layer-on:${layer.index}`, `While held: ${layer.name}`, layerAction("LayerOn", layer.index), ""),
-      actionTile(`layer-toggle:${layer.index}`, `Toggle ${layer.name}`, layerAction("LayerToggle", layer.index), ""),
-      actionTile(`layer-to:${layer.index}`, `Switch to ${layer.name}`, layerAction("LayerToggleOnly", layer.index), ""),
-    ]);
+  if (!query.trim()) return null;
+  const tiles = layersFound(layers, query).flatMap((layer) => [
+    actionTile(`layer-on:${layer.index}`, `While held: ${layer.name}`, layerAction("LayerOn", layer.index), ""),
+    actionTile(`layer-toggle:${layer.index}`, `Toggle ${layer.name}`, layerAction("LayerToggle", layer.index), ""),
+    actionTile(`layer-to:${layer.index}`, `Switch to ${layer.name}`, layerAction("LayerToggleOnly", layer.index), ""),
+  ]);
   return tiles.length > 0 ? { id: "layers", name: "Layers", tiles } : null;
 }
 

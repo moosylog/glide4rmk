@@ -44,8 +44,14 @@ default = "GACS"
 { board: { id, name, keys, groups, capabilities, extras },
   default_layer, rows, cols, max_layers, combo_count,
   layers: [{ index, name, keys: [[action, …], …] }],      # row by row
-  profiles: [{ index, name, timing }] }
+  profiles: [{ index, name, timing }],
+  combos: [{ slot, name, combo }],
+  macros: [{ slot, name, description, steps }],
+  lights: [{ layer, led_id, effect }],                      # the keys' lights per layer
+  rules: [rule, …] }                                       # the condition rules, top to bottom
 ```
+
+`combos`, `macros`, `lights` and `rules` are what their queries give (`src/workbench/queries.ts`, todo 76), where each one's shape is written as JSON Schema.
 
 `board.groups` has `letters` (36 keys, reading order), `home_row` (pinky to pinky), `thumbs`, `numbers`, `function` and `bottom` (the keys below the letters, outside the thumbs); apart from `home_row`, which is part of the letters, they name every key of the board once. Each key is `{ row, col, hand, finger }`. A board GLIDE4RMK does not know has no groups. `extras` has `"pointing"` when a touchpad is fitted: built in (Go60), or its module switched on in the layout (Glove80, Layout properties → Add-ons; ADR 0028).
 

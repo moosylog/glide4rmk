@@ -86,15 +86,28 @@ export function describeBoard(board: Board, rows: number): DescribedBoard {
   };
 }
 
-export function describe(image: KeyboardImage, board: Board): Description {
-  const { cols } = board;
-  const rows = Math.ceil((image.layers[0]?.length ?? 0) / cols);
-  const layers = image.layers.flatMap((cells, index) =>
+const rowsOf = (image: KeyboardImage, cols: number) => Math.ceil((image.layers[0]?.length ?? 0) / cols);
+
+/** The layers in use, each with its keys row by row (the `keys` query, and `$view.layers`). */
+export function describedLayers(image: KeyboardImage, cols: number): DescribedLayer[] {
+  const rows = rowsOf(image, cols);
+  return image.layers.flatMap((cells, index) =>
     used(image, index)
       ? [{ index, name: layerName(image.metadata, index), keys: Array.from({ length: rows }, (_, row) => cells.slice(row * cols, (row + 1) * cols)) }]
       : [],
   );
-  const profiles = (image.morseProfiles ?? []).flatMap((entry) => (entry ? [{ index: entry.index, name: entry.name, timing: entry.profile }] : []));
+}
+
+/** The tap-hold timing profiles, by name (the `profiles` query, and `$view.profiles`). */
+export function describedProfiles(image: KeyboardImage): Description["profiles"] {
+  return (image.morseProfiles ?? []).flatMap((entry) => (entry ? [{ index: entry.index, name: entry.name, timing: entry.profile }] : []));
+}
+
+export function describe(image: KeyboardImage, board: Board): Description {
+  const { cols } = board;
+  const rows = rowsOf(image, cols);
+  const layers = describedLayers(image, cols);
+  const profiles = describedProfiles(image);
   return {
     keyboard: board.id,
     board: describeBoard(board, rows),

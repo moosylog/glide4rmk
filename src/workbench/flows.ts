@@ -1,10 +1,10 @@
-// Running a Flow (ADR 0025): describe what you want, run the script, fold the
-// operations it gives back, and commit the result as one change: Guard judges
-// it once, it is one Undo step, and Draft or Live decides when the keyboard
-// gets it (`commitImage`, ADR 0019). Any step can stop the run, and then
-// nothing changes.
+// Running a Flow (ADR 0025): read what you want as the layout's queries do
+// (`flowView`, todo 76), run the script, fold the operations it gives back,
+// and commit the result as one change: Guard judges it once, it is one Undo
+// step, and Draft or Live decides when the keyboard gets it (`commitImage`,
+// ADR 0019). Any step can stop the run, and then nothing changes.
 
-import { describe, type Board } from "../operations/describe";
+import type { Board } from "../operations/describe";
 import {
   checkChoices,
   endLog,
@@ -29,6 +29,7 @@ import type { LayoutNotes } from "../model/history";
 import { resolveBoardProfile } from "../model/boards/profiles";
 import { addOnKinds } from "../model/boards/add-ons";
 import { groupsFromMarks, type MarkedKeyGroups } from "../model/boards/marked-groups";
+import { flowView } from "./queries-layout";
 
 /** The board a Flow runs on: what the registry knows of it (its name, key
  *  groups and add-on places), what the keyboard reports (its keys and
@@ -104,8 +105,9 @@ export async function runFlow(
   const wrongChoice = checkChoices(flow.choices, values);
   if (wrongChoice) return stop(wrongChoice);
 
-  const before = context.getState().want;
-  const view = describe(before, env.board);
+  const state = context.getState();
+  const before = state.want;
+  const view = flowView({ state, cols: env.board.cols }, env.board);
   logLine(log, `Keyboard: ${view.keyboard ?? "other"}, ${view.layers.length} layers`);
   const { program, lineOffset } = flowProgram(flow.choices, values, flow.script);
   const ran = await env.jq.run(view, program, { lineOffset, timeoutMs: env.timeoutMs ?? TIME_LIMIT_MS });

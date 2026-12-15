@@ -21,6 +21,7 @@ import { layerLights } from "../../sync/kinds/layer-lights";
 import { encoder } from "../../sync/kinds/encoder";
 import { key } from "../../sync/kinds/key";
 import { slot } from "../../sync/kinds/slot";
+import { choice, exactly } from "../../model/schema";
 
 /** Where Review & send counts a drafted item; an item's record says its own (sync/kinds). */
 export type DraftArea = ReviewArea;
@@ -47,10 +48,13 @@ function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
   return record.review(item);
 }
 
-const AREA_ORDER: DraftArea[] = [
+/** The areas in Review & send's order. */
+const AREA_ORDER = [
   "keys", "encoders", "combos", "morse", "forks", "macros", "layers", "profiles", "pointing", "settings",
   "lighting", "lightRules", "lightingControls",
-];
+] as const;
+/** A Review & send area, as JSON Schema for a caller (the `draft` query, `discard`). */
+export const DRAFT_AREA = exactly<DraftArea>()(choice(AREA_ORDER));
 const sameGroup = (a: Omit<DraftGroup, "count">, b: Omit<DraftGroup, "count">) => a.area === b.area && a.layer === b.layer;
 
 /** How much one drafted item counts: what its record says (a layer's lights: the LEDs it changes), or one. */
