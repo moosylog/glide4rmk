@@ -3,8 +3,9 @@
 // under. Save (ui/transfer-actions.ts) and the crash screen (ui/CrashScreen.tsx)
 // both make it here, so a layout kept from a crash is saved as Save saves it.
 
-import { documentAdapterFor } from "../config/adapters";
-import { FORMAT_EXTENSION, type ConfigFormat } from "../config/document";
+import { loadDocumentAdapter, NO_FILE_TOOLS } from "../config/adapters";
+import type { ConfigFormat } from "../config/document";
+import { FORMAT_EXTENSION } from "../config/formats";
 import type { SavedCheck } from "../config/saved-check";
 import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 
@@ -25,7 +26,7 @@ export interface SaveSource {
 /** The formats this board's layout can be saved in; none without document tools. */
 export function saveFormats(bundle: ConnectedBundle): readonly ConfigFormat[] {
   const tools = bundle.boardProfile?.documents;
-  return tools && documentAdapterFor(tools) ? tools.formats : [];
+  return tools ? tools.formats : [];
 }
 
 /** The name a saved file of `name` gets: `my-layout-glide4rmk.toml`. */
@@ -43,11 +44,8 @@ export function saveFileName(name: string, format: ConfigFormat): string {
  *  document tools for it, or the layout cannot be rendered (an incomplete read). */
 export async function renderSave(bundle: ConnectedBundle, state: WorkbenchState, format: ConfigFormat, source: SaveSource): Promise<SaveFile> {
   const tools = bundle.boardProfile?.documents;
-  const adapter = documentAdapterFor(tools);
-  if (!tools || !adapter || !tools.formats.includes(format)) {
-    throw new Error("No compatible configuration file tools are registered for this board.");
-  }
-  await adapter.initialize();
+  if (!tools || !tools.formats.includes(format)) throw new Error(NO_FILE_TOOLS);
+  const adapter = await loadDocumentAdapter(tools);
   const catalog = await adapter.loadCatalog(bundle.session, state, bundle.extensionEffectNames, bundle.extensionPaletteNames);
   const { text, check } = adapter.exportChecked(state, catalog, format, source.previous ?? undefined, bundle.incompleteReads ?? [], bundle.topology);
   return { text, check, filename: saveFileName(source.name, format) };

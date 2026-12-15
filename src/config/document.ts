@@ -208,12 +208,3 @@ export function renderDocument(
   return render_config_as(snapshot, catalog, format, previous === undefined ? undefined : asTheConverterReads(previous));
 }
 
-export const FORMAT_LABEL: Record<ConfigFormat, string> = {
-  toml: "TOML",
-  "moergo-json": "MoErgo JSON",
-};
-
-export const FORMAT_EXTENSION: Record<ConfigFormat, string> = {
-  toml: "toml",
-  "moergo-json": "json",
-};

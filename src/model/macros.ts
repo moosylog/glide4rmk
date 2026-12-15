@@ -1,4 +1,4 @@
-import { macro_storage_size } from "../vendor/moergo-config-wasm/moergo_config_wasm";
+import { macroStorageSize } from "./macro-size";
 import type { Action, HidKeyCode, MacroOp } from "./wire";
 
 /* ------------------------------------------------------------------ */
@@ -64,11 +64,11 @@ function stepOps(step: MacroStep): MacroOp[] {
 }
 
 export function macroByteCost(macro: DecodedMacro): number {
-  return macro_storage_size(macro.steps.flatMap(stepOps));
+  return macroStorageSize(macro.steps.flatMap(stepOps));
 }
 
 export function macroTableSize(macros: MacroOp[][], slots = macros.length): number {
-  return macros.reduce((size, ops) => size + macro_storage_size(ops), 0) + Math.max(0, slots - macros.length);
+  return macros.reduce((size, ops) => size + macroStorageSize(ops), 0) + Math.max(0, slots - macros.length);
 }
 
 export function encodeMacros(macros: DecodedMacro[]): MacroOp[][] {

@@ -7,7 +7,7 @@
 // keeps its words, its report and its file picker.
 
 import { modulesFromFile } from "../config/add-ons";
-import { documentAdapterFor } from "../config/adapters";
+import { loadDocumentAdapter, NO_FILE_TOOLS } from "../config/adapters";
 import { labelsFromToml } from "../config/behavior-labels";
 import { keyGroupsFromFile } from "../config/key-groups";
 import type { ImportedLayout, LayoutImport } from "../config/transfer";
@@ -28,16 +28,13 @@ export type FileImported = { ok: true; went: ChangeDestination; file: LayoutImpo
 /** The error's own words, as the screen has always reported them. */
 const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export const NO_FILE_TOOLS = "No compatible configuration file tools are registered for this board.";
-
 /** Imports a layout file's text onto the open layout, as Open does. */
 export async function importLayoutFile({ bundle, state, io }: ImportContext, text: string): Promise<FileImported> {
   const tools = bundle.boardProfile?.documents;
-  const codec = documentAdapterFor(tools);
-  if (!tools || !codec) return refused("unsupported", NO_FILE_TOOLS);
+  if (!tools) return refused("unsupported", NO_FILE_TOOLS);
   let file: LayoutImport;
   try {
-    await codec.initialize();
+    const codec = await loadDocumentAdapter(tools);
     const catalog = await codec.loadCatalog(bundle.session, state(), bundle.extensionEffectNames, bundle.extensionPaletteNames);
     const format = codec.detectFormat(text);
     if (!tools.formats.includes(format)) return refused("unsupported", NO_FILE_TOOLS);

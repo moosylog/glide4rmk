@@ -29,7 +29,7 @@ import type { LightingTopology, RynkSession } from "../session/types";
 import { isUnsupportedError } from "../session/unsupported";
 import type { ConnectedBundle } from "../model/workbench-state";
 import { errorMessage } from "../session/errors";
-import { initConfigWasm } from "../config/document";
+import { initWasm as initRynkWasm } from "../session/wasm";
 import { readImage, type KeyboardImage, type ReadPart } from "../sync";
 import { ASKED_AT_CONNECT } from "../sync/kinds";
 import { reportedParts } from "./initial-state";
@@ -45,7 +45,8 @@ const EMPTY_TOPOLOGY: LightingTopology = {
 };
 
 export async function openBundle(session: RynkSession): Promise<ConnectedBundle> {
-  await initConfigWasm();
+  // The file converter waits for a file (todo 77, config/adapters.ts).
+  await initRynkWasm();
   const incompleteReads: string[] = [];
   /** A read whose failure is always a fault worth reporting. */
   const requiredRead = async <T,>(label: string, read: Promise<T>, fallback: T): Promise<T> => {

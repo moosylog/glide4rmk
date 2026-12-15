@@ -37,6 +37,14 @@ export default defineConfig({
               priority: 15,
             },
             {
+              // The file converter and what only it serves: loaded when a file
+              // is opened, saved or shown (todo 77, config/adapters.ts).
+              name: "file-converter",
+              test: /[\\/]src[\\/](config[\\/](document|transfer|migration|saved-check)\.ts|vendor[\\/]moergo-config-wasm[\\/]moergo_config_wasm\.js)/,
+              includeDependenciesRecursively: false,
+              priority: 15,
+            },
+            {
               name: "app-shared",
               minShareCount: 2,
               tags: ["$initial"],

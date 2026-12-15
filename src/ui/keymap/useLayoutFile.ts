@@ -4,19 +4,19 @@
 // without document tools has no file: null. While it renders: undefined.
 
 import { useEffect, useRef, useState } from "react";
-import { documentAdapterFor } from "../../config/adapters";
+import { loadDocumentAdapter } from "../../config/adapters";
 import { useWorkbench } from "../state";
 
 export function useLayoutFile(): string | null | undefined {
   const { bundle, state } = useWorkbench();
   const tools = bundle.boardProfile?.documents;
-  const adapter = tools?.formats.includes("toml") ? documentAdapterFor(tools) : undefined;
-  const [text, setText] = useState<string | null | undefined>(adapter ? undefined : null);
+  const toml = tools?.formats.includes("toml") ? tools : undefined;
+  const [text, setText] = useState<string | null | undefined>(toml ? undefined : null);
   const latestStateRef = useRef(state);
   latestStateRef.current = state;
 
   useEffect(() => {
-    if (!adapter) {
+    if (!toml) {
       setText(null);
       return;
     }
@@ -24,7 +24,7 @@ export function useLayoutFile(): string | null | undefined {
     const current = latestStateRef.current;
     void (async () => {
       try {
-        await adapter.initialize();
+        const adapter = await loadDocumentAdapter(toml);
         const catalog = await adapter.loadCatalog(bundle.session, current, bundle.extensionEffectNames, bundle.extensionPaletteNames);
         const rendered = adapter.exportDocument(current, catalog, "toml", bundle.workspace?.sourceText ?? undefined, [], bundle.topology);
         if (live) setText(rendered);
@@ -35,6 +35,6 @@ export function useLayoutFile(): string | null | undefined {
     return () => {
       live = false;
     };
-  }, [adapter, bundle, state.want, state.notes.labels, state.notes.modules, state.notes.keyGroups]);
+  }, [toml, bundle, state.want, state.notes.labels, state.notes.modules, state.notes.keyGroups]);
   return text;
 }
