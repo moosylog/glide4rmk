@@ -81,6 +81,17 @@ export interface LayerUsage {
   isDefault: boolean;
 }
 
+/** Why a layer row says it cannot be reached (todo 44): nothing turns it on, or
+ *  only places on layers that are themselves out of reach do (the sites, to go
+ *  to). Null for the default layer, a layer that can be reached, and an empty
+ *  layer (a keyboard without layer metadata lists every layer). */
+export type LayerReach = { kind: "nothing" } | { kind: "only-unreached"; sites: SiteRef[] };
+
+export function layerReach(usage: LayerUsage, occupied: boolean): LayerReach | null {
+  if (usage.isDefault || usage.reachable || !occupied) return null;
+  return usage.activatorSites.length === 0 ? { kind: "nothing" } : { kind: "only-unreached", sites: usage.activatorSites };
+}
+
 export interface SlotUsage {
   index: number;
   /** Every place that uses it, through the tap patterns and macros between: what "3×" counts. */
