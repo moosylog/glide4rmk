@@ -97,4 +97,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0078](0078-inputs-and-items-as-json-schema.md) | Inputs and stored items as JSON Schema | Accepted |
 | [0079](0079-the-import-in-the-workbench.md) | Importing a file is the workbench's | Accepted |
 | [0081](0081-a-touchpad-module-names-its-device.md) | A touchpad module names its device, or says why it has none | Accepted |
+| [0082](0082-wasm-clients-as-releases.md) | The WASM clients are a release named by their key | Accepted |
 <!-- /adr-index -->

@@ -17,9 +17,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The WASM clients, built only when the flake changed, and pushed to
-  # ci/vendor-wasm-out with their WASM_KEY whenever that branch is stale, so a
-  # session without Nix gets current ones (scripts/setup-session.sh). Its own job:
+  # The WASM clients, built only when the flake changed, published as the release
+  # wasm-<WASM_KEY> when it is missing and pushed to ci/vendor-wasm-out whenever
+  # that branch is stale, so a session without Nix gets current ones
+  # (scripts/setup-session.sh, ADR 0082). Its own job:
   # the only one that may write to the repository, and it runs no npm code.
   wasm:
     runs-on: ubuntu-latest
@@ -36,6 +37,7 @@ jobs:
         uses: ./.github/actions/wasm
         with:
           publish-branch: ci/vendor-wasm-out
+          publish-release: "true"
           token: ${{ github.token }}
 
   deploy:
