@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted (#PR75), todo 75 (`docs/plans/reviewer-points.md`, point 15).
+**History:** Accepted (#196), todo 75 (`docs/plans/reviewer-points.md`, point 15).
 
 ## Context
 
