@@ -49,16 +49,29 @@ describe("the Go60's touchpads", () => {
     expect(windowOpen(page)).not.toBeNull();
     expect(windowOpen(page)!.getAttribute("aria-label")).toBe("Left touchpad");
     expect(testId(page, "pad-row-default")!.textContent).toContain(termFor("pad.default", "technical"));
-    // The simulated firmware has Keypad and not CursorRemap: no "More".
-    expect(testId(page, "pad-more")).toBeNull();
-
+    // Every mode has the same sections, as GLIDE's Move and Scroll: speed, direction, and when you tap the pad.
     for (const kind of ["Scroll", "Sniper", "Caret", "Drag", "Press", "Keypad", "Cursor"] as const) {
       await page.click(testId(page, `pad-mode-${kind}`)!);
       await page.until(() => pointingModeKind(modeOn(page, null)) === kind, `${kind} chosen`);
       expect(testId(page, "pad-explain")!.textContent).toBe(termFor(`pad.explain.${kind}`, "technical"));
+      expect(testId(page, "pad-speed-field"), kind).not.toBeNull();
+      expect(testId(page, "pad-flip-x"), kind).not.toBeNull();
+      expect(testId(page, "pad-tap"), kind).not.toBeNull();
       expect(!!testId(page, "pad-axis-x")).toBe(kind === "Caret" || kind === "Keypad");
-      expect(!!testId(page, "pad-button-left")).toBe(kind === "Drag" || kind === "Press");
+      expect(!!testId(page, "pad-button-left")).toBe(kind !== "Caret" && kind !== "Keypad");
     }
+
+    // The tap: Cursor's button is chosen (stored as CursorRemap) and back; Scroll's is the pad's own left click, explained.
+    await page.click(testId(page, "pad-button-right")!);
+    await page.until(() => setting(page, "CursorRemap", "primary_button") === 2, "tap = right click");
+    expect(testId(page, "pad-mode-Cursor")!.getAttribute("aria-pressed")).toBe("true");
+    await page.click(testId(page, "pad-button-left")!);
+    await page.until(() => pointingModeKind(modeOn(page, null)) === "Cursor", "tap = left click again");
+    await page.click(testId(page, "pad-mode-Scroll")!);
+    expect(testId(page, "pad-button-left")!.getAttribute("aria-pressed")).toBe("true");
+    expect(testId(page, "pad-button-right")!.hasAttribute("disabled")).toBe(true);
+    expect(testId(page, "pad-tap-fixed")!.textContent).toBe(termFor("pad.tap.fixed", "technical"));
+    await page.click(testId(page, "pad-mode-Cursor")!);
 
     // Speed and direction, in GLIDE's words; never a divisor unless asked.
     expect(testId(page, "pad-exact")).toBeNull();

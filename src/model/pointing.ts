@@ -297,13 +297,14 @@ export function removePointingOverride(
 /** The modes the window offers in its row of choices, in order. */
 export const POINTING_ROW_KINDS: readonly PointingModeKind[] = ["Cursor", "Scroll", "Sniper", "Caret", "Drag", "Press", "Keypad"];
 
-/** Which modes the window offers: the row, and under "More" the rest. A mode
- *  the firmware lacks is offered only where the file already uses it. */
-export function offeredPointingKinds(modeFlags: number, used: ReadonlySet<PointingModeKind>): { row: PointingModeKind[]; more: PointingModeKind[] } {
+/** Which modes the window offers, and whether a tap's button can be chosen
+ *  (CursorRemap: Cursor with its tap remapped, shown as Cursor). Either is
+ *  offered where the firmware has it or the file already uses it. */
+export function offeredPointingKinds(modeFlags: number, used: ReadonlySet<PointingModeKind>): { row: PointingModeKind[]; tapButtons: boolean } {
   const has = (flag: number, kind: PointingModeKind) => (modeFlags & flag) !== 0 || used.has(kind);
   return {
     row: POINTING_ROW_KINDS.filter((kind) => kind !== "Keypad" || has(POINTING_MODE_KEYPAD, "Keypad")),
-    more: has(POINTING_MODE_CURSOR_REMAP, "CursorRemap") ? ["CursorRemap"] : [],
+    tapButtons: has(POINTING_MODE_CURSOR_REMAP, "CursorRemap"),
   };
 }
 

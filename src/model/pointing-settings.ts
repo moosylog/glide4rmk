@@ -134,12 +134,51 @@ export function pointingSummary(mode: PointingMode): PointingSummary {
 
 /** The button a tap on the pad ends up as, for the drawing inside the pad:
  *  CursorRemap's chosen one, the one Drag latches or Press holds, and in
- *  Cursor and Sniper the pad's own primary button, passed through as the left
- *  one. Null where a tap is no mouse button (Scroll, Caret, Keypad). */
+ *  Cursor, Sniper and Scroll the pad's own primary button, passed through as
+ *  the left one (RMK's pointing processor). Null where a tap is no mouse
+ *  button (Caret, Keypad). */
 export function pointingTapButton(mode: PointingMode): MouseButton | "none" | null {
   const kind = pointingModeKind(mode);
-  if (kind === "Cursor" || kind === "Sniper") return "left";
+  if (kind === "Cursor" || kind === "Sniper" || kind === "Scroll") return "left";
   return pointingButton(mode)?.button ?? null;
+}
+
+/** What a tap on the pad does, as the window's "When you tap the pad" shows
+ *  it for every mode. RMK passes the pad's own click through as the left
+ *  button in Cursor, Sniper and Scroll; only Cursor can have it remapped
+ *  (CursorRemap). Keypad's tap presses a key; Drag's grabs and lets go; in
+ *  Press touching is the click; Caret spends it on nothing. */
+export type PointingTap =
+  | { kind: "button"; button: MouseButton | "none" | null; choosable: boolean }
+  | { kind: "key"; code: HidKeyCode }
+  | { kind: "drag" }
+  | { kind: "press" }
+  | { kind: "nothing" };
+
+export function pointingTap(mode: PointingMode): PointingTap {
+  const kind = pointingModeKind(mode);
+  if (kind === "CursorRemap") return { kind: "button", button: pointingButton(mode)!.button, choosable: true };
+  if (kind === "Cursor") return { kind: "button", button: "left", choosable: true };
+  if (kind === "Scroll" || kind === "Sniper") return { kind: "button", button: "left", choosable: false };
+  if (kind === "Keypad") return { kind: "key", code: modeField<HidKeyCode>(mode, "keycode_tap") };
+  if (kind === "Drag") return { kind: "drag" };
+  return kind === "Press" ? { kind: "press" } : { kind: "nothing" };
+}
+
+/** The mode with its tap sending this button: Cursor with any other than the
+ *  left one becomes CursorRemap (its motion kept), and back with the left one. */
+export function withPointingTapButton(mode: PointingMode, button: MouseButton | "none"): PointingMode {
+  const kind = pointingModeKind(mode);
+  if (kind !== "Cursor" && kind !== "CursorRemap") throw new Error(`A tap's button cannot be chosen in ${kind}.`);
+  const cursor = "Cursor" in mode ? mode.Cursor : modeField<CursorConfig>(mode, "cursor");
+  if (button === "left") return { Cursor: structuredClone(cursor) };
+  return { CursorRemap: { cursor: structuredClone(cursor), primary_button: mouseButtonMask(button) } };
+}
+
+/** The mode's place in the window's row: CursorRemap is Cursor with its tap remapped. */
+export function pointingRowKind(mode: PointingMode): PointingModeKind {
+  const kind = pointingModeKind(mode);
+  return kind === "CursorRemap" ? "Cursor" : kind;
 }
 
 /** What a mode's motion makes, for how its direction is put in words: the

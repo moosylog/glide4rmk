@@ -3,6 +3,7 @@
 // their hold-trigger keys, auto-mouse layers and pointing. Every read and write
 // clones, so callers never alias the board's state.
 
+import { POINTING_MODE_CURSOR_REMAP, POINTING_MODE_KEYPAD } from "../../model/pointing";
 import { macroTableSize } from "../../model/macros";
 import type {
   Action,
@@ -255,7 +256,8 @@ export class MockTables {
   readonly pointing: PointingOps = {
     capabilities: () =>
       latency(
-        (): PointingCapabilities => ({ mode_flags: this.pointingConfig === null ? 0 : 1 }),
+        // As RMK's firmware reports them (rmk/src/host/rynk/handlers/pointing.rs): Keypad and CursorRemap.
+        (): PointingCapabilities => ({ mode_flags: this.pointingConfig === null ? 0 : POINTING_MODE_KEYPAD | POINTING_MODE_CURSOR_REMAP }),
       ),
     get: () =>
       latency(() => {

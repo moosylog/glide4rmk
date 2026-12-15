@@ -6,7 +6,7 @@
 import type { PointingMode } from "../../model/action-types";
 import type { PointingModeKind } from "../../model/pointing";
 import { POINTING_NORMAL_SPEED } from "../../model/pointing-speed";
-import { pointingSummary } from "../../model/pointing-settings";
+import { pointingRowKind, pointingSummary, pointingTap } from "../../model/pointing-settings";
 import { useWorkbench } from "../state";
 import { useTerms, type TermId } from "../terms";
 
@@ -15,13 +15,15 @@ export const SPEED_WORDS = ["Very slow", "Slow", "A bit slower", "Normal", "A bi
 
 export function usePadWords() {
   const term = useTerms();
-  /** A mode's name: RMK's in both voices, but for CursorRemap's friendly one. */
-  const modeName = (kind: PointingModeKind): string => (kind === "CursorRemap" ? term("pad.mode.CursorRemap") : kind);
-  /** What a mode does, in a few words: "Scrolls · slow". */
+  /** A mode's name in the window's row: RMK's, in both voices. */
+  const modeName = (kind: PointingModeKind): string => kind;
+  /** What a mode does, in a few words, as GLIDE's: "Moves the pointer · slow · tap = right click". */
   const summary = (mode: PointingMode): string => {
-    const { kind, step } = pointingSummary(mode);
-    const parts = [term(`pad.summary.${kind}` as TermId)];
+    const { step } = pointingSummary(mode);
+    const parts = [term(`pad.summary.${pointingRowKind(mode)}` as TermId)];
     if (step !== null && step !== POINTING_NORMAL_SPEED) parts.push(SPEED_WORDS[step].toLowerCase());
+    const tap = pointingTap(mode);
+    if (tap.kind === "button" && tap.button !== null && tap.button !== "left") parts.push(term("pad.tapIs", { button: term(`pad.button.${tap.button}`).toLowerCase() }));
     return parts.join(" · ");
   };
   /** The word inside the pad on the canvas, under its icon. */
