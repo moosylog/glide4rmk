@@ -2,6 +2,7 @@
 
 import { mapLayer } from "../../model/layer-mapping";
 import type { ItemRecord } from "./indexed";
+import { about, integer } from "../../model/schema";
 
 export type DefaultLayerItem = { kind: "defaultLayer" };
 export type DefaultLayerStep = { kind: "defaultLayer"; layer: number };
@@ -9,6 +10,7 @@ export type DefaultLayerStep = { kind: "defaultLayer"; layer: number };
 export const defaultLayer = {
   kind: "defaultLayer",
   description: "The layer the keyboard starts on.",
+  schema: () => about(integer(0), "The layer the keyboard starts on, by its slot."),
   key: () => "defaultLayer",
   list: () => [{ kind: "defaultLayer" }],
   valueAt: (image) => image.defaultLayer,

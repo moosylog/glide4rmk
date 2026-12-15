@@ -93,7 +93,7 @@ export async function commitImage(context: IoContext, after: KeyboardImage, opti
 export function applyOperation<Name extends OperationName>(context: IoContext, name: Name, input: InputOf<Name>): Promise<IoWriteResult> {
   const state = context.getState();
   const result = runOperation(name, state.want, input, factsOf(state, context));
-  if (!result.ok) return Promise.resolve(refused("invalid", result.message));
+  if (!result.ok) return Promise.resolve(result.input ? { ...refused("invalid", result.message), input: result.input } : refused("invalid", result.message));
   return commitImage(context, result.image, { layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } }).then((done) =>
     done.ok && result.notes ? { ...done, notes: result.notes } : done,
   );

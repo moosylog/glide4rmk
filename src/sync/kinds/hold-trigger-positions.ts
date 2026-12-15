@@ -3,10 +3,13 @@
 
 import { DEFAULT_TAP_HOLD_PROFILE } from "../../model/morse";
 import type { WholeItem } from "./types";
+import { HOLD_TRIGGER_POSITION } from "../../model/item-schemas";
+import { list } from "../../model/schema";
 
 export const holdTriggerPositions = {
   kind: "holdTriggerPositions",
   description: "The keys that, pressed while a tap-hold key is down, make it held; per tap-hold profile.",
+  schema: list(HOLD_TRIGGER_POSITION),
   capability: "behaviors.profiles.holdTriggers",
   read: {
     label: "morse hold-trigger positions",

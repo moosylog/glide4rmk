@@ -86,7 +86,7 @@ describe("creating a behavior", () => {
   });
 
   it("checks its input against the catalog", () => {
-    expect(run("create_behavior", { kind: "combos", value: {} })).toMatchObject({ ok: false, message: expect.stringMatching(/kind must be one of/) });
+    expect(run("create_behavior", { kind: "combos", value: {} })).toMatchObject({ ok: false, message: expect.stringMatching(/input\.kind must be one of/) });
   });
 });
 

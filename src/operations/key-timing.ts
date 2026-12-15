@@ -12,6 +12,8 @@ import { labelAt, namesOf, type BehaviorKind, type BehaviorLabels } from "../mod
 import { createBehavior, setBehavior } from "./behaviors";
 import type { AnyBehavior } from "./behavior-slots";
 import { setKeys, type KeyPlace } from "./keys";
+import { MORSE_PROFILE } from "../model/item-schemas";
+import { about, flag, integer, object, text } from "../model/schema";
 import { failed, type Operation, type OperationFacts, type OperationResult } from "./types";
 
 export interface KeyTimingInput extends KeyPlace {
@@ -62,14 +64,14 @@ function sourceName(step: Step, source: TimingSource): string {
 export const setKeyTiming: Operation<KeyTimingInput> = {
   name: "set_key_timing",
   description: "Changes the tap-hold timing of one key: a copy for this key only, or the timing every key sharing it uses.",
-  inputs: [
-    { name: "layer", kind: "integer", min: 0, description: "The key's layer." },
-    { name: "row", kind: "integer", min: 0, description: "The key's row." },
-    { name: "col", kind: "integer", min: 0, description: "The key's column." },
-    { name: "timing", kind: "value", description: "The timing: a profile's fields; an empty one follows the keyboard's default." },
-    { name: "only_this_key", kind: "boolean", description: "Give this key a copy of its own; false changes it for every key sharing it." },
-    { name: "key_name", kind: "string", description: "The key's place, which a copy's name ends in." },
-  ],
+  input: object({
+    layer: about(integer(0), "The key's layer."),
+    row: about(integer(0), "The key's row."),
+    col: about(integer(0), "The key's column."),
+    timing: about(MORSE_PROFILE, "The timing: a profile's fields; an empty one follows the keyboard's default."),
+    only_this_key: about(flag(), "Give this key a copy of its own; false changes it for every key sharing it."),
+    key_name: about(text(), "The key's place, which a copy's name ends in."),
+  }),
   run(image, input, facts) {
     const action = image.layers[input.layer]?.[input.row * facts.cols + input.col];
     if (action === undefined) return failed(`There is no key at row ${input.row}, column ${input.col}`);

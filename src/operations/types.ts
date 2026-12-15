@@ -6,6 +6,7 @@
 import type { LightingConditionalSceneCell, LightingSceneCell } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import type { BehaviorLabels } from "../model/behavior-labels";
+import type { Schema, SchemaProblem } from "../model/schema";
 
 /** What the keyboard is but does not store: what an operation may need besides the image. */
 export interface OperationFacts {
@@ -35,23 +36,6 @@ export interface OperationFacts {
   holdTriggerCapacity: number | null;
 }
 
-/** The kinds of input an operation takes; `value` is any stored value (a key action, a light). */
-export type InputKind = "integer" | "string" | "boolean" | "choice" | "value";
-
-/** One input field, described for a person or an assistant reading the catalog. */
-export interface InputField {
-  name: string;
-  kind: InputKind;
-  description: string;
-  /** A list of this kind rather than one. */
-  list?: true;
-  optional?: true;
-  /** For integers. */
-  min?: number;
-  /** For choices. */
-  values?: readonly string[];
-}
-
 export type OperationResult =
   | {
       ok: true;
@@ -63,13 +47,20 @@ export type OperationResult =
       /** What the person should look at: done, but not all as asked. */
       notes?: string[];
     }
-  | { ok: false; message: string };
+  | {
+      ok: false;
+      message: string;
+      /** The input's field that is wrong, and why: the input did not fit its schema, so nothing ran. */
+      input?: SchemaProblem;
+    };
 
 export interface Operation<Input> {
   name: string;
   /** One sentence: what it changes. */
   description: string;
-  inputs: readonly InputField[];
+  /** What it takes, as JSON Schema (ADR 0078): an object, each field described.
+   *  `runOperation` checks the input against it, through its nesting, first. */
+  input: Schema<Input>;
   run(image: KeyboardImage, input: Input, facts: OperationFacts): OperationResult;
 }
 

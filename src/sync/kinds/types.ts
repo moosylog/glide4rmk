@@ -7,6 +7,7 @@
 
 import type { CapabilityId } from "../../capabilities/types";
 import type { LayerMapping } from "../../model/layer-mapping";
+import type { Schema } from "../../model/schema";
 import type { RynkSession } from "../../session/types";
 import type { DeviceCapabilities } from "../../model/wire";
 import type { KeyboardImage } from "../image";
@@ -53,6 +54,8 @@ export type WholeItem<K extends keyof KeyboardImage, I extends string = K> = Who
 export interface WholeBody<K extends keyof KeyboardImage> {
   /** What it is, for a caller that lists what a keyboard stores. */
   description: string;
+  /** What it holds, as JSON Schema (ADR 0078): what a caller reads and gives. */
+  schema: Schema<Stored<K>>;
   /** The keyboard function it belongs to (`capabilities/types.ts`). A part not
    *  read only when asked for (`read.asked`) is read only where the keyboard has
    *  it, when its read says how to tell (`sync/read.ts`, `CAPABILITY_FLAGS`); it

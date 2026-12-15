@@ -13,6 +13,7 @@ import { carried } from "./clip-behaviors";
 import { boardGrid, clipFits, clipLanding, landingMessage, type KeyLed } from "./clipboard";
 import { withLighting } from "./lighting";
 import { withKeys } from "./keys";
+import { about, integer, list, object, text } from "../model/schema";
 import { failed, type Operation } from "./types";
 
 /** Behaviors prepared for `board`: on the same board, hold-trigger positions
@@ -39,12 +40,12 @@ export const pasteKeys: Operation<{ layer: number; row: number; col: number; tex
   name: "paste_keys",
   description:
     "Pastes copied keys with the top-left one on the given key and the others keeping their row and column distance, with the behaviors they use; nothing when a key would land off the keyboard or the behaviors do not fit.",
-  inputs: [
-    { name: "layer", kind: "integer", min: 0, description: "The layer pasted on." },
-    { name: "row", kind: "integer", min: 0, description: "The matrix row of the key the top-left copied key lands on." },
-    { name: "col", kind: "integer", min: 0, description: "Its matrix column." },
-    { name: "text", kind: "string", description: "Keys as Copy writes them." },
-  ],
+  input: object({
+    layer: about(integer(0), "The layer pasted on."),
+    row: about(integer(0), "The matrix row of the key the top-left copied key lands on."),
+    col: about(integer(0), "Its matrix column."),
+    text: about(text(), "Keys as Copy writes them."),
+  }),
   run(image, { layer, row, col, text }, facts) {
     const clip = parseKeyClip(text);
     if (!clip) return failed("The clipboard does not contain GLIDE4RMK keys.");
@@ -65,13 +66,13 @@ export const pasteKeyStyle: Operation<{ layer: number; row: number; col: number;
   name: "paste_key_style",
   description:
     "Pastes only the copied keys' lights (scene cells), landing as paste_keys does: each key gets its copied key's light, or none when that key had none; what the keys do stays.",
-  inputs: [
-    { name: "layer", kind: "integer", min: 0, description: "The layer pasted on." },
-    { name: "row", kind: "integer", min: 0, description: "The matrix row of the key the top-left copied key lands on." },
-    { name: "col", kind: "integer", min: 0, description: "Its matrix column." },
-    { name: "text", kind: "string", description: "Keys as Copy writes them, with their lights." },
-    { name: "leds", kind: "value", list: true, description: "{ row, col, led } for each key of the keyboard that has an LED." },
-  ],
+  input: object({
+    layer: about(integer(0), "The layer pasted on."),
+    row: about(integer(0), "The matrix row of the key the top-left copied key lands on."),
+    col: about(integer(0), "Its matrix column."),
+    text: about(text(), "Keys as Copy writes them, with their lights."),
+    leds: about(list(object({ row: integer(0), col: integer(0), led: integer(0) })), "Each key of the keyboard that has an LED: its row, column and LED."),
+  }),
   run(image, { layer, row, col, text, leds }, facts) {
     const clip = parseKeyClip(text);
     if (!clip) return failed("The clipboard does not contain GLIDE4RMK keys.");

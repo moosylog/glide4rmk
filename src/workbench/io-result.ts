@@ -4,6 +4,7 @@
 // keyboard. WebMCP, Flows, tests and the screens read the same answer. Pure.
 
 import type { GuardFinding } from "../domain";
+import type { SchemaProblem } from "../model/schema";
 
 /** Why Guard said no: the change breaks a reference, the person said no, or nobody was there to ask. */
 export type GuardReason = "stopped" | "rejected" | "unanswered";
@@ -22,6 +23,8 @@ export interface Refusal {
   /** Guard said no (ADR 0011); `findings`: what it found. */
   guarded?: true;
   findings?: readonly GuardFinding[];
+  /** The input did not fit its schema (`invalid`): the field that is wrong, and why. */
+  input?: SchemaProblem;
 }
 
 /** Where an accepted change went. */

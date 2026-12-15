@@ -155,7 +155,7 @@ describe("what a script gives back", () => {
   it("stops at the first call that fails, naming it", () => {
     expect(foldCalls(image, [setKey(0, 0, "X"), setKey(5, 0, "Y")], facts)).toMatchObject({ ok: false, message: "Step 2 (set_keys): Layer 5 does not exist" });
     expect(foldCalls(image, [{ name: "format_disk", input: {} }], facts)).toMatchObject({ ok: false, message: "Step 1: there is no operation called format_disk" });
-    expect(foldCalls(image, [{ name: "set_keys", input: {} }], facts)).toMatchObject({ ok: false, message: "Step 1 (set_keys): set_keys: keys is missing" });
+    expect(foldCalls(image, [{ name: "set_keys", input: {} }], facts)).toMatchObject({ ok: false, message: "Step 1 (set_keys): set_keys: input.keys is missing" });
   });
 
   it("gives two layer moves as one order", () => {

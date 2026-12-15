@@ -27,8 +27,11 @@ import {
   type AnyBehavior,
   type BehaviorValue,
 } from "./behavior-slots";
-import { HOLD_TRIGGERS_FIELD, withProfileHoldTriggers } from "./hold-triggers";
-import { failed, type InputField, type Operation, type OperationFacts, type OperationResult } from "./types";
+import { HOLD_TRIGGER_KEYS, withProfileHoldTriggers } from "./hold-triggers";
+import { FORK, MACRO_OP, MORSE, MORSE_PROFILE } from "../model/item-schemas";
+import { about, anyOf, choice, integer, list, literal, object, optional, text, type Infer } from "../model/schema";
+import type { MatrixPosition } from "../model/wire";
+import { failed, type Operation, type OperationFacts, type OperationResult } from "./types";
 
 /** One behavior slot. */
 export interface BehaviorPlace {
@@ -36,8 +39,9 @@ export interface BehaviorPlace {
   slot: number;
 }
 
-const KIND_FIELD: InputField = { name: "kind", kind: "choice", values: BEHAVIOR_KINDS, description: "Which kind: macros, morse (tap patterns), forks or profiles." };
-const SLOT_FIELD: InputField = { name: "slot", kind: "integer", min: 0, description: "The behavior's slot number, which keys refer to." };
+const KIND = about(choice(BEHAVIOR_KINDS), "Which kind: macros, morse (tap patterns), forks or profiles (tap-hold timing).");
+const SLOT = about(integer(0), "The behavior's slot number, which keys refer to.");
+const PLACE = object({ kind: KIND, slot: SLOT });
 
 const done = (image: KeyboardImage, labels: BehaviorLabels): OperationResult => ({ ok: true, image, labels });
 
@@ -69,25 +73,35 @@ export function placed(
 }
 
 /** The image with a profile's hold-trigger keys when they are given; any other kind refuses them. */
-function withKeys(image: KeyboardImage, kind: BehaviorKind, slot: number, keys: readonly unknown[] | undefined, facts: OperationFacts): KeyboardImage | string {
+function withKeys(image: KeyboardImage, kind: BehaviorKind, slot: number, keys: readonly MatrixPosition[] | undefined, facts: OperationFacts): KeyboardImage | string {
   if (keys === undefined) return image;
   if (kind !== "profiles") return `Only a profile has keys that make it a hold`;
   return withProfileHoldTriggers(image, slot, keys, facts);
 }
 
-/** What add_behavior and update_behavior take besides the behavior. */
-type Extras = { name?: string; description?: string; holdTriggers?: unknown[] };
+/** A behavior of each kind with its value, and `fields` beside it. */
+function behaviorOf<const F extends Parameters<typeof object>[0]>(fields: F) {
+  return about(
+    anyOf(
+      object({ kind: literal("macros"), value: about(list(MACRO_OP), "The macro's steps."), ...fields }),
+      object({ kind: literal("morse"), value: MORSE, ...fields }),
+      object({ kind: literal("forks"), value: FORK, ...fields }),
+      object({ kind: literal("profiles"), value: MORSE_PROFILE, ...fields }),
+    ),
+    "kind says which: macros (value: its steps), morse (a tap pattern), forks (a fork) or profiles (a tap-hold timing).",
+  );
+}
 
-export const createBehavior: Operation<AnyBehavior & Extras> = {
+const ADD_BEHAVIOR = behaviorOf({
+  name: optional(about(text(), "Its name; a taken name gets a number.")),
+  description: optional(about(text(), "What it is for.")),
+  holdTriggers: optional(HOLD_TRIGGER_KEYS),
+});
+
+export const createBehavior: Operation<Infer<typeof ADD_BEHAVIOR>> = {
   name: "add_behavior",
   description: "Adds a behavior in the first free slot of its kind, with a name and a description.",
-  inputs: [
-    KIND_FIELD,
-    { name: "value", kind: "value", description: "What the slot holds: a macro's steps, a tap pattern, a fork or a profile's timing." },
-    { name: "name", kind: "string", optional: true, description: "Its name; a taken name gets a number." },
-    { name: "description", kind: "string", optional: true, description: "What it is for." },
-    HOLD_TRIGGERS_FIELD,
-  ],
+  input: ADD_BEHAVIOR,
   run(image, input, facts) {
     const slot = freeSlot(image, input.kind, facts);
     if (slot === null) return failed(`Every ${KIND_WORD[input.kind]} slot is in use`);
@@ -119,20 +133,20 @@ function relabeled(
   return { image: next, labels: withLabel(labels, kind, slot, { name: kind === "profiles" ? "" : wanted, description: kept }) };
 }
 
-const NAME_FIELD: InputField = { name: "name", kind: "string", description: "Its name, unique within its kind; empty shows the kind and number (a profile needs one)." };
-const DESCRIPTION_FIELD: InputField = { name: "description", kind: "string", optional: true, description: "What it is for; left out keeps the one it has." };
+const NAME = about(text(), "Its name, unique within its kind; empty shows the kind and number (a profile needs one).");
+const DESCRIPTION = optional(about(text(), "What it is for; left out keeps the one it has."));
 
-export const setBehavior: Operation<AnyBehavior & Extras & { slot: number }> = {
+const UPDATE_BEHAVIOR = behaviorOf({
+  slot: SLOT,
+  name: optional(about(text(), "Its name; left out keeps the one it has.")),
+  description: DESCRIPTION,
+  holdTriggers: optional(HOLD_TRIGGER_KEYS),
+});
+
+export const setBehavior: Operation<Infer<typeof UPDATE_BEHAVIOR>> = {
   name: "update_behavior",
   description: "Sets what one behavior slot holds, and its name and description when given (an editor's Apply).",
-  inputs: [
-    KIND_FIELD,
-    SLOT_FIELD,
-    { name: "value", kind: "value", description: "What the slot holds." },
-    { ...NAME_FIELD, optional: true, description: "Its name; left out keeps the one it has." },
-    DESCRIPTION_FIELD,
-    HOLD_TRIGGERS_FIELD,
-  ],
+  input: UPDATE_BEHAVIOR,
   run(image, { kind, slot, value, name, description, holdTriggers }, facts) {
     const current = kind === "profiles" ? profileName(image, slot) || freeName(`Profile ${slot}`, takenNames(image, facts.labels, kind)) : "";
     const slotted = withSlot(image, kind, slot, value, facts, kind === "profiles" && name?.trim() ? name : current);
@@ -148,7 +162,7 @@ export const setBehavior: Operation<AnyBehavior & Extras & { slot: number }> = {
 export const renameBehavior: Operation<BehaviorPlace & { name: string; description?: string }> = {
   name: "rename_behavior",
   description: "Gives a behavior a name (unique within its kind) and, optionally, a description.",
-  inputs: [KIND_FIELD, SLOT_FIELD, NAME_FIELD, DESCRIPTION_FIELD],
+  input: object({ kind: KIND, slot: SLOT, name: NAME, description: DESCRIPTION }),
   run(image, { kind, slot, name, description }, facts) {
     const next = relabeled(image, facts.labels, facts, { kind, slot }, name, description);
     return typeof next === "string" ? failed(next) : done(next.image, next.labels);
@@ -171,7 +185,7 @@ function cleared(image: KeyboardImage, labels: BehaviorLabels, facts: OperationF
 export const deleteBehavior: Operation<BehaviorPlace> = {
   name: "delete_behavior",
   description: "Empties a behavior's slot and forgets its name; what used it then does nothing.",
-  inputs: [KIND_FIELD, SLOT_FIELD],
+  input: PLACE,
   run(image, place, facts) {
     if (!valueOf(image, place.kind, place.slot)) return failed(`There is no ${KIND_WORD[place.kind]} ${place.slot}`);
     return cleared(image, facts.labels, facts, [place]);
@@ -198,7 +212,7 @@ export function behaviorUses(image: KeyboardImage, cols: number): Map<string, Be
 export const deleteUnusedBehaviors: Operation<{ items?: readonly BehaviorPlace[] }> = {
   name: "delete_unused_behaviors",
   description: "Deletes every behavior nothing uses (or only those of `items`), including those only unused ones use.",
-  inputs: [{ name: "items", kind: "value", list: true, optional: true, description: "Only these ({ kind, slot }); the used ones among them stay." }],
+  input: object({ items: optional(about(list(PLACE), "Only these; the used ones among them stay.")) }),
   run(image, { items }, facts) {
     const uses = behaviorUses(image, facts.cols);
     const wanted = items ? new Set(items.map(({ kind, slot }) => `${kind}:${slot}`)) : null;
@@ -254,7 +268,7 @@ export const pasteBehaviors: Operation<{ text: string }> = {
   name: "paste_behaviors",
   description:
     "Adds copied behaviors, each in a free slot of its kind under a free name, those that use one another pointed at the new slots; nothing when they do not all fit.",
-  inputs: [{ name: "text", kind: "string", description: "Behaviors as Copy writes them." }],
+  input: object({ text: about(text(), "Behaviors as Copy writes them.") }),
   run(image, { text }, facts) {
     const items = behaviorsFromText(text);
     if (typeof items === "string") return failed(items);

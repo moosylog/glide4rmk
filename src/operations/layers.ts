@@ -1,6 +1,7 @@
 // Layers: add, rename, move and delete (a copy is Copy and Paste, `paste-layers.ts`), with every reference to a layer
 // rewritten (layers/management.ts plans them). Pure.
 
+import { about, integer, object, text } from "../model/schema";
 import type { KeyboardImage } from "../sync/image";
 import {
   planLayerRewrite,
@@ -46,7 +47,7 @@ function restructure(image: KeyboardImage, facts: OperationFacts, plan: (snapsho
   }
 }
 
-const layerField = { name: "layer", kind: "integer", min: 0, description: "The layer's slot, from 0." } as const;
+const LAYER = about(integer(0), "The layer's slot, from 0.");
 
 const structural = (operation: LayerStructureOperation) => (image: KeyboardImage, facts: OperationFacts) =>
   restructure(image, facts, (snapshot) => planLayerRewrite(snapshot, operation));
@@ -54,14 +55,14 @@ const structural = (operation: LayerStructureOperation) => (image: KeyboardImage
 export const moveLayer: Operation<{ layer: number; to: number }> = {
   name: "move_layer",
   description: "Moves a layer to another slot; keys, combos, lighting and settings that name a layer follow it.",
-  inputs: [layerField, { name: "to", kind: "integer", min: 0, description: "The slot it moves to." }],
+  input: object({ layer: LAYER, to: about(integer(0), "The slot it moves to.") }),
   run: (image, { layer, to }, facts) => structural({ type: "move", layer, to })(image, facts),
 };
 
 export const deleteLayer: Operation<{ layer: number }> = {
   name: "delete_layer",
   description: "Deletes a layer; the layers above it move down one slot.",
-  inputs: [layerField],
+  input: object({ layer: LAYER }),
   run: (image, { layer }, facts) => structural({ type: "delete", layer })(image, facts),
 };
 
@@ -75,7 +76,7 @@ function layerNameProblem(image: KeyboardImage, name: string, own?: number): str
 export const renameLayer: Operation<{ layer: number; name: string }> = {
   name: "rename_layer",
   description: "Gives a layer another name, unique on the keyboard; what names the layer by its slot is unchanged.",
-  inputs: [layerField, { name: "name", kind: "string", description: "Its new name, at most 32 UTF-8 bytes." }],
+  input: object({ layer: LAYER, name: about(text(), "Its new name, at most 32 UTF-8 bytes.") }),
   run(image, { layer, name }) {
     if (image.metadata.length === 0) return failed("this firmware does not support persistent layer metadata");
     if (!image.metadata[layer]?.occupied) return failed(`layer ${layer} is not in use`);
@@ -91,10 +92,7 @@ export const renameLayer: Operation<{ layer: number; name: string }> = {
 export const addLayer: Operation<{ name: string; after: number }> = {
   name: "add_layer",
   description: "Adds an empty layer (every key the same as the layer below) right after another; the layers above move up one slot, and every reference to them follows.",
-  inputs: [
-    { name: "name", kind: "string", description: "The new layer's name." },
-    { name: "after", kind: "integer", min: 0, description: "The layer it comes right after." },
-  ],
+  input: object({ name: about(text(), "The new layer's name, at most 32 UTF-8 bytes."), after: about(integer(0), "The layer it comes right after.") }),
   run(image, { name, after }, facts) {
     const trimmed = name.trim();
     const problem = layerNameProblem(image, trimmed);

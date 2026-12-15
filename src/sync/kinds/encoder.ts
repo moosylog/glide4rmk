@@ -4,6 +4,7 @@ import { sameValue } from "../../model/deep-equal";
 import type { EncoderAction } from "../../model/wire";
 import { replaced, type ItemRecord } from "./indexed";
 import { remapEncoder } from "./layer-remap";
+import { ENCODER_ACTION } from "../../model/item-schemas";
 
 export type EncoderItem = { kind: "encoder"; layer: number; id: number };
 export type EncoderStep = { kind: "encoder"; layer: number; id: number; action: EncoderAction };
@@ -13,6 +14,7 @@ const noEncoder = (): EncoderAction => ({ clockwise: "No", counter_clockwise: "N
 export const encoder = {
   kind: "encoder",
   description: "Each encoder on each layer: what turning it clockwise and counter-clockwise does.",
+  schema: () => ENCODER_ACTION,
   key: ({ layer, id }) => `encoder:${layer}:${id}`,
   list: (_from, to) => to.encoders.flatMap((row, layer) => row.map((_, id) => ({ kind: "encoder" as const, layer, id }))),
   valueAt: (image, { layer, id }) => image.encoders[layer]?.[id],

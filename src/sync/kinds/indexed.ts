@@ -11,6 +11,7 @@ import type { CapabilityId } from "../../capabilities/types";
 import { sameValue } from "../../model/deep-equal";
 import type { LayerMapping } from "../../model/layer-mapping";
 import type { LightingReports } from "../../model/reports";
+import type { JsonSchema } from "../../model/schema";
 import type { CellProgress, RynkSession } from "../../session/types";
 import type { KeyboardImage } from "../image";
 import type { FileLimits, ReviewArea, WritePhase } from "./types";
@@ -93,6 +94,8 @@ export interface ItemRecord<I extends { kind: string }, S extends { kind: string
   kind: I["kind"];
   /** What it is, for a caller that lists what a keyboard stores. */
   description: string;
+  /** What one item holds, as JSON Schema (ADR 0078): what a caller reads and gives. */
+  schema(item: I): JsonSchema;
   /** The keyboard function it belongs to, where the capabilities name one (`capabilities/types.ts`). */
   capability?: CapabilityId;
   /** Its name as a map key: `layerMetadata:2`. */

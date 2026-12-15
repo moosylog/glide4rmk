@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import "../test/wasm";
 import { parseDocument } from "../config/document";
 import { offlineGlove80Catalog } from "../session/offline/glove80";
-import { isKeyAction } from "./key-action-shape";
+import { isKeyAction } from "./item-schemas";
 
 const none = { left_ctrl: false, left_shift: false, left_alt: false, left_gui: false, right_ctrl: false, right_shift: false, right_alt: false, right_gui: false };
 const shift = { ...none, left_shift: true };

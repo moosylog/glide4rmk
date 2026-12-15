@@ -6,6 +6,8 @@ import { sameValue } from "../../model/deep-equal";
 import { macroTableSize } from "../../model/macros";
 import { mapActionLayers } from "../../domain";
 import type { WholeItem } from "./types";
+import { MACRO_OP } from "../../model/item-schemas";
+import { about, list } from "../../model/schema";
 
 /** An action with every layer it names moved. */
 const moved = (action: Action, mapping: LayerMapping, path: string): Action =>
@@ -15,6 +17,7 @@ export const macros = {
   kind: "macros",
   part: "macroOps",
   description: "The macros: for each slot, the steps it taps, presses, releases or waits for.",
+  schema: about(list(list(MACRO_OP)), "Each macro slot's steps; no steps is an empty slot."),
   capability: "behaviors.macros",
   read: {
     label: "macros",

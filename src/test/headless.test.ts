@@ -2,18 +2,20 @@
 // docs/plans/reviewer-points.md): open a simulated keyboard and a layout file,
 // read the state as a Flow or an assistant reads it, run an operation through
 // Guard (and answer Guard's question without a dialog), send in Draft and in
-// Live, Undo, run a Flow. The second block is what a caller without React
-// cannot do yet: each is `it.fails`, named after the todo item that fixes it,
-// so the item's PR turns it red and flips it to `it`.
+// Live, Undo, run a Flow, and call anything by name with JSON input, its shape
+// read from the catalog (todo 75).
 
+import Ajv2020 from "ajv/dist/2020";
 import { describe, expect, it, vi } from "vitest";
 import type { KeyAction } from "../model/action-types";
 import type { LightingOverlayCell } from "../model/lighting-types";
 import { glove80Board } from "../session/mock/glove80";
 import type { RynkSession } from "../session/types";
-import { catalog, describe as describeImage } from "../operations";
+import { describe as describeImage } from "../operations";
 import { readFlowFile } from "../operations/flows";
 import { guardOf } from "../workbench";
+import { callByName, catalog } from "../workbench/calls";
+import type { JsonSchema } from "../model/schema";
 import { draftGroups, draftSize } from "../workbench/draft/changes";
 import { withTestWorkbench } from "./harness";
 
@@ -173,9 +175,34 @@ describe("without the screens: what works today (todo 57)", () => {
   });
 });
 
-describe("without the screens: what a caller cannot do yet (docs/plans/reviewer-points.md)", () => {
-  it.fails("every operation's input has a shape a caller can read (todo 75)", () => {
-    const untyped = catalog().flatMap(({ name, inputs }) => inputs.filter(({ kind }) => kind === "value").map((field) => `${name}.${field.name}`));
-    expect(untyped).toEqual([]);
+/** Every place in a schema that says nothing of what it takes. */
+function untyped(schema: JsonSchema, at: string): string[] {
+  const own = schema.type || schema.enum || schema.const !== undefined || schema.anyOf || schema.$ref ? [] : [at];
+  const children = [
+    ...Object.entries(schema.properties ?? {}).map(([name, child]) => untyped(child, `${at}.${name}`)),
+    ...(schema.items ? [untyped(schema.items, `${at}[]`)] : []),
+    ...(schema.prefixItems ?? []).map((child, index) => untyped(child, `${at}[${index}]`)),
+    ...(schema.anyOf ?? []).map((child, index) => untyped(child, `${at}|${index}`)),
+    ...Object.entries(schema.$defs ?? {}).map(([name, child]) => untyped(child, `$defs.${name}`)),
+  ];
+  return [...own, ...children.flat()];
+}
+
+describe("without the screens: calling by name with JSON input (todo 75)", () => {
+  it("every operation's and call's input has a shape a caller can read", () => {
+    const ajv = new Ajv2020({ strict: true });
+    for (const { name, input } of catalog()) expect(ajv.validateSchema(input), name).toBe(true);
+    expect(catalog().flatMap(({ name, input }) => untyped(input, name))).toEqual([]);
+  });
+
+  it("checks the input through its nesting and says which field is wrong, as data", async () => {
+    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state }) => {
+      const before = state().want;
+      const refused = await callByName({ io, state }, "set_keys", { keys: [{ layer: 0, row: 0, col: 0, action: { Single: { Key: { Hid: "Banana" } } } }] });
+      expect(refused).toMatchObject({ ok: false, reason: "invalid", input: { field: "input.keys[0].action.Single.Key.Hid" } });
+      expect(state().want).toBe(before);
+      expect(await callByName({ io, state }, "set_key", { layer: 0, row: 0, col: 0, action: key("F13") })).toMatchObject({ ok: true, went: "file" });
+      expect(state().want.layers[0][0]).toEqual(key("F13"));
+    });
   });
 });

@@ -7,7 +7,7 @@
 // those names. Read back only when every part has its shape. Pure.
 
 import type { ComboDefinition, EncoderAction, KeyAction, LightingEffect } from "./wire";
-import { isComboDefinition, isEncoderAction, isKeyAction, isLightingEffect } from "./key-action-shape";
+import { isComboDefinition, isEncoderAction, isKeyAction, isLightingEffect } from "./item-schemas";
 import { parseClipBehaviors, type ClipBehavior } from "./clip";
 
 export const LAYERS_CLIP_KIND = "glide4rmk/layers";
