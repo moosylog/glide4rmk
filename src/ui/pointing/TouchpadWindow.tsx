@@ -4,7 +4,7 @@
 // the draft, or to the keyboard in Live, through `io.setPointing`, judged by
 // Guard, and Undo takes it back, as every other editor (ADR 0017, 0018).
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { PointingConfig, PointingMode } from "../../model/action-types";
 import {
@@ -44,8 +44,60 @@ export function TouchpadWindow() {
     return () => window.removeEventListener("keydown", onKey);
   }, [deviceId]);
   if (deviceId === null) return null;
-  const dialog = <TouchpadDialog key={deviceId} deviceId={deviceId} />;
+  const dialog = typeof deviceId === "string" ? <ModuleDialog key={deviceId} placeId={deviceId} /> : <TouchpadDialog key={deviceId} deviceId={deviceId} />;
   return typeof document === "undefined" ? dialog : createPortal(dialog, document.body);
+}
+
+/** The window's frame: the pad's icon, name and summary, its ×, the body. */
+function Frame({ label, summary, children }: { label: string; summary?: string; children: ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-well/80 p-4 backdrop-blur-md" onPointerDown={closeTouchpad}>
+      <div
+        role="dialog"
+        aria-label={label}
+        data-testid="touchpad-window"
+        onPointerDown={(event) => event.stopPropagation()}
+        className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-2xl"
+      >
+        <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-4 sm:px-6">
+          <PadIcon className="size-5 shrink-0 text-accent" />
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-title font-bold text-ink">{label}</h2>
+            {summary && (
+              <p data-testid="touchpad-summary" className="truncate text-small text-mute">
+                {summary}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            data-testid="touchpad-close"
+            onClick={closeTouchpad}
+            aria-label="Close"
+            className="flex size-7 cursor-pointer items-center justify-center rounded-md text-faint hover:bg-hover hover:text-ink"
+          >
+            <CloseIcon size={11} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** A fitted module the keyboard's firmware does not drive (ADR 0081): why there is nothing to set up. */
+function ModuleDialog({ placeId }: { placeId: string }) {
+  const { bundle } = useWorkbench();
+  const { term } = usePadWords();
+  const label = bundle.boardProfile?.addOns?.find((place) => place.id === placeId)?.label ?? placeId;
+  return (
+    <Frame label={label} summary={term("pad.noDriverShort")}>
+      <div data-testid="touchpad-no-driver" className="flex max-w-2xl flex-col gap-3 p-6 text-body leading-relaxed text-ink">
+        <p>{term("pad.noDriver", { label: label.toLowerCase() })}</p>
+        <p className="text-mute">{term("pad.noDriverWhen")}</p>
+      </div>
+    </Frame>
+  );
 }
 
 function TouchpadDialog({ deviceId }: { deviceId: number }) {
@@ -129,58 +181,30 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-well/80 p-4 backdrop-blur-md" onPointerDown={closeTouchpad}>
-      <div
-        role="dialog"
-        aria-label={label}
-        data-testid="touchpad-window"
-        onPointerDown={(event) => event.stopPropagation()}
-        className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-2xl"
-      >
-        <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-4 sm:px-6">
-          <PadIcon className="size-5 shrink-0 text-accent" />
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-title font-bold text-ink">{label}</h2>
-            {mode && (
-              <p data-testid="touchpad-summary" className="truncate text-small text-mute">
-                {selected === null ? summary(mode) : term("pad.layerSummary", { layer: layerName(selected), summary: summary(mode) })}
-              </p>
-            )}
-          </div>
+    <Frame label={label} summary={mode ? (selected === null ? summary(mode) : term("pad.layerSummary", { layer: layerName(selected), summary: summary(mode) })) : undefined}>
+      {body}
+      {configured && other !== null && (
+        <div className="flex shrink-0 items-center border-t border-line px-4 py-3 sm:px-6">
           <button
             type="button"
-            data-testid="touchpad-close"
-            onClick={closeTouchpad}
-            aria-label="Close"
-            className="flex size-7 cursor-pointer items-center justify-center rounded-md text-faint hover:bg-hover hover:text-ink"
+            data-testid="touchpad-swap"
+            title={term("pad.swapTitle", { other: padLabel(other) })}
+            onClick={() => void edit((now) => swapPointingDevices(now, deviceId, other))}
+            className="flex cursor-pointer items-center gap-1.5 text-small font-semibold text-mute hover:text-ink"
           >
-            <CloseIcon size={11} />
+            <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 7h12l-3-3M17 17H5l3 3" />
+            </svg>
+            {term("pad.swap", { other: padLabel(other) })}
           </button>
         </div>
-        {body}
-        {configured && other !== null && (
-          <div className="flex shrink-0 items-center border-t border-line px-4 py-3 sm:px-6">
-            <button
-              type="button"
-              data-testid="touchpad-swap"
-              title={term("pad.swapTitle", { other: padLabel(other) })}
-              onClick={() => void edit((now) => swapPointingDevices(now, deviceId, other))}
-              className="flex cursor-pointer items-center gap-1.5 text-small font-semibold text-mute hover:text-ink"
-            >
-              <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M7 7h12l-3-3M17 17H5l3 3" />
-              </svg>
-              {term("pad.swap", { other: padLabel(other) })}
-            </button>
-          </div>
-        )}
-        {error && (
-          <div className="flex items-start gap-2 border-t border-danger/40 bg-danger-dim/20 px-4 py-2 text-small text-danger sm:px-6">
-            <WarningIcon size={13} className="mt-0.5 shrink-0" />
-            <span className="min-w-0 flex-1">{error}</span>
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+      {error && (
+        <div className="flex items-start gap-2 border-t border-danger/40 bg-danger-dim/20 px-4 py-2 text-small text-danger sm:px-6">
+          <WarningIcon size={13} className="mt-0.5 shrink-0" />
+          <span className="min-w-0 flex-1">{error}</span>
+        </div>
+      )}
+    </Frame>
   );
 }

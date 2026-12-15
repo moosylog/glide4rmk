@@ -44,7 +44,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0025](0025-flows.md) | Flows: jq over a description, operations out | Accepted |
 | [0026](0026-key-editor-behavior-and-timing.md) | The key editor names the behavior, edits its timing, and shows a fork's double tap | Accepted |
 | [0027](0027-flows-know-the-board.md) | Flows know the board: key groups, a jq library, needs_keys | Accepted |
-| [0028](0028-add-ons-in-the-layout.md) | A keyboard's add-ons are kept in the layout | Accepted |
+| [0028](0028-add-ons-in-the-layout.md) | A keyboard's add-ons are kept in the layout | Accepted; amended by 0081 |
 | [0029](0029-opening-a-keyboard-and-the-test-harness.md) | Opening a keyboard is the workbench's; one harness for core tests | Accepted |
 | [0030](0030-screen-tests-that-click.md) | Screen tests that click: happy-dom, per test file, on the core harness | Accepted; amended by 0059 |
 | [0031](0031-operation-names-as-glides.md) | Operation names as GLIDE's; a layer's name is an operation | Accepted |
@@ -96,4 +96,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0077](0077-records-for-items-named-by-index.md) | Records for items named by index | Accepted |
 | [0078](0078-inputs-and-items-as-json-schema.md) | Inputs and stored items as JSON Schema | Accepted |
 | [0079](0079-the-import-in-the-workbench.md) | Importing a file is the workbench's | Accepted |
+| [0081](0081-a-touchpad-module-names-its-device.md) | A touchpad module names its device, or says why it has none | Accepted |
 <!-- /adr-index -->

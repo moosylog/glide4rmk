@@ -123,6 +123,16 @@ export const POINTING_TERMS = {
   "pad.retry": { technical: "Read again", friendly: "Read again" },
   "pad.notSetUp": { technical: "This touchpad has no settings yet: it works as the keyboard's firmware sets it up.", friendly: "This touchpad has no settings yet: it works as the keyboard's firmware sets it up." },
   "pad.setUp": { technical: "Set it up here", friendly: "Set it up here" },
+  // A fitted touchpad module the keyboard's firmware does not drive (ADR 0081).
+  "pad.noDriverShort": { technical: "fitted; the firmware has no driver for it yet", friendly: "fitted; the keyboard cannot use it yet" },
+  "pad.noDriver": {
+    technical: "This keyboard's RMK firmware has no driver for touchpad modules yet: no pointing device answers for the {label}, so there is nothing here to set up. Your layout keeps that it is fitted (Layout properties → Details → Add-ons).",
+    friendly: "This keyboard's firmware cannot use touchpad modules yet, so the {label} has no settings to make here. Your layout keeps that it is fitted (Layout properties → Details → Add-ons).",
+  },
+  "pad.noDriverWhen": {
+    technical: "Once the firmware drives the module, its pointing device opens here with every setting a built-in touchpad has.",
+    friendly: "Once it can, this window sets it up as it does a built-in touchpad: what it does, its speed, its direction, per layer.",
+  },
   "pad.noConfig": {
     technical: "This firmware does not expose runtime pointing configuration, so this touchpad cannot be set up here.",
     friendly: "This keyboard does not let its touchpads be set up from here.",
