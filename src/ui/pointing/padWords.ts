@@ -24,7 +24,9 @@ export function usePadWords() {
     if (step !== null && step !== POINTING_NORMAL_SPEED) parts.push(SPEED_WORDS[step].toLowerCase());
     return parts.join(" · ");
   };
-  return { term, modeName, summary };
+  /** The word inside the pad on the canvas, under its icon. */
+  const word = (kind: PointingModeKind): string => (kind === "Scroll" || kind === "Drag" ? kind : term(`pad.word.${kind}` as TermId));
+  return { term, modeName, summary, word };
 }
 
 /** A pad's name, as the board's profile places it, else its device number. */

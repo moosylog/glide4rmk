@@ -30,6 +30,7 @@ import {
   pointingFlips,
   pointingKeys,
   pointingSummary,
+  pointingTapButton,
   switchPointingKind,
   withPointingButton,
   withPointingDirection,
@@ -130,8 +131,8 @@ describe("flips, directions and keys", () => {
 });
 
 describe("buttons by name", () => {
-  it("names left, right and middle, an empty mask as none, and anything else not at all", () => {
-    expect([1, 2, 4, 0, 3, 8].map(mouseButtonOf)).toEqual(["left", "right", "middle", "none", null, null]);
+  it("names GLIDE's five buttons, an empty mask as none, and anything else not at all", () => {
+    expect([1, 2, 4, 8, 16, 0, 3, 32].map(mouseButtonOf)).toEqual(["left", "right", "middle", "back", "forward", "none", null, null]);
     expect(mouseButtonMask("middle")).toBe(4);
   });
 
@@ -149,6 +150,15 @@ describe("buttons by name", () => {
     const odd: PointingMode = { Press: { ...(defaultPointingMode("Press") as { Press: { cursor: never; holds: number } }).Press, holds: 3 } };
     expect(pointingButton(odd)?.button).toBeNull();
     expect(hiddenPointingSettings(odd)).toBe(1);
+  });
+});
+
+describe("the button a tap ends up as", () => {
+  it("is left in Cursor and Sniper, the chosen one in Drag, Press and CursorRemap, and none in the others", () => {
+    const kinds = ["Cursor", "Sniper", "Scroll", "Caret", "Keypad"] as const;
+    expect(kinds.map((kind) => pointingTapButton(defaultPointingMode(kind)))).toEqual(["left", "left", null, null, null]);
+    expect(pointingTapButton(withPointingButton(defaultPointingMode("Press"), "forward"))).toBe("forward");
+    expect(pointingTapButton(withPointingButton(defaultPointingMode("CursorRemap"), "none"))).toBe("none");
   });
 });
 

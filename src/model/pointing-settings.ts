@@ -1,7 +1,7 @@
 // A touchpad mode's settings in GLIDE's terms, besides its speed
 // (pointing-speed.ts): which way it moves (Flip horizontal / Flip vertical),
 // which directions Caret and Keypad use, their keys, the mouse button Drag,
-// Press and CursorRemap use (left, right, middle; never a bit mask on screen),
+// Press and CursorRemap use (left, right, middle, back, forward; never a bit mask on screen),
 // what the window does not show, changing modes, and the short summary on the
 // canvas. Pure; the window (ui/pointing/) only shows these and calls `io`.
 
@@ -56,10 +56,11 @@ export function withPointingKey(mode: PointingMode, field: PointingKeyField, cod
   return withModeField(mode, field, code);
 }
 
-/** The mouse buttons the window names, with their place in the HID report (bit 0 first). */
-export const MOUSE_BUTTONS = ["left", "right", "middle"] as const;
+/** The mouse buttons the window names, with their place in the HID report
+ *  (bit 0 first): GLIDE's five, Back and Forward being buttons 4 and 5. */
+export const MOUSE_BUTTONS = ["left", "right", "middle", "back", "forward"] as const;
 export type MouseButton = (typeof MOUSE_BUTTONS)[number];
-const BUTTON_BIT: Record<MouseButton, number> = { left: 1, right: 2, middle: 4 };
+const BUTTON_BIT: Record<MouseButton, number> = { left: 1, right: 2, middle: 4, back: 8, forward: 16 };
 
 /** The button a mask holds: one named button, "none" for an empty mask, null
  *  for anything else (several buttons, or one the window does not name). */
@@ -129,4 +130,14 @@ export interface PointingSummary {
 export function pointingSummary(mode: PointingMode): PointingSummary {
   const flips = pointingFlips(mode);
   return { kind: pointingModeKind(mode), step: pointingSpeed(mode)?.step ?? null, flipped: flips.x || flips.y };
+}
+
+/** The button a tap on the pad ends up as, for the drawing inside the pad:
+ *  CursorRemap's chosen one, the one Drag latches or Press holds, and in
+ *  Cursor and Sniper the pad's own primary button, passed through as the left
+ *  one. Null where a tap is no mouse button (Scroll, Caret, Keypad). */
+export function pointingTapButton(mode: PointingMode): MouseButton | "none" | null {
+  const kind = pointingModeKind(mode);
+  if (kind === "Cursor" || kind === "Sniper") return "left";
+  return pointingButton(mode)?.button ?? null;
 }

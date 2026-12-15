@@ -1,12 +1,14 @@
-// Drawing encoders and touchpads on the canvas. A touchpad is drawn as GLIDE
-// draws it (ui/canvas.jsx, "is-touchpad"): the pad with its icon, its name, a
-// summary and "click to configure"; the words come from ui/pointing/.
+// Drawing encoders and touchpads on the canvas. A touchpad is a round keycap,
+// as GLIDE draws it (ui/canvas.jsx, "is-touchpad"), with what it does inside it
+// (ui/pointing/PadLegend.tsx); an add-on module not yet reported, its icon and name.
 
 import type { Encoder } from "../../model/keyboard";
 import type { PointingDeviceView } from "../../model/keyboard";
 
 import type { EncoderDecor, PointingDeviceDecor } from "./decor";
-import { CAP_DROP } from "./geometry";
+import { CAP_DROP, CAP_GRADIENT, CAP_RELIEF, CAP_SHADOW } from "./geometry";
+import { PadLegend } from "../pointing/PadLegend";
+import { PadIconPaths } from "../pointing/PadIcon";
 
 export function EncoderShape({
   enc,
@@ -126,95 +128,36 @@ export function PointingDeviceShape({
           : undefined
       }
     >
-      <circle
-        cx={device.x}
-        cy={device.y + CAP_DROP}
-        r={device.radius}
-        fill="var(--color-cap-side)"
-      />
-      <circle
-        cx={device.x}
-        cy={device.y}
-        r={device.radius}
-        fill="var(--color-well)"
-        stroke={decor.selected || decor.staged ? "var(--color-accent)" : "var(--color-cap-edge)"}
-        strokeWidth={decor.selected || decor.staged ? 0.055 : 0.035}
-        strokeDasharray={decor.staged && !decor.selected ? "0.12 0.08" : undefined}
-      />
-      <circle
-        cx={device.x}
-        cy={device.y}
-        r={device.radius * 0.88}
-        fill="none"
-        stroke="var(--color-line-soft)"
-        strokeWidth={0.025}
-        pointerEvents="none"
-      />
-      {/* GLIDE's pad: its icon, its name, what it does on the open layer, and "click to configure". */}
-      <g
-        transform={`translate(${device.x - 0.13} ${device.y - 0.68}) scale(${0.26 / 24})`}
-        fill="none"
-        stroke={decor.selected ? "var(--color-accent)" : "var(--color-faint)"}
-        strokeWidth={2}
-        strokeLinecap="round"
-        pointerEvents="none"
-      >
-        <rect x="3" y="4" width="18" height="14" rx="2" />
-        <path d="M3 15h18" />
-      </g>
-      <text
-        x={device.x}
-        y={device.y - (decor.summary ? 0.24 : 0)}
-        fontSize={0.15}
-        textAnchor="middle"
-        dominantBaseline="central"
-        fill="var(--color-mute)"
-        fontFamily="var(--font-sans)"
-        fontWeight={600}
-        style={{ userSelect: "none", pointerEvents: "none" }}
-      >
-        {device.label}
-      </text>
-      {decor.summary && (
-        <text
-          data-pad-summary
-          x={device.x}
-          y={device.y + 0.06}
-          fontSize={0.17}
-          textAnchor="middle"
-          dominantBaseline="central"
-          fill={decor.selected ? "var(--color-accent)" : "var(--color-ink)"}
-          fontFamily="var(--font-sans)"
-          fontWeight={600}
-          style={{ userSelect: "none", pointerEvents: "none" }}
-        >
-          {decor.summary}
-        </text>
-      )}
-      {decor.hint && (
-        <text
-          x={device.x}
-          y={device.y + 0.38}
-          fontSize={0.12}
-          textAnchor="middle"
-          dominantBaseline="central"
-          fill="var(--color-faint)"
-          fontFamily="var(--font-sans)"
-          style={{ userSelect: "none", pointerEvents: "none" }}
-        >
-          {decor.hint}
-        </text>
-      )}
-      {decor.selected && (
+      <title>{decor.legend ? `${device.label}: ${decor.legend.summary}` : device.label}</title>
+      {/* A round keycap, as GLIDE draws the Go60's pads: the keys' gradient, relief and shadow. */}
+      <circle cx={device.x} cy={device.y + CAP_DROP} r={device.radius} fill="var(--color-cap-side)" />
+      <g className="key-lift">
+        <circle className="key-cap" cx={device.x} cy={device.y} r={device.radius} fill={`url(#${CAP_GRADIENT})`} filter={`url(#${CAP_SHADOW})`} />
+        <circle cx={device.x} cy={device.y} r={device.radius} fill={`url(#${CAP_RELIEF})`} pointerEvents="none" />
         <circle
+          className="key-edge"
           cx={device.x}
           cy={device.y}
-          r={device.radius + 0.1}
+          r={device.radius - 0.012}
           fill="none"
-          stroke="var(--color-accent)"
-          strokeWidth={0.045}
+          stroke={decor.selected || decor.staged ? "var(--color-accent)" : "var(--color-cap-edge)"}
+          strokeWidth={decor.selected || decor.staged ? 0.05 : 0.024}
+          strokeDasharray={decor.staged && !decor.selected ? "0.12 0.08" : undefined}
         />
-      )}
+        {decor.legend ? (
+          <PadLegend x={device.x} y={device.y} radius={device.radius} legend={decor.legend} selected={!!decor.selected} />
+        ) : (
+          <>
+            <svg x={device.x - 0.2} y={device.y - 0.32} width={0.4} height={0.4} viewBox="0 0 24 24" fill="none" stroke="var(--color-cap-ink-dim)" strokeWidth={2} strokeLinecap="round" pointerEvents="none">
+              <PadIconPaths />
+            </svg>
+            <text x={device.x} y={device.y + 0.18} fontSize={0.15} textAnchor="middle" dominantBaseline="central" fill="var(--color-cap-ink-dim)" fontFamily="var(--font-sans)" fontWeight={600} style={{ userSelect: "none", pointerEvents: "none" }}>
+              {device.label}
+            </text>
+          </>
+        )}
+      </g>
+      {decor.selected && <circle cx={device.x} cy={device.y} r={device.radius + 0.1} fill="none" stroke="var(--color-accent)" strokeWidth={0.045} />}
     </g>
   );
 }

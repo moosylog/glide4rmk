@@ -293,3 +293,23 @@ a:focus-visible,
     transition-duration: 1ms !important;
   }
 }
+
+/* GLIDE's mouse (ui/pointing/MouseDrawing.tsx): the button a touchpad uses
+   lights up in the accent colour; on an accent-filled choice it is drawn in
+   the text on it, and inside a pad on the canvas in the pad's text colour. */
+.mouse-body { fill: var(--color-raised); stroke: var(--color-line-strong); stroke-width: 1.5; }
+.mouse-part { fill: var(--color-panel); stroke: var(--color-line-strong); stroke-width: 1.5; }
+.mouse-part.is-selected { fill: var(--color-accent-fill); stroke: var(--color-accent-fill); }
+.mouse-outline { fill: none; stroke: var(--color-line-strong); stroke-width: 1.5; pointer-events: none; }
+.mouse-big .mouse-part { cursor: pointer; }
+.mouse-big .mouse-part.is-hover { stroke: var(--color-ink); stroke-width: 2.5; }
+.mouse-on .mouse-body, .mouse-on .mouse-part { fill: transparent; stroke: var(--color-on-accent); }
+.mouse-on .mouse-part.is-selected { fill: var(--color-on-accent); stroke: var(--color-on-accent); }
+.mouse-on .mouse-outline { stroke: var(--color-on-accent); }
+.pad-mouse .mouse-body, .pad-mouse .mouse-part, .pad-mouse .mouse-outline { fill: none; stroke: currentColor; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.pad-mouse .mouse-part.is-selected { fill: var(--color-accent); stroke: currentColor; }
+
+/* A touchpad on the canvas: "click to configure" shows while it is pointed at. */
+.pad-hint { opacity: 0; transition: opacity 150ms var(--ease-out-soft); }
+.key-group:not(.key-static):hover .pad-hint,
+.key-group:not(.key-static):focus-visible .pad-hint { opacity: 1; }

@@ -1,29 +1,17 @@
-// A touchpad mode's settings besides its speed, each only where the mode has
-// it: GLIDE's Flip horizontal / Flip vertical, the directions Caret and Keypad
-// use, the keys they press (through the key picker), and the mouse button
-// Drag, Press and CursorRemap use, by name. The rules are model/pointing-settings.ts.
+// A touchpad mode's direction settings, each only where the mode has it:
+// GLIDE's Flip horizontal / Flip vertical, and the directions Caret and Keypad
+// use. Their keys are KeyPad.tsx, the button ButtonPicker.tsx; the rules are
+// model/pointing-settings.ts.
 
-import { useState } from "react";
-import type { HidKeyCode, PointingMode } from "../../model/action-types";
-import { pointingModeKind } from "../../model/pointing";
+import type { PointingMode } from "../../model/action-types";
 import {
-  MOUSE_BUTTONS,
-  pointingButton,
   pointingDirections,
   pointingFlips,
-  pointingKeys,
-  withPointingButton,
   withPointingDirection,
   withPointingFlip,
-  withPointingKey,
-  type MouseButton,
   type PointingAxis,
-  type PointingKeyField,
 } from "../../model/pointing-settings";
 import { SectionLabel, cx } from "../kit";
-import { PickKeycode } from "../keymap/PickKey";
-import type { TermId } from "../terms";
-import { useKeyText } from "../useKeyText";
 import { usePadWords } from "./padWords";
 
 type Change = (mode: PointingMode) => void;
@@ -79,72 +67,6 @@ export function DirectionsField({ mode, onChange }: { mode: PointingMode; onChan
           </Toggle>
         ))}
       </div>
-    </div>
-  );
-}
-
-function KeyField({ field, code, onPick }: { field: PointingKeyField; code: HidKeyCode; onPick: (code: HidKeyCode) => void }) {
-  const { term } = usePadWords();
-  const keyText = useKeyText();
-  const [open, setOpen] = useState(false);
-  return (
-    <div>
-      <button
-        type="button"
-        data-testid={`pad-key-${field}`}
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="flex w-full cursor-pointer items-center justify-between rounded-md border border-line bg-well px-2 py-1 text-body text-mute hover:border-line-strong"
-      >
-        <span>{term(`pad.key.${field}` as TermId)}</span>
-        <span className="font-mono text-ink">{keyText.label({ Key: { Hid: code } })}</span>
-      </button>
-      {open && (
-        <div className="mt-2 rounded-lg border border-line-soft bg-well p-2">
-          <PickKeycode
-            onPick={(picked) => {
-              onPick(picked);
-              setOpen(false);
-            }}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function KeysField({ mode, onChange }: { mode: PointingMode; onChange: Change }) {
-  const { term } = usePadWords();
-  const keys = pointingKeys(mode);
-  if (keys.length === 0) return null;
-  return (
-    <div className="flex flex-col gap-2">
-      <SectionLabel>{term("pad.keys")}</SectionLabel>
-      <div className="flex flex-col gap-1">
-        {keys.map(({ field, code }) => (
-          <KeyField key={field} field={field} code={code} onPick={(picked) => onChange(withPointingKey(mode, field, picked))} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function ButtonField({ mode, onChange }: { mode: PointingMode; onChange: Change }) {
-  const { term } = usePadWords();
-  const button = pointingButton(mode);
-  if (!button) return null;
-  const choices: Array<MouseButton | "none"> = [...MOUSE_BUTTONS, ...(button.allowsNone ? (["none"] as const) : [])];
-  return (
-    <div className="flex flex-col gap-2">
-      <SectionLabel>{term(`pad.button.${pointingModeKind(mode)}` as TermId)}</SectionLabel>
-      <div className="flex flex-wrap gap-2">
-        {choices.map((choice) => (
-          <Toggle key={choice} testId={`pad-button-${choice}`} on={button.button === choice} onClick={() => onChange(withPointingButton(mode, choice))}>
-            {term(`pad.button.${choice}`)}
-          </Toggle>
-        ))}
-      </div>
-      {button.button === null && <p className="text-small text-faint">{term("pad.button.other")}</p>}
     </div>
   );
 }
