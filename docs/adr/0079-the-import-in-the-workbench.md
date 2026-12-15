@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted (todo 84). Amends ADR 0023: the import is still a commit, now also a call in the catalog.
+**History:** Accepted (#198), todo 84. Amends ADR 0023: the import is still a commit, now also a call in the catalog.
 
 ## Context
 
