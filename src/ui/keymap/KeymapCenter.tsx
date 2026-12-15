@@ -1,7 +1,7 @@
 // The keyboard on the keymap screen: the layer heading, the canvas with its
 // selection, drag-to-move, copy and paste, the key quick menu, the hover card
 // and a key's details (KeyDetails.tsx). Keys are edited below it
-// (KeyEditor.tsx); trackpads and encoders in SideInspector.tsx. Several keys can be selected (useKeySelection.ts): the
+// (KeyEditor.tsx); encoders in SideInspector.tsx; a touchpad opens its window (ui/pointing/). Several keys can be selected (useKeySelection.ts): the
 // last one is the key the editor, the quick menu, copy and paste work on; arrow keys walk it (useArrowKeys.ts). Over the canvas, the clipboard bar
 // (ui/clipboard/ClipboardBar.tsx) above the pill; pointing at its Paste outlines the keys a paste would overwrite.
 
@@ -17,7 +17,7 @@ import { appShortcut } from "../keyface/modifiers";
 import { useFaceContext } from "../keyface/useFaceContext";
 import { keyAddressLabel } from "../../model/key-address";
 
-import { isDrafted, lightingBaseFor, lightingDraftFor, pointingDraftDirty } from "../../workbench";
+import { isDrafted, lightingBaseFor, lightingDraftFor } from "../../workbench";
 import { useWorkbench } from "../state";
 import { stagedBetween } from "../../model/lighting/compare";
 
@@ -43,11 +43,8 @@ import { shownColor, type KeyLight } from "../../model/lighting/key-light";
 import { useKeyLights } from "./useKeyLights";
 import { cssEmissiveRgb } from "../../model/lighting/color";
 import { useKeyClipboard } from "./useKeyClipboard";
-import {
-  activePointingDevices,
-  activePointingOverrides,
-  pointingModeKind,
-} from "../../model/pointing";
+import { usePadsOnCanvas } from "../pointing/usePadsOnCanvas";
+import { TouchpadWindow } from "../pointing/TouchpadWindow";
 
 import { useCapabilities } from "../use-capabilities";
 import { useKeyText } from "../useKeyText";
@@ -75,16 +72,7 @@ export function KeymapCenter() {
   useEffect(() => {
     latestStateRef.current = state;
   });
-  const pointingDevices = state.want.pointing
-    ? activePointingDevices(state.want.pointing)
-    : [];
-  const pointingOverrides = state.want.pointing
-    ? activePointingOverrides(state.want.pointing)
-    : [];
-  const pointingModeFor = (deviceId: number) =>
-    pointingOverrides.find(
-      (entry) => entry.layer === state.uiLayer && entry.device_id === deviceId,
-    )?.mode ?? pointingDevices.find((entry) => entry.device_id === deviceId)?.mode;
+  const pads = usePadsOnCanvas();
 
   // A copy or paste refused, in the pill until the next copy or paste.
   const [clipMessage, setClipMessage] = useState<string | null>(null);
@@ -279,16 +267,8 @@ export function KeymapCenter() {
               state.selection.id === enc.id,
             staged: isDrafted(state, { kind: "encoder", layer: state.uiLayer, id: enc.id }),
           })}
-          pointingDeviceDecorFor={(device) => {
-            const mode = pointingModeFor(device.id);
-            return {
-              selected:
-                state.selection?.type === "pointing" &&
-                state.selection.id === device.id,
-              staged: pointingDraftDirty(state),
-              mode: mode ? pointingModeKind(mode) : "Unavailable",
-            };
-          }}
+          pointingDevices={pads.devices}
+          pointingDeviceDecorFor={pads.decorFor}
           onKeyContextMenu={(key, event) => {
             dispatch({ type: "select", selection: selectionShowing(state.selection, key) });
             // From the keyboard (the menu key, Shift+F10) there is no pointer: open by the key.
@@ -320,9 +300,7 @@ export function KeymapCenter() {
           onEncoderPointerDown={(enc) => {
             dispatch({ type: "select", selection: { type: "encoder", id: enc.id } });
           }}
-          onPointingDeviceActivate={(device) => {
-            dispatch({ type: "select", selection: { type: "pointing", id: device.id } });
-          }}
+          onPointingDeviceActivate={pads.onActivate}
           addOns={addOns}
           onBackgroundPointerDown={() => {
             moves.cancelKeyboardMove();
@@ -359,6 +337,7 @@ export function KeymapCenter() {
         />
       )}
       {details && <KeyDetails keyView={details.key} layer={details.layer} onClose={() => setDetails(null)} />}
+      <TouchpadWindow />
     </div>
   );
 }

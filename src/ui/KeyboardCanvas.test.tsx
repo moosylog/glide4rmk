@@ -10,28 +10,34 @@ const model: KeyboardModel = {
   keys: [],
   encoders: [],
   pointingDevices: [
-    { id: 0, label: "Left trackpad", x: 1.5, y: 1.5, radius: 1 },
+    { id: 0, label: "Left touchpad", x: 1.5, y: 1.5, radius: 1 },
   ],
   zones: [],
   topologyRevision: 1,
 };
 
 describe("KeyboardCanvas pointing devices", () => {
-  it("renders an editable trackpad with its effective mode", () => {
+  it("renders an editable touchpad as GLIDE does: its name, what it does and click to configure", () => {
     const markup = renderToStaticMarkup(
       <KeyboardCanvas
         model={model}
         decorFor={() => ({})}
-        pointingDeviceDecorFor={() => ({ mode: "Scroll", selected: true })}
+        pointingDeviceDecorFor={() => ({ summary: "Scrolls · slow", hint: "click to configure", selected: true })}
         onPointingDeviceActivate={() => {}}
       />,
     );
 
     expect(markup).toContain('data-pointing-device-id="0"');
     expect(markup).toContain('role="button"');
-    expect(markup).toContain('aria-label="Edit Left trackpad"');
-    expect(markup).toContain("LEFT TRACKPAD");
-    expect(markup).toContain("Scroll");
+    expect(markup).toContain('aria-label="Edit Left touchpad"');
+    expect(markup).toContain(">Left touchpad<");
+    expect(markup).toContain("Scrolls · slow");
+    expect(markup).toContain("click to configure");
+  });
+
+  it("draws only the devices it is given", () => {
+    const markup = renderToStaticMarkup(<KeyboardCanvas model={model} decorFor={() => ({})} pointingDevices={[]} />);
+    expect(markup).not.toContain("data-pointing-device-id");
   });
 
   it("does not advertise editing without an activation handler", () => {

@@ -49,6 +49,8 @@ export interface KeyboardCanvasProps {
   keyDraggable?: (key: KeyView) => boolean;
   onEncoderPointerDown?: (enc: Encoder) => void;
   onPointingDeviceActivate?: (device: PointingDeviceView) => void;
+  /** The pointing devices to draw; the model's own by default. */
+  pointingDevices?: readonly PointingDeviceView[];
   onBackgroundPointerDown?: () => void;
   /** Add-on modules the layout fits, drawn where the board's profile places
    *  them (the Glove80's touchpads, ADR 0028); not clickable: their firmware
@@ -85,6 +87,7 @@ export function KeyboardCanvas({
   keyDraggable,
   onEncoderPointerDown,
   onPointingDeviceActivate,
+  pointingDevices = model.pointingDevices,
   onBackgroundPointerDown,
   addOns = [],
   interactive = true,
@@ -238,7 +241,7 @@ export function KeyboardCanvas({
         <PointingDeviceShape key={pad.id} device={pad} decor={{}} interactive={false} />
       ))}
 
-      {model.pointingDevices.map((device) => (
+      {pointingDevices.map((device) => (
         <PointingDeviceShape
           key={device.id}
           device={device}

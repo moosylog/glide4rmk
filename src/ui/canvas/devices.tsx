@@ -1,4 +1,6 @@
-// Drawing encoders and trackpads on the canvas.
+// Drawing encoders and touchpads on the canvas. A touchpad is drawn as GLIDE
+// draws it (ui/canvas.jsx, "is-touchpad"): the pad with its icon, its name, a
+// summary and "click to configure"; the words come from ui/pointing/.
 
 import type { Encoder } from "../../model/keyboard";
 import type { PointingDeviceView } from "../../model/keyboard";
@@ -139,44 +141,68 @@ export function PointingDeviceShape({
         strokeWidth={decor.selected || decor.staged ? 0.055 : 0.035}
         strokeDasharray={decor.staged && !decor.selected ? "0.12 0.08" : undefined}
       />
-      {[0.72, 0.46].map((scale) => (
-        <circle
-          key={scale}
-          cx={device.x}
-          cy={device.y}
-          r={device.radius * scale}
-          fill="none"
-          stroke="var(--color-line-soft)"
-          strokeWidth={0.025}
-          pointerEvents="none"
-        />
-      ))}
+      <circle
+        cx={device.x}
+        cy={device.y}
+        r={device.radius * 0.88}
+        fill="none"
+        stroke="var(--color-line-soft)"
+        strokeWidth={0.025}
+        pointerEvents="none"
+      />
+      {/* GLIDE's pad: its icon, its name, what it does on the open layer, and "click to configure". */}
+      <g
+        transform={`translate(${device.x - 0.13} ${device.y - 0.68}) scale(${0.26 / 24})`}
+        fill="none"
+        stroke={decor.selected ? "var(--color-accent)" : "var(--color-faint)"}
+        strokeWidth={2}
+        strokeLinecap="round"
+        pointerEvents="none"
+      >
+        <rect x="3" y="4" width="18" height="14" rx="2" />
+        <path d="M3 15h18" />
+      </g>
       <text
         x={device.x}
-        y={device.y - 0.14}
-        fontSize={0.145}
+        y={device.y - (decor.summary ? 0.24 : 0)}
+        fontSize={0.15}
         textAnchor="middle"
         dominantBaseline="central"
-        fill="var(--color-faint)"
+        fill="var(--color-mute)"
         fontFamily="var(--font-sans)"
         fontWeight={600}
-        letterSpacing={0.025}
         style={{ userSelect: "none", pointerEvents: "none" }}
       >
-        {device.label.toUpperCase()}
+        {device.label}
       </text>
-      {decor.mode && (
+      {decor.summary && (
         <text
+          data-pad-summary
           x={device.x}
-          y={device.y + 0.17}
-          fontSize={0.23}
+          y={device.y + 0.06}
+          fontSize={0.17}
           textAnchor="middle"
           dominantBaseline="central"
-          fill={decor.selected ? "var(--color-accent)" : "var(--color-mute)"}
-          fontFamily="var(--font-mono)"
+          fill={decor.selected ? "var(--color-accent)" : "var(--color-ink)"}
+          fontFamily="var(--font-sans)"
+          fontWeight={600}
           style={{ userSelect: "none", pointerEvents: "none" }}
         >
-          {decor.mode}
+          {decor.summary}
+        </text>
+      )}
+      {decor.hint && (
+        <text
+          x={device.x}
+          y={device.y + 0.38}
+          fontSize={0.12}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fill="var(--color-faint)"
+          fontFamily="var(--font-sans)"
+          style={{ userSelect: "none", pointerEvents: "none" }}
+        >
+          {decor.hint}
         </text>
       )}
       {decor.selected && (

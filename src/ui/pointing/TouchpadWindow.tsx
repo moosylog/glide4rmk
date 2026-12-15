@@ -1,0 +1,160 @@
+// The touchpad window, GLIDE's layout: the pad's name with its icon, the rail
+// of its default and its layers (LayerRail.tsx) and, for the row chosen, what
+// it does (ModeEditor.tsx). There is no Cancel or Apply: each change goes to
+// the draft, or to the keyboard in Live, through `io.setPointing`, judged by
+// Guard, and Undo takes it back, as every other editor (ADR 0017, 0018).
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import type { PointingConfig, PointingMode } from "../../model/action-types";
+import {
+  POINTING_OVERRIDE_CAPACITY,
+  activePointingDevices,
+  activePointingOverrides,
+  addPointingDevice,
+  offeredPointingKinds,
+  pointingKindsUsed,
+  pointingLayersToAdd,
+  pointingModeOn,
+  pointingOverrideLayers,
+  removePointingOverride,
+  setPointingModeOn,
+} from "../../model/pointing";
+import { CloseIcon, SpinnerIcon, WarningIcon } from "../icons";
+import { Button } from "../kit";
+import { useBusy, useWorkbench } from "../state";
+import { useKeyText } from "../useKeyText";
+import { LayerRail } from "./LayerRail";
+import { ModeEditor } from "./ModeEditor";
+import { PadIcon } from "./PadIcon";
+import { usePadLabel, usePadWords } from "./padWords";
+import { closeTouchpad, useOpenTouchpad } from "./touchpadWindow";
+
+export function TouchpadWindow() {
+  const deviceId = useOpenTouchpad();
+  useEffect(() => {
+    if (deviceId === null) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeTouchpad();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [deviceId]);
+  if (deviceId === null) return null;
+  const dialog = <TouchpadDialog key={deviceId} deviceId={deviceId} />;
+  return typeof document === "undefined" ? dialog : createPortal(dialog, document.body);
+}
+
+function TouchpadDialog({ deviceId }: { deviceId: number }) {
+  const { bundle, state, io } = useWorkbench();
+  const busy = useBusy();
+  const keyText = useKeyText();
+  const { term, summary } = usePadWords();
+  const label = usePadLabel()(deviceId);
+  const config = state.want.pointing;
+  const layers = config ? pointingOverrideLayers(config, deviceId) : [];
+  // The row chosen: the open layer's own when it has one, else the default.
+  const [chosen, setChosen] = useState<number | null>(() => (layers.includes(state.uiLayer) ? state.uiLayer : null));
+  const selected = chosen !== null && layers.includes(chosen) ? chosen : null;
+  const [error, setError] = useState<string | null>(null);
+
+  // Guard speaks for itself; any other refusal (a Send running) is said here.
+  const edit = async (change: (config: PointingConfig) => PointingConfig): Promise<boolean> => {
+    if (!config) return false;
+    try {
+      const result = await io.setPointing(change(config));
+      setError(result.ok || result.guarded ? null : result.message);
+      return result.ok;
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : String(failure));
+      return false;
+    }
+  };
+
+  const configured = config !== null && activePointingDevices(config).some((device) => device.device_id === deviceId);
+  const mode = config ? pointingModeOn(config, deviceId, selected) : undefined;
+  const setMode = (next: PointingMode) => void edit((now) => setPointingModeOn(now, deviceId, selected, next));
+  const full = config !== null && activePointingOverrides(config).length >= POINTING_OVERRIDE_CAPACITY;
+  const layerName = (layer: number) => keyText.layer(layer);
+
+  let body;
+  if (!config) {
+    body = busy.pointingError ? (
+      <div className="flex flex-col gap-2 p-6 text-body text-warn">
+        <span>{term("pad.readFailed", { error: busy.pointingError })}</span>
+        <Button variant="ghost" className="self-start" disabled={busy.pointingBusy} onClick={() => void io.reloadPointingConfig()}>
+          {busy.pointingBusy && <SpinnerIcon size={13} />} {term("pad.retry")}
+        </Button>
+      </div>
+    ) : (
+      <p className="p-6 text-body text-warn">{term("pad.noConfig")}</p>
+    );
+  } else if (!configured || !mode) {
+    body = (
+      <div className="flex flex-col gap-3 p-6 text-body text-mute">
+        <span>{term("pad.notSetUp", { id: String(deviceId) })}</span>
+        <Button variant="primary" className="self-start" onClick={() => void edit((now) => addPointingDevice(now, deviceId))}>
+          {term("pad.setUp", { id: String(deviceId) })}
+        </Button>
+      </div>
+    );
+  } else {
+    body = (
+      <div className="flex min-h-0 flex-1 max-sm:flex-col">
+        <LayerRail
+          rows={[{ layer: null, mode: pointingModeOn(config, deviceId, null)! }, ...layers.map((layer) => ({ layer, mode: pointingModeOn(config, deviceId, layer)! }))]}
+          selected={selected}
+          addable={pointingLayersToAdd(config, deviceId, state.want.layers.length)}
+          noRoom={full && layers.length < state.want.layers.length ? term("pad.noRoom", { capacity: String(POINTING_OVERRIDE_CAPACITY) }) : null}
+          layerName={layerName}
+          onSelect={setChosen}
+          onAdd={(layer) => void edit((now) => setPointingModeOn(now, deviceId, layer, pointingModeOn(now, deviceId, null)!)).then((ok) => ok && setChosen(layer))}
+          onRemove={(layer) => void edit((now) => removePointingOverride(now, layer, deviceId))}
+        />
+        <div className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
+          <ModeEditor mode={mode} offered={offeredPointingKinds(bundle.pointingCapabilities?.mode_flags ?? 0, pointingKindsUsed(config))} onChange={setMode} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-well/80 p-4 backdrop-blur-md" onPointerDown={closeTouchpad}>
+      <div
+        role="dialog"
+        aria-label={label}
+        data-testid="touchpad-window"
+        onPointerDown={(event) => event.stopPropagation()}
+        className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-2xl"
+      >
+        <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-4 sm:px-6">
+          <PadIcon className="size-5 shrink-0 text-accent" />
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-title font-bold text-ink">{label}</h2>
+            {mode && (
+              <p data-testid="touchpad-summary" className="truncate text-small text-mute">
+                {selected === null ? summary(mode) : term("pad.layerSummary", { layer: layerName(selected), summary: summary(mode) })}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            data-testid="touchpad-close"
+            onClick={closeTouchpad}
+            aria-label="Close"
+            className="flex size-7 cursor-pointer items-center justify-center rounded-md text-faint hover:bg-hover hover:text-ink"
+          >
+            <CloseIcon size={11} />
+          </button>
+        </div>
+        {body}
+        {error && (
+          <div className="flex items-start gap-2 border-t border-danger/40 bg-danger-dim/20 px-4 py-2 text-small text-danger sm:px-6">
+            <WarningIcon size={13} className="mt-0.5 shrink-0" />
+            <span className="min-w-0 flex-1">{error}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

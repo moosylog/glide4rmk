@@ -34,6 +34,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 | Why is this key lit? (the Key lighting tab's foot): the key's sources top first, each removed or turned off from its row | `src/ui/keymap/WhyLit.tsx`, `src/model/lighting/compositor.ts` (`keySources`), `src/ui/lighting/useLightActions.ts` |
 | Key, layer and combo details windows (Friendly, RMK, JSON) | `src/ui/keymap/KeyDetails.tsx`, `src/ui/details/DetailsDialog.tsx`, `src/ui/details/RowDetails.tsx`, `key-details`, `layer-details`, `combo-details` |
 | Read-only code dock beside the canvas (open layer's TOML entry, or Rynk notation on boards without layout files; Copy and resizable pane) | `src/ui/keymap/CodeDock.tsx`, `src/ui/keymap/codeDockStore.ts`, `src/workbench/key-report-file.ts`, `src/config/toml-fragment.ts` |
+| Touchpads on the canvas and their window ([touchpads.md](touchpads.md)) | `src/ui/pointing/` |
 | Combo focus (a combo edited on the board) | `src/ui/keymap/ComboFocusCanvas.tsx`, `ComboEditor.tsx`, `combo-focus` |
 
 ## States
