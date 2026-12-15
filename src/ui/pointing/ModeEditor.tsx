@@ -8,9 +8,12 @@ import type { PointingMode } from "../../model/action-types";
 import { pointingModeKind, type PointingModeKind } from "../../model/pointing";
 import { hiddenPointingSettings, switchPointingKind } from "../../model/pointing-settings";
 import { ChevronRightIcon } from "../icons";
-import { SectionLabel, Segmented, cx } from "../kit";
+import { SectionLabel, cx } from "../kit";
 import type { TermId } from "../terms";
-import { ButtonField, DirectionField, DirectionsField, KeysField } from "./ModeFields";
+import { ButtonPicker } from "./ButtonPicker";
+import { KeyPad } from "./KeyPad";
+import { DirectionField, DirectionsField } from "./ModeFields";
+import { ModeIcon } from "./ModeIcon";
 import { SpeedField } from "./SpeedField";
 import { usePadWords } from "./padWords";
 
@@ -19,21 +22,45 @@ export interface OfferedModes {
   more: PointingModeKind[];
 }
 
+/** GLIDE's choice: a row of buttons in a well, the chosen one filled with the accent; each with its mode's icon. */
+function ModeChoice({ kinds, value, onPick }: { kinds: PointingModeKind[]; value: PointingModeKind | null; onPick: (kind: PointingModeKind) => void }) {
+  const { modeName } = usePadWords();
+  return (
+    <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-raised p-1">
+      {kinds.map((kind) => (
+        <button
+          key={kind}
+          type="button"
+          data-testid={`pad-mode-${kind}`}
+          aria-pressed={kind === value}
+          onClick={() => onPick(kind)}
+          className={cx(
+            "flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-body font-semibold transition-colors duration-120",
+            kind === value ? "bg-accent-fill text-on-accent shadow-sm" : "text-mute hover:bg-hover hover:text-ink",
+          )}
+        >
+          <ModeIcon kind={kind} className="size-4 shrink-0" />
+          {modeName(kind)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function ModeEditor({ mode, offered, onChange }: { mode: PointingMode; offered: OfferedModes; onChange: (mode: PointingMode) => void }) {
-  const { term, modeName } = usePadWords();
+  const { term } = usePadWords();
   const kind = pointingModeKind(mode);
   const inMore = offered.more.includes(kind);
   const [showMore, setShowMore] = useState<boolean | null>(null);
   const moreOpen = showMore ?? inMore;
   const hidden = hiddenPointingSettings(mode);
   const pick = (next: PointingModeKind) => onChange(switchPointingKind(mode, next));
-  const items = (kinds: PointingModeKind[]) => kinds.map((value) => ({ value, label: <span data-testid={`pad-mode-${value}`}>{modeName(value)}</span> }));
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <SectionLabel>{term("pad.does")}</SectionLabel>
-        <Segmented layout="fit" size="md" className="flex-wrap" items={items(offered.row)} value={inMore ? null : kind} onChange={pick} />
+        <ModeChoice kinds={offered.row} value={inMore ? null : kind} onPick={pick} />
         {offered.more.length > 0 && (
           <>
             <button
@@ -46,7 +73,7 @@ export function ModeEditor({ mode, offered, onChange }: { mode: PointingMode; of
               <ChevronRightIcon size={10} className={cx("transition-transform duration-120", moreOpen && "rotate-90")} />
               {term("pad.more")}
             </button>
-            {moreOpen && <Segmented layout="fit" size="md" items={items(offered.more)} value={inMore ? kind : null} onChange={pick} />}
+            {moreOpen && <ModeChoice kinds={offered.more} value={inMore ? kind : null} onPick={pick} />}
           </>
         )}
         <p data-testid="pad-explain" className="text-small leading-relaxed text-mute">
@@ -61,8 +88,8 @@ export function ModeEditor({ mode, offered, onChange }: { mode: PointingMode; of
         </div>
         <div className="flex flex-col gap-5">
           <DirectionsField mode={mode} onChange={onChange} />
-          <KeysField mode={mode} onChange={onChange} />
-          <ButtonField mode={mode} onChange={onChange} />
+          <KeyPad key={kind} mode={mode} onChange={onChange} />
+          <ButtonPicker mode={mode} onChange={onChange} />
         </div>
       </div>
 

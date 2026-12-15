@@ -25,11 +25,13 @@ canvas                        window
 
 | Part | Files |
 |---|---|
-| The pad on the canvas: its name, what it does on the open layer, "click to configure"; drawn only with the `pointing` capability and a place from the board's profile | `src/ui/pointing/usePadsOnCanvas.ts`, `src/ui/canvas/devices.tsx`, `src/model/boards/go60.ts` |
+| The pad on the canvas: a round keycap with its mode's icon and word, the mouse with the button a tap ends up as (or arrow keys), its name and summary as its tooltip, "click to configure" on hover; drawn only with the `pointing` capability and a place from the board's profile | `src/ui/pointing/usePadsOnCanvas.ts`, `PadLegend.tsx`, `ModeIcon.tsx`, `src/ui/canvas/devices.tsx`, `src/model/boards/go60.ts` |
 | The window, its title and the states without settings | `src/ui/pointing/TouchpadWindow.tsx`, `touchpadWindow.ts`, `PadIcon.tsx` |
 | The rail: the default, each layer of its own with remove, "+ Add a layer…" | `src/ui/pointing/LayerRail.tsx` |
 | The mode choice, its one-line explanation, what is not shown | `src/ui/pointing/ModeEditor.tsx` |
-| Speed (seven steps, exact numbers on request), flips, directions, keys, buttons by name | `src/ui/pointing/SpeedField.tsx`, `ModeFields.tsx`, `padWords.ts` |
+| The modes as GLIDE's accent choices with icons; speed (seven steps, exact numbers on request), flips, directions | `src/ui/pointing/ModeEditor.tsx`, `ModeIcon.tsx`, `SpeedField.tsx`, `ModeFields.tsx`, `padWords.ts` |
+| The keys, as keycaps where the motion goes (Keypad's tap in the middle), each opening the key picker | `src/ui/pointing/KeyPad.tsx` |
+| The button, as GLIDE's click choice: a mouse whose parts are clicked, and left, right, middle, back and forward by name | `src/ui/pointing/ButtonPicker.tsx`, `MouseDrawing.tsx`, `.mouse-*` in `src/index.css` |
 | A board's devices without a place on the drawing, beside an encoder: Configure, remove, add by number | `src/ui/pointing/DeviceList.tsx` |
 | The rules behind all of it | `src/model/pointing.ts` (rail, modes offered), `src/model/pointing-speed.ts`, `src/model/pointing-settings.ts` |
 
@@ -40,13 +42,13 @@ canvas                        window
 - **Every override in use** (16 for all pads): no "+ Add a layer…"; a line says why.
 - **A mode the firmware lacks:** Keypad is in the row only where the firmware has it, CursorRemap under "More" only where it has it; either is offered anyway where the file already uses it, so nothing in a file is lost. "More" opens by itself when CursorRemap is chosen.
 - **Speed between steps or uneven axes:** the step nearest is named "About …" and the exact numbers open by themselves.
-- **A button the window cannot name** (several, or not left, right or middle): none is selected and a line says it is kept as it is.
+- **A button the window cannot name** (several, or beyond Back and Forward): none is selected and a line says it is kept as it is.
 - **Settings it does not show** (Drag's gesture button, an unnamed button): "This setup also has 1 advanced setting not shown here; it is kept exactly as it is."
 - **Settings not read:** the read's error and "Retry read"; **firmware without pointing settings:** says so. **A pad not in the configuration:** offers to set it up.
 
 ## What GLIDE has that RMK has not
 
-GLIDE's temporary layer while the pad is used, its click mapper (tap = a chosen click or action) and Turn 90° are ZMK input processors; RMK's pointing configuration has none of them, so the window does not show them. A tap's button is CursorRemap's (under "More") and Keypad's tap key. Swapping the two pads is not ported.
+GLIDE's temporary layer while the pad is used, its click mapper (tap = a chosen click or action) and Turn 90° are ZMK input processors; RMK's pointing configuration has none of them, so the window does not show them. A tap's button is CursorRemap's (under "More"; GLIDE's five buttons, or Nothing) and Keypad's tap key; GLIDE's "Action" on a tap has no RMK equivalent beyond Keypad's key. Swapping the two pads is not ported.
 
 ## Messages
 

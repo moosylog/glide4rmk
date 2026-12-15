@@ -31,6 +31,13 @@ export const POINTING_TERMS = {
   "pad.explain.Press": { technical: "Press: a button is held while a finger is on the pad.", friendly: "Press: a button is held while your finger is on the pad, so every stroke drags." },
   "pad.explain.Keypad": { technical: "Keypad: motion past a threshold emits one key per direction; a tap emits another.", friendly: "Keypad: moving your finger presses the keys you choose, one for each direction; a tap can press one more." },
   "pad.explain.CursorRemap": { technical: "CursorRemap: cursor motion; the primary button sends another button.", friendly: "Remapped tap: the pointer moves as usual; a tap sends the button you choose." },
+  // The word inside the pad on the canvas, under its icon (GLIDE's Move, Scroll). Scroll and Drag are RMK's word in both voices.
+  "pad.word.Cursor": { technical: "Cursor", friendly: "Pointer" },
+  "pad.word.Sniper": { technical: "Sniper", friendly: "Precise" },
+  "pad.word.Caret": { technical: "Caret", friendly: "Arrows" },
+  "pad.word.Press": { technical: "Press", friendly: "Hold-drag" },
+  "pad.word.Keypad": { technical: "Keypad", friendly: "Keys" },
+  "pad.word.CursorRemap": { technical: "Remap", friendly: "Pointer" },
   // Short summaries, on the canvas and in the title.
   "pad.summary.Cursor": { technical: "Cursor mode", friendly: "Moves the pointer" },
   "pad.summary.Scroll": { technical: "Scroll mode", friendly: "Scrolls" },
@@ -67,6 +74,7 @@ export const POINTING_TERMS = {
   "pad.key.keycode_left": { technical: "Left motion", friendly: "Moving left" },
   "pad.key.keycode_right": { technical: "Right motion", friendly: "Moving right" },
   "pad.key.keycode_tap": { technical: "Primary tap", friendly: "A tap" },
+  "pad.key.nothing": { technical: "No key", friendly: "Nothing" },
   // Buttons, by name.
   "pad.button.Drag": { technical: "Latched button", friendly: "Button held while dragging" },
   "pad.button.Press": { technical: "Held button", friendly: "Button held while touched" },
@@ -74,6 +82,16 @@ export const POINTING_TERMS = {
   "pad.button.left": { technical: "Left button", friendly: "Left click" },
   "pad.button.right": { technical: "Right button", friendly: "Right click" },
   "pad.button.middle": { technical: "Middle button", friendly: "Middle click" },
+  "pad.button.back": { technical: "Button 4", friendly: "Back button" },
+  "pad.button.forward": { technical: "Button 5", friendly: "Forward button" },
+  "pad.buttonSub.middle": { technical: "bit 2", friendly: "the wheel" },
+  "pad.buttonSub.back": { technical: "bit 3, back", friendly: "thumb button 4" },
+  "pad.buttonSub.forward": { technical: "bit 4, forward", friendly: "thumb button 5" },
+  "pad.mouseHint": { technical: "Click a button on the mouse", friendly: "Click a part of the mouse" },
+  "pad.thumbNote": {
+    technical: "Buttons 4 and 5 are the HID report's fourth and fifth bits; browsers use them for back and forward.",
+    friendly: "Back and Forward are the thumb buttons on the side of most mice. Where they sit differs per mouse; in a browser they usually go back and forward a page.",
+  },
   "pad.button.none": { technical: "No button", friendly: "Nothing" },
   "pad.button.other": { technical: "Another mask, kept as it is", friendly: "Another button, kept as it is" },
   // Settings the window does not show.

@@ -1,6 +1,8 @@
-// What the canvas shows on each key, encoder and trackpad: decided by the screen
+// What the canvas shows on each key, encoder and touchpad: decided by the screen
 // that draws it, passed in, never worked out here.
 
+import type { PointingModeKind } from "../../model/pointing";
+import type { MouseButton } from "../../model/pointing-settings";
 import type { KeyGlyph } from "../labels";
 import type { SpecialKey } from "../theme/themes";
 
@@ -54,8 +56,17 @@ export interface EncoderDecor {
 export interface PointingDeviceDecor {
   selected?: boolean;
   staged?: boolean;
-  /** What the pad does on the open layer, in a few words (ui/pointing/padWords.ts). */
-  summary?: string;
-  /** The line under it, GLIDE's "click to configure". */
-  hint?: string;
+  /** What the pad does on the open layer, drawn inside it as GLIDE does (ui/pointing/PadLegend.tsx). */
+  legend?: PadLegendView;
+}
+
+/** A touchpad's legend: its mode's icon and word, the button it uses or the
+ *  keys it presses, the sentence for its tooltip, and "click to configure". */
+export interface PadLegendView {
+  kind: PointingModeKind | null;
+  word: string;
+  button: MouseButton | "none" | null;
+  keys: boolean;
+  summary: string;
+  hint: string;
 }

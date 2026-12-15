@@ -17,12 +17,15 @@ const model: KeyboardModel = {
 };
 
 describe("KeyboardCanvas pointing devices", () => {
-  it("renders an editable touchpad as GLIDE does: its name, what it does and click to configure", () => {
+  it("renders an editable touchpad as GLIDE does: a keycap with its mode's icon and word, the button it uses, click to configure", () => {
     const markup = renderToStaticMarkup(
       <KeyboardCanvas
         model={model}
         decorFor={() => ({})}
-        pointingDeviceDecorFor={() => ({ summary: "Scrolls · slow", hint: "click to configure", selected: true })}
+        pointingDeviceDecorFor={() => ({
+          selected: true,
+          legend: { kind: "Drag", word: "Drag", button: "right", keys: false, summary: "Tap to drag · slow", hint: "click to configure" },
+        })}
         onPointingDeviceActivate={() => {}}
       />,
     );
@@ -30,8 +33,9 @@ describe("KeyboardCanvas pointing devices", () => {
     expect(markup).toContain('data-pointing-device-id="0"');
     expect(markup).toContain('role="button"');
     expect(markup).toContain('aria-label="Edit Left touchpad"');
-    expect(markup).toContain(">Left touchpad<");
-    expect(markup).toContain("Scrolls · slow");
+    expect(markup).toContain("Left touchpad: Tap to drag · slow");
+    expect(markup).toContain('data-pad-legend="Drag"');
+    expect(markup).toContain('data-part="right" class="mouse-part is-selected"');
     expect(markup).toContain("click to configure");
   });
 
