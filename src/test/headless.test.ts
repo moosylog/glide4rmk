@@ -17,7 +17,7 @@ import { guardOf } from "../workbench";
 import { callByName, catalog } from "../workbench/calls";
 import type { JsonSchema } from "../model/schema";
 import { draftGroups, draftSize } from "../workbench/draft/changes";
-import { withTestWorkbench } from "./harness";
+import { fixtureText, withTestWorkbench } from "./harness";
 
 const key = (hid: string) => ({ Single: { Key: { Hid: hid } } }) as unknown as KeyAction;
 const layerOn = (layer: number) => ({ Single: { LayerOn: layer } }) as unknown as KeyAction;
@@ -196,13 +196,35 @@ describe("without the screens: calling by name with JSON input (todo 75)", () =>
   });
 
   it("checks the input through its nesting and says which field is wrong, as data", async () => {
-    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state }) => {
+    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, bundle }) => {
       const before = state().want;
-      const refused = await callByName({ io, state }, "set_keys", { keys: [{ layer: 0, row: 0, col: 0, action: { Single: { Key: { Hid: "Banana" } } } }] });
+      const refused = await callByName({ bundle, io, state }, "set_keys", { keys: [{ layer: 0, row: 0, col: 0, action: { Single: { Key: { Hid: "Banana" } } } }] });
       expect(refused).toMatchObject({ ok: false, reason: "invalid", input: { field: "input.keys[0].action.Single.Key.Hid" } });
       expect(state().want).toBe(before);
-      expect(await callByName({ io, state }, "set_key", { layer: 0, row: 0, col: 0, action: key("F13") })).toMatchObject({ ok: true, went: "file" });
+      expect(await callByName({ bundle, io, state }, "set_key", { layer: 0, row: 0, col: 0, action: key("F13") })).toMatchObject({ ok: true, went: "file" });
       expect(state().want.layers[0][0]).toEqual(key("F13"));
+    });
+  });
+
+  it("imports a layout file by name, as Open does: one commit, judged once, one Undo step, in the draft", async () => {
+    await withTestWorkbench(glove80Board, { mode: "draft" }, async (bench) => {
+      const { session, state } = bench;
+      const before = await keyOn(session, 0, 0);
+      expect(await callByName(bench, "import_layout", { text: "not a layout" })).toMatchObject({ ok: false, reason: "invalid" });
+      // TailorKey's nine layers do not fit the simulated board's four: refused, with the reason in words.
+      expect(await callByName(bench, "import_layout", { text: fixtureText("tailorkey") })).toMatchObject({ ok: false, reason: "invalid", message: expect.stringContaining("9") });
+      expect(state().history.past).toHaveLength(0);
+
+      const imported = await callByName(bench, "import_layout", { text: fixtureText("plain") });
+      expect(imported).toMatchObject({ ok: true, went: "draft", changed_keys: expect.any(Number) });
+      expect(JSON.parse(JSON.stringify(imported))).toEqual(imported);
+      expect(state().history.past).toHaveLength(1);
+
+      // A Go60 file is converted on the way, and says what it could not place.
+      expect(await callByName(bench, "import_layout", { text: fixtureText("go60") })).toMatchObject({ ok: true, notes: expect.arrayContaining([expect.any(String)]) });
+      expect(state().history.past).toHaveLength(2);
+      expect(waiting(state())).toBeGreaterThan(0);
+      expect(await keyOn(session, 0, 0)).toEqual(before);
     });
   });
 });
