@@ -19,7 +19,7 @@ One word, one meaning. Code, docs and screens use these terms. The app's own wor
 - **Commit:** one change to what you want, one Undo step: an edit, an operation's result, an import (ADR 0018, 0023).
 - **Operation:** a named change from one image of the keyboard to the next, in the catalog Flows and WebMCP will call (ADR 0019).
 - **Plan:** the ordered steps that make the keyboard match what you want; keys are written by whole rows (ADR 0021).
-- **Adapter:** a layout file format's reader and writer for a board (`src/config/adapters.ts`).
+- **Adapter:** a layout file format's reader and writer for a board (`src/config/adapters.ts`), loaded when a file is opened, saved or shown.
 - **Wire type:** a data shape defined by the protocol package. Screens must not use them.
 - **Domain type:** a data shape defined by the app's own model.
 - **Baseline (ratchet):** the recorded set of known boundary violations; it may only shrink.

@@ -6,7 +6,7 @@
 
 import { useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
-import { FORMAT_EXTENSION, FORMAT_LABEL } from "../config/document";
+import { FORMAT_EXTENSION, FORMAT_LABEL } from "../config/formats";
 import { useSharedDocumentTransfer } from "./transfer-actions";
 import { TransferReportPanel } from "./TransferReport";
 import { UrlImportDialog } from "./UrlImportDialog";

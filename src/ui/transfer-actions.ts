@@ -9,11 +9,11 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
-import { FORMAT_LABEL } from "../config/document";
+import { FORMAT_LABEL } from "../config/formats";
 import type { ConfigFormat, ExtensionCatalog } from "../config/document";
 import type { ImportedLayout, LayoutImport } from "../config/transfer";
 import { fetchLayoutFromUrl, type LayoutText } from "../config/url-import";
-import { documentAdapterFor } from "../config/adapters";
+import { loadDocumentAdapter, NO_FILE_TOOLS } from "../config/adapters";
 import { draftEditCount, pointingDraftDirty } from "../workbench";
 import { importLayoutFile } from "../workbench/import-file";
 import { renderSave } from "../workbench/save-file";
@@ -91,13 +91,12 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
   const term = useTerms();
   const offline = bundle.session.kind === "offline";
   const documentTools = bundle.boardProfile?.documents;
-  const adapter = documentAdapterFor(documentTools);
   const requireDocumentTools = (format?: ConfigFormat) => {
-    if (!documentTools || !adapter || (format && !documentTools.formats.includes(format))) {
-      throw new Error("No compatible configuration file tools are registered for this board.");
-    }
-    return adapter;
+    if (!documentTools || (format && !documentTools.formats.includes(format))) throw new Error(NO_FILE_TOOLS);
+    return documentTools;
   };
+  /** The board's file tools, loaded when a file needs them (todo 77). */
+  const loadCodec = () => loadDocumentAdapter(requireDocumentTools());
   /** The last document imported, kept verbatim. An export reuses it for the
    *  layer labels the firmware does not store, and — for MoErgo output — as the
    *  template carrying the editor-owned sections Rynk never sees. */
@@ -111,8 +110,7 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
   useEffect(() => keptForCrash.set({ bundle, state, source: { name: workspaceName, previous: imported.current } }));
 
   const catalog = async (): Promise<ExtensionCatalog> => {
-    const codec = requireDocumentTools();
-    await codec.initialize();
+    const codec = await loadCodec();
     return codec.loadCatalog(
       bundle.session,
       state,
@@ -222,7 +220,7 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
     }
     setPhase("migrating");
     try {
-      const codec = requireDocumentTools();
+      const codec = await loadCodec();
       const draft = codec.migrationDraft(codec.snapshotFromState(state), await catalog());
       setReport({
         outcome: draft.notes.length ? "warning" : "ok",

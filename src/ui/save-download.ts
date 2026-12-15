@@ -2,7 +2,8 @@
 // (ADR 0036): a file that would not open again is never downloaded, and one
 // that opens as another layout only after a yes. Save and the crash screen use it.
 
-import { FORMAT_LABEL, type ConfigFormat } from "../config/document";
+import type { ConfigFormat } from "../config/document";
+import { FORMAT_LABEL } from "../config/formats";
 import type { SaveFile } from "../workbench/save-file";
 import { savedFileWords } from "./guard/words";
 import { askConfirm, showToast } from "./messages/store";

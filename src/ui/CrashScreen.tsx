@@ -4,7 +4,7 @@
 // (workbench/save-file.ts, behind Guard's read-back), to open again after Reload.
 
 import { Component, useState, type ErrorInfo, type ReactNode } from "react";
-import { FORMAT_LABEL } from "../config/document";
+import { FORMAT_LABEL } from "../config/formats";
 import { errorMessage } from "../session/errors";
 import { renderSave, saveFormats } from "../workbench/save-file";
 import { keptForCrash, type KeptLayout } from "./crash-kept";

@@ -2,7 +2,8 @@
 // saved-file check (`config/saved-check.ts`) via `renderSave` on the board's
 // main format so any export/round-trip problem shows in the same list.
 
-import { FORMAT_LABEL, type ConfigFormat } from "../config/document";
+import type { ConfigFormat } from "../config/document";
+import { FORMAT_LABEL } from "../config/formats";
 import type { SavedCheck } from "../config/saved-check";
 import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 import { renderSave, saveFormats, type SaveSource } from "./save-file";
