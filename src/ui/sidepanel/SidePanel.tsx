@@ -7,7 +7,7 @@
 // Layers closes a combo open in Focus Mode, as Done does, so the canvas shows
 // the layer again.
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { layerName } from "../layer-names";
 import { pointingDraftDirty } from "../../workbench";
 import { useBusy, useDevice, useWorkbench } from "../state";
@@ -32,6 +32,8 @@ import { layerMetadataOf } from "../../model/wanted";
 import { finished } from "../../model/busy-state";
 import { LayerDetails } from "../details/RowDetails";
 import { inDraft } from "../../model/link-state";
+import { analyzeUsage, layerReach, usageInputOf, type LayerReach, type SiteTarget } from "../../workbench/usage";
+import { useGoToSite } from "../behaviors/useGoToSite";
 
 /** GLIDE's drop line (its .drop-line-before/after): where a dragged layer lands,
  *  a 3 px accent line with a glow in the gap above or below the row. */
@@ -68,6 +70,27 @@ function ListSwitch({ value, onChange }: { value: List | null; onChange: (list: 
   );
 }
 
+/** One line under a layer row nothing can reach: why, and the place that would turn it on, a click away. */
+function LayerReachNote({ reach, onGo }: { reach: LayerReach | null; onGo: (target: SiteTarget | null) => void }) {
+  const term = useTerms();
+  if (reach === null) return null;
+  const line = "basis-full pb-2 pl-7 pr-2 -mt-1.5 text-left text-small text-warn";
+  if (reach.kind === "nothing") return <p data-testid="layer-reach" className={line}>{term("layers.reachNothing")}</p>;
+  const [first, ...more] = reach.sites;
+  const where = more.length > 0 ? `${first.label} +${more.length}` : first.label;
+  return (
+    <button
+      type="button"
+      data-testid="layer-reach"
+      title={reach.sites.map(({ label }) => label).join("\n")}
+      onClick={() => onGo(first.target)}
+      className={cx(line, "cursor-pointer hover:underline")}
+    >
+      {term("layers.reachFrom", { where })}
+    </button>
+  );
+}
+
 function LayerList({ onPicked }: { onPicked?: () => void }) {
   const { bundle, state, dispatch, io } = useWorkbench();
   const busy = useBusy();
@@ -92,6 +115,14 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
     ? metadata.flatMap((entry, layer) => (entry.occupied ? [layer] : []))
     : Array.from({ length: numLayers }, (_, layer) => layer);
   const canRename = metadata !== null;
+  // A layer nothing can reach says so on its row, with the place that would turn it on a click away (todo 44).
+  const cols = bundle.caps.num_cols;
+  const usage = useMemo(() => analyzeUsage(usageInputOf(state.want, cols)), [state.want, cols]);
+  const reachOf = (layer: number) => {
+    const found = usage.layers[layer];
+    return found ? layerReach(found, metadata !== null || found.boundKeys > 0) : null;
+  };
+  const goTo = useGoToSite();
   const structureSupported =
     metadata !== null &&
     capabilities.has("pointing") &&
@@ -235,7 +266,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
             data-row={layer}
             {...menu.rowProps(layer)}
             className={cx(
-              "group relative flex items-center rounded-xl border transition-all duration-200",
+              "group relative flex flex-wrap items-center rounded-xl border transition-all duration-200",
               rows.drag?.from === layer && "border-dashed opacity-30",
               rows.edge(layer) && DROP_LINE,
               rows.edge(layer) === "top" && "before:-top-1.5",
@@ -293,6 +324,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
             >
               <MoreIcon size={15} />
             </button>
+            <LayerReachNote reach={reachOf(layer)} onGo={goTo} />
           </div>
         );
       })}

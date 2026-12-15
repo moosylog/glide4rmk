@@ -8,7 +8,7 @@ import { useWorkbench } from "../state";
 import { askConfirm, showToast } from "../messages/store";
 import { labelAt } from "../../model/behavior-labels";
 import { valueOf, type CopiedBehavior } from "../../operations";
-import type { SiteTarget } from "../../workbench/usage";
+import { useGoToSite } from "./useGoToSite";
 import type { BehaviorFocus } from "./focus";
 import { useMagicClipboard } from "../clipboard/useMagicClipboard";
 import { openBehaviorEditor } from "./editor/store";
@@ -17,25 +17,13 @@ import { stillUsedText, type LibraryKind, type LibraryRow } from "./library";
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function useBehaviorActions() {
-  const { state, dispatch, io } = useWorkbench();
+  const { state, io } = useWorkbench();
   const magic = useMagicClipboard();
   const report = (done: { ok: boolean; message?: string }, text: string) =>
     showToast(done.ok ? text : (done.message ?? "Nothing was changed"), { tone: done.ok ? "ok" : "danger" });
 
   /** Takes you to a place that uses a behavior: a key in the keymap, a combo, a fork. */
-  const goTo = (target: SiteTarget | null) => {
-    if (!target) return;
-    if (target.kind === "cell") {
-      dispatch({ type: "uiLayer", layer: target.layer });
-      dispatch({ type: "select", selection: { type: "key", row: target.row, col: target.col } });
-      dispatch({ type: "mode", mode: "keymap" });
-    } else if (target.kind === "combo") {
-      dispatch({ type: "mode", mode: "keymap" });
-      dispatch({ type: "select", selection: { type: "combo", index: target.index } });
-    } else {
-      open("forks", target.index);
-    }
-  };
+  const goTo = useGoToSite();
 
   const open = (kind: LibraryKind, focus: BehaviorFocus) => openBehaviorEditor(kind, focus);
 

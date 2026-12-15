@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { KeyAction, Morse } from "../model/wire";
 import { encodeMacros, hidStep } from "../model/macros";
 import { noStateBits } from "../model/slots";
-import { analyzeUsage, keyActionRefs, type UsageInput } from "./usage";
+import { analyzeUsage, keyActionRefs, layerReach, type UsageInput } from "./usage";
 
 const key = (code: string): KeyAction => ({ Single: { Key: { Hid: code as never } } });
 const mo = (layer: number): KeyAction => ({ Single: { LayerOn: layer } });
@@ -138,5 +138,38 @@ describe("analyzeUsage", () => {
     );
     expect(report.combos[0].unboundTriggers).toBe(1);
     expect(report.warnings.some((w) => w.includes("Combo 0"))).toBe(true);
+  });
+});
+
+describe("layerReach", () => {
+  // Layer 0 turns 1 on; nothing turns 2 on; 3 is turned on only from 2; 4 is empty.
+  const report = analyzeUsage(
+    baseInput({
+      layers: [
+        [mo(1), key("A")],
+        [key("B"), key("C")],
+        [mo(3), key("D")],
+        [key("E"), key("F")],
+        ["No", "No"],
+      ],
+    }),
+  );
+  const reach = (layer: number) => layerReach(report.layers[layer], report.layers[layer].boundKeys > 0);
+
+  it("says nothing for the default layer and one that can be reached", () => {
+    expect(reach(0)).toBeNull();
+    expect(reach(1)).toBeNull();
+  });
+
+  it("says when nothing turns a layer on", () => {
+    expect(reach(2)).toEqual({ kind: "nothing" });
+  });
+
+  it("gives the places that turn a layer on from out of reach, to go to", () => {
+    expect(reach(3)).toEqual({ kind: "only-unreached", sites: [{ label: "Layer 2 · r0c0", target: { kind: "cell", layer: 2, row: 0, col: 0 } }] });
+  });
+
+  it("says nothing for an empty layer", () => {
+    expect(reach(4)).toBeNull();
   });
 });
