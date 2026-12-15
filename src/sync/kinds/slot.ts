@@ -8,6 +8,9 @@ import type { ComboDefinition, Fork, Morse } from "../../model/wire";
 import type { SlotTable } from "../image";
 import { replaced, type ItemRecord } from "./indexed";
 import { remapCombo, remapFork, remapMorse } from "./layer-remap";
+import { COMBO, FORK, MORSE } from "../../model/item-schemas";
+
+const SLOT_SCHEMAS = { combos: COMBO, morse: MORSE, forks: FORK };
 
 export type SlotItem = { kind: "slot"; table: SlotTable; index: number };
 export type SlotStep =
@@ -40,6 +43,7 @@ const FILE = [
 export const slot = {
   kind: "slot",
   description: "The combos, tap patterns and forks, by slot: what keys point to by number.",
+  schema: ({ table }: SlotItem) => SLOT_SCHEMAS[table],
   key: ({ table, index }) => `slot:${table}:${index}`,
   list: (_from, to) => TABLES.flatMap((table) => to[table].map((_, index) => ({ kind: "slot" as const, table, index }))),
   valueAt: (image, { table, index }) => image[table][index],

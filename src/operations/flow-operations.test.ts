@@ -91,8 +91,8 @@ describe("set_timing_profile", () => {
   });
 
   it("names the field a script got wrong", () => {
-    expect(run("set_timing_profile", { name: "x", timing: { quick_tap_ms: 200 } })).toMatchObject({ ok: false, message: expect.stringContaining("there is no timing field called quick_tap_ms") });
-    expect(run("set_timing_profile", { name: "x", timing: { mode: "permissive-hold" } })).toMatchObject({ ok: false, message: expect.stringContaining("mode has to be one of") });
+    expect(run("set_timing_profile", { name: "x", timing: { quick_tap_ms: 200 } })).toMatchObject({ ok: false, message: expect.stringContaining("input.timing.quick_tap_ms is not a field here") });
+    expect(run("set_timing_profile", { name: "x", timing: { mode: "permissive-hold" } })).toMatchObject({ ok: false, message: expect.stringContaining("input.timing.mode must be one of") });
   });
 });
 

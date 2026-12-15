@@ -1,8 +1,7 @@
 // Operations (ADR 0019): named, pure changes from one keyboard image to another.
-export type { InputField, InputKind, Operation, OperationFacts, OperationResult } from "./types";
+export type { Operation, OperationFacts, OperationResult } from "./types";
 export type { InputOf, OperationInfo, OperationName } from "./catalog";
-export { catalog, FORMER_NAMES, OPERATIONS, runOperation } from "./catalog";
-export { checkInput } from "./inputs";
+export { FORMER_NAMES, operationCatalog, OPERATIONS, runOperation } from "./catalog";
 export { guardInputOf } from "./guard-input";
 export type { KeyPlace, KeySet } from "./keys";
 export type { ClipboardBoard, ClipboardPlan, ClipboardTarget } from "./clipboard";

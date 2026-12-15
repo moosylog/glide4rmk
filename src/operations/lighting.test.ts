@@ -278,7 +278,7 @@ describe("set_battery_bar", () => {
   });
 
   it("refuses too few keys, and more rules than the keyboard holds", () => {
-    expect(runOperation("set_battery_bar", image(), bar([1, 2]), facts)).toMatchObject({ ok: false, message: "a battery bar needs 3–8 LEDs" });
+    expect(runOperation("set_battery_bar", image(), bar([1, 2]), facts)).toMatchObject({ ok: false, message: "set_battery_bar: input.leds must hold at least 3 items" });
     expect(runOperation("set_battery_bar", image(), bar([1, 2, 3]), { ...facts, ruleCapacity: 4 })).toMatchObject({
       ok: false,
       message: expect.stringMatching(/rules; the keyboard holds 4\.$/),

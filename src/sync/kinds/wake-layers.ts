@@ -4,10 +4,12 @@
 import { remapMask } from "../../model/layer-mapping";
 import { plural, withPart } from "./indexed";
 import type { WholeItem } from "./types";
+import { about, integer } from "../../model/schema";
 
 export const wakeLayers = {
   kind: "wakeLayers",
   description: "The layers that turn the lights on while the output mode keeps them off, as a mask of layers.",
+  schema: about(integer(0, 0xffffffff), "One bit per layer (bit 0 is layer 0)."),
   capability: "lighting.output",
   read: {
     label: "lighting output mode",

@@ -9,8 +9,10 @@ import type { KeyboardImage } from "../sync/image";
 import { planLight, type KeyLight } from "../model/lighting/key-light";
 import type { Rules } from "../model/lighting/rules";
 import { withoutStatusLights, withStatusLight } from "../model/lighting/status-light";
-import { connectionKeyAction, replaceBatteryBar, type BatteryBarPreset, type ConnectionKeyPreset } from "../model/lighting/status-presets";
+import { connectionKeyAction, MAX_BAR_SEGMENTS, MIN_BAR_SEGMENTS, replaceBatteryBar, type BatteryBarPreset, type ConnectionKeyPreset } from "../model/lighting/status-presets";
 import { needsRoom, oneCellPerKey, overBudgetMessage, sceneBudget } from "../model/lighting/scene-budget";
+import { LIGHTING_EFFECT, RGB, RULE } from "../model/item-schemas";
+import { about, anyOf, choice, exactly, integer, list, literal, nullable, object, optional, type Schema } from "../model/schema";
 import { withKeys } from "./keys";
 import { failed, reason, type Operation, type OperationFacts, type OperationResult } from "./types";
 
@@ -46,14 +48,49 @@ export function withLighting(
   };
 }
 
+const LAYER = about(integer(0), "The layer the keys light on.");
+const LED = about(integer(0), "A key's LED.");
+const LEDS = about(list(LED), "The keys, by their LEDs.");
+
+const KEY_LIGHT: Schema<KeyLight> = about(
+  exactly<KeyLight>()(
+    anyOf(
+      object({ kind: literal("off") }),
+      object({ kind: literal("below") }),
+      object({
+        kind: literal("color"),
+        color: RGB,
+        effect: choice(["Solid", "Blink", "Breathe"]),
+        timing: object({ periodMs: integer(0), phaseMs: integer(0), duty: about(integer(0, 100), "Blink: percent of the period it is lit."), stepMs: integer(0) }),
+      }),
+      object({ kind: literal("lock"), lock: choice(["caps_lock", "num_lock", "scroll_lock"]), on: RGB, off: about(nullable(RGB), "null: dark while the lock is off.") }),
+      object({
+        kind: literal("battery"),
+        level: about(integer(0, 100), "The level in percent it changes colour at."),
+        below: RGB,
+        above: RGB,
+        node: optional(about(integer(0), "Whose battery: 0 the keyboard or its left half, 1 the right; left out, the key's half.")),
+      }),
+      object({ kind: literal("bluetooth"), profile: about(integer(0), "The Bluetooth profile, from 0.") }),
+      object({ kind: literal("usb") }),
+      object({ kind: literal("effects") }),
+      object({ kind: literal("policy") }),
+      object({
+        kind: literal("bar"),
+        style: choice(["bands", "stock"]),
+        node: optional(about(integer(0), "Whose battery; left out, the first key's half.")),
+      }),
+    ),
+  ),
+  "off; below (the layer below shows); color, with an effect and its timing; a status light (lock, battery, bluetooth, usb, effects, policy); or bar, several keys as a battery bar.",
+);
+
+const KEY_EFFECTS = about(list(object({ led: LED, effect: LIGHTING_EFFECT })), "Each key's LED and its light.");
+
 export const setKeyLight: Operation<{ layer: number; leds: readonly number[]; light: KeyLight }> = {
   name: "set_key_light",
   description: "Gives keys a light on a layer: off, a colour with an effect, the layer below, a status light, or together a battery bar (the keys empty to full).",
-  inputs: [
-    { name: "layer", kind: "integer", min: 0, description: "The layer the keys light on." },
-    { name: "leds", kind: "integer", list: true, min: 0, description: "The keys' LEDs." },
-    { name: "light", kind: "value", description: "{ kind: off | below | color | lock | battery | bluetooth | usb | effects | policy | bar, … }." },
-  ],
+  input: object({ layer: LAYER, leds: LEDS, light: KEY_LIGHT }),
   run(image, { layer, leds, light }, facts) {
     if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
     if (light.kind === "bluetooth" && light.profile >= facts.bleProfiles) return failed(noProfile(light.profile, facts));
@@ -74,10 +111,7 @@ export const setKeyLight: Operation<{ layer: number; leds: readonly number[]; li
 export const setKeyEffects: Operation<{ layer: number; cells: ReadonlyArray<{ led: number; effect: LightingEffect }> }> = {
   name: "set_key_effects",
   description: "Gives keys on a layer each its own colour and effect, in place of the light each had there, status lights included.",
-  inputs: [
-    { name: "layer", kind: "integer", min: 0, description: "The layer the keys light on." },
-    { name: "cells", kind: "value", list: true, description: "{ led, effect } for each key." },
-  ],
+  input: object({ layer: LAYER, cells: KEY_EFFECTS }),
   run(image, { layer, cells }, facts) {
     if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
     const leds = new Set(cells.map((cell) => cell.led));
@@ -92,7 +126,7 @@ export const setKeyEffects: Operation<{ layer: number; cells: ReadonlyArray<{ le
 export const clearLayerLights: Operation<{ layer: number }> = {
   name: "clear_layer_lights",
   description: "Removes every light set per key on a layer, its colours and its status lights: the firmware's own lights and the layers below show again.",
-  inputs: [{ name: "layer", kind: "integer", min: 0, description: "The layer to clear." }],
+  input: object({ layer: about(integer(0), "The layer to clear.") }),
   run(image, { layer }, facts) {
     if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
     const scenes = image.scenes.filter((cell) => cell.layer !== layer);
@@ -106,10 +140,10 @@ export const clearLayerLights: Operation<{ layer: number }> = {
 export const clearSceneCells: Operation<{ layers?: readonly number[]; leds?: readonly number[] }> = {
   name: "clear_scene_cells",
   description: "Removes the colours set per key on these layers, every layer when none are given, and only on these keys when some are; status lights stay. The firmware's own lights and the effects show again.",
-  inputs: [
-    { name: "layers", kind: "integer", list: true, min: 0, optional: true, description: "Only these layers; every layer when left out." },
-    { name: "leds", kind: "integer", list: true, min: 0, optional: true, description: "Only these keys' LEDs; every key when left out." },
-  ],
+  input: object({
+    layers: optional(about(list(integer(0)), "Only these layers; every layer when left out.")),
+    leds: optional(about(list(LED), "Only these keys' LEDs; every key when left out.")),
+  }),
   run(image, { layers, leds }, facts) {
     const missing = layers?.find((layer) => !image.layers[layer]);
     if (missing !== undefined) return failed(`Layer ${missing} does not exist`);
@@ -124,10 +158,7 @@ export const clearSceneCells: Operation<{ layers?: readonly number[]; leds?: rea
 export const copyLayerLights: Operation<{ from: number; to: number }> = {
   name: "copy_layer_lights",
   description: "Gives a layer the colours set per key on another, in place of its own; its status lights stay, over them.",
-  inputs: [
-    { name: "from", kind: "integer", min: 0, description: "The layer whose colours are copied." },
-    { name: "to", kind: "integer", min: 0, description: "The layer that gets them." },
-  ],
+  input: object({ from: about(integer(0), "The layer whose colours are copied."), to: about(integer(0), "The layer that gets them.") }),
   run(image, { from, to }, facts) {
     const missing = [from, to].find((layer) => !image.layers[layer]);
     if (missing !== undefined) return failed(`Layer ${missing} does not exist`);
@@ -140,10 +171,7 @@ export const copyLayerLights: Operation<{ from: number; to: number }> = {
 export const setLayerLights: Operation<{ layer: number; cells: ReadonlyArray<{ led: number; effect: LightingEffect }> }> = {
   name: "set_layer_lights",
   description: "Replaces every light set per key on a layer, its colours and its status lights, with these: keys not given one show the firmware's lights and the layers below.",
-  inputs: [
-    { name: "layer", kind: "integer", min: 0, description: "The layer the keys light on." },
-    { name: "cells", kind: "value", list: true, description: "{ led, effect } for each lit key." },
-  ],
+  input: object({ layer: LAYER, cells: about(KEY_EFFECTS, "Each lit key's LED and its light.") }),
   run(image, { layer, cells }, facts) {
     if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
     const painted = oneCellPerKey(cells.map((cell): LightingSceneCell => ({ layer, led_id: cell.led, effect: cell.effect })));
@@ -157,7 +185,7 @@ export const setLayerLights: Operation<{ layer: number; cells: ReadonlyArray<{ l
 export const setRules: Operation<{ rules: Rules }> = {
   name: "set_rules",
   description: "Replaces the whole condition rule table with these rules, in this order: later rules win keys they share.",
-  inputs: [{ name: "rules", kind: "value", list: true, description: "{ cell: { led_id, effect, conditions }, … } for each rule, top to bottom." }],
+  input: object({ rules: about(list(RULE), "Every rule, top to bottom.") }),
   run(image, { rules }, facts) {
     return withLighting(image, facts, { rules: [...rules] });
   },
@@ -166,16 +194,19 @@ export const setRules: Operation<{ rules: Rules }> = {
 export const setConnectionKey: Operation<ConnectionKeyPreset> = {
   name: "set_connection_key",
   description: "Makes a key switch to a Bluetooth profile or to USB on a layer, with a status light that shows that connection's state.",
-  inputs: [
-    { name: "layer", kind: "integer", min: 0, description: "The layer the key is on." },
-    { name: "row", kind: "integer", min: 0, description: "The key's row." },
-    { name: "col", kind: "integer", min: 0, description: "The key's column." },
-    { name: "led", kind: "integer", min: 0, description: "The key's LED." },
-    { name: "kind", kind: "value", description: "{ type: ble, slot } for a Bluetooth profile (slots from 0), or { type: usb }." },
-  ],
+  input: exactly<ConnectionKeyPreset>()(
+    object({
+      layer: about(integer(0), "The layer the key is on."),
+      row: about(integer(0), "The key's row."),
+      col: about(integer(0), "The key's column."),
+      led: about(integer(0), "The key's LED."),
+      kind: about(
+        anyOf(object({ type: literal("ble"), slot: about(integer(0), "The profile's slot, from 0.") }), object({ type: literal("usb") })),
+        "A Bluetooth profile, or USB.",
+      ),
+    }),
+  ),
   run(image, { layer, row, col, led, kind }, facts) {
-    const profile = kind?.type === "ble" && Number.isInteger(kind.slot) && kind.slot >= 0;
-    if (!profile && kind?.type !== "usb") return failed("kind must be { type: ble, slot } or { type: usb }");
     if (kind.type === "ble" && kind.slot >= facts.bleProfiles) return failed(noProfile(kind.slot, facts));
     const bound = withKeys(image, facts.cols, [{ layer, row, col, action: connectionKeyAction(kind) }]);
     if (typeof bound === "string") return failed(bound);
@@ -187,12 +218,14 @@ export const setConnectionKey: Operation<ConnectionKeyPreset> = {
 export const setBatteryBar: Operation<BatteryBarPreset> = {
   name: "set_battery_bar",
   description: "Makes keys a battery bar on a layer: they light one after the other as a half's battery fills. It replaces that half's battery lights on the layer.",
-  inputs: [
-    { name: "layer", kind: "integer", min: 0, description: "The layer the bar shows on." },
-    { name: "node", kind: "integer", min: 0, description: "Whose battery: 0 the keyboard or its left half, 1 the right half." },
-    { name: "leds", kind: "integer", list: true, min: 0, description: "The keys' LEDs, empty to full: three to eight." },
-    { name: "style", kind: "choice", optional: true, values: ["bands", "stock"], description: "bands: equal bands, amber and red when low. stock: the whole bar green, yellow or red." },
-  ],
+  input: exactly<BatteryBarPreset>()(
+    object({
+      layer: about(integer(0), "The layer the bar shows on."),
+      node: about(integer(0), "Whose battery: 0 the keyboard or its left half, 1 the right half."),
+      leds: about(list(LED, { min: MIN_BAR_SEGMENTS, max: MAX_BAR_SEGMENTS }), "The keys' LEDs, empty to full."),
+      style: optional(about(choice(["bands", "stock"]), "bands: equal bands, amber and red when low. stock: the whole bar green, yellow or red.")),
+    }),
+  ),
   run(image, preset, facts) {
     if (!image.layers[preset.layer]) return failed(`Layer ${preset.layer} does not exist`);
     // Each key shows one status light: what a chosen key showed before goes.

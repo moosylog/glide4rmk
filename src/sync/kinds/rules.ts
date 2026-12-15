@@ -8,11 +8,14 @@ import { ruleFromWire, ruleToWire } from "../../session/lighting-rules";
 import type { RuntimeLightingRule } from "../../session/types";
 import { plural, withPart } from "./indexed";
 import type { WholeItem } from "./types";
+import { RULE } from "../../model/item-schemas";
+import { list } from "../../model/schema";
 
 export const rules = {
   kind: "rules",
   part: "runtimeConditionalScenes",
   description: "The lighting rules: lights a condition turns on, such as a lock key, the battery or a layer, tried in order.",
+  schema: list(RULE),
   capability: "lighting.rules",
   read: {
     label: "conditional lighting scenes",

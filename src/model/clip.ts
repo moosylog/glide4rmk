@@ -8,7 +8,7 @@
 // layout. Pure.
 
 import type { KeyAction, LightingEffect } from "./wire";
-import { isFork, isKeyAction, isLightingEffect, isMacroOps, isMorse, isMorseProfile } from "./key-action-shape";
+import { isFork, isKeyAction, isLightingEffect, isMacroOps, isMorse, isMorseProfile } from "./item-schemas";
 import { BEHAVIOR_KINDS, type BehaviorKind } from "./behavior-labels";
 import type { RelativePlace } from "./key-grid";
 

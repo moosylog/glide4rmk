@@ -14,13 +14,14 @@ import { clipComboName, layerMover, pastedCombo } from "./clip-layers";
 import { withPastedName } from "./combos";
 import { comboTitle } from "../model/behavior-labels";
 import { boardMismatch, plural } from "./clip-words";
+import { about, object, text } from "../model/schema";
 import { failed, type Operation } from "./types";
 
 export const pasteCombos: Operation<{ text: string }> = {
   name: "paste_combos",
   description:
     "Adds copied combos in free combo slots, on their layers by name, with the behaviors they use; one still on this keyboard becomes a copy. Nothing when they do not fit.",
-  inputs: [{ name: "text", kind: "string", description: "Combos as Copy writes them." }],
+  input: object({ text: about(text(), "Combos as Copy writes them.") }),
   run(image, { text }, facts) {
     const parsed = clipObject(text);
     const clip = parsed?.kind === COMBOS_CLIP_KIND && parsed.version === 1 ? comboClipOf(parsed) : null;

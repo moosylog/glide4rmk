@@ -46,6 +46,7 @@ function wholeRecord(whole: AnyWhole): AnyRecord {
   return {
     kind,
     description: whole.description,
+    schema: () => whole.schema,
     key: () => kind,
     list: (from, to) => (bothHold(from, to, kind) ? [{ kind }] : []),
     valueAt: (image) => image[part],

@@ -11,9 +11,9 @@ Done since the plan was read (#171–#189): Send asks nobody and overwrites noth
 Left, in this order, one PR per step (see [Order](#order)); the draft-only edits through Guard and the busy check (todo 82) are done (#192):
 
 1. The items named by index as records, in three steps (todo 71).
-2. The state's last two groups (todo 74 S6, S7).
-3. `model/` as the bottom layer (todo 83).
-4. What a caller reads and calls: inputs as JSON Schema (todo 75), read-only queries (todo 76), then WebMCP (todo 48).
+2. The state's last two groups (todo 74 S6, S7): deferred (15 December 2026), WebMCP's readiness first.
+3. `model/` as the bottom layer (todo 83): deferred (15 December 2026), with S6 and S7.
+4. What a caller reads and calls: inputs as JSON Schema (todo 75), read-only queries (todo 76), then WebMCP (todo 48: deferred, 15 December 2026; 75 and 76 make the workbench ready for it).
 5. Each board once (todo 73), before more boards (todo 49).
 6. Any time: the converter only for files (todo 77), the WASM from a release (todo 79), a real keyboard replayed (todo 78, with 22).
 
@@ -145,12 +145,12 @@ One PR per step, each from `master`.
 | 2 | ~~Indexed records: items tied to a layer; capability as an id~~ #193 | 71a | M | The record shape the next two follow |
 | 3 | ~~Indexed records: morse profiles, effect parameters; the lighting controls' file place~~ #194 | 71b | M | |
 | 4 | ~~Indexed records: keys, encoders, slots~~ #195 | 71c | M | Strikes 71 |
-| 5 | One-kind draft edits → `wantSet`; strokes through the io; one `read` | 74 S6 | M | Needs the records |
-| 6 | `view`; screens dispatch only it | 74 S7 | M | Strikes 74 |
-| 7 | `model/` the bottom layer | 83 | M | After S6 and S7, which reshape `model/workbench-state.ts` |
+| 5 | One-kind draft edits → `wantSet`; strokes through the io; one `read` | 74 S6 | M | Needs the records. Deferred (15 December 2026) |
+| 6 | `view`; screens dispatch only it | 74 S7 | M | Strikes 74. Deferred (15 December 2026) |
+| 7 | `model/` the bottom layer | 83 | M | After S6 and S7, which reshape `model/workbench-state.ts`. Deferred (15 December 2026) |
 | 8 | Inputs as JSON Schema | 75 | M | Reads the records' schemas |
 | 9 | Read-only queries | 76 | M | Reads `reports` and the records |
-| 10 | WebMCP behind a flag | 48 | M | A thin layer once 75 and 76 are in |
+| 10 | WebMCP behind a flag | 48 | M | A thin layer once 75 and 76 are in. Deferred (15 December 2026) |
 | 11 | Each board once | 73 | M | Before todo 49 |
 | — | Any time, in parallel: the converter only for files (77, S); the WASM from a release (79, S); a real keyboard replayed (78, M, with 22) | | | Independent of the rest |
 

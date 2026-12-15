@@ -4,6 +4,7 @@
 import type { KeyboardImage } from "../sync/image";
 import { planOsSwap, type TransformInput, type TransformPlan } from "../model/transforms";
 import { withKeys } from "./keys";
+import { about, choice, object } from "../model/schema";
 import { failed, type Operation } from "./types";
 
 export type TransformChoice = { transform: "ctrl-gui-swap" };
@@ -39,7 +40,7 @@ export function withPlan(image: KeyboardImage, cols: number, plan: TransformPlan
 export const applyTransform: Operation<TransformChoice> = {
   name: "apply_transform",
   description: "Rewrites every binding: swaps Ctrl and GUI on keys, combos, tap patterns, forks and macros.",
-  inputs: [{ name: "transform", kind: "choice", values: ["ctrl-gui-swap"], description: "Which transform." }],
+  input: object({ transform: about(choice(["ctrl-gui-swap"]), "Which transform.") }),
   run(image, _choice, facts) {
     const next = withPlan(image, facts.cols, planTransform(image, facts.cols));
     return typeof next === "string" ? failed(next) : { ok: true, image: next };

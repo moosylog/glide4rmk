@@ -22,4 +22,4 @@ Clipboard text is not trusted: another app, a note or a hand edit may have chang
 
 ## Kept true by
 
-`src/model/key-action-shape.test.ts`, `src/ui/guard/paste-safety.test.ts`
+`src/model/item-schemas.test.ts`, `src/ui/guard/paste-safety.test.ts`

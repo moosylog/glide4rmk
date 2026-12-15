@@ -8,6 +8,7 @@ import { keymapSegments } from "../../session/flash-writes";
 import type { KeyboardImage } from "../image";
 import { replaced, type ItemRecord } from "./indexed";
 import { remapKeyAction } from "./layer-remap";
+import { KEY_ACTION } from "../../model/action-catalog";
 
 export type KeyItem = { kind: "key"; layer: number; offset: number };
 /** Every cell of one row of one layer: the firmware stores a row whole. */
@@ -26,6 +27,7 @@ function changedRows<T>(from: readonly T[], to: readonly T[], cols: number): { r
 export const key = {
   kind: "key",
   description: "Each key on each layer: what it does when pressed.",
+  schema: () => KEY_ACTION,
   key: ({ layer, offset }) => `key:${layer}:${offset}`,
   list: (_from, to) => to.layers.flatMap((cells, layer) => cells.map((_, offset) => ({ kind: "key" as const, layer, offset }))),
   valueAt: (image, { layer, offset }) => image.layers[layer]?.[offset],

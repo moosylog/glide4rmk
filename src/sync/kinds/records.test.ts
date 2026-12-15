@@ -3,6 +3,10 @@ import { layout, row } from "../../test/image";
 import type { LightingSceneCell } from "../../model/wire";
 import { ITEM_RECORDS, itemRecordOf, relayered, stepRecordOf } from "./records";
 import { WHOLE_ITEMS } from ".";
+import { problemWith } from "../../model/schema";
+import { glove80Board } from "../../session/mock/glove80";
+import { plain36Board } from "../../session/mock/plain36";
+import { withTestWorkbench, type TestBoard } from "../../test/harness";
 
 const lit = (layer: number, led_id: number): LightingSceneCell => ({ layer, led_id, effect: { Solid: { color: { r: 9, g: 0, b: 0 } } } });
 
@@ -65,5 +69,28 @@ describe("the file places", () => {
     expect(keys.filter((key) => key.startsWith("lighting.")).sort()).toEqual(
       ["background", "brightness", "conditional_scenes", "effect_params", "effects", "output_mode", "overlay", "scene_policy", "scenes", "wake_layers"].map((key) => `lighting.${key}`),
     );
+  });
+});
+
+describe("each record's schema (ADR 0078)", () => {
+  const boards: [string, TestBoard][] = [
+    ["the plain 36", plain36Board],
+    ["the plain fixture", { fixture: "plain" }],
+    ["the Glove80", glove80Board],
+    ["TailorKey", { fixture: "tailorkey" }],
+    ["the Go60 with trackpads", { fixture: "go60-ignition" }],
+  ];
+  it.each(boards)("fits every item %s holds", async (_name, board) => {
+    await withTestWorkbench(board, { mode: "draft" }, async ({ state }) => {
+      const image = state().base;
+      const misfits = ITEM_RECORDS.flatMap((record) =>
+        record.list(image, image).flatMap((item) => {
+          const value = record.valueAt(image, item);
+          const problem = value === undefined ? null : problemWith(record.schema(item), value, record.key(item));
+          return problem ? [`${problem.field} ${problem.problem}`] : [];
+        }),
+      );
+      expect(misfits).toEqual([]);
+    });
   });
 });

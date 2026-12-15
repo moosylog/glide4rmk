@@ -21,6 +21,7 @@ import { needsRoom, sceneBudget } from "../model/lighting/scene-budget";
 import { withKeys } from "./keys";
 import { addLayer } from "./layers";
 import { withLighting } from "./lighting";
+import { about, flag, integer, object, optional } from "../model/schema";
 import { failed, type Operation, type OperationFacts, type OperationResult } from "./types";
 
 const isFree = (action: KeyAction | undefined) => action === "No" || action === "Transparent";
@@ -46,16 +47,10 @@ export const setMagicLayer: Operation<{ layer?: number; keys?: boolean }> = {
   name: "set_magic_layer",
   description:
     "Makes a layer MoErgo's Magic layer on a Glove80 or a Go60: MoErgo's keys on it (on a new layer every other key unbound; on yours, your other keys stay), its status lights (layers, locks, batteries, Bluetooth, USB, the maintenance lock), the left half dark, and the layer waking the lights; the layer's own earlier lights go first. With keys false, only the status lights and the waking: the layer's keys and its other lights stay.",
-  inputs: [
-    {
-      name: "layer",
-      kind: "integer",
-      min: 0,
-      optional: true,
-      description: "The layer. Left out: the layer named Magic, else the one MoErgo's Magic key holds down, else a new layer named Magic.",
-    },
-    { name: "keys", kind: "boolean", optional: true, description: "False: leave the layer's keys and other lights, add the status lights. True when left out." },
-  ],
+  input: object({
+    layer: optional(about(integer(0), "The layer. Left out: the layer named Magic, else the one MoErgo's Magic key holds down, else a new layer named Magic.")),
+    keys: optional(about(flag(), "False: leave the layer's keys and other lights, add the status lights. True when left out.")),
+  }),
   run(image, { layer, keys = true }, facts): OperationResult {
     const board = facts.board === null ? undefined : profileById(facts.board)?.magicLayer;
     if (!board) return failed("Only the Glove80 and the Go60 have MoErgo's Magic layer.");

@@ -8,10 +8,16 @@ import { sameValue } from "../../model/deep-equal";
 import { mutableLighting } from "../lighting-state";
 import { withPart } from "./indexed";
 import type { WholeItem } from "./types";
+import type { LightingExtensionState, LightingMutableState } from "../../model/wire";
+import { about, choice, exactly, flag, integer, list, nullable, object } from "../../model/schema";
+
+const BYTE = integer(0, 0xff);
+const LEVEL = integer(0);
 
 export const layerPolicy = {
   kind: "layerPolicy",
   description: "How the lights of the layers that are on combine: the top layer's only, or each layer over the ones below.",
+  schema: choice(["EffectiveOnly", "ActiveStack"]),
   capability: "lighting.scenes",
   read: {
     label: "lighting scene status",
@@ -40,6 +46,13 @@ export const layerPolicy = {
 export const lightingState = {
   kind: "lightingState",
   description: "Whether the lights are on, their brightness and the background colour.",
+  schema: exactly<LightingMutableState>()(
+    object({
+      output_enabled: flag(),
+      output_brightness: LEVEL,
+      background: object({ enabled: flag(), hue: LEVEL, saturation: LEVEL, value: LEVEL, speed: LEVEL, mode: choice(["Solid", "Breathe"]) }),
+    }),
+  ),
   capability: "lighting.state",
   read: { label: "lighting state", optional: false, run: async (session) => ({ value: mutableLighting(await session.lighting.state()) }), empty: undefined, asked: true, fromReports: true },
   write: (session, value) => session.lighting.setState(value).then(() => undefined),
@@ -68,6 +81,7 @@ export const lightingState = {
 export const program = {
   kind: "program",
   description: "The effect program the Custom effect runs.",
+  schema: about(list(BYTE), "The program's bytes."),
   capability: "lighting.program",
   read: { label: "effect program", optional: false, run: async (session) => ({ value: await session.lighting.readProgram() }), empty: undefined, asked: true },
   write: (session, value) => session.lighting.writeProgram(value).then(() => undefined),
@@ -79,6 +93,7 @@ export const program = {
 export const extension = {
   kind: "extension",
   description: "The running effect: which one, its palette, value and speed.",
+  schema: exactly<LightingExtensionState>()(object({ effect: integer(0), palette: integer(0), value: LEVEL, speed: LEVEL })),
   capability: "lighting.extension",
   read: { label: "lighting extension", optional: true, run: async (session) => ({ value: (await session.lighting.extension()).state }), empty: undefined, asked: true, fromReports: true },
   write: (session, value) => session.lighting.setExtensionState(value).then(() => undefined),
@@ -101,6 +116,7 @@ export const extension = {
 export const extensionOverlay = {
   kind: "extensionOverlay",
   description: "The effect drawn on top of the running one; none when null.",
+  schema: nullable(integer(0)),
   capability: "lighting.extension",
   read: {
     label: "lighting extension layers",

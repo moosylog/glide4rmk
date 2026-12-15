@@ -18,6 +18,7 @@ import type { KeyboardImage } from "../sync/image";
 import { carried } from "./clip-behaviors";
 import { clipComboName, layerMover, pastedAction, pastedCombo } from "./clip-layers";
 import { boardMismatch, plural } from "./clip-words";
+import { about, object, text } from "../model/schema";
 import { failed, type Operation, type OperationFacts, type OperationResult } from "./types";
 import { needsRoom, overBudgetReason, sceneBudget } from "../model/lighting/scene-budget";
 
@@ -72,7 +73,7 @@ export const pasteLayers: Operation<{ text: string }> = {
   name: "paste_layers",
   description:
     "Adds copied layers after the last one, each under a free name, with the behaviors and the combos they use; references follow by layer name. Nothing when they do not all fit.",
-  inputs: [{ name: "text", kind: "string", description: "Layers as Copy writes them." }],
+  input: object({ text: about(text(), "Layers as Copy writes them.") }),
   run(image, { text }, facts) {
     const parsed = clipObject(text);
     const clip = parsed?.kind === LAYERS_CLIP_KIND && parsed.version === 1 ? layerClipOf(parsed) : null;

@@ -3,7 +3,8 @@ import type { BehaviorOptions, KeyAction, MorseProfile } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import { noLabels } from "../model/behavior-labels";
 import { emptyCombo } from "../model/slots";
-import { catalog, FORMER_NAMES, guardInputOf, OPERATIONS, runOperation, type OperationFacts } from ".";
+import { DEFAULT_TIMING } from "../model/lighting/effect";
+import { FORMER_NAMES, guardInputOf, operationCatalog, OPERATIONS, runOperation, type OperationFacts } from ".";
 import { key, layout, mo, row } from "../test/image";
 
 const behavior = {
@@ -47,18 +48,18 @@ const run = (name: Parameters<typeof runOperation>[0], input: unknown, on = imag
 
 describe("the catalog", () => {
   it("lists every operation by name, with a description and its input fields, as plain data", () => {
-    const listed = catalog();
+    const listed = operationCatalog();
     expect(listed.map((entry) => entry.name)).toEqual(Object.keys(OPERATIONS).filter((name) => !Object.hasOwn(FORMER_NAMES, name)));
     for (const entry of listed) {
       expect(OPERATIONS[entry.name].name, "an operation knows its own name").toBe(entry.name);
       expect(entry.description).toMatch(/\.$/);
-      expect(entry.inputs.length).toBeGreaterThan(0);
+      expect(entry.input.type === "object" || entry.input.anyOf !== undefined, "an input is an object, or one of several").toBe(true);
       expect(JSON.parse(JSON.stringify(entry))).toEqual(entry);
     }
   });
 
   it("names operations as GLIDE does where GLIDE has them (ADR 0031)", () => {
-    const names = catalog().map((entry) => entry.name);
+    const names = operationCatalog().map((entry) => entry.name);
     for (const glide of ["set_keys", "add_behavior", "update_behavior", "add_layer", "rename_layer"]) expect(names).toContain(glide);
     expect(names).not.toContain("create_behavior");
     expect(names).not.toContain("set_behavior");
@@ -69,9 +70,9 @@ describe("the catalog", () => {
   });
 
   it("checks the input before running, with a plain message", () => {
-    expect(run("move_layer", { layer: 1 })).toMatchObject({ ok: false, message: "move_layer: to is missing" });
-    expect(run("move_layer", { layer: -1, to: 2 })).toMatchObject({ ok: false, message: "move_layer: layer must be an integer from 0" });
-    expect(run("apply_transform", { transform: "rot13" })).toMatchObject({ message: expect.stringMatching(/one of ctrl-gui-swap/) });
+    expect(run("move_layer", { layer: 1 })).toMatchObject({ ok: false, message: "move_layer: input.to is missing", input: { field: "input.to", problem: "is missing" } });
+    expect(run("move_layer", { layer: -1, to: 2 })).toMatchObject({ ok: false, message: "move_layer: input.layer must be at least 0" });
+    expect(run("apply_transform", { transform: "rot13" })).toMatchObject({ message: expect.stringMatching(/one of "ctrl-gui-swap"|must be "ctrl-gui-swap"/) });
     expect(run("set_key_light", { layer: 0, leds: [1, "x"], light: { kind: "off" } })).toMatchObject({ message: expect.stringContaining("leds[1]") });
     expect(run("nothing" as never, {})).toMatchObject({ ok: false, message: "There is no operation called nothing" });
   });
@@ -94,9 +95,14 @@ describe("keys", () => {
   });
 
   it("refuses a key whose place or action the keyboard cannot store, changing nothing", () => {
-    const refused = { ok: false, message: "set_keys: keys[1] is not { layer, row, col, action } with an action the keyboard can store" };
-    expect(run("set_keys", { keys: [{ layer: 0, row: 0, col: 0, action: "No" }, { layer: 0, row: 0, col: 1, action: { Single: { Key: { Hid: "Banana" } } } }] })).toEqual(refused);
-    expect(run("set_keys", { keys: [{ layer: 0, row: 0, col: 0, action: "No" }, { layer: "0", row: 0, col: 1, action: "No" }] })).toEqual(refused);
+    expect(run("set_keys", { keys: [{ layer: 0, row: 0, col: 0, action: "No" }, { layer: 0, row: 0, col: 1, action: { Single: { Key: { Hid: "Banana" } } } }] })).toMatchObject({
+      ok: false,
+      input: { field: "input.keys[1].action.Single.Key.Hid", problem: expect.stringMatching(/^must be one of the \d+ values/) },
+    });
+    expect(run("set_keys", { keys: [{ layer: 0, row: 0, col: 0, action: "No" }, { layer: "0", row: 0, col: 1, action: "No" }] })).toMatchObject({
+      ok: false,
+      input: { field: "input.keys[1].layer", problem: "must be a whole number from 0" },
+    });
   });
 
   it("swaps two keys, across layers too", () => {
@@ -144,7 +150,7 @@ describe("layers", () => {
 describe("lighting", () => {
   it("gives keys a colour on a layer, replacing their cells there", () => {
     const red = { r: 255, g: 0, b: 0 };
-    const result = run("set_key_light", { layer: 1, leds: [0, 1], light: { kind: "color", color: red, effect: "Solid", timing: {} } });
+    const result = run("set_key_light", { layer: 1, leds: [0, 1], light: { kind: "color", color: red, effect: "Solid", timing: DEFAULT_TIMING } });
     if (!result.ok) throw new Error(result.message);
     expect(result.image.scenes.map((cell) => [cell.layer, cell.led_id])).toEqual([[1, 0], [1, 1]]);
     expect(result.image.runtimeConditionalScenes).toEqual([]);
@@ -168,7 +174,7 @@ describe("lighting", () => {
     const usb = run("set_key_light", { layer: 1, leds: [1], light: { kind: "usb" } });
     if (!usb.ok) throw new Error(usb.message);
     const red = { Solid: { color: { r: 255, g: 0, b: 0 } } };
-    const blue = { Breathe: { color: { r: 0, g: 0, b: 255 }, period_ms: 1000, step_ms: 10 } };
+    const blue = { Breathe: { color: { r: 0, g: 0, b: 255 }, period_ms: 1000, phase_ms: 0, step_ms: 10 } };
     const result = run("set_key_effects", { layer: 1, cells: [{ led: 0, effect: red }, { led: 1, effect: blue }] }, usb.image);
     if (!result.ok) throw new Error(result.message);
     expect(result.image.scenes).toEqual([{ layer: 1, led_id: 0, effect: red }, { layer: 1, led_id: 1, effect: blue }]);
@@ -186,12 +192,12 @@ describe("transforms", () => {
 
 describe("combos", () => {
   it("sets several slots as one change, and refuses a slot or a value that is not a combo", () => {
-    const combo = { Positions: { positions: [{ row: 0, col: 0 }, { row: 0, col: 1 }], output: key("Z"), layer: 1 } };
+    const combo = { Positions: { positions: [{ row: 0, col: 0 }, { row: 0, col: 1 }], output: key("Z"), layers: 1 } };
     const empty = emptyCombo();
     const two = { ...image(), combos: [empty, empty] };
     expect(run("set_combos", { combos: [{ slot: 0, combo }, { slot: 1, combo }] }, two)).toMatchObject({ ok: true, image: { combos: [combo, combo] } });
     expect(run("set_combos", { combos: [{ slot: 2, combo }] }, two)).toMatchObject({ ok: false, message: "There is no combo 2" });
-    expect(run("set_combos", { combos: [{ slot: 0, combo: "No" }] }, two)).toMatchObject({ ok: false, message: "set_combos: combos[0] is not a combo" });
+    expect(run("set_combos", { combos: [{ slot: 0, combo: "No" }] }, two)).toMatchObject({ ok: false, input: { field: "input.combos[0].combo" } });
   });
 });
 

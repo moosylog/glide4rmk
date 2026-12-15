@@ -3,6 +3,12 @@
 import { sameValue } from "../../model/deep-equal";
 import type { LayerMetadata } from "../../session/types";
 import { plural, replaced, type ItemRecord } from "./indexed";
+import { about, exactly, flag, object, text } from "../../model/schema";
+
+const LAYER_METADATA = about(
+  exactly<LayerMetadata>()(object({ occupied: about(flag(), "Whether the layer is in use."), name: about(text(), "Its name, at most 32 UTF-8 bytes.") })),
+  "A layer slot: in use or not, and its name.",
+);
 
 export type LayerMetadataItem = { kind: "layerMetadata"; layer: number };
 export type LayerMetadataStep = { kind: "layerMetadata"; layer: number; value: LayerMetadata };
@@ -10,6 +16,7 @@ export type LayerMetadataStep = { kind: "layerMetadata"; layer: number; value: L
 export const layerMetadata = {
   kind: "layerMetadata",
   description: "Each layer slot: whether it is used, and its name. Empty when the firmware keeps none.",
+  schema: () => LAYER_METADATA,
   key: ({ layer }) => `layerMetadata:${layer}`,
   list: (_from, to) => to.metadata.map((_, layer) => ({ kind: "layerMetadata", layer })),
   valueAt: (image, { layer }) => image.metadata[layer],

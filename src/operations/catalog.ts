@@ -1,6 +1,7 @@
 // The catalog (ADR 0019): every operation by name, and what it takes, as plain
-// data. WebMCP and Flows will list and call operations through it and
-// `io.apply`; nothing is registered, and nothing outside the app reaches it.
+// data: its input as JSON Schema (ADR 0078), checked through its nesting before
+// it runs. The workbench's catalog (workbench/calls.ts) lists these beside the
+// io's own calls, for Flows and later WebMCP; nothing is registered.
 
 import { setKeys, swapKeys } from "./keys";
 import { pasteKeys, pasteKeyStyle } from "./paste-keys";
@@ -23,8 +24,8 @@ import {
   renameBehavior,
   setBehavior,
 } from "./behaviors";
-import { checkInput } from "./inputs";
-import type { InputField, OperationFacts, OperationResult } from "./types";
+import { present, problemWith, type JsonSchema } from "../model/schema";
+import type { OperationFacts, OperationResult } from "./types";
 import type { KeyboardImage } from "../sync/image";
 
 // The names are GLIDE's where GLIDE has the operation (set_keys, add_behavior,
@@ -79,27 +80,28 @@ export type InputOf<Name extends OperationName> = Parameters<(typeof OPERATIONS)
 export interface OperationInfo {
   name: OperationName;
   description: string;
-  inputs: readonly InputField[];
+  /** What it takes, as JSON Schema with the shapes it names in `$defs`. */
+  input: JsonSchema;
 }
 
 /** The operations, by their names (former names are not listed). */
-export function catalog(): OperationInfo[] {
+export function operationCatalog(): OperationInfo[] {
   return (Object.keys(NAMED) as (keyof typeof NAMED)[]).map((name) => {
-    const { description, inputs } = NAMED[name];
-    return { name, description, inputs };
+    const { description, input } = NAMED[name];
+    return { name, description, input: present(input) };
   });
 }
 
-/** Runs an operation by name on an image; the input is checked against its fields first. */
+/** Runs an operation by name on an image; the input is checked against its schema first, through its nesting. */
 export function runOperation<Name extends OperationName>(
   name: Name,
   image: KeyboardImage,
   input: InputOf<Name>,
   facts: OperationFacts,
 ): OperationResult {
-  const operation = OPERATIONS[name] as { inputs: readonly InputField[]; run(image: KeyboardImage, input: unknown, facts: OperationFacts): OperationResult } | undefined;
+  const operation = OPERATIONS[name] as { input: JsonSchema; run(image: KeyboardImage, input: unknown, facts: OperationFacts): OperationResult } | undefined;
   if (!operation) return { ok: false, message: `There is no operation called ${String(name)}` };
-  const problem = checkInput(operation.inputs, input);
-  if (problem) return { ok: false, message: `${name}: ${problem}` };
+  const problem = problemWith(operation.input, input);
+  if (problem) return { ok: false, message: `${name}: ${problem.field} ${problem.problem}`, input: problem };
   return operation.run(image, input, facts);
 }

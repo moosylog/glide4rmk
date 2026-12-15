@@ -4,6 +4,7 @@
 
 import type { KeyboardImage } from "../image";
 import { plural, replaced, type ItemRecord } from "./indexed";
+import { about, integer } from "../../model/schema";
 
 export type EffectParamItem = { kind: "effectParam"; effect: number; index: number };
 export type EffectParamStep = { kind: "effectParam"; effect: number; index: number; value: number };
@@ -19,6 +20,7 @@ const shared = (from: KeyboardImage, to: KeyboardImage) =>
 export const effectParam = {
   kind: "effectParam",
   description: "Each lighting effect's settings (its speed, size, colours …), by effect and position.",
+  schema: () => about(integer(0), "One of the effect's parameter values, in the firmware's order."),
   capability: "lighting.extension",
   key: ({ effect, index }) => `effectParam:${effect}:${index}`,
   list: (from, to) => shared(from, to).flatMap(({ effect, values }) => values.map((_, index) => ({ kind: "effectParam", effect, index }))),

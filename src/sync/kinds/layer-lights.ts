@@ -9,6 +9,8 @@ import type { LightingOverlayCell } from "../../model/lighting-types";
 import { layerName } from "../../model/layer-names";
 import type { LightingSceneCell } from "../../model/wire";
 import { plural, type ItemRecord } from "./indexed";
+import { SCENE_CELL } from "../../model/item-schemas";
+import { about, list } from "../../model/schema";
 
 export type LayerLightsItem = { kind: "lighting"; layer: number };
 export type LayerLightsStep = { kind: "scenes"; value: LightingSceneCell[] };
@@ -38,6 +40,7 @@ function byLed(cells: unknown, layer: number): Record<number, LightingOverlayCel
 export const layerLights = {
   kind: "lighting",
   description: "Each layer's lights: the colour or effect of each LED while the layer is on.",
+  schema: () => about(list(SCENE_CELL), "The keys' lights while the layer is on."),
   capability: "lighting.scenes",
   key: ({ layer }) => `lighting:${layer}`,
   // The layers that hold cells in either image.

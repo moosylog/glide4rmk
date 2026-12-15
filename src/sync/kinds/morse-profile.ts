@@ -5,6 +5,8 @@ import { sameValue } from "../../model/deep-equal";
 import type { MorseProfileEntry } from "../../model/wire";
 import type { KeyboardImage } from "../image";
 import { plural, replaced, type ItemRecord } from "./indexed";
+import { MORSE_PROFILE_ENTRY } from "../../model/item-schemas";
+import { nullable } from "../../model/schema";
 
 export type MorseProfileItem = { kind: "morseProfile"; index: number };
 /** A profile set, or deleted (null). */
@@ -23,6 +25,7 @@ export function profileSlots(capacity: number, entries: readonly MorseProfileEnt
 export const morseProfile = {
   kind: "morseProfile",
   description: "The tap-hold timing profiles, by slot: how long a key waits before it is a hold, and what else makes it one.",
+  schema: () => nullable(MORSE_PROFILE_ENTRY),
   capability: "behaviors.profiles",
   key: ({ index }) => `morseProfile:${index}`,
   list: (from, to) => (both(from, to) ? to.morseProfiles!.map((_, index) => ({ kind: "morseProfile", index })) : []),
