@@ -31,6 +31,7 @@ import {
 } from "./icons";
 import { openCheckLayout, useCheckLayoutOpen } from "./check/store";
 import { openFlows, useFlowsOpen } from "./flows/store";
+import { WhatYouWantButton } from "./want/WhatYouWantButton";
 import { toggleCodeDock, useCodeDockOpen } from "./keymap/codeDockStore";
 import { FileMenus } from "./FileMenus";
 import { useTerms } from "./terms";
@@ -172,6 +173,9 @@ export function TopBar({
 
         <div className="flex-1" />
 
+        {/* As in GLIDE: "What do you want to do?" left of Undo. */}
+        <WhatYouWantButton sections={areas.flatMap((area) => area.sections)} />
+
         <div
           className="flex items-center gap-0.5"
           title={term("history.covers")}
@@ -256,11 +260,12 @@ export function TopBar({
 
 /** The sliders that open Layout properties. */
 function PropertiesButton({ className }: { className: string }) {
+  const term = useTerms();
   return (
     <button
       type="button"
       onClick={() => openProperties()}
-      aria-label="Layout properties"
+      aria-label={term("properties.title")}
       title="Layout properties: name, keyboard, firmware options and lighting"
       className={cx("-ml-1.5 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink hover:bg-hover max-sm:ml-0", className)}
     >
@@ -317,6 +322,7 @@ function CheckLayoutButton() {
 /** Flows, as GLIDE has it: it opens the Flows window (ADR 0025). A marquee feature, not a utility, so a text label,
  *  a border and the icon in the accent colour keep it from getting lost. */
 function FlowsButton() {
+  const term = useTerms();
   const open = useFlowsOpen();
   return (
     <button
@@ -324,7 +330,7 @@ function FlowsButton() {
       data-testid="flows-open"
       onClick={() => openFlows()}
       aria-pressed={open}
-      title="Flows Automations"
+      title={term("flows.title")}
       className={cx(
         "flex shrink-0 cursor-pointer items-center gap-x-1.5 rounded-xl border px-3 py-1.5 text-body font-semibold text-ink transition-all max-sm:px-2",
         open ? "border-accent bg-raised" : "border-line-strong hover:border-mute hover:bg-hover",

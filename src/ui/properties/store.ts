@@ -4,7 +4,9 @@
 
 import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
 
-export type PropertiesTab = "details" | "options" | "overview" | "layers" | "status" | "effects" | "studio" | "insights";
+import type { PropertiesTab } from "../../workbench/properties-tabs";
+
+export type { PropertiesTab };
 
 const shown = createWorkbenchStore<PropertiesTab | null>(null);
 
