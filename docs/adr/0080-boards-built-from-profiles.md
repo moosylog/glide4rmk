@@ -2,7 +2,7 @@
 
 **Status:** Proposed
 
-**History:** Proposed for todo 73; waits on the question below before any code.
+**History:** Proposed for todo 73; waits on the question below before any code. Option A chosen (15 December 2026); held at the questions under Still open before any code.
 
 ## Context
 
@@ -27,6 +27,25 @@ Which numbers do the simulated and offline boards take?
 - **B. Today's numbers, kept as the simulator's own.** The profile gives the board (keys, LEDs, halves, zones, add-ons, Bluetooth, scene limits); the capacities stay in `session/`, the Go60's 64 tap patterns beside the Glove80's 16. Nothing a person sees changes, but a board is still not defined once, and a number in `session/` disagrees with the firmware it simulates.
 
 Recommended: A, in its own PR that says what changes for a person, with the simulated Glove80 keeping four layers as demo state.
+
+## Still open
+
+Read in full at the flake's pin, the build differs from today's boards in more than the table above. Any setting `keyboard.toml` leaves out takes RMK's default (`RmkConstantsConfig::default`, `rmk-config/src/lib.rs` at rmk `9d0d1e7`):
+
+| | RMK build | simulated Glove80 | offline boards |
+|---|---|---|---|
+| forks (`max_forks`, not set: default) | 8 | 16 | 16 |
+| tap-hold profiles (`max_morse_profiles`, default) | 16 | 8 | 16 or the file's |
+| hold-trigger keys (`max_hold_trigger_key_positions`, default) | 16 | 32 | 64 or the file's |
+| lighting zones (Glove80) | one, `per-key` | `left-half`, `right-half`, `thumbs` | as the simulated Glove80 |
+| tap patterns, macro space | as above | as above | as above |
+
+Option A as accepted allowed two changes a person sees: the offline boards hold 64 tap patterns and 256 bytes of macros. Taken from the build, the boards would also change:
+- **Forks: 16 to 8** on every MoErgo board, simulated and offline. A file with more than eight forks would lose or refuse the rest. No fixture has any.
+- **The simulated Glove80's tap patterns (16 to 64) and macro space (512 to 256 bytes)**, which the Device screen shows.
+- **Zones:** a file whose lights name `left-half`, `right-half` or `thumbs` lowers against the offline Glove80's zones; with the build's one `per-key` zone it would not open.
+
+Each needs a choice before todo 73 goes on. Either the change is allowed, or the number is kept as something other than a build fact (for example demo state, or a board fact for the zones), or the firmware changes.
 
 ## Consequences
 
