@@ -7,6 +7,7 @@ import { useDevice, useWorkbench } from "../state";
 import { Button, Chip, Panel, SectionLabel, cx } from "../kit";
 import { BatteryGlyph, BleIcon } from "../icons";
 import { readBleStatus } from "../../workbench";
+import { ask } from "../../workbench/queries";
 import { bleProfilesOf } from "../../capabilities";
 import { useCapabilities, useOffer } from "../use-capabilities";
 import { useTerms } from "../terms";
@@ -55,7 +56,7 @@ export function BleCard() {
     let cancelled = false;
     setPeripherals(Array.from({ length: halves }, () => null));
     for (let slot = 0; slot < halves; slot++) {
-      session.device.peripheralStatus(slot).then(
+      ask({ bundle: { session } }, "split_half", { slot }).then(
         (peripheral) => {
           if (!cancelled) {
             setPeripherals((prev) => prev.map((v, i) => (i === slot ? peripheral : v)));

@@ -8,14 +8,14 @@
 
 import type { WorkbenchState } from "../model/workbench-state";
 import { KEY_ACTION } from "../model/action-catalog";
-import { about, anyObject, choice, exactly, flag, integer, object, optional, present, problemWith, text, type JsonSchema, type Schema } from "../model/schema";
+import { about, anyObject, flag, integer, object, optional, present, problemWith, text, type JsonSchema, type Schema } from "../model/schema";
 import { OPERATIONS, operationCatalog, type OperationName } from "../operations";
 import { readFlowFile } from "../operations/flows";
-import type { ReviewArea } from "../sync";
-import { draftGroups } from "./draft/changes";
+import { DRAFT_AREA, draftGroups } from "./draft/changes";
 import type { FlowEnvironment } from "./flows";
 import type { WorkbenchIo } from "./io";
 import { refused, type IoResult } from "./io-result";
+import { NOTHING } from "./query";
 
 /** What a call runs on: the open workbench's io and state, and what a Flow runs in. */
 export interface CallContext {
@@ -35,11 +35,6 @@ interface IoCall<Input> {
 }
 
 const call = <Input,>(entry: IoCall<Input>): IoCall<Input> => entry;
-const NOTHING = object({});
-
-const AREA = exactly<ReviewArea>()(
-  choice(["keys", "encoders", "combos", "morse", "forks", "macros", "layers", "profiles", "pointing", "settings", "lighting", "lightRules", "lightingControls"]),
-);
 
 const IO_CALLS = {
   set_key: call({
@@ -76,7 +71,7 @@ const IO_CALLS = {
   discard: call({
     description: "Drops changes that wait in the draft: one group as the draft query lists them, or all of them; what the keyboard holds stays.",
     input: object({
-      area: optional(about(AREA, "The group's area; left out drops the whole draft.")),
+      area: optional(about(DRAFT_AREA, "The group's area; left out drops the whole draft.")),
       layer: optional(about(integer(0), "The group's layer, for a group on one.")),
     }),
     run({ io, state }, { area, layer }) {

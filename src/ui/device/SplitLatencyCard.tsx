@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { SplitCentralLatencyState } from "../../session/types";
+import { ask } from "../../workbench/queries";
 import { useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
 import { SaveBar } from "../write-status";
@@ -43,7 +44,7 @@ export function SplitLatencyCard() {
 
   useEffect(() => {
     let cancelled = false;
-    session.device.splitCentralLatency().then(
+    ask({ bundle: { session } }, "split_latency", {}).then(
       (next) => {
         if (!cancelled) setDeviceState(next);
       },
