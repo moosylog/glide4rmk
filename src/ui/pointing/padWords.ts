@@ -1,0 +1,34 @@
+// The touchpad's words that depend on its settings: a mode's name and its
+// short summary ("Scrolls · slow"), and GLIDE's speed names. Words from the
+// table come through useTerms; the speed names are plain words other screens
+// use too, the same in both voices, so they are kept here (docs/STYLE-GUIDE.md, Words).
+
+import type { PointingMode } from "../../model/action-types";
+import type { PointingModeKind } from "../../model/pointing";
+import { POINTING_NORMAL_SPEED } from "../../model/pointing-speed";
+import { pointingSummary } from "../../model/pointing-settings";
+import { useWorkbench } from "../state";
+import { useTerms, type TermId } from "../terms";
+
+/** GLIDE's seven speeds, slowest first (model/pointing-speed.ts). */
+export const SPEED_WORDS = ["Very slow", "Slow", "A bit slower", "Normal", "A bit faster", "Fast", "Very fast"] as const;
+
+export function usePadWords() {
+  const term = useTerms();
+  /** A mode's name: RMK's in both voices, but for CursorRemap's friendly one. */
+  const modeName = (kind: PointingModeKind): string => (kind === "CursorRemap" ? term("pad.mode.CursorRemap") : kind);
+  /** What a mode does, in a few words: "Scrolls · slow". */
+  const summary = (mode: PointingMode): string => {
+    const { kind, step } = pointingSummary(mode);
+    const parts = [term(`pad.summary.${kind}` as TermId)];
+    if (step !== null && step !== POINTING_NORMAL_SPEED) parts.push(SPEED_WORDS[step].toLowerCase());
+    return parts.join(" · ");
+  };
+  return { term, modeName, summary };
+}
+
+/** A pad's name, as the board's profile places it, else its device number. */
+export function usePadLabel(): (deviceId: number) => string {
+  const { bundle } = useWorkbench();
+  return (deviceId) => bundle.model.pointingDevices.find((device) => device.id === deviceId)?.label ?? `Device ${deviceId}`;
+}

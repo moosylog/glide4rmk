@@ -25,8 +25,8 @@ describe("enrichmentFor", () => {
     expect(enrichment?.labels?.["1,1"]).toBe("Q");
     expect(enrichment?.addresses?.["2,8"]).toBe("RH-C1R3");
     expect(enrichment?.pointingDevices).toEqual([
-      expect.objectContaining({ id: 0, label: "Left trackpad" }),
-      expect.objectContaining({ id: 1, label: "Right trackpad" }),
+      expect.objectContaining({ id: 0, label: "Left touchpad" }),
+      expect.objectContaining({ id: 1, label: "Right touchpad" }),
     ]);
     const [left, right] = enrichment!.pointingDevices!;
     expect(left.x - left.radius).toBeGreaterThan(6);

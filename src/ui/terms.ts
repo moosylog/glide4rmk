@@ -18,6 +18,7 @@ import { LIGHTING_TERMS } from "./terms-lighting";
 import { CHECK_TERMS } from "./terms-check";
 import { DEVICE_TERMS } from "./terms-device";
 import { KEYMAP_TERMS } from "./terms-keymap";
+import { POINTING_TERMS } from "./terms-pointing";
 
 export type Wording = "technical" | "friendly";
 
@@ -40,6 +41,7 @@ export const TERMS = {
   ...CHECK_TERMS,
   ...DEVICE_TERMS,
   ...KEYMAP_TERMS,
+  ...POINTING_TERMS,
   "area.layout": { technical: "Keymap", friendly: "Layout" },
   "area.behaviors": { technical: "Behaviors", friendly: "Behaviors" },
   "area.device": { technical: "Device", friendly: "Keyboard" },

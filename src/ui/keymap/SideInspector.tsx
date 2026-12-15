@@ -1,27 +1,16 @@
-// The side inspector on the keymap screen: trackpads, encoders, and the
-// layer's pointing settings when nothing is selected. Keys are edited below
-// the keyboard (KeyEditor.tsx).
+// The side inspector on the keymap screen: an encoder, with the keyboard's
+// pointing devices listed under it (ui/pointing/DeviceList.tsx). Keys are
+// edited below the keyboard (KeyEditor.tsx); a touchpad in its own window.
 
 import { useEffect, useState } from "react";
-import type {
-  EncoderAction,
-  KeyAction,
-} from "../../model/action-types";
-
-
+import type { EncoderAction, KeyAction } from "../../model/action-types";
 import { isDrafted } from "../../workbench";
-import { useBusy, useWorkbench } from "../state";
+import { useWorkbench } from "../state";
 import { ActionEditor } from "./ActionEditor";
-
-import { LayerPointing } from "./LayerPointing";
-
-import { layerName } from "../layer-names";
-
-import { Button, SectionLabel, cx } from "../kit";
-
-import { CloseIcon, SpinnerIcon } from "../icons";
+import { DeviceList } from "../pointing/DeviceList";
+import { SectionLabel, cx } from "../kit";
+import { CloseIcon } from "../icons";
 import { useKeyText } from "../useKeyText";
-import { layerMetadataOf } from "../../model/wanted";
 
 function EncoderInspector({ id }: { id: number }) {
   const keyText = useKeyText();
@@ -113,52 +102,12 @@ function EncoderInspector({ id }: { id: number }) {
   );
 }
 
-function PointingInspector({ id }: { id: number }) {
-  const { bundle, state, io } = useWorkbench();
-  const busy = useBusy();
-  const label =
-    bundle.model.pointingDevices.find((device) => device.id === id)?.label ??
-    `Pointing device ${id}`;
-  const name = layerName(layerMetadataOf(state), state.uiLayer);
-
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <SectionLabel>{label}</SectionLabel>
-        <span className="text-small text-faint">{name}</span>
-      </div>
-      {state.want.pointing ? (
-        <LayerPointing selectedDeviceId={id} />
-      ) : busy.pointingError ? (
-        // The read failed; that is not the same as the firmware saying it has
-        // no pointing configuration, so offer the re-read rather than blaming
-        // the board for a limitation it may not have.
-        <div className="flex flex-col gap-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2.5 text-body leading-relaxed text-warn">
-          <span>Could not read this keyboard's pointing configuration: {busy.pointingError}</span>
-          <Button
-            variant="ghost"
-            className="self-start"
-            disabled={busy.pointingBusy}
-            onClick={() => void io.reloadPointingConfig()}
-          >
-            {busy.pointingBusy && <SpinnerIcon size={13} />} Retry read
-          </Button>
-        </div>
-      ) : (
-        <div className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2.5 text-body leading-relaxed text-warn">
-          This firmware does not expose runtime pointing configuration, so this trackpad cannot be edited here.
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function KeymapInspector() {
   const { state, dispatch } = useWorkbench();
-  // Only a trackpad or an encoder opens this panel, as GLIDE's touchpad window;
-  // keys and combos are edited below the keyboard (KeyEditor, ComboEditor).
+  // Only an encoder opens this panel; keys and combos are edited below the
+  // keyboard (KeyEditor, ComboEditor), a touchpad in its window.
   const selection = state.selection;
-  if (selection?.type !== "encoder" && selection?.type !== "pointing") return null;
+  if (selection?.type !== "encoder") return null;
 
   return (
     <div className="flex flex-col">
@@ -172,8 +121,8 @@ export function KeymapInspector() {
           Clear selection
         </button>
       </div>
-      {selection.type === "encoder" ? <EncoderInspector id={selection.id} /> : <PointingInspector id={selection.id} />}
-      {selection.type !== "pointing" && <LayerPointing />}
+      <EncoderInspector id={selection.id} />
+      <DeviceList />
     </div>
   );
 }

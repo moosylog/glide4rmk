@@ -54,5 +54,8 @@ export interface EncoderDecor {
 export interface PointingDeviceDecor {
   selected?: boolean;
   staged?: boolean;
-  mode?: string;
+  /** What the pad does on the open layer, in a few words (ui/pointing/padWords.ts). */
+  summary?: string;
+  /** The line under it, GLIDE's "click to configure". */
+  hint?: string;
 }

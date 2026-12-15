@@ -73,7 +73,7 @@ Every screen asks the capability set or an `offer()`, never a raw firmware field
 | | |
 |---|---|
 | Lines (non-test, without `src/test/` and the vendor) | `ui/` 28,537 (238 files); `model/` 9,855; `session/` 7,530; `workbench/` 5,643; `operations/` 3,067; `config/` 1,930; `sync/` 1,346; `domain/` 782; `capabilities/` 414; `layers/` 252; `firmware/` 225; total 59,581 |
-| Biggest files | `session/mock/glove80.ts` 623; `session/link-lighting.ts` 486; `ui/keymap/LayerPointing.tsx` 485; `ui/icons.tsx` 479; `session/link-lighting-reads.ts` 476 |
+| Biggest files | `session/mock/glove80.ts` 623; `session/link-lighting.ts` 486; LayerPointing.tsx 485 (since split into `ui/pointing/`); `ui/icons.tsx` 479; `session/link-lighting-reads.ts` 476 |
 | State | 11 top-level fields (28 on 7 December, 48 before ADR 0058); 35 action kinds |
 | Baselines | wire-package imports in `ui/` 0; screens dispatching edits 0; raw firmware field reads 0 |
 | Direct session calls | `workbench/io-*.ts` without tests 23 (reads, the try-out overlay 2, device settings); with their tests 55 (the 53 of 7 December counted them); `ui/` 4 files, reads only |

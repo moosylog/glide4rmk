@@ -289,3 +289,66 @@ export function removePointingOverride(
     ),
   );
 }
+
+// ---------------------------------------------------------------------------
+// What the touchpad window shows (ui/pointing/): rules in plain terms, so the
+// window never touches a multiplier, a divisor or a bit mask itself.
+
+/** The modes the window offers in its row of choices, in order. */
+export const POINTING_ROW_KINDS: readonly PointingModeKind[] = ["Cursor", "Scroll", "Sniper", "Caret", "Drag", "Press", "Keypad"];
+
+/** Which modes the window offers: the row, and under "More" the rest. A mode
+ *  the firmware lacks is offered only where the file already uses it. */
+export function offeredPointingKinds(modeFlags: number, used: ReadonlySet<PointingModeKind>): { row: PointingModeKind[]; more: PointingModeKind[] } {
+  const has = (flag: number, kind: PointingModeKind) => (modeFlags & flag) !== 0 || used.has(kind);
+  return {
+    row: POINTING_ROW_KINDS.filter((kind) => kind !== "Keypad" || has(POINTING_MODE_KEYPAD, "Keypad")),
+    more: has(POINTING_MODE_CURSOR_REMAP, "CursorRemap") ? ["CursorRemap"] : [],
+  };
+}
+
+/** Every mode the configuration uses, on a device or a layer. */
+export function pointingKindsUsed(config: PointingConfig): Set<PointingModeKind> {
+  return new Set([...activePointingDevices(config), ...activePointingOverrides(config)].map((entry) => pointingModeKind(entry.mode)));
+}
+
+/** What a device does on a layer: the layer's own setting, else its default
+ *  (`layer` null: the default itself). */
+export function pointingModeOn(config: PointingConfig, deviceId: number, layer: number | null): PointingMode | undefined {
+  return (
+    (layer === null ? undefined : activePointingOverrides(config).find((entry) => entry.layer === layer && entry.device_id === deviceId)?.mode) ??
+    activePointingDevices(config).find((device) => device.device_id === deviceId)?.mode
+  );
+}
+
+/** The layers on which a device does something of its own, in order. */
+export function pointingOverrideLayers(config: PointingConfig, deviceId: number): number[] {
+  return activePointingOverrides(config)
+    .filter((entry) => entry.device_id === deviceId)
+    .map((entry) => entry.layer)
+    .sort((a, b) => a - b);
+}
+
+/** The layers that could get a setting of their own: those without one yet. */
+export function pointingLayersToAdd(config: PointingConfig, deviceId: number, numLayers: number): number[] {
+  if (activePointingOverrides(config).length >= POINTING_OVERRIDE_CAPACITY) return [];
+  const taken = new Set(pointingOverrideLayers(config, deviceId));
+  return Array.from({ length: numLayers }, (_, layer) => layer).filter((layer) => !taken.has(layer));
+}
+
+/** Sets what a device does: its default (`layer` null) or a layer's own. */
+export function setPointingModeOn(config: PointingConfig, deviceId: number, layer: number | null, mode: PointingMode): PointingConfig {
+  return layer === null ? updatePointingDeviceMode(config, deviceId, mode) : setPointingOverride(config, layer, deviceId, mode);
+}
+
+/** Whether a device's settings differ between two configurations: its default or any layer's. */
+export function pointingDeviceChanged(a: PointingConfig | null, b: PointingConfig | null, deviceId: number): boolean {
+  const of = (config: PointingConfig | null) =>
+    config === null
+      ? null
+      : JSON.stringify([
+          activePointingDevices(config).find((device) => device.device_id === deviceId) ?? null,
+          activePointingOverrides(config).filter((entry) => entry.device_id === deviceId),
+        ]);
+  return of(a) !== of(b);
+}

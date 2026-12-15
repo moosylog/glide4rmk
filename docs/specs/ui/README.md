@@ -5,6 +5,7 @@ One page per screen: what it is for, a rough drawing, its parts, its states, the
 | Page | Covers |
 |---|---|
 | [keymap.md](keymap.md) | The main screen: the canvas, the key menu, the pill and clipboard bar, the key editor below |
+| [touchpads.md](touchpads.md) | A keyboard's touchpads: the pad on the canvas and its window, by default and per layer |
 | [behaviors.md](behaviors.md) | The Behavior Library in the side panel, All your behaviors, and the behavior editor |
 | [review-and-send.md](review-and-send.md) | The connection chip, Draft and Live, Review & send, the kept draft |
 | [check-layout.md](check-layout.md) | Check my layout: unreachable layers, broken references, keys that send nothing, unused behaviors, saved-file check |
