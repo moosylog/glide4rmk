@@ -1,6 +1,6 @@
 # 0081. A touchpad module names its device, or says why it has none
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0083
 
 **History:** Accepted. Amends ADR 0028: a fitted module is clickable.
 

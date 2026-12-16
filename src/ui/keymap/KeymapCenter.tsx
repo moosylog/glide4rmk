@@ -90,7 +90,8 @@ export function KeymapCenter() {
   // lighting can be judged together; the Key lighting tab paints it.
   const light = useLightView();
   // The touchpad modules this layout fits, where the board's profile places them (ADR 0028).
-  const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.notes.modules), [bundle.boardProfile, state.notes.modules]);
+  const pointing = capabilities.has("pointing");
+  const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.notes.modules, pointing), [bundle.boardProfile, state.notes.modules, pointing]);
   const chosen = useKeySelection(light.selecting ? "many" : null);
   useArrowKeys();
 
