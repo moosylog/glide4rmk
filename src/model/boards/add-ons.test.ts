@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GLOVE80_ADD_ONS, GO60_ADD_ONS, addOnKinds, drawnAddOns, fittedAddOns, readModules, withPlace, writeModules } from "./add-ons";
+import { GLOVE80_ADD_ONS, GO60_ADD_ONS, addOnKinds, drawnAddOns, fittedAddOns, offeredAddOns, readModules, withPlace, writeModules } from "./add-ons";
 import { GLOVE80_GLIDE_CENTERS } from "./glove80-geometry";
 
 const [left, right] = GLOVE80_ADD_ONS;
@@ -21,22 +21,29 @@ describe("add-ons", () => {
     expect(withPlace(GO60_ADD_ONS, [], GO60_ADD_ONS[0], false)).toEqual([]);
   });
 
-  it("carry the device a board's firmware drives a module as, and none where it drives none (the Glove80's)", () => {
-    expect(GLOVE80_ADD_ONS.map((place) => place.deviceId)).toEqual([undefined, undefined]);
-    const driven = GLOVE80_ADD_ONS.map((place, i) => ({ ...place, deviceId: i }));
-    expect(drawnAddOns(driven, ["cirque"]).map(({ deviceId }) => deviceId)).toEqual([0, 1]);
+  // A test profile: the Glove80's places, as a build that drives them would name them.
+  const driven = GLOVE80_ADD_ONS.map((place, i) => ({ ...place, deviceId: i }));
+
+  it("are offered only where the board's build drives them and the keyboard has pointing", () => {
+    expect(offeredAddOns(GLOVE80_ADD_ONS, true)).toEqual([]);
+    expect(offeredAddOns(driven, true)).toEqual(driven);
+    expect(offeredAddOns(driven, false)).toEqual([]);
+    expect(offeredAddOns([driven[0], right], true)).toEqual([driven[0]]);
+    expect(offeredAddOns(GO60_ADD_ONS, true).map(({ deviceId }) => deviceId)).toEqual([0, 1]);
   });
 
-  it("draw a fitted module where GLIDE draws it, inside the Glove80's thumb clusters and clear of every key", () => {
-    expect(drawnAddOns(GLOVE80_ADD_ONS, [])).toEqual([]);
-    expect(drawnAddOns(GLOVE80_ADD_ONS, ["lh-cirque"])).toEqual([{ id: "left-touchpad", label: "Left touchpad", x: 7.2, y: 3.8, radius: 1 }]);
-    expect(drawnAddOns(GLOVE80_ADD_ONS, ["cirque"]).map(({ x }) => x)).toEqual([7.2, 10.7]);
-    for (const pad of drawnAddOns(GLOVE80_ADD_ONS, ["cirque"])) {
+  it("draw an offered, fitted module where GLIDE draws it, inside the Glove80's thumb clusters and clear of every key", () => {
+    expect(drawnAddOns(driven, [], true)).toEqual([]);
+    expect(drawnAddOns(driven, ["lh-cirque"], true)).toEqual([{ id: "left-touchpad", label: "Left touchpad", x: 7.2, y: 3.8, radius: 1, deviceId: 0 }]);
+    expect(drawnAddOns(driven, ["cirque"], true).map(({ x }) => x)).toEqual([7.2, 10.7]);
+    for (const pad of drawnAddOns(driven, ["cirque"], true)) {
       // No key's centre inside the pad: it sits in the gap between the halves.
       expect(GLOVE80_GLIDE_CENTERS.every(([x, y]) => Math.hypot(x - pad.x, y - pad.y) > pad.radius)).toBe(true);
     }
-    // The Go60's built-in pads are its own pointing devices, which carry the firmware's ids.
-    expect(drawnAddOns(GO60_ADD_ONS, [])).toEqual([]);
+    expect(drawnAddOns(driven, ["cirque"], false)).toEqual([]);
+    expect(drawnAddOns(GLOVE80_ADD_ONS, ["cirque"], true)).toEqual([]);
+    // The Go60's built-in pads are its own pointing devices, drawn by the board.
+    expect(drawnAddOns(GO60_ADD_ONS, [], true)).toEqual([]);
   });
 
   it("read and write MoErgo's hardware_modules", () => {

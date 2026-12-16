@@ -34,7 +34,7 @@ canvas                        window
 | The keys, as keycaps where the motion goes, each opening the key picker | `src/ui/pointing/KeyPad.tsx` |
 | When you tap the pad, for every mode as GLIDE has it for Move and Scroll: Cursor's button chosen on the mouse (another than left is stored as CursorRemap); Scroll's and Sniper's the pad's own left click, shown greyed with why; Keypad's key; what a tap does in Drag, Press and Caret, with Drag's and Press's held button | `src/ui/pointing/TapField.tsx`, `ButtonPicker.tsx`, `pointingTap` in `src/model/pointing-settings.ts` |
 | The button, as GLIDE's click choice: a mouse whose parts are clicked, and left, right, middle, back and forward by name | `src/ui/pointing/ButtonPicker.tsx`, `MouseDrawing.tsx`, `.mouse-*` in `src/index.css` |
-| A fitted touchpad module (the Glove80's): the device its firmware drives it as, or a window saying the firmware cannot use it yet (ADR 0081) | `src/ui/pointing/usePadsOnCanvas.ts`, `TouchpadWindow.tsx`, `src/model/boards/add-ons.ts` |
+| A fitted touchpad module: drawn and clickable only where the firmware drives it, as that pointing device (ADR 0081, 0083); else kept in the layout and not shown | `src/ui/pointing/usePadsOnCanvas.ts`, `src/model/boards/add-ons.ts` |
 | A board's devices without a place on the drawing, beside an encoder: Configure, remove, add by number | `src/ui/pointing/DeviceList.tsx` |
 | The rules behind all of it | `src/model/pointing.ts` (rail, modes offered), `src/model/pointing-speed.ts`, `src/model/pointing-settings.ts` |
 
@@ -59,4 +59,4 @@ Mode lines and every label are terms (`src/ui/terms-pointing.ts`), plain in both
 
 ## Tests
 
-`src/ui/pointing/touchpads.click.test.tsx` (canvas to window, each mode, a layer added and removed, Undo, what reached the keyboard in Live, which boards draw pads), `touchpad-file.click.test.tsx` (a Go60 file with every mode opens, is edited and saves the same), `TouchpadWindow.test.tsx` (states without settings, both voices), `src/model/pointing-settings.test.ts`, `src/ui/KeyboardCanvas.test.tsx`.
+`src/ui/pointing/touchpads.click.test.tsx` (canvas to window, each mode, a layer added and removed, Undo, what reached the keyboard in Live, which boards draw pads), `src/ui/keymap/touchpads.click.test.tsx` and `touchpads-driven.click.test.tsx` (modules), `touchpad-file.click.test.tsx` (a Go60 file with every mode opens, is edited and saves the same), `TouchpadWindow.test.tsx` (states without settings, both voices), `src/model/pointing-settings.test.ts`, `src/ui/KeyboardCanvas.test.tsx`.

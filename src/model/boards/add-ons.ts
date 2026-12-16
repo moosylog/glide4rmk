@@ -22,9 +22,9 @@ export interface AddOnPlace {
    *  as the board's keys are. A built-in one is drawn by the board's own
    *  pointing devices, which carry the firmware's device ids. */
   at?: { x: number; y: number; radius: number };
-  /** The pointing device the board's RMK build gives a fitted module, where
-   *  it drives one (ADR 0081): its window then sets that device up. None: the
-   *  build has no driver for it, and its window says so. */
+  /** The pointing device the board's RMK build drives this place as, where it
+   *  does (ADR 0081). None: the build has no driver for it, so the place is
+   *  neither offered nor drawn, and a layout only keeps it (ADR 0083). */
   deviceId?: number;
 }
 
@@ -33,16 +33,17 @@ export interface AddOnPlace {
  *  touchpads" variant, measured from MoErgo's Layout Editor): a round pad of two
  *  key units at x 6.2 and 9.7, y 2.8, given here by its centre. No device id:
  *  the Glove80's RMK build (moergo-rmk, crates/glove80-rmk) has no touchpad
- *  driver yet; the Go60's (crates/go60-rmk, src/trackpad.rs) has, for its own. */
+ *  driver yet. */
 export const GLOVE80_ADD_ONS: readonly AddOnPlace[] = [
   { id: "left-touchpad", label: "Left touchpad", kind: "pointing", side: "left", noun: "touchpad", module: "lh-cirque", at: { x: 7.2, y: 3.8, radius: 1 } },
   { id: "right-touchpad", label: "Right touchpad", kind: "pointing", side: "right", noun: "touchpad", module: "rh-cirque", at: { x: 10.7, y: 3.8, radius: 1 } },
 ];
 
-/** The Go60's touchpads are built in. */
+/** The Go60's touchpads are built in; its RMK build (moergo-rmk, crates/go60-rmk,
+ *  src/trackpad.rs) drives them as pointing devices 0 and 1. */
 export const GO60_ADD_ONS: readonly AddOnPlace[] = [
-  { id: "left-touchpad", label: "Left touchpad", kind: "pointing", side: "left", noun: "touchpad", builtIn: true },
-  { id: "right-touchpad", label: "Right touchpad", kind: "pointing", side: "right", noun: "touchpad", builtIn: true },
+  { id: "left-touchpad", label: "Left touchpad", kind: "pointing", side: "left", noun: "touchpad", builtIn: true, deviceId: 0 },
+  { id: "right-touchpad", label: "Right touchpad", kind: "pointing", side: "right", noun: "touchpad", builtIn: true, deviceId: 1 },
 ];
 
 /** A module's family: `lh-cirque` → `cirque`. */
@@ -59,6 +60,12 @@ export function fittedAddOns(places: readonly AddOnPlace[], modules: readonly st
   return places.filter((place) => isFitted(place, modules));
 }
 
+/** The places offered on this keyboard (ADR 0083): those the board's build
+ *  drives, where the keyboard has pointing (every add-on is a pointing one). */
+export function offeredAddOns(places: readonly AddOnPlace[], pointing: boolean): (AddOnPlace & { deviceId: number })[] {
+  return pointing ? places.filter((place): place is AddOnPlace & { deviceId: number } => place.deviceId !== undefined) : [];
+}
+
 /** A fitted module drawn on the board: its place, where it sits and what it is called. */
 export interface DrawnAddOn {
   id: string;
@@ -66,13 +73,13 @@ export interface DrawnAddOn {
   x: number;
   y: number;
   radius: number;
-  /** The pointing device the firmware drives it as, where it drives one. */
-  deviceId?: number;
+  /** The pointing device the firmware drives it as. */
+  deviceId: number;
 }
 
-/** The fitted modules that have a place on the board to be drawn at. */
-export function drawnAddOns(places: readonly AddOnPlace[], modules: readonly string[]): DrawnAddOn[] {
-  return fittedAddOns(places, modules).flatMap((place) => (place.at && !place.builtIn ? [{ id: place.id, label: place.label, ...place.at, ...(place.deviceId === undefined ? {} : { deviceId: place.deviceId }) }] : []));
+/** The offered, fitted modules that have a place on the board to be drawn at. */
+export function drawnAddOns(places: readonly AddOnPlace[], modules: readonly string[], pointing: boolean): DrawnAddOn[] {
+  return offeredAddOns(places, pointing).flatMap((place) => (place.at && !place.builtIn && isFitted(place, modules) ? [{ id: place.id, label: place.label, ...place.at, deviceId: place.deviceId }] : []));
 }
 
 /** The kinds of add-on fitted: what a Flow reads as the board's extras. */

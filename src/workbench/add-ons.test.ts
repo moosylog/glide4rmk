@@ -4,8 +4,9 @@
 
 import { describe, expect, it } from "vitest";
 import { exportDocument } from "../config/transfer";
-import { modulesFromFile } from "../config/add-ons";
+import { modulesFromFile, withModules } from "../config/add-ons";
 import { offlineGlove80Catalog } from "../session/offline/glove80";
+import { openOfflineDocument } from "../session/offline/document";
 import { withTestWorkbench, type TestWorkbench } from "../test/harness";
 import { describe as describeImage } from "../operations/describe";
 import { flowBoard } from "./flows";
@@ -34,6 +35,21 @@ describe("the Glove80's touchpad modules", () => {
       const toml = exportDocument(state(), offlineGlove80Catalog(), "toml");
       expect(toml.split("\n")[0]).toBe('# hardware_modules = "rh-cirque"');
       expect(modulesFromFile(toml, "toml")).toEqual(["rh-cirque"]);
+    });
+  });
+
+  // The Glove80's firmware drives no module, so nothing offers or draws them
+  // (ADR 0083): a file's modules must still open and save as they are.
+  it.each(["toml", "moergo-json"] as const)("open from a %s file and save it byte for byte", async (format) => {
+    let file = "";
+    await onGlove80(async ({ state }) => {
+      file = withModules(exportDocument(state(), offlineGlove80Catalog(), format), format, ["lh-cirque", "rh-cirque"]);
+    });
+    const opened = openOfflineDocument(file);
+    const workspace = { name: "layout", sourceText: file, format };
+    await withTestWorkbench(opened.session, { mode: "draft", connected: (bundle) => void (bundle.workspace = workspace) }, async ({ state }) => {
+      expect(state().notes.modules).toEqual(["lh-cirque", "rh-cirque"]);
+      expect(exportDocument(state(), offlineGlove80Catalog(), format)).toBe(file);
     });
   });
 

@@ -44,7 +44,7 @@ export function TouchpadWindow() {
     return () => window.removeEventListener("keydown", onKey);
   }, [deviceId]);
   if (deviceId === null) return null;
-  const dialog = typeof deviceId === "string" ? <ModuleDialog key={deviceId} placeId={deviceId} /> : <TouchpadDialog key={deviceId} deviceId={deviceId} />;
+  const dialog = <TouchpadDialog key={deviceId} deviceId={deviceId} />;
   return typeof document === "undefined" ? dialog : createPortal(dialog, document.body);
 }
 
@@ -82,21 +82,6 @@ function Frame({ label, summary, children }: { label: string; summary?: string; 
         {children}
       </div>
     </div>
-  );
-}
-
-/** A fitted module the keyboard's firmware does not drive (ADR 0081): why there is nothing to set up. */
-function ModuleDialog({ placeId }: { placeId: string }) {
-  const { bundle } = useWorkbench();
-  const { term } = usePadWords();
-  const label = bundle.boardProfile?.addOns?.find((place) => place.id === placeId)?.label ?? placeId;
-  return (
-    <Frame label={label} summary={term("pad.noDriverShort")}>
-      <div data-testid="touchpad-no-driver" className="flex max-w-2xl flex-col gap-3 p-6 text-body leading-relaxed text-ink">
-        <p>{term("pad.noDriver", { label: label.toLowerCase() })}</p>
-        <p className="text-mute">{term("pad.noDriverWhen")}</p>
-      </div>
-    </Frame>
   );
 }
 

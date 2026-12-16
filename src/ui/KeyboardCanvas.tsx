@@ -53,7 +53,7 @@ export interface KeyboardCanvasProps {
   pointingDevices?: readonly PointingDeviceView[];
   onBackgroundPointerDown?: () => void;
   /** Add-on modules the layout fits, drawn where the board's profile places
-   *  them (the Glove80's touchpads, ADR 0028); clickable with `onAddOnActivate` (ADR 0081). */
+   *  them (the Glove80's touchpads, ADR 0028); clickable with `onAddOnActivate` (ADR 0081, 0083). */
   addOns?: readonly DrawnAddOn[];
   addOnDecorFor?: (addOn: DrawnAddOn) => PointingDeviceDecor;
   onAddOnActivate?: (addOn: DrawnAddOn) => void;

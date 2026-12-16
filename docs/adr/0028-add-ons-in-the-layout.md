@@ -1,6 +1,6 @@
 # 0028. A keyboard's add-ons are kept in the layout
 
-**Status:** Accepted; amended by 0081
+**Status:** Accepted; amended by 0081, 0083
 
 **History:** Accepted. Takes GLIDE's model of add-ons (`docs/specs/keyboards.md` in glide-src: places, built in or a module a layout turns on); builds on ADR 0020 (what a layout keeps beside the keys) and ADR 0027 (Flows know the board).
 

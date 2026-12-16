@@ -2,8 +2,8 @@
 // them, only where capabilities say the keyboard has pointing (never on a
 // board or file without it); each shows what it does on the open layer, as
 // GLIDE does (PadLegend.tsx), and opens its window when clicked (TouchpadWindow.tsx).
-// A fitted module (the Glove80's) is the device its firmware drives it as; one
-// it does not drive opens a window that says so (ADR 0081).
+// A fitted module is the device its firmware drives it as (ADR 0081); one it
+// does not drive is not drawn (ADR 0083).
 
 import type { DrawnAddOn } from "../../model/boards/add-ons";
 import type { PointingDeviceView } from "../../model/keyboard";
@@ -38,17 +38,11 @@ export function usePadsOnCanvas(): {
         : { kind: null, word: term("pad.unread"), button: null, keys: false, summary: term("pad.unread"), hint },
     };
   };
-  // A module the firmware drives is that device; one it does not drive opens its window to say so.
-  const driven = (addOn: DrawnAddOn) => (capabilities.has("pointing") && addOn.deviceId !== undefined ? addOn.deviceId : null);
   return {
     devices: capabilities.has("pointing") ? bundle.model.pointingDevices : [],
     decorFor,
     onActivate: (device) => openTouchpad(device.id),
-    addOnDecorFor: (addOn) => {
-      const id = driven(addOn);
-      if (id !== null) return decorFor({ id });
-      return { selected: open === addOn.id, legend: { kind: null, word: addOn.label, button: null, keys: false, summary: term("pad.noDriverShort"), hint } };
-    },
-    onAddOnActivate: (addOn) => openTouchpad(driven(addOn) ?? addOn.id),
+    addOnDecorFor: (addOn) => decorFor({ id: addOn.deviceId }),
+    onAddOnActivate: (addOn) => openTouchpad(addOn.deviceId),
   };
 }
