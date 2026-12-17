@@ -13,15 +13,47 @@ Every bulk change is a named, pure function from one image of the keyboard to th
 - **A Flow** is a `.flows` file (GLIDE's TOML with a jq script; [flows/README.md](../../flows/README.md)). The script reads `$view`, `flowView` (`src/workbench/queries-layout.ts`): `describe(image, board)` (`src/operations/describe.ts`), the layers as rows of the keyboard's own actions and the board's key groups (its profile's, or on a board the registry does not know those the person marked and the layout keeps, ADR 0057), and beside it the `combos`, `macros`, `lights` and `rules` as their queries give them, with a jq library in front (`src/operations/flows/library.ts`). It returns operation calls; `fold` runs them one after the other on the same image, and the first that fails stops the run, so a Flow changes all it asked for or nothing (`src/operations/flows/fold.ts`). The result is committed like an operation (`src/workbench/flows.ts`).
 - **jq runs sandboxed** in a worker with a time limit in the browser, in Node in tests (`src/operations/flows/jq.ts`). A file that is not a GLIDE4RMK Flow, or breaks a rule, is refused with a sentence naming it (`file.ts`). A run's log holds names, counts and reasons, never keys (`log.ts`).
 
+## GLIDE's Flows as they are
+
+The result of todo 26's spike. `src/test/glide-flows.test.ts` runs GLIDE's 24 shared Flows unchanged (copies in `src/test/fixtures/glide-flows/`), with their default choices, on MoErgo's Go60 factory layout and a Glove80 layout, then sends each result through the MoErgo JSON round trip; where a Flow leaves a new behavior to put on a key, the test puts it there. None is a GLIDE4RMK Flow as written (no `runs_on`, and it rewrites a MoErgo file instead of returning operations), so a survivor is still a port. No jq run fails.
+
+| GLIDE Flow | Verdict | Why |
+| --- | --- | --- |
+| `macos-windows-swap` | survives | |
+| `macro-wizard` | survives | the text is kept once the macro is on a key; on no key, as the Flow leaves it, it is dropped |
+| `number-row-symbols` | survives | mod-morphs become forks |
+| `programmer-punctuation` | survives | mod-morphs become forks, the F4 tap dance a tap pattern |
+| `symbol-layer` | survives | |
+| `mouse-emulation` | survives with losses | layers and mouse keys are kept; the MouseSlow and MouseFast pointer speeds are lost (compile-time firmware config) |
+| `swap-trackpads` | survives with losses | nothing of it is kept: trackpad settings are not read (Go60; the Glove80 layout has none) |
+| `app-switcher-key` | does not parse here | its macro has no Rynk equivalent |
+| `app-switcher-layer` | does not parse here | the navigation layer reads, the switcher macros it is for do not |
+| `emoji-layer-full` | does not parse here | its emoji macros have no Rynk equivalent |
+| `hrm_autoshift` | does not parse here | Go60: a one-shot macro is refused; Glove80 reads it, but the one-shot keys turn into plain Autoshift keys |
+| `oneshot-shift-dance` | does not parse here | a hold-tap inside its tap dance has no Rynk equivalent |
+| `shift-dance` | does not parse here | its hold-tap has no Rynk equivalent |
+| `smart-keys-top-15` | does not parse here | hold-taps, and mod-morphs inside tap dances, have no Rynk equivalent |
+| `world-layer` | does not parse here | accent macros inside its behaviors have no Rynk equivalent |
+| `alternative-layouts` | already a GLIDE4RMK Flow | `alternative-layouts` |
+| `autoshift` | already a GLIDE4RMK Flow | `autoshift`; GLIDE's own parses, but every key of its layer types A (see Known limits) |
+| `home-row-mods` | already a GLIDE4RMK Flow | `hrm-create` |
+| `home-row-mods-remove` | already a GLIDE4RMK Flow | `hrm-remove` |
+| `hrm-timing` | already a GLIDE4RMK Flow | `hrm-timing` |
+| `mirror-halves` | already a GLIDE4RMK Flow | `mirror-halves` |
+| `auto-decorate` | not applicable | key colours and labels only, which GLIDE4RMK does not keep yet (todo 30) |
+| `magic-key-style` | not applicable | key colours only (todo 30) |
+| `underglow-from-key-colors` | not applicable | PR36 lighting in Custom Devicetree; GLIDE4RMK has its own lighting |
+
 ## Files
 
 `src/operations/` (one file per family; `catalog.ts`, `describe.ts`, `guard-input.ts`), `src/model/schema.ts`, `src/model/item-schemas.ts`, `src/operations/flows/`, `src/workbench/apply.ts`, `src/workbench/calls.ts`, `src/workbench/query.ts`, `src/workbench/queries.ts`, `src/workbench/queries-layout.ts`, `src/workbench/queries-reports.ts`, `src/model/find.ts`, `src/workbench/flows.ts`, `flows/shared/`.
 
 ## Tests
 
-`src/operations/operations.test.ts`, `flow-operations.test.ts`, `src/model/schema.test.ts`, `src/model/item-schemas.test.ts`, `src/model/find.test.ts`, `src/test/headless.test.ts`, `src/test/tool-caller.test.ts`, `describe.test.ts`, `behaviors.test.ts`, `lighting.test.ts`, `magic-layer.test.ts`, the `paste-*.test.ts`; `src/operations/flows/flows.test.ts`, `library.test.ts`, `browse.test.ts`; `src/workbench/apply.test.ts`, `io-layers.test.ts`, `flows.test.ts` and one `flows-*.test.ts` per shipped Flow.
+`src/operations/operations.test.ts`, `flow-operations.test.ts`, `src/model/schema.test.ts`, `src/model/item-schemas.test.ts`, `src/model/find.test.ts`, `src/test/headless.test.ts`, `src/test/tool-caller.test.ts`, `src/test/glide-flows.test.ts`, `describe.test.ts`, `behaviors.test.ts`, `lighting.test.ts`, `magic-layer.test.ts`, the `paste-*.test.ts`; `src/operations/flows/flows.test.ts`, `library.test.ts`, `browse.test.ts`; `src/workbench/apply.test.ts`, `io-layers.test.ts`, `flows.test.ts` and one `flows-*.test.ts` per shipped Flow.
 
 ## Known limits
 
 - A file import is a commit, not an operation, by decision (ADR 0023); a caller imports with the `import_layout` call (ADR 0079).
-- GLIDE's own Flows are rewritten by hand (todo 26, 27).
+- GLIDE's own Flows are rewritten by hand (todo 27).
+- The MoErgo JSON converter does not read the parameters ZMK passes into a macro: GLIDE's Autoshift macro is read with its placeholder, so each of its keys types A, with no note. A file that carries the same macro is read the same way.

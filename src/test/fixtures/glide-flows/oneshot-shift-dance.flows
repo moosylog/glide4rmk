@@ -1,0 +1,150 @@
+uid = "oneshot_shift_dance"
+
+title = "Shift Dance (legacy)"
+
+subtitle = "Different, legacy, not recommended: a tap-dance, with a short delay"
+
+description = '''
+⚠️ **Not recommended: use [Shift Dance](#/flows/shift_dance) instead.** It does the same (tap for one capital, double-tap for Caps Lock, hold for Shift) without the delay, so it keeps up with fast typing.
+
+This older version is built on a tap-dance: after every tap it waits for a possible second tap, so a single capital comes a moment late, and holding for Shift takes longer. It stays here for anyone who prefers it; its behaviors are named `old_shift_dance…`, so it can sit next to the new one.
+
+One Shift key that does three things: tap it once to capitalize just the next letter, double-tap it to turn Caps Lock on (double-tap again to turn it off), and hold it to Shift normally.
+
+Made for fast typing: the one-shot Shift lets go as soon as you press the next key, and gives up on its own after half a second if you don't.
+
+**Double-tap speed** is how quickly the second tap must follow the first to count as a double-tap. New to tap-dance? Start at 250 ms, then try faster or slower:
+
+- 200 ms: fast, needs quick double-taps
+- 250 ms: a good starting point
+- 300 ms: more forgiving
+- 350 ms: very forgiving, but adds a little delay
+
+(ZMK: a tap-dance with the tapping term you choose; its first tap is a hold-preferred hold-tap, 200 ms, holding Shift or tapping a sticky Shift with quick release and a 500 ms timeout; its second tap is Caps Lock.)
+
+Adds a layer (**OldShiftDance**) that is transparent except for one ready-made key (labelled OldShiftDance), on the key where your Left Shift is. Turn that layer on, or copy the key onto your real Shift key. All its behaviors are named `old_shift_dance…`. Stops safely if you already have this set up.'''
+
+script = '''
+# ==============================================================================
+# ONE-SHOT SHIFT (SHIFT DANCE)
+# ==============================================================================
+# Adds three behaviors that together make one Shift key: tap for a one-shot Shift,
+# double-tap for Caps Lock, hold for Shift. All named old_shift_dance...:
+#   &old_shift_dance_sticky  sticky key: Shift for the next key only
+#   &old_shift_dance_ht      hold-tap: hold = Shift, tap = &old_shift_dance_sticky
+#   &old_shift_dance         tap-dance: 1 tap = &old_shift_dance_ht LSHFT LSHFT, 2 taps = Caps Lock, within
+#                        $double_tap_ms (the choice: 200, 250, 300 or 350)
+# plus a layer (OldShiftDance), transparent except for one &old_shift_dance key where the
+# first layer has Left Shift (else the keyboard's usual Left Shift key).
+#
+# It stops, and changes nothing, when: the file has no layers, a layer is too short
+# to hold the key, any of the parts below already exists, or all 32 layers are in use.
+# ==============================================================================
+
+def MAX_LAYERS: 32;
+def DOUBLE_TAP_CHOICES: ["200", "250", "300", "350"];
+def LAYER: "OldShiftDance";
+def NAMES: ["&old_shift_dance_sticky", "&old_shift_dance_ht", "&old_shift_dance"];
+# Where Left Shift is on each keyboard's factory layout, when the first layer has none.
+def SHIFT_AT($kb): if $kb == "go60" then 55 else 52 end;
+
+(.keyboard? | if type == "string" then ascii_downcase else "glove80" end) as $kb |
+(if type == "object" and .keymap? then .keymap else . end) as $before |
+
+(if type == "object" and .keymap? then .keymap else . end) |= (
+
+  # --- CHECKS: stop before changing anything ---
+  (if (DOUBLE_TAP_CHOICES | index($double_tap_ms | tostring)) == null
+   then error("The choice \"Double-tap speed\" has to be 200, 250, 300 or 350 ms. Nothing was changed.")
+   else . end) |
+  (if (.layers | type) != "array" or (.layers | length) == 0
+   then error("This file has no layers, so there is nothing to add the OldShiftDance layer to.")
+   else . end) |
+  ((.layers[0] | to_entries | map(select(.value.value == "&kp" and (.value.params[0].value? // "") == "LSHFT")) | first | .key) // SHIFT_AT($kb)) as $at |
+  ((.layers[0] | length) as $kb_len
+   | if $kb_len <= $at
+     then error("The first layer has only \($kb_len) keys, too few to hold the old Shift Dance key.")
+     else . end) |
+  ([(.stickyKeys, .holdTaps, .tapDances, .macros, .modMorphs)[]? | .name] as $taken
+   | [NAMES[] | select(. as $n | $taken | index($n))]
+     + (if ((.layer_names // []) | index(LAYER)) != null then ["a layer named \(LAYER)"] else [] end)) as $conflicts |
+  (if ($conflicts | length) > 0
+   then error("Shift Dance is already set up, at least in part. Your layout has \($conflicts | join(", ")). Nothing was changed. Remove those first if you want to start over.")
+   else . end) |
+  (if (.layers | length) >= MAX_LAYERS
+   then error("The OldShiftDance layer needs one free layer, and your layout already has all \(MAX_LAYERS) allowed. Remove a layer first.")
+   else . end) |
+
+  (.layers[0] | length) as $kb_len |
+
+  # --- The sticky Shift, the hold-tap around it, and the tap-dance you put on a key ---
+  .stickyKeys = ((.stickyKeys // []) + [{
+    "name": "&old_shift_dance_sticky",
+    "description": "Shift Dance: Shift for the next key only",
+    "releaseAfterMs": 500,
+    "quickRelease": true,
+    "lazy": false,
+    "ignoreModifiers": true,
+    "bindings": ["&kp"]
+  }]) |
+  .holdTaps = ((.holdTaps // []) + [{
+    "name": "&old_shift_dance_ht",
+    "description": "Shift Dance: hold for Shift, tap for one-shot Shift",
+    "flavor": "hold-preferred",
+    "tappingTermMs": 200,
+    "retroTap": false,
+    "holdWhileUndecided": false,
+    "holdWhileUndecidedLinger": false,
+    "holdTriggerOnRelease": false,
+    "bindings": ["&kp", "&old_shift_dance_sticky"]
+  }]) |
+  .tapDances = ((.tapDances // []) + [{
+    "name": "&old_shift_dance",
+    "description": "Shift Dance: tap for one capital, double-tap for Caps Lock, hold for Shift",
+    "tappingTermMs": ($double_tap_ms | tostring | tonumber),
+    "bindings": [
+      {"value": "&old_shift_dance_ht", "params": [{"value": "LSHFT"}, {"value": "LSHFT"}]},
+      {"value": "&kp", "params": [{"value": "CAPS"}]}
+    ]
+  }]) |
+
+  # --- The layer: transparent except for one ready-made old Shift Dance key ---
+  .layer_names = ((.layer_names // []) + [LAYER]) |
+  .layers = (.layers + [[
+    range($kb_len) |
+    if . == $at then
+      {"value": "&old_shift_dance", "decoration": {"label": "OldShiftDance", "icon": "fa-angle-double-up", "background": "#ffecb3"}}
+    else
+      {"value": "&trans"}
+    end
+  ]])
+)
+
+# --- REPORT ---
+| (if type == "object" and .keymap? then .keymap else . end) as $after
+| ($after.layers | last | map(.value) | index("&old_shift_dance")) as $at
+| . + {_flowReport: {
+    changed: true,
+    lines: [{ok: true, text: "Added the OldShiftDance layer (layer \($after.layers | length)) with one ready-made old Shift Dance key, on key \($at + 1)"},
+            {ok: true, text: "Added the sticky key, hold-tap and tap-dance behind it (all named old_shift_dance), with a double-tap speed of \($double_tap_ms) ms"}],
+    log: ["layers: \($before.layers | length) before, \($after.layers | length) after", "key \($at + 1): \(if ($before.layers[0][$at].params[0].value? // "") == "LSHFT" then "your Left Shift" else "the keyboard's usual Left Shift" end)"]
+  }}'''
+
+category = "Modifier keys"
+
+successMessage = "Shift Dance is set up, with a layer called 'OldShiftDance'. Tap the key for one capital, double-tap for Caps Lock, hold for Shift. Copy the key onto your real Shift key to use it on every layer."
+
+[manifest]
+author = "moosyresearch"
+keyboards = ["glove80", "go60"]
+order = 7
+icon = "🐢"
+keywords = ["sticky", "shift", "capital", "caps lock", "tap dance", "shift dance", "one-shot", "double tap", "legacy"]
+
+[[param]]
+id = "double_tap_ms"
+label = "Double-tap speed"
+type = "select"
+options = ["200", "250", "300", "350"]
+labels = ["200 ms: fast, needs quick double-taps", "250 ms: a good starting point (recommended)", "300 ms: more forgiving", "350 ms: very forgiving, adds a little delay"]
+default = "250"
