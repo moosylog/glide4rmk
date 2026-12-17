@@ -41,7 +41,7 @@ What RMK allows for each; the order to build them is `docs/todo.md`, "GLIDE pari
 | Feature | GLIDE files | What RMK allows | Todo |
 | --- | --- | --- | --- |
 | How-to videos | `dev/ui/quickTips.js` | GLIDE's own videos; a GLIDE4RMK set would be new | — |
-| GLIDE Flows | `dev/flows/shared/` | Most, as operations. Not: what needs a compiled setting (mouse layer scaling), Unicode that needs the host's input method | 26, 27 |
+| GLIDE Flows | `dev/flows/shared/` | Most, as operations. Not: what needs a compiled setting (mouse layer scaling), Unicode that needs the host's input method. Flow by Flow: `docs/specs/operations-and-flows.md` | 27 |
 | Key colours, labels, icons | `dev/ui/appearanceTab.jsx` `dev/ui/iconPicker.jsx` | Only beside the keys: the keyboard and its layout file keep none of it | 30 |
 | Printing and pictures | `dev/ui/printSheet.jsx` `dev/core/print/` | All of it: the canvas is drawn from data | 32 |
 | Board conversion with your own mapping | `dev/ui/convertBoard.jsx` `dev/ui/boardMapping.jsx` | Partly there: Convert to Go60 | 33 |

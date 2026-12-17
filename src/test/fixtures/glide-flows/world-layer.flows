@@ -1,0 +1,190 @@
+uid = "world_layer_native"
+
+title = "World layer (accents and international characters)"
+
+subtitle = "Accents, quotes, currency and signs from plain macros and mod-morphs · Designed by Sunaku"
+
+description = '''
+**Designed by Sunaku.** The layer and its key layout are Sunaku's design; this flow rebuilds it with plain macros and mod-morphs.
+
+Adds a **World** layer for international characters: accented vowels (á é í ó ú ý and ã ñ å ø æ œ ...), ç and other consonants, currency, quotes, dashes and signs.
+
+Tap a letter key for its acute accent. Hold a **sticky modifier key** on the layer first (Shift, Ctrl or Alt) to get the other accents (grave, circumflex, diaeresis, tilde ...), and use Shift for capitals.
+
+Everything is made of ordinary macros and mod-morphs in your layout, with no custom code. Pick the way your computer takes Unicode: **Windows** (WinCompose), **macOS** (Unicode Hex Input) or **Linux** (Ctrl+Shift+U).
+
+Made for the Glove80. On a Go60 the keys are placed by position, and the 2 keys with no counterpart (© and the closing quote) are left out.'''
+
+script = '''
+# World layer from plain macros and mod-morphs. Built from the World layer of a Glove80 layout that uses custom code.
+# Each letter key is a chain of mod-morphs (which accent, depending on the modifiers held) ending in macros that type one character.
+
+def MAX_LAYERS: 32;
+def PREFIX: "&wld_";
+
+# Characters: name -> Unicode code points (hex, space separated).
+def LEAVES: {"y_acute_lower": "FD", "y_acute_upper": "DD", "y_diaeresis_lower": "FF", "y_diaeresis_upper": "178", "o_acute_lower": "F3", "o_acute_upper": "D3", "o_tilde_lower": "F5", "o_tilde_upper": "D5", "o_slash_lower": "F8", "o_slash_upper": "D8", "o_diaeresis_lower": "F6", "o_diaeresis_upper": "D6", "o_circumflex_lower": "F4", "o_circumflex_upper": "D4", "o_grave_lower": "F2", "o_grave_upper": "D2", "u_acute_lower": "FA", "u_acute_upper": "DA", "u_diaeresis_lower": "FC", "u_diaeresis_upper": "DC", "u_circumflex_lower": "FB", "u_circumflex_upper": "DB", "u_grave_lower": "F9", "u_grave_upper": "D9", "sign_angle_degree": "B0", "sign_angle_pi": "3C0", "consonants_cedilla_lower": "E7", "consonants_cedilla_upper": "C7", "consonants_eszett_lower": "DF", "consonants_eszett_upper": "1E9E", "consonants_ntilde_lower": "F1", "consonants_ntilde_upper": "D1", "consonants_micro": "B5", "i_acute_lower": "ED", "i_acute_upper": "CD", "i_diaeresis_lower": "EF", "i_diaeresis_upper": "CF", "i_circumflex_lower": "EE", "i_circumflex_upper": "CE", "i_grave_lower": "EC", "i_grave_upper": "CC", "a_acute_lower": "E1", "a_acute_upper": "C1", "a_tilde_lower": "E3", "a_tilde_upper": "C3", "a_ring_lower": "E5", "a_ring_upper": "C5", "a_diaeresis_lower": "E4", "a_diaeresis_upper": "C4", "a_circumflex_lower": "E2", "a_circumflex_upper": "C2", "a_grave_lower": "E0", "a_grave_upper": "C0", "e_acute_lower": "E9", "e_acute_upper": "C9", "e_oe_lower": "153", "e_oe_upper": "152", "e_ae_lower": "E6", "e_ae_upper": "C6", "e_diaeresis_lower": "EB", "e_diaeresis_upper": "CB", "e_circumflex_lower": "EA", "e_circumflex_upper": "CA", "e_grave_lower": "E8", "e_grave_upper": "C8", "sign_dash_endash": "2013", "sign_dash_emdash": "2014", "currency_dollar_lower": "24", "currency_cent": "A2", "currency_yen": "A5", "currency_won": "20A9", "currency_euro": "20AC", "currency_pound": "A3", "currency_sign": "A4", "currency_crypto": "20BF", "quotes_left_angle_lower": "2039", "quotes_left_angle_upper": "AB", "quotes_left_corner1_lower": "300C", "quotes_left_corner1_upper": "FE41", "quotes_left_corner2_lower": "300E", "quotes_left_corner2_upper": "FE43", "quotes_left_curly_lower": "2018", "quotes_left_curly_upper": "201C", "quotes_left_low_lower": "201A", "quotes_left_low_upper": "201E", "quotes_left_grave": "60", "sign_landmark_section": "A7", "sign_landmark_pilcrow": "B6", "sign_ordinal_o": "BA", "sign_ordinal_a": "AA", "sign_exclaim_left": "A1", "sign_exclaim_right": "21", "sign_question_left": "BF", "sign_question_right": "3F", "sign_copyright_regular": "A9", "sign_copyright_shifted": "AE", "sign_trademark_regular": "2122", "sign_trademark_shifted": "2120", "quotes_right_angle_lower": "203A", "quotes_right_angle_upper": "BB", "quotes_right_corner1_lower": "300D", "quotes_right_corner1_upper": "FE42", "quotes_right_corner2_lower": "300F", "quotes_right_corner2_upper": "FE44", "quotes_right_curly_lower": "2019", "quotes_right_curly_upper": "201D", "quotes_right_grave": "B4"};
+
+# Mod-morphs: name -> [binding without the modifiers, binding with them, [the modifiers]].
+# A binding is a character or another mod-morph from this table.
+def NODES: {"y_base": ["y_acute", "y_diaeresis", ["MOD_LCTL"]], "y_acute": ["y_acute_lower", "y_acute_upper", ["MOD_LSFT"]], "y_diaeresis": ["y_diaeresis_lower", "y_diaeresis_upper", ["MOD_LSFT"]], "o_base": ["o_acute", "o_LALT", ["MOD_LALT", "MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "o_acute": ["o_acute_lower", "o_acute_upper", ["MOD_LSFT"]], "o_LALT": ["o_tilde", "o_RALT", ["MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "o_tilde": ["o_tilde_lower", "o_tilde_upper", ["MOD_LSFT"]], "o_RALT": ["o_slash", "o_LCTL", ["MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "o_slash": ["o_slash_lower", "o_slash_upper", ["MOD_LSFT"]], "o_LCTL": ["o_diaeresis", "o_RCTL", ["MOD_RCTL", "MOD_RSFT"]], "o_diaeresis": ["o_diaeresis_lower", "o_diaeresis_upper", ["MOD_LSFT"]], "o_RCTL": ["o_circumflex", "o_RSFT", ["MOD_RSFT"]], "o_circumflex": ["o_circumflex_lower", "o_circumflex_upper", ["MOD_LSFT"]], "o_RSFT": ["o_grave", "o_LCTL_RSFT", ["MOD_LCTL", "MOD_RCTL"]], "o_grave": ["o_grave_lower", "o_grave_upper", ["MOD_LSFT"]], "o_LCTL_RSFT": ["o_tilde", "o_slash", ["MOD_RCTL"]], "u_base": ["u_acute", "u_LCTL", ["MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "u_acute": ["u_acute_lower", "u_acute_upper", ["MOD_LSFT"]], "u_LCTL": ["u_diaeresis", "u_RCTL", ["MOD_RCTL", "MOD_RSFT"]], "u_diaeresis": ["u_diaeresis_lower", "u_diaeresis_upper", ["MOD_LSFT"]], "u_RCTL": ["u_circumflex", "u_grave", ["MOD_RSFT"]], "u_circumflex": ["u_circumflex_lower", "u_circumflex_upper", ["MOD_LSFT"]], "u_grave": ["u_grave_lower", "u_grave_upper", ["MOD_LSFT"]], "sign_angle": ["sign_angle_degree", "sign_angle_pi", ["MOD_LSFT"]], "consonants_base": ["consonants_cedilla", "consonants_LCTL", ["MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "consonants_cedilla": ["consonants_cedilla_lower", "consonants_cedilla_upper", ["MOD_LSFT"]], "consonants_LCTL": ["consonants_eszett", "consonants_RCTL", ["MOD_RCTL", "MOD_RSFT"]], "consonants_eszett": ["consonants_eszett_lower", "consonants_eszett_upper", ["MOD_LSFT"]], "consonants_RCTL": ["consonants_ntilde", "consonants_micro", ["MOD_RSFT"]], "consonants_ntilde": ["consonants_ntilde_lower", "consonants_ntilde_upper", ["MOD_LSFT"]], "i_base": ["i_acute", "i_LCTL", ["MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "i_acute": ["i_acute_lower", "i_acute_upper", ["MOD_LSFT"]], "i_LCTL": ["i_diaeresis", "i_RCTL", ["MOD_RCTL", "MOD_RSFT"]], "i_diaeresis": ["i_diaeresis_lower", "i_diaeresis_upper", ["MOD_LSFT"]], "i_RCTL": ["i_circumflex", "i_grave", ["MOD_RSFT"]], "i_circumflex": ["i_circumflex_lower", "i_circumflex_upper", ["MOD_LSFT"]], "i_grave": ["i_grave_lower", "i_grave_upper", ["MOD_LSFT"]], "a_base": ["a_acute", "a_LALT", ["MOD_LALT", "MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "a_acute": ["a_acute_lower", "a_acute_upper", ["MOD_LSFT"]], "a_LALT": ["a_tilde", "a_RALT", ["MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "a_tilde": ["a_tilde_lower", "a_tilde_upper", ["MOD_LSFT"]], "a_RALT": ["a_ring", "a_LCTL", ["MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "a_ring": ["a_ring_lower", "a_ring_upper", ["MOD_LSFT"]], "a_LCTL": ["a_diaeresis", "a_RCTL", ["MOD_RCTL", "MOD_RSFT"]], "a_diaeresis": ["a_diaeresis_lower", "a_diaeresis_upper", ["MOD_LSFT"]], "a_RCTL": ["a_circumflex", "a_RSFT", ["MOD_RSFT"]], "a_circumflex": ["a_circumflex_lower", "a_circumflex_upper", ["MOD_LSFT"]], "a_RSFT": ["a_grave", "a_LCTL_RSFT", ["MOD_LCTL", "MOD_RCTL"]], "a_grave": ["a_grave_lower", "a_grave_upper", ["MOD_LSFT"]], "a_LCTL_RSFT": ["a_tilde", "a_ring", ["MOD_RCTL"]], "e_base": ["e_acute", "e_LALT", ["MOD_LALT", "MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "e_acute": ["e_acute_lower", "e_acute_upper", ["MOD_LSFT"]], "e_LALT": ["e_oe", "e_RALT", ["MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "e_oe": ["e_oe_lower", "e_oe_upper", ["MOD_LSFT"]], "e_RALT": ["e_ae", "e_LCTL", ["MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "e_ae": ["e_ae_lower", "e_ae_upper", ["MOD_LSFT"]], "e_LCTL": ["e_diaeresis", "e_RCTL", ["MOD_RCTL", "MOD_RSFT"]], "e_diaeresis": ["e_diaeresis_lower", "e_diaeresis_upper", ["MOD_LSFT"]], "e_RCTL": ["e_circumflex", "e_RSFT", ["MOD_RSFT"]], "e_circumflex": ["e_circumflex_lower", "e_circumflex_upper", ["MOD_LSFT"]], "e_RSFT": ["e_grave", "e_LCTL_RSFT", ["MOD_LCTL", "MOD_RCTL"]], "e_grave": ["e_grave_lower", "e_grave_upper", ["MOD_LSFT"]], "e_LCTL_RSFT": ["e_oe", "e_ae", ["MOD_RCTL"]], "sign_dash": ["sign_dash_endash", "sign_dash_emdash", ["MOD_LSFT"]], "currency_base": ["currency_dollar", "currency_LALT", ["MOD_LALT", "MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "currency_dollar": ["currency_dollar_lower", "currency_cent", ["MOD_LSFT"]], "currency_LALT": ["currency_yen", "currency_RALT", ["MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "currency_RALT": ["currency_won", "currency_LCTL", ["MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "currency_LCTL": ["currency_euro", "currency_RCTL", ["MOD_RCTL", "MOD_RSFT"]], "currency_RCTL": ["currency_pound", "currency_RSFT", ["MOD_RSFT"]], "currency_RSFT": ["currency_generic", "currency_LCTL_RSFT", ["MOD_LCTL", "MOD_RCTL"]], "currency_generic": ["currency_sign", "currency_crypto", ["MOD_LSFT"]], "currency_LCTL_RSFT": ["currency_yen", "currency_won", ["MOD_RCTL"]], "quotes_left_base": ["quotes_left_angle", "quotes_left_LALT", ["MOD_LALT", "MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "quotes_left_angle": ["quotes_left_angle_lower", "quotes_left_angle_upper", ["MOD_LSFT"]], "quotes_left_LALT": ["quotes_left_corner1", "quotes_left_RALT", ["MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "quotes_left_corner1": ["quotes_left_corner1_lower", "quotes_left_corner1_upper", ["MOD_LSFT"]], "quotes_left_RALT": ["quotes_left_corner2", "quotes_left_LCTL", ["MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "quotes_left_corner2": ["quotes_left_corner2_lower", "quotes_left_corner2_upper", ["MOD_LSFT"]], "quotes_left_LCTL": ["quotes_left_curly", "quotes_left_RCTL", ["MOD_RCTL", "MOD_RSFT"]], "quotes_left_curly": ["quotes_left_curly_lower", "quotes_left_curly_upper", ["MOD_LSFT"]], "quotes_left_RCTL": ["quotes_left_low", "quotes_left_RSFT", ["MOD_RSFT"]], "quotes_left_low": ["quotes_left_low_lower", "quotes_left_low_upper", ["MOD_LSFT"]], "quotes_left_RSFT": ["quotes_left_grave", "quotes_left_LCTL_RSFT", ["MOD_LCTL", "MOD_RCTL"]], "quotes_left_LCTL_RSFT": ["quotes_left_corner1", "quotes_left_corner2", ["MOD_RCTL"]], "sign_landmark": ["sign_landmark_section", "sign_landmark_pilcrow", ["MOD_LSFT"]], "sign_ordinal": ["sign_ordinal_o", "sign_ordinal_a", ["MOD_LSFT"]], "sign_exclaim": ["sign_exclaim_left", "sign_exclaim_right", ["MOD_LSFT"]], "sign_question": ["sign_question_left", "sign_question_right", ["MOD_LSFT"]], "sign_base": ["sign_copyright", "sign_trademark", ["MOD_LCTL"]], "sign_copyright": ["sign_copyright_regular", "sign_copyright_shifted", ["MOD_LSFT"]], "sign_trademark": ["sign_trademark_regular", "sign_trademark_shifted", ["MOD_LSFT"]], "quotes_right_base": ["quotes_right_angle", "quotes_right_LALT", ["MOD_LALT", "MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "quotes_right_angle": ["quotes_right_angle_lower", "quotes_right_angle_upper", ["MOD_LSFT"]], "quotes_right_LALT": ["quotes_right_corner1", "quotes_right_RALT", ["MOD_RALT", "MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "quotes_right_corner1": ["quotes_right_corner1_lower", "quotes_right_corner1_upper", ["MOD_LSFT"]], "quotes_right_RALT": ["quotes_right_corner2", "quotes_right_LCTL", ["MOD_LCTL", "MOD_RCTL", "MOD_RSFT"]], "quotes_right_corner2": ["quotes_right_corner2_lower", "quotes_right_corner2_upper", ["MOD_LSFT"]], "quotes_right_LCTL": ["quotes_right_curly", "quotes_right_RCTL", ["MOD_RCTL", "MOD_RSFT"]], "quotes_right_curly": ["quotes_right_curly_lower", "quotes_right_curly_upper", ["MOD_LSFT"]], "quotes_right_RCTL": ["quotes_right_low", "quotes_right_RSFT", ["MOD_RSFT"]], "quotes_right_low": ["quotes_left_low_lower", "quotes_left_low_upper", ["MOD_LSFT"]], "quotes_right_RSFT": ["quotes_right_grave", "quotes_right_LCTL_RSFT", ["MOD_LCTL", "MOD_RCTL"]], "quotes_right_LCTL_RSFT": ["quotes_right_corner1", "quotes_right_corner2", ["MOD_RCTL"]]};
+
+# One entry per Glove80 key that is not empty: [position, kind, what, decoration].
+# Kinds: "m" = a character or mod-morph above, "k" = a plain key kept as it is, "tog" = the key that locks this layer.
+def KEYS: [
+  [24, "m", "y_base", {"label": "Ý", "background": "#e0f2f1"}],
+  [25, "m", "o_base", {"label": "Ó", "background": "#e0f2f1"}],
+  [26, "m", "u_base", {"label": "Ú", "background": "#e0f2f1"}],
+  [27, "m", "sign_angle", {"label": "° π", "background": "#e8f5e9"}],
+  [30, "k", {"value": "&sk", "params": [{"value": "LALT"}]}, {"label": "S.Lalt", "background": "#bbdefb", "icon": "fa-align-left"}],
+  [31, "k", {"value": "&sk", "params": [{"value": "RALT"}]}, {"label": "S.Ralt", "background": "#bbdefb", "icon": "fa-align-right"}],
+  [35, "m", "consonants_base", {"label": "Ç", "background": "#e0f2f1"}],
+  [36, "m", "i_base", {"label": "Í", "background": "#e0f2f1"}],
+  [37, "m", "a_base", {"label": "Á", "background": "#e0f2f1"}],
+  [38, "m", "e_base", {"label": "É", "background": "#e0f2f1"}],
+  [39, "m", "sign_dash", {"label": "– —", "background": "#e8f5e9"}],
+  [41, "k", {"value": "&sk", "params": [{"value": "LSHFT"}]}, {"label": "S.Lsft", "background": "#ffecb3", "icon": "fa-align-left"}],
+  [42, "k", {"value": "&sk", "params": [{"value": "LCTRL"}]}, {"label": "S.Lctl", "background": "#dcedc8", "icon": "fa-align-left"}],
+  [43, "k", {"value": "&sk", "params": [{"value": "RCTRL"}]}, {"label": "S.Rctl", "background": "#dcedc8", "icon": "fa-align-right"}],
+  [44, "k", {"value": "&sk", "params": [{"value": "RSHFT"}]}, {"label": "S.Rsft", "background": "#ffecb3", "icon": "fa-align-right"}],
+  [46, "m", "currency_base", {"label": "$", "background": "#e0f2f1"}],
+  [47, "m", "quotes_left_base", {"label": "“", "background": "#e0f2f1"}],
+  [48, "m", "sign_landmark", {"label": "§ ¶", "background": "#e8f5e9"}],
+  [49, "m", "sign_ordinal", {"label": "º ª", "background": "#e8f5e9"}],
+  [50, "m", "sign_exclaim", {"label": "¡ !", "background": "#e8f5e9"}],
+  [51, "m", "sign_question", {"label": "¿ ?", "background": "#e8f5e9"}],
+  [64, "m", "sign_base", {"label": "©", "background": "#e0f2f1"}],
+  [65, "m", "quotes_right_base", {"label": "”", "background": "#e0f2f1"}],
+  [75, "tog", null, {"background": "#000000ff", "icon": "io-finger-print", "color": "#ffffff"}]
+];
+
+# Go60 key number -> Glove80 key number (the same table the layout converter uses).
+def GO60_FROM: [range(10; 52)] + [range(58; 64)] + [66, 67, 68, 75, 76, 77] + [range(69; 75)];
+
+# The layout as it is now, to tell afterwards what changed.
+(if type == "object" and .keymap? then .keymap else . end) as $before |
+
+(if .keymap then .keymap else . end) |= (
+  def mod($m): . - $m * (. / $m | floor);
+  def to_hex($len):
+    "0123456789ABCDEF" as $chars
+    | [ . as $n | recurse(if . >= 16 then ./16|floor else empty end) | mod(16) ]
+    | reverse | map($chars[.:.+1]) | join("")
+    | (if length < $len then "0" * ($len - length) + . else . end);
+  def hex2num: reduce (ascii_upcase | split("")[]) as $c (0; . * 16 + ("0123456789ABCDEF" | index($c)));
+  def kp($c): {value: "&kp", params: [{value: $c}]};
+  def typeKeys: [ascii_upcase | split("")[] | (if . >= "0" and . <= "9" then "N" + . else . end) | kp(.)];
+
+  # The keystrokes that type one code point.
+  def typed($cp; $os):
+    ($cp | hex2num) as $n
+    | if $os == "linux" then [{value: "&macro_tap"}, {value: "&kp", params: [{value: "LC", params: [{value: "LS", params: [{value: "U"}]}]}]}] + ($cp | typeKeys) + [kp("ENTER")]
+      elif $os == "windows" then [{value: "&macro_tap"}, kp("RALT"), kp("U")] + (($n | to_hex(6)) | typeKeys) + [kp("ENTER")]
+      else
+        (if $n > 65535 then [((($n - 65536) / 1024 | floor) + 55296 | to_hex(4)), ((($n - 65536) | mod(1024)) + 56320 | to_hex(4))] else [$n | to_hex(4)] end) as $units
+        | [{value: "&macro_press"}, kp("LALT"), {value: "&macro_tap"}] + ([$units[] | typeKeys] | add) + [{value: "&macro_release"}, kp("LALT")]
+      end;
+
+  def macroFor($name; $codes; $os; $gap; $wait; $tap):
+    ($codes | split(" ")) as $cps
+    | {name: (PREFIX + $name), description: "Character \($name)", waitMs: $wait, tapMs: $tap,
+       bindings: ([range($cps | length) as $i | (if $i > 0 then [{value: "&macro_wait_time", params: [{value: $gap}]}] else [] end) + typed($cps[$i]; $os)] | add),
+       params: []};
+
+
+  (if (["windows", "macos", "linux"] | index($target_os)) == null then error("Pick Windows, macOS or Linux as your computer.") else . end) |
+  (if (.layers | type) != "array" or (.layers | length) == 0 then error("This file has no layers, so there is nothing to add the World layer to.") else . end) |
+  (.layers[0] | length) as $keyCount |
+  (if ($keyCount != 80 and $keyCount != 60 and $keyCount != 62) then error("The first layer has \($keyCount) keys. This flow is for the Glove80 (80 keys) and the Go60 (60).") else . end) |
+  (if ((.layer_names // []) | index($world_layer)) == null and (.layers | length) >= MAX_LAYERS
+   then error("The World layer needs one free layer, and your layout already has all \(MAX_LAYERS) allowed. Remove a layer first.")
+   else . end) |
+  ( ([(.holdTaps, .tapDances, .stickyKeys)[]?.name] + [(.macros, .modMorphs)[]? | select(.name | startswith(PREFIX) | not) | .name]) as $taken
+    | ((LEAVES | keys) + (NODES | keys) | map(PREFIX + .)) as $mine
+    | if ($mine | any(. as $m | $taken | index($m))) then error("A behavior in your layout already uses one of the names starting with \(PREFIX). Rename it first.") else . end ) |
+
+  # Our earlier macros and mod-morphs go away first, so running this again just rebuilds them.
+  .macros = ((.macros // []) | map(select(.name | startswith(PREFIX) | not))) |
+  .modMorphs = ((.modMorphs // []) | map(select(.name | startswith(PREFIX) | not))) |
+
+  # The layer goes in the existing slot of that name, or at the end. The "lock" key switches to it.
+  (((.layer_names // []) | index($world_layer)) // (.layers | length)) as $layerIdx |
+
+  .macros += [LEAVES | to_entries[] | macroFor(.key; .value; $target_os; ($part_pause | tonumber); ($key_wait | tonumber); ($key_tap | tonumber))] |
+
+  .modMorphs += [NODES | to_entries[] | {name: (PREFIX + .key), description: "World \(.key)", cases: [{binding: {value: (PREFIX + .value[0])}, mods: [], keepMods: []}, {binding: {value: (PREFIX + .value[1])}, mods: .value[2], keepMods: []}]}] |
+
+  # The layer, in Glove80 order, then moved to the Go60's keys when needed.
+  ( [range(80) | {value: "&none"}] ) as $blank |
+  ( reduce KEYS[] as [$pos, $kind, $what, $deco] ($blank;
+      .[$pos] = ((if $kind == "m" then {value: (PREFIX + $what)}
+                  elif $kind == "tog" then {value: "&tog", params: [{value: $layerIdx}]}
+                  else $what end)
+                 + (if ($deco | length) > 0 then {decoration: $deco} else {} end))) ) as $glove
+  | (if $keyCount == 80 then $glove else GO60_FROM | map($glove[.]) end) as $mapped
+  | ($mapped + [range([$keyCount - ($mapped | length), 0] | max) | {value: "&trans"}]) as $layer
+  | .layer_names = ((.layer_names // []) | .[$layerIdx] = $world_layer)
+  | .layers[$layerIdx] = $layer
+)
+
+| (if type == "object" and .keymap? then .keymap else . end) as $after
+| ($after.layers[0] | length) as $kc
+| ([KEYS[] | select(.[1] == "m")] | length) as $planned
+| ($after.layers[($after.layer_names | index($world_layer))] | map(select(.value | startswith(PREFIX))) | length) as $placed
+| ($before.macros // [] | map(select(.name | startswith(PREFIX))) | length) as $replaced
+| (($before.layer_names // []) | index($world_layer)) as $oldLayer
+| if $before == $after then
+    . + {_flowReport: {changed: false, message: "Nothing was changed: the World layer and its macros are already set up this way.", lines: [], log: ["identical to the existing macros and layer"]}}
+  else
+    . + {_flowReport: {
+        changed: true,
+        lines: ([{ok: true, text: "Created \($after.macros | map(select(.name | startswith(PREFIX))) | length) character macros and \($after.modMorphs | map(select(.name | startswith(PREFIX))) | length) accent mod-morphs for \($target_os)\(if $replaced > 0 then ", replacing \($replaced) from an earlier run" else "" end)"},
+                (if $oldLayer != null
+                 then {ok: true, text: "Rebuilt your existing \($world_layer) layer (layer \($oldLayer + 1)) with \($placed) character keys"}
+                 else {ok: true, text: "Added the \($world_layer) layer (layer \($after.layers | length)) with \($placed) character keys"} end)]
+               + (if $placed < $planned then [{ok: false, text: "\($planned - $placed) character keys have no key on a Go60 and were left out"}] else [] end)),
+        log: ["\($target_os), \($kc) keys, \($placed) of \($planned) character keys placed, \($replaced) earlier macros replaced"]
+      }}
+  end'''
+
+category = "Shortcuts & macros"
+
+successMessage = "Your World layer is ready. Add a key that switches to it. The layer's own lock key (the fingerprint) switches it back off. Your computer must accept Unicode input: WinCompose on Windows, Unicode Hex Input on macOS, Ctrl+Shift+U on Linux."
+
+[manifest]
+author = "moosyresearch"
+keyboards = ["go60", "glove80"]
+icon = "🌍"
+keywords = ["international", "accents", "diacritics", "unicode", "world"]
+
+[[param]]
+id = "target_os"
+label = "Your computer"
+type = "select"
+options = ["windows", "macos", "linux"]
+labels = ["Windows (WinCompose)", "macOS (Unicode Hex Input)", "Linux (Ctrl+Shift+U)"]
+default = "linux"
+
+[[param]]
+id = "world_layer"
+label = "Layer name"
+type = "text"
+default = "World"
+
+[[param]]
+id = "key_wait"
+label = "Pause between keystrokes (ms)"
+type = "number"
+default = "1"
+
+[[param]]
+id = "key_tap"
+label = "Key press length (ms)"
+type = "number"
+default = "1"
+
+[[param]]
+id = "part_pause"
+label = "Pause between parts of one emoji (ms)"
+type = "number"
+default = "10"

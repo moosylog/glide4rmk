@@ -1,0 +1,377 @@
+uid = "hrm_autoshift"
+
+title = "Home Row Mods & Autoshift on a singel Layer (Advanced)"
+
+subtitle = "Adds an combi of HRM & Autoshift on a single layer (by Dr Machete)"
+
+description = '''
+Adds two new valid layers right after your base layer: **HRM_Autoshift** and **HRM_helper**, with all custom behaviors uniquely suffixed (`_ASHRM_V1_DM`) to prevent conflicts. 
+
+- **Leaves your base layer untouched.**
+- **Requires you to manually assign a layer switch after deployment.**
+- **While typing** (within 200 ms): activates `HRM_helper` so home row keys act as autoshifted characters.
+- **When pausing** (> 200 ms): home row keys act as standard modifiers.
+
+
+⚠️ Inserts two new layers right after your base layer and shifts higher layers up by 2.'''
+
+script = '''
+# ==============================================================================
+# 1. HELPERS & REGISTRIES
+# ==============================================================================
+
+def HRM_AS_LAYER: "HRM_Autoshift";
+def HELPER_LAYER: "HRM_helper";
+def MAX_LAYERS: 32;
+
+{
+  "GACS": [
+    "LGUI", "LALT", "LCTRL", "LSHFT",
+    "RSHFT", "RCTRL", "LALT", "RGUI"
+  ],
+  "CAGS": [
+    "LCTRL", "LALT", "LGUI", "LSHFT",
+    "RSHFT", "RGUI", "LALT", "RCTRL"
+  ]
+} as $mod_registry |
+
+# Is this key a plain letter or number key?
+def is_alpha_candidate($val):
+  ($val | type == "string") and ($val | test("^[A-Z]$"));
+
+def is_num_candidate($val):
+  ($val | type == "string") and ($val | test("^N[0-9]$"));
+
+def put_all($new):
+  (. // []) as $have
+  | ($have | map(select(.name as $n | ($new | map(.name) | index($n)) == null))) + $new;
+
+# --- Layer reference shifting when inserting 2 layers at index 1 & 2 ---
+def layer_params:
+  . as $km
+  | {"mo": [0], "to": [0], "tog": [0], "sl": [0], "lt": [0]} as $zmk
+  | reduce (($km.holdTaps // [])[] | select(.name != null)) as $h ($zmk;
+      ([($h.bindings // []) | to_entries[] | select(.value | ltrimstr("&") | IN("mo", "to", "tog", "sl", "lt")) | .key]) as $at
+      | if ($at | length) > 0 then .[$h.name | ltrimstr("&")] = $at else . end)
+  | reduce (($km.macros // [])[] | select(.name != null)) as $m (.;
+      ([range(0; (($m.bindings // []) | length) - 1) as $i
+        | $m.bindings[$i] as $a | $m.bindings[$i + 1] as $b
+        | select(($a.value // "") | startswith("&macro_param_"))
+        | select(($b.value // "") | ltrimstr("&") | IN("mo", "to", "tog", "sl", "lt"))
+        | (($a.value | ltrimstr("&macro_param_") | .[0:1] | tonumber) - 1)] | unique) as $at
+      | if ($at | length) > 0 then .[$m.name | ltrimstr("&")] = $at else . end);
+
+def shiftUp($n):
+  if type == "number" then (if . >= 1 then . + $n else . end)
+  elif type == "string" and test("^[0-9]+$") then (tonumber | (if . >= 1 then . + $n else . end) | tostring)
+  else . end;
+
+def moveRefs($lp; f):
+  reduce path(..
+      | select(type == "object" and (.value | type) == "string" and (.params | type) == "array" and $lp[.value | ltrimstr("&")] != null)) as $p
+    (.; (getpath($p).value | ltrimstr("&")) as $name
+      | reduce $lp[$name][] as $i (.;
+          if (getpath($p + ["params", $i]) | type) == "object" and (getpath($p + ["params", $i]) | has("value"))
+          then setpath($p + ["params", $i, "value"]; getpath($p + ["params", $i, "value"]) | f) else . end));
+
+def shift_refs($n):
+  layer_params as $lp
+  | moveRefs($lp; shiftUp($n))
+  | .combos[]? |= (if (.layers | type) == "array" then .layers |= map(shiftUp($n)) else . end)
+  | .inputListeners[]?.nodes[]? |= (if (.layers | type) == "array" then .layers |= map(shiftUp($n)) else . end);
+
+# ==============================================================================
+# 2. HARDWARE ABSTRACTION LAYER (HAL)
+# ==============================================================================
+
+def GetHardware:
+  (.keyboard | if type == "string" then ascii_downcase else "" end) as $kb |
+  if $kb == "glove80" then
+    { 
+      type: "glove80", 
+      home: [35,36,37,38,41,42,43,44], 
+      l_trigs: [5, 6, 7, 8, 9, 16, 17, 18, 19, 20, 21, 28, 29, 30, 31, 32, 33, 40, 41, 42, 43, 44, 45, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79],
+      r_trigs: [0, 1, 2, 3, 4, 10, 11, 12, 13, 14, 15, 22, 23, 24, 25, 26, 27, 34, 35, 36, 37, 38, 39, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]
+    }
+  elif $kb == "go60" then
+    { 
+      type: "go60", 
+      home: [25,26,27,28,31,32,33,34], 
+      l_trigs: [6, 7, 8, 9, 10, 11, 18, 19, 20, 21, 22, 23, 30, 31, 32, 33, 34, 35, 42, 43, 44, 45, 46, 47, 51, 52, 53, 54, 55, 56, 57, 58, 59],
+      r_trigs: [0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 24, 25, 26, 27, 28, 29, 36, 37, 38, 39, 40, 41, 48, 49, 50, 54, 55, 56, 57, 58, 59]
+    }
+  else
+    error("This layout does not specify whether it is for a Glove80 or a Go60.")
+  end;
+
+# ==============================================================================
+# 3. BEHAVIOR & MACRO DEFINITIONS (Unique _ASHRM_V1_DM names)
+# ==============================================================================
+
+def get_required_macros: [
+  {
+    "name": "&m_key_osl_ASHRM_V1_DM",
+    "description": "Press: key down, rearm typing sticky layer (layer 2). Release: key up.",
+    "tapMs": 0, "waitMs": 0,
+    "bindings": [
+      {"value": "&macro_press"},
+      {"value": "&macro_param_1to1"},
+      {"value": "&kp", "params": [{"value": "MACRO_PLACEHOLDER"}]},
+      {"value": "&macro_tap"},
+      {"value": "&sl_typing_ASHRM_V1_DM", "params": [{"value": 2}]},
+      {"value": "&macro_pause_for_release"},
+      {"value": "&macro_release"},
+      {"value": "&macro_param_1to1"},
+      {"value": "&kp", "params": [{"value": "MACRO_PLACEHOLDER"}]}
+    ]
+  },
+  {
+    "name": "&AS_OSL_shifted_ASHRM_V1_DM",
+    "description": "Helper: Shift + key held, opens HRM_helper layer (layer 2).",
+    "tapMs": 0, "waitMs": 0,
+    "bindings": [
+      {"value": "&macro_press"},
+      {"value": "&kp", "params": [{"value": "LSHFT"}]},
+      {"value": "&macro_param_1to1"},
+      {"value": "&kp", "params": [{"value": "MACRO_PLACEHOLDER"}]},
+      {"value": "&macro_tap"},
+      {"value": "&sl_typing_ASHRM_V1_DM", "params": [{"value": 2}]},
+      {"value": "&macro_pause_for_release"},
+      {"value": "&macro_release"},
+      {"value": "&macro_param_1to1"},
+      {"value": "&kp", "params": [{"value": "MACRO_PLACEHOLDER"}]},
+      {"value": "&kp", "params": [{"value": "LSHFT"}]}
+    ]
+  },
+  {
+    "name": "&AS_shifted_ASHRM_V1_DM",
+    "description": "Helper: Shift + key held (no one-shot layer).",
+    "tapMs": 0, "waitMs": 0,
+    "bindings": [
+      {"value": "&macro_press"},
+      {"value": "&kp", "params": [{"value": "LSHFT"}]},
+      {"value": "&macro_param_1to1"},
+      {"value": "&kp", "params": [{"value": "MACRO_PLACEHOLDER"}]},
+      {"value": "&macro_pause_for_release"},
+      {"value": "&macro_release"},
+      {"value": "&macro_param_1to1"},
+      {"value": "&kp", "params": [{"value": "MACRO_PLACEHOLDER"}]},
+      {"value": "&kp", "params": [{"value": "LSHFT"}]}
+    ]
+  },
+  {
+    "name": "&AS_OSL_ASHRM_V1_DM",
+    "description": "Autoshift + HRM_helper window",
+    "tapMs": 0, "waitMs": 0,
+    "bindings": [
+      {"value": "&macro_press"},
+      {"value": "&macro_param_1to1"},
+      {"value": "&macro_param_1to2"},
+      {"value": "&AS_OSL_ht_ASHRM_V1_DM", "params": [{"value": "MACRO_PLACEHOLDER"}, {"value": "MACRO_PLACEHOLDER"}]},
+      {"value": "&macro_pause_for_release"},
+      {"value": "&macro_release"},
+      {"value": "&macro_param_1to1"},
+      {"value": "&macro_param_1to2"},
+      {"value": "&AS_OSL_ht_ASHRM_V1_DM", "params": [{"value": "MACRO_PLACEHOLDER"}, {"value": "MACRO_PLACEHOLDER"}]}
+    ]
+  },
+  {
+    "name": "&AS_ASHRM_V1_DM",
+    "description": "Standard Autoshift (no one-shot layer)",
+    "tapMs": 0, "waitMs": 0,
+    "bindings": [
+      {"value": "&macro_press"},
+      {"value": "&macro_param_1to1"},
+      {"value": "&macro_param_1to2"},
+      {"value": "&AS_ht_ASHRM_V1_DM", "params": [{"value": "MACRO_PLACEHOLDER"}, {"value": "MACRO_PLACEHOLDER"}]},
+      {"value": "&macro_pause_for_release"},
+      {"value": "&macro_release"},
+      {"value": "&macro_param_1to1"},
+      {"value": "&macro_param_1to2"},
+      {"value": "&AS_ht_ASHRM_V1_DM", "params": [{"value": "MACRO_PLACEHOLDER"}, {"value": "MACRO_PLACEHOLDER"}]}
+    ]
+  }
+];
+
+def get_required_holdtaps($hw): [
+  {
+    "name": "&AS_OSL_ht_ASHRM_V1_DM",
+    "description": "Helper for &AS_OSL_ASHRM_V1_DM",
+    "flavor": "tap-preferred",
+    "tappingTermMs": 200,
+    "quickTapMs": 200,
+    "bindings": ["&AS_OSL_shifted_ASHRM_V1_DM", "&m_key_osl_ASHRM_V1_DM"]
+  },
+  {
+    "name": "&AS_ht_ASHRM_V1_DM",
+    "description": "Helper for &AS_ASHRM_V1_DM",
+    "flavor": "tap-preferred",
+    "tappingTermMs": 200,
+    "quickTapMs": 200,
+    "bindings": ["&AS_shifted_ASHRM_V1_DM", "&kp"]
+  },
+  {
+    "name": "&hrm_left_ASHRM_V1_DM",
+    "description": "Left home row mods",
+    "flavor": "balanced",
+    "tappingTermMs": 280,
+    "quickTapMs": 200,
+    "holdTriggerOnRelease": true,
+    "holdTriggerKeyPositions": $hw.l_trigs,
+    "bindings": ["&kp", "&m_key_osl_ASHRM_V1_DM"]
+  },
+  {
+    "name": "&hrm_right_ASHRM_V1_DM",
+    "description": "Right home row mods",
+    "flavor": "balanced",
+    "tappingTermMs": 280,
+    "quickTapMs": 200,
+    "holdTriggerOnRelease": true,
+    "holdTriggerKeyPositions": $hw.r_trigs,
+    "bindings": ["&kp", "&m_key_osl_ASHRM_V1_DM"]
+  }
+];
+
+def get_required_stickykeys: [
+  {
+    "name": "&sl_typing_ASHRM_V1_DM",
+    "description": "One-shot layer for typing window",
+    "releaseAfterMs": 200,
+    "quickRelease": true,
+    "lazy": false,
+    "ignoreModifiers": false,
+    "bindings": ["&mo"]
+  }
+];
+
+# ==============================================================================
+# 4. MAIN TRANSFORMATION ENGINE
+# ==============================================================================
+
+(GetHardware) as $hw |
+($mod_registry[$mod_preset] // $mod_registry["GACS"]) as $mod_seq |
+
+(if type == "object" and .keymap? then .keymap else . end) as $before |
+
+(if ($before.layers | type) != "array" or ($before.layers | length) == 0
+ then error("This file has no layers.")
+ else . end) |
+
+(.layout.keys | reduce .[] as $k (
+  { home_map: {} };
+  ($hw.home | index($k.i)) as $idx |
+  (if $idx != null then .home_map[$k.i | tostring] = $idx else . end)
+)) as $db |
+
+(.keymap // .) |= (
+
+  # Add behaviors
+  .macros = ((.macros // []) | put_all(get_required_macros)) |
+  .holdTaps = ((.holdTaps // []) | put_all(get_required_holdtaps($hw))) |
+  .stickyKeys = ((.stickyKeys // []) | put_all(get_required_stickykeys)) |
+
+  # Check existing layer indices
+  ((.layer_names // []) | index(HRM_AS_LAYER)) as $existing_as_idx |
+  ((.layer_names // []) | index(HELPER_LAYER)) as $existing_hlp_idx |
+
+  if $existing_as_idx == null and (.layers | length) >= (MAX_LAYERS - 1) then
+    error("Not enough free layers available.")
+  else . end |
+
+  # Shift layer numbers if inserting new layers (2 layers added)
+  (if $existing_as_idx == null then shift_refs(2) else . end) |
+
+  # LEAVE BASE LAYER (.layers[0]) COMPLETELY UNTOUCHED!
+
+  # Build HRM_Autoshift Layer (Layer 1)
+  [
+    range(.layers[0] | length) as $i |
+    (.layers[0][$i]) as $orig |
+    ($db.home_map[$i | tostring]) as $h_idx |
+    (if $orig | type == "object" then ($orig.params[0].value // "") else "" end) as $val |
+
+    if $h_idx != null then
+      {
+        value: (if $h_idx < 4 then "&hrm_left_ASHRM_V1_DM" else "&hrm_right_ASHRM_V1_DM" end),
+        params: [
+          { value: $mod_seq[$h_idx], params: [] },
+          { value: $val, params: ($orig.params[0].params // []) }
+        ]
+      } + (if $orig | type == "object" and $orig.decoration then { decoration: $orig.decoration } else {} end)
+    elif $orig | type == "object" and $orig.value == "&kp" and (is_alpha_candidate($val) or $val == "SPACE") then
+      if $val == "SPACE" then
+        { value: "&m_key_osl_ASHRM_V1_DM", params: [{ value: "SPACE", params: [] }] }
+      else
+        { value: "&AS_OSL_ASHRM_V1_DM", params: [{ value: $val, params: ($orig.params[0].params // []) }] }
+      end + (if $orig.decoration then { decoration: $orig.decoration } else {} end)
+    elif $orig | type == "object" and $orig.value == "&kp" and (is_num_candidate($val) or ($val | test("^[A-Z_]+$") and $val != "SPACE")) then
+      { value: "&AS_ASHRM_V1_DM", params: [{ value: $val, params: ($orig.params[0].params // []) }] }
+      + (if $orig.decoration then { decoration: $orig.decoration } else {} end)
+    else
+      $orig
+    end
+  ] as $as_layer_content |
+
+  # Build HRM_helper Layer (Layer 2)
+  [
+    range(.layers[0] | length) as $i |
+    ($db.home_map[$i | tostring]) as $h_idx |
+    (.layers[0][$i]) as $orig |
+    (if $orig | type == "object" then ($orig.params[0].value // "") else "" end) as $val |
+
+    if $h_idx != null then
+      {
+        value: "&AS_OSL_ASHRM_V1_DM",
+        params: [{ value: $val, params: ($orig.params[0].params // []) }]
+      }
+    else
+      { value: "&trans", params: [] }
+    end
+  ] as $hlp_layer_content |
+
+  # Insert or update layer names and contents
+  ($existing_as_idx // 1) as $as_idx |
+  ($existing_hlp_idx // 2) as $hlp_idx |
+
+  if $existing_as_idx == null then
+    .layer_names = [.layer_names[0], HRM_AS_LAYER, HELPER_LAYER] + .layer_names[1:]
+    | .layers = [.layers[0], $as_layer_content, $hlp_layer_content] + .layers[1:]
+  else
+    .layers[$as_idx] = $as_layer_content
+    | .layers[$hlp_idx] = $hlp_layer_content
+  end
+)
+
+# --- REPORT ---
+| (if type == "object" and .keymap? then .keymap else . end) as $after
+| if $before == $after then
+    . + {_flowReport: {changed: false, message: "Nothing was changed: layers are already configured.", lines: [], log: ["identical"]}}
+  else
+    . + {_flowReport: {
+        changed: true,
+        lines: [
+          {ok: true, text: "Added 'HRM_Autoshift' and 'HRM_helper' layers with unique behavior names (_ASHRM_V1_DM)"},
+          {ok: true, text: "Injected unique helper macros, hold-taps, and sticky key definitions"}
+        ],
+        log: ["HRM + Autoshift layers successfully added with unique names"]
+      }}
+  end'''
+
+category = "Modifier keys"
+
+successMessage = "Added 'HRM_Autoshift' and 'HRM_helper' layers with unique behavior names (_ASHRM_V1_DM)!"
+
+[manifest]
+author = "Doctor Machete"
+keyboards = ["go60", "glove80"]
+order = 3
+icon = "⚡"
+keywords = ["home row", "autoshift", "hrm", "layers"]
+
+[[param]]
+id = "mod_preset"
+label = "Modifier order"
+type = "select"
+options = ["GACS", "CAGS"]
+labels = ["Windows / Linux", "macOS"]
+default = "GACS"

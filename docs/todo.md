@@ -62,8 +62,14 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 23. ~~**Crash screen.** Why: an error shows a blank page; GLIDE shows the error to copy and the layout to download. Where: GLIDE `dev/ui/crashScreen.jsx`; Save's export. Done when: a thrown render error shows it, with a test. S.~~ #128
 24. ~~**"What do you want to do?"** Why: find a feature by saying what you want. Where: GLIDE `dev/ui/quickTips.js`, `dev/ui/tipSearch.js`; the Flows window. Done when: the search finds Flows and screens by intent. S.~~ #207
 25. ~~**Layer, combo and behavior details.** Why: the same window keys have, for a layer row, a combo and a behavior row. Where: `workbench/key-report.ts`, `ui/keymap/KeyDetails.tsx`, `workbench/usage.ts`. Done when: each opens from its row's menu with Friendly, RMK and JSON views. S each.~~ #165
-26. **GLIDE's Flows as they are: a spike.** Why: each GLIDE Flow is rewritten by hand today. Where: `operations/flows/`, the MoErgo JSON round trip (`moergo-config-wasm`). Done when: GLIDE's `dev/flows/shared/` run through a MoErgo JSON round trip in a test, and the result says which survive. S.
+26. ~~**GLIDE's Flows as they are: a spike.** Why: each GLIDE Flow is rewritten by hand today. Where: `operations/flows/`, the MoErgo JSON round trip (`moergo-config-wasm`). Done when: GLIDE's `dev/flows/shared/` run through a MoErgo JSON round trip in a test, and the result says which survive. S.~~ #212
 27. **More GLIDE Flows.** Why: shift dance, symbol and number-row layers, mouse keys, app switcher, emoji, programmer punctuation, macOS ↔ Windows swap. Where: `flows/shared/`. Done when: each is ported as people ask (S each), or by item 26.
+    Item 26's run (`docs/specs/operations-and-flows.md`) finds these wanted and surviving; the shift dance, app switcher and emoji ones do not read as they are.
+    - Symbol layer (`symbol-layer`). S.
+    - Number-row symbols (`number-row-symbols`). S.
+    - Programmer punctuation (`programmer-punctuation`). S.
+    - macOS ↔ Windows swap (`macos-windows-swap`). S.
+    - Mouse keys (`mouse-emulation`), without the slow and fast layers' pointer speeds. S.
 28. ~~**Paste style.** Why: copy only a key's lights. Where: `operations/paste-keys.ts`, `ui/keymap/useKeyClipboard.ts`. Done when: Paste style pastes scene cells only. S.~~ #155
 29. ~~**Another board's keys on the clipboard.** Why: Glove80 ↔ Go60 copies by row name and thumb. Where: `operations/clipboard.ts`, `model/boards/transfer.ts`, `model/key-grid.ts`. Done when: a Go60 paste of Glove80 keys keeps their shape or is refused whole, in GLIDE's words. M.~~ #163
 30. **Key colours, labels and icons.** Why: an imported GLIDE layout loses its key decorations (`config/decorations.ts`). Where: beside the keys, as labels and add-ons (ADR 0020, 0028); the canvas. Done when: decorations round-trip and show on the canvas. M.

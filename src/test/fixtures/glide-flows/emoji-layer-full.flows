@@ -1,0 +1,247 @@
+uid = "emoji_macros"
+
+title = "Emoji layer"
+
+subtitle = "Emoji layer built from plain macros and mod-morphs · Designed by Sunaku"
+
+description = '''
+**Designed by Sunaku.** The layer and its key layout are Sunaku's design; this flow rebuilds it with plain macros and mod-morphs.
+
+Adds a full **Emoji** layer: about 75 emoji keys, and **Shift** gives a second emoji on 30 of them (😂 / 🤣, 👍 / 👎, ❤️ / 🥰 ...). Weather and moon phases, skin tones, hair styles, people, gestures, cities, themes.
+
+Everything is made of ordinary macros and mod-morphs in your layout, with no custom code. Pick the way your computer takes Unicode: **Windows** (WinCompose), **macOS** (Unicode Hex Input) or **Linux** (Ctrl+Shift+U).
+
+Made for the Glove80. On a Go60 the keys are placed by position, and the 20 emoji that have no key there (the top row and a few edge keys) are left out.'''
+
+script = '''
+# Emoji layer from plain macros and mod-morphs. Built from the Emoji layer of a Glove80 layout that uses custom code.
+# Each key is one macro (or, when Shift gives a second emoji, a mod-morph between two macros).
+# The macro types the code point(s) the way your system wants them; multi-part emoji (with FE0F or ZWJ) wait a little between parts.
+
+def MAX_LAYERS: 32;
+def PREFIX: "&emo_";
+
+# Leaf emoji: name -> Unicode code points (hex, space separated).
+def LEAVES: {"cloudy": "FE0F 2601 FE0F", "mostly_cloudy": "1F325", "partly_cloudy": "26C5", "mostly_sunny": "FE0F 1F324 FE0F", "sunny": "2600 FE0F", "new_moon": "1F311", "waning_crescent_moon": "1F318", "waxing_crescent_moon": "1F312", "last_quarter_moon": "1F317", "first_quarter_moon": "1F313", "waning_gibbous_moon": "1F316", "waxing_gibbous_moon": "1F314", "full_moon": "1F315", "rainbow": "1F308", "light_skin_tone": "1F3FB", "medium_light_skin_tone": "1F3FC", "medium_skin_tone": "1F3FD", "medium_dark_skin_tone": "1F3FE", "dark_skin_tone": "1F3FF", "tada": "1F389", "theme_party_face": "1F973", "theme_love_heart": "2764 FE0F", "theme_love_face": "1F970", "fire": "1F525", "theme_nature_water": "1F30A", "muscle": "1F4AA", "theme_strength_lifting": "1F3CB FE0F", "person_climbing": "1F9D7", "theme_effort_juggle": "1F939", "nerd": "1F913", "lab_coat": "1F97C", "left_arrow": "2B05 FE0F", "bald": "1F9B2", "red_hair": "1F9B0", "curly_hair": "1F9B1", "white_hair": "1F9B3", "right_arrow": "27A1 FE0F", "joy": "1F602", "rofl": "1F923", "face_smile_up": "1F642", "face_smile_down": "1F643", "star_struck": "1F929", "love_struck": "1F60D", "face_joke_wink": "1F609", "face_joke_tongue": "1F61C", "face_fear_scared": "1F628", "face_fear_scream": "1F631", "shocked_face": "1F92F", "face_surprise_dizzy": "1F635", "male_sign": "2642 FE0F", "female_sign": "2640 FE0F", "snap_fingers": "1FAF0", "gesture_attention_wave": "1F44B", "ok_hand": "1F44C", "gesture_approval_cool": "1F60E", "pray": "1F64F", "saluting_face": "1FAE1", "sweat_smile": "1F605", "cold_sweat": "1F630", "disappointed": "1F61E", "gesture_despair_cry": "1F622", "thinking": "1F914", "monocle_face": "1F9D0", "old_man": "1F474", "man": "1F468", "boy": "1F466", "girl": "1F467", "woman": "1F469", "old_woman": "1F475", "cityscape": "FE0F 1F3D9 FE0F", "cityscape_dusk": "FE0F 1F307", "cityscape_night": "1F303", "theme_magic_wand": "1FA84", "theme_magic_wizard": "1F9D9", "rocket": "1F680", "astronaut": "1F9D1 200D 1F680", "sparkles": "2728", "theme_awesome_shine": "1F31F", "person_tipping_hand": "1F481", "person_gesturing_ok": "1F646", "person_bowing": "1F647", "person_raising_hand": "1F64B", "person_gesturing_no": "1F645", "person_shrugging": "1F937", "theme_sigh_fail": "1F926", "theme_game_dart": "1F3AF", "theme_game_dice": "1F3B2", "theme_trend_up": "1F4C8", "theme_trend_down": "1F4C9", "baby": "1F476", "baby_bottle": "1F37C", "zwj": "200D", "sunrise": "1F305", "sunrise_mountains": "1F304", "raised_hands": "1F64C", "gesture_hands_clap": "1F44F", "point_up": "261D FE0F", "gesture_point_you": "1FAF5", "thumbs_up": "1F44D", "gesture_thumbs_down": "1F44E", "check": "2705", "100": "1F4AF", "warning": "26A0 FE0F", "cross": "274C", "question": "2753"};
+
+# One entry per Glove80 key: [position, name, label, background, tap emoji, Shift emoji].
+# Name "preset", "&sk" and "tog" are special keys; every other name is a macro (and a mod-morph when there is a Shift emoji).
+def KEYS: [
+  [0, "cloudy", "️☁️", "#eeeeee", "cloudy", null],
+  [1, "mostly_cloudy", "🌥", "#eeeeee", "mostly_cloudy", null],
+  [2, "partly_cloudy", "⛅", "#eeeeee", "partly_cloudy", null],
+  [3, "mostly_sunny", "️🌤️", "#eeeeee", "mostly_sunny", null],
+  [4, "sunny", "☀️", "#eeeeee", "sunny", null],
+  [5, "new_moon", "🌑", "#eeeeee", "new_moon", null],
+  [6, "moon_crescent", "🌘🌒", "#eeeeee", "waning_crescent_moon", "waxing_crescent_moon"],
+  [7, "moon_quarter", "🌗🌓", "#eeeeee", "last_quarter_moon", "first_quarter_moon"],
+  [8, "moon_gibbous", "🌖🌔", "#eeeeee", "waning_gibbous_moon", "waxing_gibbous_moon"],
+  [9, "full_moon", "🌕", "#eeeeee", "full_moon", null],
+  [10, "rainbow", "🌈", "#eeeeee", "rainbow", null],
+  [11, "light_skin_tone", "🏻", "#eeeeee", "light_skin_tone", null],
+  [12, "medium_light_skin_tone", "🏼", "#eeeeee", "medium_light_skin_tone", null],
+  [13, "medium_skin_tone", "🏽", "#eeeeee", "medium_skin_tone", null],
+  [14, "medium_dark_skin_tone", "🏾", "#eeeeee", "medium_dark_skin_tone", null],
+  [15, "dark_skin_tone", "🏿", "#eeeeee", "dark_skin_tone", null],
+  [16, "theme_party", "🎉🥳", "#eeeeee", "tada", "theme_party_face"],
+  [17, "theme_love", "❤️🥰", "#eeeeee", "theme_love_heart", "theme_love_face"],
+  [18, "theme_nature", "🔥🌊", "#eeeeee", "fire", "theme_nature_water"],
+  [19, "theme_strength", "💪🏋️", "#eeeeee", "muscle", "theme_strength_lifting"],
+  [20, "theme_effort", "🧗🤹", "#eeeeee", "person_climbing", "theme_effort_juggle"],
+  [21, "theme_science", "🤓🥼", "#eeeeee", "nerd", "lab_coat"],
+  [22, "left_arrow", "⬅️", "#eeeeee", "left_arrow", null],
+  [23, "bald", "🦲", "#eeeeee", "bald", null],
+  [24, "red_hair", "🦰", "#eeeeee", "red_hair", null],
+  [25, "curly_hair", "🦱", "#eeeeee", "curly_hair", null],
+  [26, "white_hair", "🦳", "#eeeeee", "white_hair", null],
+  [27, "right_arrow", "➡️", "#eeeeee", "right_arrow", null],
+  [28, "face_laugh", "😂🤣", "#eeeeee", "joy", "rofl"],
+  [29, "face_smile", "🙂🙃", "#eeeeee", "face_smile_up", "face_smile_down"],
+  [30, "face_eyes", "🤩😍", "#eeeeee", "star_struck", "love_struck"],
+  [31, "face_joke", "😉😜", "#eeeeee", "face_joke_wink", "face_joke_tongue"],
+  [32, "face_fear", "😨😱", "#eeeeee", "face_fear_scared", "face_fear_scream"],
+  [33, "face_surprise", "🤯😵", "#eeeeee", "shocked_face", "face_surprise_dizzy"],
+  [34, "male_sign", "♂️", "#eeeeee", "male_sign", null],
+  [35, "preset", "Hair", "#bbdefb", null, null],
+  [36, "preset", "Skin", "#dcedc8", null, null],
+  [37, "preset", "Gender", "#ffecb3", null, null],
+  [38, "&sk", "", "", null, null],
+  [39, "female_sign", "♀️", "#eeeeee", "female_sign", null],
+  [40, "gesture_attention", "🫰👋", "#eeeeee", "snap_fingers", "gesture_attention_wave"],
+  [41, "gesture_approval", "👌😎", "#eeeeee", "ok_hand", "gesture_approval_cool"],
+  [42, "gesture_gratitude", "🙏🫡", "#eeeeee", "pray", "saluting_face"],
+  [43, "gesture_anxiety", "😅😰", "#eeeeee", "sweat_smile", "cold_sweat"],
+  [44, "gesture_despair", "😞😢", "#eeeeee", "disappointed", "gesture_despair_cry"],
+  [45, "gesture_curious", "🤔🧐", "#eeeeee", "thinking", "monocle_face"],
+  [46, "old_man", "👴", "#eeeeee", "old_man", null],
+  [47, "man", "👨", "#eeeeee", "man", null],
+  [48, "boy", "👦", "#eeeeee", "boy", null],
+  [49, "girl", "👧", "#eeeeee", "girl", null],
+  [50, "woman", "👩", "#eeeeee", "woman", null],
+  [51, "old_woman", "👵", "#eeeeee", "old_woman", null],
+  [52, "cityscape", "️🏙️", "#eeeeee", "cityscape", null],
+  [53, "cityscape_dusk", "️🌇", "#eeeeee", "cityscape_dusk", null],
+  [54, "cityscape_night", "🌃", "#eeeeee", "cityscape_night", null],
+  [55, "theme_magic", "🪄🧙", "#eeeeee", "theme_magic_wand", "theme_magic_wizard"],
+  [56, "theme_space", "🚀🧑‍🚀", "#eeeeee", "rocket", "astronaut"],
+  [57, "theme_awesome", "✨🌟", "#eeeeee", "sparkles", "theme_awesome_shine"],
+  [58, "person_tipping_hand", "💁", "#eeeeee", "person_tipping_hand", null],
+  [59, "person_gesturing_ok", "🙆", "#eeeeee", "person_gesturing_ok", null],
+  [60, "person_bowing", "🙇", "#eeeeee", "person_bowing", null],
+  [61, "person_raising_hand", "🙋", "#eeeeee", "person_raising_hand", null],
+  [62, "person_gesturing_no", "🙅", "#eeeeee", "person_gesturing_no", null],
+  [63, "theme_sigh", "🤷🤦", "#eeeeee", "person_shrugging", "theme_sigh_fail"],
+  [64, "theme_game", "🎯🎲", "#eeeeee", "theme_game_dart", "theme_game_dice"],
+  [65, "theme_trend", "📈📉", "#eeeeee", "theme_trend_up", "theme_trend_down"],
+  [66, "baby", "👶", "#eeeeee", "baby", null],
+  [67, "baby_bottle", "🍼", "#eeeeee", "baby_bottle", null],
+  [68, "tog", "", "#000000ff", null, null],
+  [69, "zwj", "ZWJ", "#ffccbc", "zwj", null],
+  [70, "sunrise", "🌅", "#eeeeee", "sunrise", null],
+  [71, "sunrise_mountains", "🌄", "#eeeeee", "sunrise_mountains", null],
+  [72, "gesture_hands", "🙌👏", "#eeeeee", "raised_hands", "gesture_hands_clap"],
+  [73, "gesture_point", "☝️🫵", "#eeeeee", "point_up", "gesture_point_you"],
+  [74, "gesture_thumbs", "👍👎", "#eeeeee", "thumbs_up", "gesture_thumbs_down"],
+  [75, "check", "✅", "#eeeeee", "check", null],
+  [76, "100", "💯", "#eeeeee", "100", null],
+  [77, "warning", "⚠️", "#eeeeee", "warning", null],
+  [78, "cross", "❌", "#eeeeee", "cross", null],
+  [79, "question", "❓", "#eeeeee", "question", null]
+];
+
+# Go60 key number -> Glove80 key number (the same table the layout converter uses).
+def GO60_FROM: [range(10; 52)] + [range(58; 64)] + [66, 67, 68, 75, 76, 77] + [range(69; 75)];
+
+# The layout as it is now, to tell afterwards what changed.
+(if type == "object" and .keymap? then .keymap else . end) as $before |
+
+(if .keymap then .keymap else . end) |= (
+  def mod($m): . - $m * (. / $m | floor);
+  def to_hex($len):
+    "0123456789ABCDEF" as $chars
+    | [ . as $n | recurse(if . >= 16 then ./16|floor else empty end) | mod(16) ]
+    | reverse | map($chars[.:.+1]) | join("")
+    | (if length < $len then "0" * ($len - length) + . else . end);
+  def hex2num: reduce (ascii_upcase | split("")[]) as $c (0; . * 16 + ("0123456789ABCDEF" | index($c)));
+  def kp($c): {value: "&kp", params: [{value: $c}]};
+  def typeKeys: [ascii_upcase | split("")[] | (if . >= "0" and . <= "9" then "N" + . else . end) | kp(.)];
+
+  # The keystrokes that type one code point.
+  def typed($cp; $os):
+    ($cp | hex2num) as $n
+    | if $os == "linux" then [{value: "&macro_tap"}, {value: "&kp", params: [{value: "LC", params: [{value: "LS", params: [{value: "U"}]}]}]}] + ($cp | typeKeys) + [kp("ENTER")]
+      elif $os == "windows" then [{value: "&macro_tap"}, kp("RALT"), kp("U")] + (($n | to_hex(6)) | typeKeys) + [kp("ENTER")]
+      else
+        (if $n > 65535 then [((($n - 65536) / 1024 | floor) + 55296 | to_hex(4)), ((($n - 65536) | mod(1024)) + 56320 | to_hex(4))] else [$n | to_hex(4)] end) as $units
+        | [{value: "&macro_press"}, kp("LALT"), {value: "&macro_tap"}] + ([$units[] | typeKeys] | add) + [{value: "&macro_release"}, kp("LALT")]
+      end;
+
+  def macroFor($name; $codes; $os; $gap; $wait; $tap):
+    ($codes | split(" ")) as $cps
+    | {name: (PREFIX + $name), description: "Emoji \($name)", waitMs: $wait, tapMs: $tap,
+       bindings: ([range($cps | length) as $i | (if $i > 0 then [{value: "&macro_wait_time", params: [{value: $gap}]}] else [] end) + typed($cps[$i]; $os)] | add),
+       params: []};
+
+  (if (["windows", "macos", "linux"] | index($target_os)) == null then error("Pick Windows, macOS or Linux as your computer.") else . end) |
+  (if (.layers | type) != "array" or (.layers | length) == 0 then error("This file has no layers, so there is nothing to add the emoji layer to.") else . end) |
+  (.layers[0] | length) as $keyCount |
+  (if ($keyCount != 80 and $keyCount != 60 and $keyCount != 62) then error("The first layer has \($keyCount) keys. This flow is for the Glove80 (80 keys) and the Go60 (60).") else . end) |
+  (if ((.layer_names // []) | index($emoji_layer)) == null and (.layers | length) >= MAX_LAYERS
+   then error("The emoji layer needs one free layer, and your layout already has all \(MAX_LAYERS) allowed. Remove a layer first.")
+   else . end) |
+  ( ([(.holdTaps, .tapDances, .stickyKeys)[]?.name] + [(.macros, .modMorphs)[]? | select(.name | startswith(PREFIX) | not) | .name]) as $taken
+    | (LEAVES | keys | map(PREFIX + .)) as $mine
+    | if ($mine | any(. as $m | $taken | index($m))) then error("A behavior in your layout already uses one of the names starting with \(PREFIX). Rename it first.") else . end ) |
+
+  # Our earlier macros and mod-morphs go away first, so running this again just rebuilds them.
+  (.macros // [] | map(select(.name | startswith(PREFIX)))) as $oldMacros |
+  .macros = ((.macros // []) | map(select(.name | startswith(PREFIX) | not))) |
+  .modMorphs = ((.modMorphs // []) | map(select(.name | startswith(PREFIX) | not))) |
+
+  # The layer goes in the existing "Emoji" slot, or at the end. The "lock" key switches to it.
+  (((.layer_names // []) | index($emoji_layer)) // (.layers | length)) as $layerIdx |
+
+  # Macros: one per emoji that is used on a key.
+  ( [KEYS[] | select(.[4] != null) | .[4], .[5]] | map(select(. != null)) | unique ) as $used |
+  .macros += [$used[] as $n | macroFor($n; LEAVES[$n]; $target_os; ($part_pause | tonumber); ($key_wait | tonumber); ($key_tap | tonumber))] |
+
+  # Mod-morphs: Shift gives the second emoji.
+  .modMorphs += [KEYS[] | select(.[5] != null) | {name: (PREFIX + .[1]), description: "Emoji \(.[1]): Shift gives the second one", cases: [{binding: {value: (PREFIX + .[4])}, mods: [], keepMods: []}, {binding: {value: (PREFIX + .[5])}, mods: ["MOD_LSFT", "MOD_RSFT"], keepMods: []}]}] |
+
+  # The layer, in Glove80 order, then moved to the Go60's keys when needed.
+  ( [KEYS[] | . as [$pos, $name, $caption, $bg, $a, $b]
+      | (if $name == "preset" then {value: "&none"}
+         elif $name == "&sk" then {value: "&sk", params: [{value: "LSHFT"}]}
+         elif $name == "tog" then {value: "&tog", params: [{value: $layerIdx}]}
+         elif $b != null then {value: (PREFIX + $name)}
+         else {value: (PREFIX + $a)} end)
+        + (if $name == "tog" then {decoration: {icon: "io-finger-print", color: "#ffffffff", background: "#000000ff"}}
+           elif $bg != "" or $caption != "" then {decoration: ((if $caption != "" then {label: $caption} else {} end) + (if $bg != "" then {background: $bg} else {} end))}
+           else {} end) ] ) as $glove
+  | (if $keyCount == 80 then $glove else GO60_FROM | map($glove[.]) end) as $mapped
+  | ($mapped + [range([$keyCount - ($mapped | length), 0] | max) | {value: "&trans"}]) as $layer
+  | .layer_names = ((.layer_names // []) | .[$layerIdx] = $emoji_layer)
+  | .layers[$layerIdx] = $layer
+)
+
+| (if type == "object" and .keymap? then .keymap else . end) as $after
+| ($after.layers[0] | length) as $kc
+| ([KEYS[] | select(.[4] != null)] | length) as $planned
+| ($after.layers[($after.layer_names | index($emoji_layer))] | map(select(.value | startswith(PREFIX))) | length) as $placed
+| ($before.macros // [] | map(select(.name | startswith(PREFIX))) | length) as $replaced
+| (($before.layer_names // []) | index($emoji_layer)) as $oldLayer
+| if $before == $after then
+    . + {_flowReport: {changed: false, message: "Nothing was changed: the emoji layer and its macros are already set up this way.", lines: [], log: ["identical to the existing macros and layer"]}}
+  else
+    . + {_flowReport: {
+        changed: true,
+        lines: ([{ok: true, text: "Created \($after.macros | map(select(.name | startswith(PREFIX))) | length) emoji macros and \($after.modMorphs | map(select(.name | startswith(PREFIX))) | length) Shift mod-morphs for \($target_os)\(if $replaced > 0 then ", replacing \($replaced) from an earlier run" else "" end)"},
+                (if $oldLayer != null
+                 then {ok: true, text: "Rebuilt your existing \($emoji_layer) layer (layer \($oldLayer + 1)) with \($placed) emoji keys"}
+                 else {ok: true, text: "Added the \($emoji_layer) layer (layer \($after.layers | length)) with \($placed) emoji keys"} end)]
+               + (if $placed < $planned then [{ok: false, text: "\($planned - $placed) emoji have no key on a Go60 and were left out"}] else [] end)),
+        log: ["\($target_os), \($kc) keys, \($placed) of \($planned) emoji keys placed, \($replaced) earlier macros replaced"]
+      }}
+  end'''
+
+category = "Shortcuts & macros"
+
+successMessage = "Your Emoji layer is ready. Add a key that switches to it. The layer's own lock key (the fingerprint) switches it back off. Your computer must accept Unicode input: WinCompose on Windows, Unicode Hex Input on macOS, Ctrl+Shift+U on Linux."
+
+[manifest]
+author = "moosyresearch"
+keyboards = ["go60", "glove80"]
+icon = "😀"
+keywords = ["emoji", "emoticons", "smileys", "unicode"]
+
+[[param]]
+id = "target_os"
+label = "Your computer"
+type = "select"
+options = ["windows", "macos", "linux"]
+labels = ["Windows (WinCompose)", "macOS (Unicode Hex Input)", "Linux (Ctrl+Shift+U)"]
+default = "linux"
+
+[[param]]
+id = "emoji_layer"
+label = "Layer name"
+type = "text"
+default = "Emoji"
+
+[[param]]
+id = "key_wait"
+label = "Pause between keystrokes (ms)"
+type = "number"
+default = "1"
+
+[[param]]
+id = "key_tap"
+label = "Key press length (ms)"
+type = "number"
+default = "1"
+
+[[param]]
+id = "part_pause"
+label = "Pause between parts of one emoji (ms)"
+type = "number"
+default = "10"
