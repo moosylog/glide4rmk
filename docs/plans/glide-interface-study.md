@@ -36,7 +36,17 @@ Each: what GLIDE does that GLIDE4RMK does not, the words to take, the smallest c
 
 **Behavior library lists and All your behaviors.** Already a close port (parity: no GLIDE change since). Nothing to take except the Fork editor above.
 
-**Hold-tap.** GLIDE's hold-tap builder (`dev/ui/holdTapBuilders.jsx`) is the counterpart of RMK's tap patterns and tap-hold profiles. Not read in this study; compare it with `MorseEditor.tsx` and `ProfileEditor.tsx` (a todo item).
+**Hold-tap.** GLIDE's hold-tap builder (`dev/ui/holdTapBuilders.jsx`, with the inputs of `dev/ui/builderInputs.jsx`) and RMK's tap pattern (`MorseEditor.tsx`) and tap-timing profile (`ProfileEditor.tsx`) share the timing and the "which keys can make it a hold" board; they differ in what is chosen.
+
+What stays RMK's: GLIDE's hold-tap is a behavior that says what kind of thing a key supplies for the hold and the tap (a key, a layer, one of your behaviors, nothing), so its two cards pick a kind. An RMK tap pattern carries its own actions, one card per pattern of taps and holds, and a profile is timing and keys only, so those cards have no counterpart. GLIDE's "tap or hold first" flavors are RMK's decision modes. The key board (`HoldTriggerKeys.tsx`) already does what GLIDE's mini keyboard does, and does more (the other hand in one click). The name is checked in the shell in both. GLIDE's description field has no RMK counterpart: the name is what the keyboard keeps.
+
+What to take:
+- A line of help under each timing field, and the decision mode as buttons with a line each, as GLIDE does for flavors. Ours are bare rows and a select.
+- The few settings people change (the mode, the hold time) first and the rest under "More settings". Ours lists all ten rows.
+- A line saying what a number may be, red when it is out of range, which blocks Apply. Ours limits the field to 0 to 5000 and says nothing.
+- "Used on N keys" on the tap pattern and the profile, as the Fork editor already shows.
+
+Not read: GLIDE's hold-tap spec in `docs/specs/ui/behaviors.md`; the comparison is of the code.
 
 **Key editor and its tabs.** Parity says GLIDE changed nothing since the port. The picker's groups and quick links are in `PickKey.tsx`. Not compared tile by tile.
 
