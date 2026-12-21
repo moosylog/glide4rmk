@@ -16,6 +16,7 @@
     "t": "node scripts/test-quiet.mjs",
     "t:related": "node scripts/test-quiet.mjs --related",
     "docs": "node scripts/adr-index.mjs",
+    "measure": "node scripts/measure.mjs",
     "e2e": "scripts/e2e.sh"
   },
   "dependencies": {
