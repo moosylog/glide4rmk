@@ -11,6 +11,7 @@ import { noLabels, type BehaviorKind } from "../model/behavior-labels";
 import { layerName as nameOfLayer } from "../model/layer-names";
 import { decodeMacros, macroActions } from "../model/macros";
 import { forkIsEmpty, morseIsEmpty } from "../model/slots";
+import { layersInUse } from "../model/wanted";
 import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 import { ownBehaviorName } from "./behavior-rows";
 import {
@@ -155,8 +156,10 @@ export function checkLayout(
   const macroOps = image.macroOps ?? [];
   const decodedMacros = decode(macroOps);
 
+  const inUse = layersInUse(image.layers, metadata);
   const graph = buildGraph({
     layers: image.layers,
+    layersInUse: inUse,
     cols,
     combos: image.combos,
     morse: image.morse,
@@ -228,6 +231,7 @@ export function checkLayout(
     image,
     cols,
     metadata,
+    layersInUse: inUse,
     decodedMacros,
     profileSlots,
     profileCount,
