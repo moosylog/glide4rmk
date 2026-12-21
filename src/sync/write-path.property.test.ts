@@ -130,7 +130,7 @@ async function oneCase(seed: number): Promise<number> {
     expect([...rows].sort(), "the rows written are not the rows that differ").toEqual(differingRows(now, want, cols).sort());
     // Every other item: only what the plan holds, and nothing when nothing else differs.
     const others = writes.filter((one) => one.call !== "keymap.setRows");
-    const planned = steps.filter((step) => step.kind !== "key").length;
+    const planned = steps.filter((step) => step.kind !== "keys").length;
     expect(others.length, `wrote ${others.map((one) => one.call).join(", ")} for ${planned} planned item(s)`).toBeLessThanOrEqual(planned);
 
     // Wanting what the keyboard holds now writes nothing at all.
