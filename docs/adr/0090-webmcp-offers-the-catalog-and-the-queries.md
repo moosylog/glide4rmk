@@ -12,12 +12,13 @@ Everything a click does is a call in `catalog()` (`workbench/calls.ts`) and ever
 
 - **One list over the host.** `offeredTools(context)` (`src/workbench/offer.ts`) turns `catalog()` and `queries()` into tools: a name, a description, the input schema and a `run` that takes JSON. A call runs through `callByName`, so it goes through the io as a click does: Guard judges it, and Draft or Live decides where it goes. A query runs through `runQuery` and writes nothing. The layer adds no call and no check of its own, and the answer is the one the io gives (`ok`, or the `reason` and `findings`).
 - **Nothing more than the catalog.** Send, Draft or Live and Discard are offered because the catalog has them; the layer adds none. `run_flow` is offered only where a Flow can run (the caller gives a Flow environment); the page has no `jq` runner to give it, so the page does not offer it. A Flow changes only what you want (ADR 0025).
-- **A flag, off by default.** The Assistant setting (`PREFERENCES.assistant`, key `rynk:assistant`, kept with `ui/settings.ts`, a choice in Settings) turns it on. While it is on, `ui/webmcp.ts` registers the tools of the open workbench and takes them back when the workbench closes or the setting goes off. It is the one file that knows the browser's API, which is still moving: the tool manager of the current draft (a tool leaves when its signal aborts) and the earlier `navigator.modelContext` preview. Without either, nothing is registered.
+- **A setting, on by default.** The Assistant setting (`PREFERENCES.assistant`, key `rynk:assistant`, kept with `ui/settings.ts`, a choice in Settings) turns it off. The browser is the first switch: without WebMCP in it, nothing is registered. Off by default, an assistant found no tools and nothing on the page said why.
+- **Registered once, at app start.** `ui/webmcp.ts` registers the tools on the top-level page when it loads, with no keyboard needed, so an assistant lists them at once; a tool runs on the workbench open at that moment and says so when there is none. It is the one file that knows the browser's API: `document.modelContext`, else the older `navigator.modelContext`; a tool leaves when its signal aborts.
 
 ## Alternatives
 
 - A separate tool list for assistants: a second description of every call that would drift from the catalog.
-- Leaving out Send and Draft or Live: the person decides to turn the setting on, and Guard and the draft still judge every change; a smaller list is a change to the catalog, not to this layer.
+- Leaving out Send and Draft or Live: the person decides to let an assistant in their browser use the page, and Guard and the draft still judge every change; a smaller list is a change to the catalog, not to this layer.
 - A transport of our own (a server speaking MCP): a process to run and secure; WebMCP is the page's own tools.
 
 ## Consequences

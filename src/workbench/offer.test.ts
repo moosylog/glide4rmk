@@ -16,7 +16,7 @@ const ajv = new Ajv2020({ strict: true });
 describe("offeredTools", () => {
   it("lists the catalog's calls and the queries, once each, with a valid input schema", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async (bench) => {
-      const offered = offeredTools({ bundle: bench.bundle, io: bench.io, state: bench.state });
+      const offered = offeredTools(() => bench);
       const names = offered.map(({ name }) => name);
       expect(new Set(names).size).toBe(names.length);
       const calls = catalog().map(({ name }) => name).filter((name) => name !== "run_flow");
@@ -28,15 +28,14 @@ describe("offeredTools", () => {
 
   it("offers run_flow only where a Flow can run", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async (bench) => {
-      const { bundle, io, state, flows } = bench;
-      expect(offeredTools({ bundle, io, state }).some(({ name }) => name === "run_flow")).toBe(false);
-      expect(offeredTools({ bundle, io, state, flows }).some(({ name }) => name === "run_flow")).toBe(true);
+      expect(offeredTools(() => bench).some(({ name }) => name === "run_flow")).toBe(false);
+      expect(offeredTools(() => bench, true).some(({ name }) => name === "run_flow")).toBe(true);
     });
   });
 
   it("makes a call as a click does, and a query reads what it changed", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async (bench) => {
-      const tools = new Map(offeredTools(bench).map((tool) => [tool.name, tool]));
+      const tools = new Map(offeredTools(() => bench).map((tool) => [tool.name, tool]));
       const before = await bench.session.keymap.readAll();
 
       const made = await tools.get("set_key")!.run({ layer: 0, row: 0, col: 0, action: f13 });
@@ -51,7 +50,7 @@ describe("offeredTools", () => {
 
   it("refuses what the catalog refuses: a bad input, a broken key, an unknown name", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async (bench) => {
-      const tools = new Map(offeredTools(bench).map((tool) => [tool.name, tool]));
+      const tools = new Map(offeredTools(() => bench).map((tool) => [tool.name, tool]));
       expect(await tools.get("set_key")!.run({ layer: "zero" })).toMatchObject({ ok: false, reason: "invalid" });
       expect(await tools.get("set_key")!.run({ layer: 0, row: 0, col: 1, action: { Single: { LayerOn: 200 } } })).toMatchObject({ ok: false });
       expect(tools.has("nothing_called_this")).toBe(false);

@@ -54,7 +54,7 @@ The result of the spike that ran GLIDE's Flows unchanged. `src/test/glide-flows.
 
 ## WebMCP
 
-`offeredTools(context)` (`workbench/offer.ts`, ADR 0090) lists `catalog()` and `queries()` as tools for an assistant; `run_flow` only where the caller gives a Flow environment. A call goes through `callByName` and so through the io, a query through `runQuery`. `ui/webmcp.ts` registers them while the Assistant setting (`PREFERENCES.assistant`, off by default) is on.
+`offeredTools(current)` (`workbench/offer.ts`, ADR 0090) lists `catalog()` and `queries()` as tools for an assistant; `run_flow` only with `flows`, which the page does not pass. A call goes through `callByName` and so through the io, a query through `runQuery`; with no workbench open a tool answers `NO_WORKBENCH`. `ui/webmcp.ts` registers them at app start (`main.tsx`) on `document.modelContext`, else `navigator.modelContext`, top-level page only, while the Assistant setting (`PREFERENCES.assistant`, on by default) is on; the workbench on screen is the one they act on (`offerWorkbench`). Each answers `{ content: [{ type: "text", text }] }`, the text being the answer as JSON.
 
 ## Known limits
 
