@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { THEMES, type ThemeId } from "../theme/themes";
+import { THEMES, type BuiltInThemeId } from "../theme/themes";
 import { showToast } from "../messages/store";
 import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
 import { pictureFileName, pictureSize, resolveCssVars } from "./picture";
@@ -27,7 +27,7 @@ const TITLE_BAND = 120;
 function lightTheme(): () => void {
   const root = document.documentElement;
   const worn = root.dataset.theme;
-  const light = worn && worn in THEMES && THEMES[worn as ThemeId].scheme === "light" ? worn : (Object.keys(THEMES) as ThemeId[]).find((id) => THEMES[id].scheme === "light");
+  const light = worn && Object.hasOwn(THEMES, worn) && THEMES[worn as BuiltInThemeId].scheme === "light" ? worn : (Object.keys(THEMES) as BuiltInThemeId[]).find((id) => THEMES[id].scheme === "light");
   if (light) root.dataset.theme = light;
   return () => {
     if (worn === undefined) delete root.dataset.theme;

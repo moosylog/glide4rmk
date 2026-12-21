@@ -9,14 +9,17 @@
 // Colours are #rrggbb here (the same values as GLIDE, so its themes copy over);
 // the UI never uses them directly, only the tokens (colours.test.ts).
 
-/** Theme ids as saved in the browser. "dark" and "light" keep their meaning
- *  from before there were more themes: Default Dark and Default Light. */
-export type ThemeId = "dark" | "nebula" | "volt" | "light" | "clear" | "oat";
+/** The built-in theme ids as saved in the browser. "dark" and "light" keep their
+ *  meaning from before there were more themes: Default Dark and Default Light. */
+export type BuiltInThemeId = "dark" | "nebula" | "volt" | "light" | "clear" | "oat";
+
+/** A built-in theme's id, or a custom theme's (`custom.ts`, todo 34). */
+export type ThemeId = string;
 
 export type Scheme = "dark" | "light";
 
 /** The main colours, in GLIDE's names. */
-interface Main {
+export interface Main {
   "bg-base": string;
   "bg-surface": string;
   "text-main": string;
@@ -44,7 +47,7 @@ type Pins = Partial<{
   "canvas-dot": string;
 }>;
 
-interface ThemeDef {
+export interface ThemeDef {
   name: string;
   scheme: Scheme;
   main: Main;
@@ -59,7 +62,7 @@ const STATUS: Record<Scheme, { ok: string; warn: string; danger: string; release
 };
 
 /** The order here is the order in Preferences: dark themes first, then light, each with its Default first. */
-export const THEMES: Record<ThemeId, ThemeDef> = {
+export const THEMES: Record<BuiltInThemeId, ThemeDef> = {
   dark: {
     name: "Default Dark",
     scheme: "dark",
@@ -128,7 +131,21 @@ export const THEMES: Record<ThemeId, ThemeDef> = {
 
 export const DEFAULT_THEME: ThemeId = "dark";
 
-export const THEME_IDS = Object.keys(THEMES) as ThemeId[];
+/** The built-in themes' ids. */
+export const THEME_IDS = Object.keys(THEMES) as BuiltInThemeId[];
+
+// The themes the person made (custom.ts registers them as they are loaded and changed).
+let custom: Readonly<Record<string, ThemeDef>> = {};
+export const setCustomThemes = (defs: Readonly<Record<string, ThemeDef>>): void => {
+  custom = defs;
+};
+
+/** A theme's definition, built-in or the person's own; undefined for anything else. */
+export const themeDef = (id: unknown): ThemeDef | undefined =>
+  typeof id !== "string" ? undefined : Object.hasOwn(THEMES, id) ? THEMES[id as BuiltInThemeId] : Object.hasOwn(custom, id) ? custom[id] : undefined;
+
+/** Every theme's id: the built-in ones, then the person's own. */
+export const allThemeIds = (): ThemeId[] => [...THEME_IDS, ...Object.keys(custom)];
 
 // --- Colour arithmetic on #rrggbb and rgba(…) -------------------------------
 
@@ -179,6 +196,12 @@ export function contrast(fg: string, bg: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** The pressed colour of a button: its fill a little darker, only as much as its text still reads on. */
+function pressed(fill: string): string {
+  const ink = textOn(fill);
+  return [0.14, 0.1, 0.06, 0.03].map((t) => mix(fill, "#000000", t)).find((c) => contrast(ink, c) >= 4.5) ?? fill;
+}
+
 /** The more readable of white or near-black on a colour. */
 export const textOn = (c: string) => (contrast("#ffffff", c) >= contrast("#111111", c) ? "#ffffff" : "#111111");
 
@@ -208,8 +231,10 @@ const POM = { pom: "oklch(81% 0.008 110)", "pom-edge": "oklch(66% 0.008 110)", "
 /** The ink on a key the layout gave its own colour (ADR 0094): dark on a light colour, light on a dark one, in every theme. */
 const DECORATION_INK = { "ink-on-light": "oklch(22% 0.01 110)", "ink-on-dark": "oklch(97% 0.005 110)" };
 
-export function themeTokens(id: ThemeId): ThemeTokens {
-  const { scheme, main, pins = {} } = THEMES[id] ?? THEMES[DEFAULT_THEME];
+export const themeTokens = (id: ThemeId): ThemeTokens => tokensOf(themeDef(id) ?? THEMES.dark);
+
+/** Every token of a theme definition (also a draft in the theme editor). */
+export function tokensOf({ scheme, main, pins = {} }: ThemeDef): ThemeTokens {
   const dark = scheme === "dark";
   const surface = main["bg-surface"];
   const text = main["text-main"];
@@ -238,7 +263,7 @@ export function themeTokens(id: ThemeId): ThemeTokens {
     accent: readable(pins["accent-text"] ?? main["accent-primary"], onSurfaces, 4.5),
     "accent-fill": fill,
     "on-accent": textOn(fill),
-    "accent-deep": pins["accent-hover"] ?? mix(fill, "#000000", 0.14),
+    "accent-deep": pins["accent-hover"] ?? pressed(fill),
     "accent-dim": pins["accent-ghost"] ?? mix(surface, main["accent-primary"], dark ? 0.15 : 0.1),
     select: main.select,
     ok: status.ok,
@@ -280,17 +305,20 @@ export function keyTextOn(background: string, tokens: ThemeTokens): string {
 
 /** Every theme as CSS, one block per theme, applied by <html data-theme="…">. */
 export function themesCss(): string {
-  return THEME_IDS.map((id) => {
+  return allThemeIds().map((id) => {
     const tokens = themeTokens(id);
     const lines = Object.entries(tokens).map(([name, value]) => `--color-${name}: ${value};`);
-    return `:root[data-theme="${id}"] { color-scheme: ${THEMES[id].scheme}; ${lines.join(" ")} }`;
+    return `:root[data-theme="${id}"] { color-scheme: ${themeDef(id)!.scheme}; ${lines.join(" ")} }`;
   }).join("\n");
 }
 
 /** What Preferences shows for each theme: its name, scheme and a little picture [background, panel, key, accent]. */
-export function themeList(): { id: ThemeId; name: string; scheme: Scheme; swatch: [string, string, string, string] }[] {
-  return THEME_IDS.map((id) => {
-    const t = themeTokens(id);
-    return { id, name: THEMES[id].name, scheme: THEMES[id].scheme, swatch: [t.bg, t.panel, t.cap, t["accent-fill"]] };
+export function themeList(): { id: ThemeId; name: string; scheme: Scheme; custom: boolean; swatch: [string, string, string, string] }[] {
+  return allThemeIds().map((id) => {
+    const def = themeDef(id)!;
+    return { id, name: def.name, scheme: def.scheme, custom: !Object.hasOwn(THEMES, id), swatch: swatchOf(tokensOf(def)) };
   });
 }
+
+/** The little picture of a theme: [background, panel, key, accent]. */
+export const swatchOf = (t: ThemeTokens): [string, string, string, string] => [t.bg, t.panel, t.cap, t["accent-fill"]];

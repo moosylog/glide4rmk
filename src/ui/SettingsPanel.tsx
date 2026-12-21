@@ -10,11 +10,16 @@ import { createPortal } from "react-dom";
 import { LOCALES, getLocaleId, setLocaleId, subscribeLocale } from "./locale";
 import { setTheme, useTheme } from "./theme";
 import { themeList } from "./theme/themes";
+import { Swatch } from "./theme/Swatch";
+import { ThemeEditor } from "./theme/ThemeEditor";
+import { copyOf, type ThemeDraft } from "./theme/editor";
+import { deleteCustomTheme, customThemes } from "./theme/custom";
+import { themeDef, DEFAULT_THEME } from "./theme/themes";
 import { WORDING_CHOICES, setWording, useSavedWording, useTerms } from "./terms";
 import { PREFERENCES, detectOs, resetPreferences, usePreference, type Os } from "./preferences";
 import { modifierLook } from "./keyface/modifiers";
 import type { Setting as Stored } from "./settings";
-import { cx } from "./kit";
+import { Button, cx } from "./kit";
 import { CloseIcon, GearIcon, InfoIcon } from "./icons";
 
 const OS_NAMES: Record<Os, string> = { mac: "Mac", win: "Windows", linux: "Linux" };
@@ -108,23 +113,14 @@ function Screen({ at }: { at: "bottom" | "right" | "left" }) {
   );
 }
 
-/** A theme as a little picture of the editor in its colours. */
-function Swatch({ colors: [bg, panel, key, accent] }: { colors: readonly [string, string, string, string] }) {
-  return (
-    <span className="flex h-10 w-full overflow-hidden rounded-md border border-line" style={{ background: bg }} aria-hidden>
-      <span className="w-1/4" style={{ background: panel }} />
-      <span className="flex flex-1 items-center justify-center gap-1">
-        {[key, key, accent].map((color, i) => (
-          <span key={i} className="size-3 rounded-sm" style={{ background: color }} />
-        ))}
-      </span>
-    </span>
-  );
-}
-
 function ThemeChoice() {
   const theme = useTheme();
+  useSyncExternalStore(customThemes.subscribe, customThemes.get, customThemes.get);
   const themes = themeList();
+  const worn = themes.find((t) => t.id === theme);
+  // The theme editor: starting from a copy of the worn theme, or from the worn custom theme itself.
+  const [editing, setEditing] = useState<{ id?: string; from: ThemeDraft } | null>(null);
+  const wornDef = themeDef(theme);
   return (
     <div className="flex flex-col gap-2">
       {/* Dark themes on the first row, light ones on the second, each Default first. */}
@@ -149,6 +145,31 @@ function ThemeChoice() {
             ))}
         </div>
       ))}
+      {editing ? (
+        <ThemeEditor key={editing.id ?? "new"} id={editing.id} from={editing.from} onClose={() => setEditing(null)} />
+      ) : (
+        <div className="flex flex-wrap gap-1.5">
+          <Button variant="outline" onClick={() => wornDef && setEditing({ from: copyOf(wornDef) })}>
+            Make your own theme
+          </Button>
+          {worn?.custom && wornDef && (
+            <>
+              <Button variant="ghost" onClick={() => setEditing({ id: theme, from: copyOf(wornDef, wornDef.name) })}>
+                Edit {worn.name}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setTheme(DEFAULT_THEME);
+                  deleteCustomTheme(theme);
+                }}
+              >
+                Delete
+              </Button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

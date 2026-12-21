@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { normalizeTheme } from "./index";
+import { CONTRAST_PAIRS } from "./checks";
 import { THEME_IDS, contrast, keyTextOn, themeList, themeTokens, themesCss } from "./themes";
 
 const css = readFileSync(fileURLToPath(new URL("../../index.css", import.meta.url)), "utf8");
@@ -37,29 +38,10 @@ describe("themes", () => {
   });
 });
 
-// Text needs 4.5:1 (WCAG AA); a dimmed keycap legend, which is graphical, 3:1.
-const surfaces = ["bg", "well", "panel", "raised", "hover"];
-const pairs: { fg: string; on: string[]; min: number }[] = [
-  { fg: "ink", on: surfaces, min: 4.5 },
-  { fg: "mute", on: surfaces, min: 4.5 },
-  { fg: "faint", on: ["bg", "panel", "raised"], min: 4.5 },
-  { fg: "accent", on: ["bg", "panel", "raised"], min: 4.5 },
-  { fg: "danger", on: ["bg", "panel", "raised"], min: 4.5 },
-  { fg: "ok", on: ["bg", "panel", "raised"], min: 4.5 },
-  { fg: "warn", on: ["bg", "panel", "raised"], min: 4.5 },
-  { fg: "macro-release", on: ["bg", "panel", "raised"], min: 4.5 },
-  { fg: "cap-ink", on: ["cap"], min: 4.5 },
-  { fg: "cap-ink-dim", on: ["cap"], min: 3 },
-  // Primary buttons: on-accent text on the accent fill.
-  { fg: "on-accent", on: ["accent-fill", "accent-deep"], min: 4.5 },
-  // The selected key's outline against the canvas.
-  { fg: "select", on: ["well"], min: 3 },
-];
-
 for (const id of THEME_IDS) {
   describe(`${id} theme contrast`, () => {
     const tokens = themeTokens(id);
-    for (const { fg, on, min } of pairs) {
+    for (const { fg, on, min } of CONTRAST_PAIRS) {
       for (const surface of on) {
         it(`${fg} on ${surface} is at least ${min}:1`, () => {
           expect(contrast(tokens[fg], tokens[surface])).toBeGreaterThanOrEqual(min);

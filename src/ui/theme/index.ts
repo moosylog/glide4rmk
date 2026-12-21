@@ -5,19 +5,20 @@
 
 import { useSyncExternalStore } from "react";
 import { SETTING_KEYS, createSetting } from "../settings";
-import { DEFAULT_THEME, THEMES, themesCss, type ThemeId } from "./themes";
+import { customThemes } from "./custom";
+import { DEFAULT_THEME, themeDef, themesCss, type ThemeId } from "./themes";
 
 export type Theme = ThemeId;
 export { DEFAULT_THEME };
 
 /** Anything that is not a known theme is the default. */
 export function normalizeTheme(value: unknown): Theme {
-  return typeof value === "string" && value in THEMES ? (value as Theme) : DEFAULT_THEME;
+  return typeof value === "string" && themeDef(value) ? value : DEFAULT_THEME;
 }
 
 const themeSetting = createSetting(SETTING_KEYS.theme, normalizeTheme);
 
-/** Writes every theme's values into the page, once. */
+/** Writes every theme's values into the page, once; again when the person's own themes change. */
 function installThemes(): void {
   if (typeof document === "undefined" || document.getElementById("rynk-themes")) return;
   const style = document.createElement("style");
@@ -25,6 +26,11 @@ function installThemes(): void {
   style.textContent = themesCss();
   document.head.append(style);
 }
+
+customThemes.subscribe(() => {
+  const style = typeof document === "undefined" ? null : document.getElementById("rynk-themes");
+  if (style) style.textContent = themesCss();
+});
 
 function apply(theme: Theme): void {
   if (typeof document === "undefined") return;

@@ -5,7 +5,7 @@ How GLIDE4RMK looks and speaks, in one page. Each rule names the test that enfor
 ## Colours (`src/ui/theme/colours.test.ts`, `src/ui/theme/themes.test.ts`)
 
 - **Only theme tokens:** Tailwind classes made from them (`text-ink`, `text-mute`, `bg-panel`, `border-line`, `bg-accent` …) or `var(--color-…)`. Never a hex value, an `rgb()`, or Tailwind's palette (`text-red-400`).
-- **Six themes, as data** (`src/ui/theme/themes.ts`, GLIDE's twelve main colours each). A new token is declared in `src/index.css` `@theme` and given a value in `themeTokens`; every theme must set exactly the declared tokens.
+- **Six themes, as data, and the person's own** (`src/ui/theme/themes.ts`, GLIDE's twelve main colours each; the ones people make in Settings are kept in the browser, `src/ui/theme/custom.ts`, ADR 0097). A new token is declared in `src/index.css` `@theme` and given a value in `themeTokens`; every theme must set exactly the declared tokens.
 - **Every theme stays legible:** each text token on each surface meets its contrast minimum, and every special-key colour has readable text.
 - The exceptions are data, not style: a key's light and an effect's colours are the person's.
 

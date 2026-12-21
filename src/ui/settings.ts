@@ -9,6 +9,8 @@ import type { WorkbenchStorage } from "../workbench/keeping";
 /** Every key the app keeps. Do not rename one: people would lose the setting. */
 export const SETTING_KEYS = {
   theme: "rynk:theme",
+  /** The colour themes the person made (ui/theme/custom.ts). */
+  customThemes: "rynk:custom-themes",
   wording: "rynk:wording",
   locale: "rynk:locale",
   sidePanelWidth: "rynk:side-panel-width",
