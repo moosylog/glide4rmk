@@ -75,6 +75,7 @@ export const layerLights = {
     keys: ["scenes"],
     at: 4,
     name: "the layer lights",
+    order: sceneOrder,
     out: (image) => ({ scenes: image.scenes }),
     into: (image, { scenes: value }) => {
       const scenes = value as LightingSceneCell[] | undefined;

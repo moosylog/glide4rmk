@@ -117,7 +117,7 @@ function surface(board: MoErgoBoard, snapshot: RuntimeSnapshot): BoardSpec {
   delete extensionEffects.programs;
   for (const write of lighting?.effect_params ?? []) {
     const param = extensionEffects.params?.[write.effect]?.[write.index];
-    if (param) param.default = write.value;
+    if (param) param.initial = write.value;
   }
 
   return {

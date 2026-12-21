@@ -47,6 +47,11 @@ Firmware that stores one item per key still works: it gets every cell of a chang
 - **Writer** (`sync/write.ts`): `writePlan` sends the steps (a row with `session.keymap.setRows`); `syncTo` plans, writes, reads back once and checks that nothing planned is left. It keeps no record of progress: planning again against a fresh read gives what is left, after a failure, a dropped link or a closed tab. While it writes it says how far it has got (`WriteProgress`, `model/busy-state.ts`): the step, and for the layer lights the cells not yet sent, counted down per chunk to 0 while the keyboard stores them (`replaceScenes`' `onProgress`); Send puts that in `busy.sendProgress` for the spinner.
 - **Three-way check** (`sync/conflicts.ts`): `conflicts(basedOn, now, want)` lists the items you changed that were also changed on the keyboard since, to something else.
 
+Saving a layout reads the current settings for every lighting effect. Each
+draft value takes precedence over the corresponding read. The file keeps
+parameters that differ from their firmware defaults. The save check compares
+them by effect and parameter index so the order of TOML tables does not matter.
+
 ### Base and what a draft was based on
 
 - `state.base` is the last value read from the keyboard for every item: a full read, a send's read-back, a refresh, a topic, or the answer to a Live write. `state.want` is what you want, the same kind of image (ADR 0058); `withWant` sets it, kept to what the keyboard keeps (`workbench/draft/base.ts`). The draft is `patchBetween(base, want)`.

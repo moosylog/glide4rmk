@@ -133,13 +133,13 @@ export interface BoardSpec {
   splitTransport?: SplitTransportState;
 }
 
-/** A firmware-declared parameter: a name, its bounds, and its reset value.
- *  The live value lives on the board, seeded from `default`. */
+/** A firmware parameter and the value, if any, supplied by a layout file. */
 export interface ExtensionParamSpec {
   name: string;
   min: number;
   max: number;
   default: number;
+  initial?: number;
 }
 
 export function hid(code: HidKeyCode): KeyAction {

@@ -42,7 +42,7 @@ export type FileSection = "top" | "lighting" | "behaviors";
 
 /** What the keyboard reports that a file holds with what you want: the
  *  lighting state's counters, the output mode, the effect it runs. */
-export type FileReports = { lighting: Pick<LightingReports, "state" | "outputMode" | "controls" | "extension" | "extensionLayers"> };
+export type FileReports = { lighting: Pick<LightingReports, "state" | "outputMode" | "controls" | "extension" | "extensionLayers" | "params"> };
 
 /** What an import is checked against. */
 export interface FileContext {
@@ -76,6 +76,8 @@ export interface FilePlace {
   name: string;
   /** A list a file need not keep unused entries at the end of (the saved-file check trims them). */
   trimmed?: true;
+  /** Canonical order for a list whose order on disk has no meaning. */
+  order?(values: readonly unknown[]): readonly unknown[];
   /** The saved-file check compares it item by item itself, naming each (the keys). */
   itemized?: true;
   /** Its keys' values in an export; undefined says nothing (the keyboard keeps none). */
