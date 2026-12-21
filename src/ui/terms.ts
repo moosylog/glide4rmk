@@ -97,6 +97,7 @@ export const TERMS = {
   "lighting.ruleKey": { technical: "LED", friendly: "Key" },
   // Tap timing (a tap pattern's own, a profile's): RMK's words, and plain ones.
   "timing.mode": { technical: "Mode", friendly: "When a hold wins" },
+  "timing.more": { technical: "More settings", friendly: "More settings" },
   "timing.hold": { technical: "Hold timeout", friendly: "Hold after" },
   "timing.gap": { technical: "Gap timeout", friendly: "Next tap within" },
   "timing.unilateral": { technical: "Unilateral tap", friendly: "Same hand types the tap" },

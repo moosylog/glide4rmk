@@ -45,4 +45,17 @@ describe("the tap timing fields' help lines", () => {
     expect(button(page, "Default").className).toContain("bg-raised");
     expect(button(page, "Hold on other press").className).not.toContain("bg-raised");
   });
+
+  it("fold everything but the mode and the hold time until one of them is set", async () => {
+    const closed = await profileEditor();
+    const folded = closed.page.querySelector<HTMLDetailsElement>("details")!;
+    expect(folded.open).toBe(false);
+    expect(folded.textContent).not.toContain(termFor("timing.hold", "technical"));
+    await closed.click(folded.querySelector("summary")!);
+    expect(folded.open).toBe(true);
+
+    const set: MorseProfileEntry = { index: 2, name: "Idle", profile: { ...emptyMorseProfile(), prior_idle_time_ms: 120 } };
+    const page = await mountWorkbench(<ProfileEditor focus={2} onClose={() => {}} />, { board: { ...glove80Board, seedMorseProfiles: [set] }, mode: "draft" });
+    expect(page.page.querySelector<HTMLDetailsElement>("details")!.open).toBe(true);
+  });
 });

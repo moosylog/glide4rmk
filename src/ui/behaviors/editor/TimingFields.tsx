@@ -2,6 +2,7 @@
 // once, in model/morse-timing.ts), each left empty following the keyboard's
 // defaults. RMK's words in the technical voice.
 
+import { useState } from "react";
 import type { MorseMode, MorseProfile } from "../../../model/action-types";
 import {
   withSwitch,
@@ -19,10 +20,15 @@ const HELP = "text-small text-faint";
 
 /** The fields in the order they are shown, each with its words. */
 type Words = { term: TermId; help: TermId };
-const FIELDS: ReadonlyArray<
-  ({ millis: TimingMillis } | { switch: TimingSwitch }) & Words
-> = [
-  { millis: "hold_timeout_ms", term: "timing.hold", help: "timing.help.hold" },
+type Field = ({ millis: TimingMillis } | { switch: TimingSwitch }) & Words;
+/** The one common field, shown after the mode. */
+const COMMON: Field = {
+  millis: "hold_timeout_ms",
+  term: "timing.hold",
+  help: "timing.help.hold",
+};
+/** The rest, folded under "More settings" until one of them is set. */
+const MORE: ReadonlyArray<Field> = [
   { millis: "gap_timeout_ms", term: "timing.gap", help: "timing.help.gap" },
   {
     millis: "quick_tap_timeout_ms",
@@ -118,6 +124,13 @@ export function TimingFields({
       <p className={HELP}>{term(help)}</p>
     </div>
   );
+  const isSet = (field: Field) =>
+    value["millis" in field ? field.millis : field.switch] !== undefined;
+  const anySet = MORE.some(isSet);
+  const [shown, setShown] = useState(anySet);
+  if (anySet && !shown) setShown(true);
+  const field = (one: Field) =>
+    "millis" in one ? millis(one, one.millis) : choice(one, one.switch);
   const modes: readonly SegmentedItem<MorseMode | "default">[] = [
     { value: "default", label: "Default" },
     ...MORSE_MODES.map(({ id, label }) => ({ value: id, label })),
@@ -154,11 +167,17 @@ export function TimingFields({
           ))}
         </dl>
       </div>
-      {FIELDS.map((field) =>
-        "millis" in field
-          ? millis(field, field.millis)
-          : choice(field, field.switch),
-      )}
+      {field(COMMON)}
+      <details
+        open={shown}
+        onToggle={(event) => setShown(event.currentTarget.open)}
+        className="rounded-lg border border-line-soft bg-well px-3 py-2"
+      >
+        <summary className="cursor-pointer text-body font-medium text-mute">
+          {term("timing.more")}
+        </summary>
+        <div className="mt-2 flex flex-col gap-2">{MORE.map(field)}</div>
+      </details>
     </div>
   );
 }
