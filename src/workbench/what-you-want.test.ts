@@ -9,7 +9,7 @@ beforeAll(async () => {
   flows = (await shippedFlows()).flows;
 });
 
-const EVERY_SECTION: Mode[] = ["keymap", "usage", "combos", "morse", "macros", "forks", "profiles", "transforms", "device"];
+const EVERY_SECTION: Mode[] = ["keymap", "usage", "morse", "macros", "forks", "profiles", "transforms", "device"];
 
 /** A keyboard with everything (lights, touchpads, Bluetooth, tap-hold profiles) unless told otherwise. */
 function facts(over: Partial<WantFacts> & { missing?: string[] } = {}): WantFacts {
@@ -66,6 +66,8 @@ describe("placesOffered", () => {
     const all = ids(placesOffered(facts({ pads: [{ id: 0, label: "Left" }, { id: 1, label: "Right" }] })));
     expect(all).toContain("swap-keys");
     expect(all).toContain("touchpad:1");
-    expect(ids(placesOffered(facts({ sections: ["keymap"], missing: ["pointing", "lighting.state", "lighting.scenes"] })))).not.toContain("combos");
+    expect(ids(placesOffered(facts({ sections: ["keymap"], missing: ["pointing", "lighting.state", "lighting.scenes"] })))).not.toContain("morse");
+    expect(ids(placesOffered(facts({ missing: ["combos"] })))).not.toContain("combos");
+    expect(ids(placesOffered(facts()))).toContain("combos");
   });
 });

@@ -170,7 +170,6 @@ function SectionView({ section }: { section: SectionId }) {
   switch (section) {
     case "keymap":
       return <KeymapScreen />;
-    case "combos":
     case "morse":
     case "macros":
     case "forks":
@@ -240,7 +239,6 @@ export function Workbench({
     const capabilities = resolveCapabilities(firmwareFactsOf(bundle));
     return areasFor({
       connected: bundle.session.kind !== "offline",
-      combos: capabilities.has("combos"),
       morse: capabilities.has("behaviors.morse"),
       macros: capabilities.has("behaviors.macros"),
       forks: capabilities.has("behaviors.forks"),

@@ -1,24 +1,14 @@
 // Shared building blocks for the Behaviors screens: slot write status, the
-// StateBits condition editor, the combo empty-slot predicate, the centre column.
+// StateBits condition editor, the centre column.
 
 import type { ReactNode } from "react";
 import type {
-  ComboDefinition,
   LedIndicator,
   MouseButtons,
   StateBits,
 } from "../../model/action-types";
-import { comboIsEmpty as definitionIsEmpty } from "../../model/combos";
 import { ModGrid } from "../keymap/ModGrid";
 import { cx } from "../kit";
-
-/* ------------------------------------------------------------------ */
-/* Empty-slot semantics (mirror what fresh firmware reports)           */
-/* ------------------------------------------------------------------ */
-
-export function comboIsEmpty(combo: ComboDefinition): boolean {
-  return definitionIsEmpty(combo);
-}
 
 /* ------------------------------------------------------------------ */
 /* StateBits condition editor                                          */

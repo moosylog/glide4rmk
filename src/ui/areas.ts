@@ -17,7 +17,6 @@ export type SectionId = Mode;
 export const ALL_SECTIONS: readonly SectionId[] = [
   "keymap",
   "usage",
-  "combos",
   "morse",
   "macros",
   "forks",
@@ -30,7 +29,6 @@ export const ALL_SECTIONS: readonly SectionId[] = [
 export interface AreaFacts {
   /** A keyboard is attached (not a file opened offline). */
   connected: boolean;
-  combos: boolean;
   morse: boolean;
   macros: boolean;
   forks: boolean;
@@ -63,7 +61,6 @@ export function areasFor(facts: AreaFacts): Area[] {
       sections: pick([
         // All your behaviors (ADR 0020), when there is a kind to list.
         ["usage", facts.morse || facts.macros || facts.forks || facts.tapProfiles],
-        ["combos", facts.combos],
         ["morse", facts.morse],
         ["macros", facts.macros],
         ["forks", facts.forks],

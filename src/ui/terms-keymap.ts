@@ -15,13 +15,11 @@ export const KEYMAP_TERMS = {
   },
   "sidepanel.title": { technical: "Layers and combos", friendly: "Layers and combos" },
 
-  // Combos: side panel cards/list (ui/sidepanel/) and Combos tab (ui/advanced/CombosTab.tsx)
+  // Combos: side panel cards/list (ui/sidepanel/) and the combo editor (ui/keymap/ComboEditor.tsx)
   "combo.edit": { technical: "Edit on the keyboard", friendly: "Edit on the keyboard" },
   "combo.name": { technical: "Combo name", friendly: "Combo name" },
   "combo.deleted": { technical: "Combo {name} deleted", friendly: "Combo {name} deleted" },
   "combo.create": { technical: "Create combo", friendly: "Create combo" },
-  "combo.add": { technical: "Add combo", friendly: "Add combo" },
-  "combo.allFull": { technical: "All slots in use", friendly: "No free combos left" },
   "combo.allLayers": { technical: "All Layers", friendly: "Any layer" },
   "combo.everyLayer": { technical: "Every layer", friendly: "Every layer" },
   "combo.empty": {
@@ -29,30 +27,13 @@ export const KEYMAP_TERMS = {
     friendly: "No combos yet. A combo does something when several keys are pressed together.",
   },
   "combo.used": { technical: "{used} of {capacity} used", friendly: "{used} of {capacity} used" },
-  "combo.slotsUsed": { technical: "{used} / {capacity} slots", friendly: "{used} of {capacity} used" },
   "combo.noOutput": { technical: "No action", friendly: "Does nothing yet" },
   "combo.needsKey": { technical: "Needs another key", friendly: "Needs another key" },
   "combo.duplicateKeys": { technical: "Duplicate keys", friendly: "Same keys as another combo" },
   "combo.keyCount": { technical: "{count} keys", friendly: "{count} keys" },
-  "combo.triggers": { technical: "Trigger keys", friendly: "Keys to press together" },
+  "combo.matching": { technical: "Match keys", friendly: "Find the keys" },
   "combo.matchActions": { technical: "Match actions", friendly: "By what keys type" },
   "combo.matchPositions": { technical: "Match positions", friendly: "By key position" },
-  "combo.window": { technical: "Chord window", friendly: "Press within" },
-  "combo.output": { technical: "Output", friendly: "Sends" },
-  "combo.save": { technical: "Save combo", friendly: "Save combo" },
-  "combo.minTriggers": { technical: "A combo needs at least two trigger keys.", friendly: "A combo needs at least two keys." },
-  "combo.selectPrompt": {
-    technical: "Select a combo — or add one — to capture its trigger keys on the board.",
-    friendly: "Pick a combo — or add one — to choose its keys on the keyboard.",
-  },
-  "combo.capturePrompt": {
-    technical: "Click keys to add them to the chord",
-    friendly: "Click keys to press together",
-  },
-  "combo.captureLayer": {
-    technical: "capturing from layer {layer}",
-    friendly: "using keys from {name}",
-  },
 
   // Keymap quick menu & hover card (ui/keymap/KeymapCenter.tsx, KeyHoverCard.tsx)
   "keyMenu.details": { technical: "Show details…", friendly: "Show details…" },

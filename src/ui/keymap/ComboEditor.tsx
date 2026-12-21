@@ -22,6 +22,8 @@ import { SwitchLayer, type LayerKind } from "./SwitchLayer";
 import { ComboLayerPicker } from "./ComboLayerPicker";
 import type { ComboFocus } from "./useComboFocus";
 import { useKeyText } from "../useKeyText";
+import { useTerms } from "../terms";
+import type { ComboMatching } from "../../model/combos";
 import { layerMetadataOf } from "../../workbench/wanted";
 
 function LayerChoice({ focus }: { focus: ComboFocus }) {
@@ -34,6 +36,25 @@ function LayerChoice({ focus }: { focus: ComboFocus }) {
       onToggle={(layer) => void focus.toggleLayer(layer)}
       onEveryLayer={(on) => void focus.setEveryLayer(on)}
     />
+  );
+}
+
+/** How the combo finds its keys: by their place, or by what they do on the layer. */
+function MatchChoice({ focus }: { focus: ComboFocus }) {
+  const term = useTerms();
+  return (
+    <label className="flex items-center justify-between gap-3 text-body text-mute">
+      {term("combo.matching")}
+      <select
+        data-testid="combo-matching"
+        value={focus.matching}
+        onChange={(event) => focus.setMatching(event.target.value as ComboMatching)}
+        className="rounded-lg border border-line bg-well px-2 py-1 text-body text-ink"
+      >
+        <option value="positions">{term("combo.matchPositions")}</option>
+        <option value="actions">{term("combo.matchActions")}</option>
+      </select>
+    </label>
   );
 }
 
@@ -101,6 +122,7 @@ export function ComboEditor({ focus, size }: { focus: ComboFocus; size: number }
       {slots.kind === "slots" && slots.hold !== null && (
         <ProfileSelect value={slots.profile} onChange={(profile) => void focus.setOutput(withProfile(output, profile))} />
       )}
+      <MatchChoice focus={focus} />
       <LayerChoice focus={focus} />
     </>
   );

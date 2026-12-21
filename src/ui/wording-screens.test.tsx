@@ -4,13 +4,11 @@
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { emptyCombo } from "../model/slots";
 import { newRule } from "../model/lighting/rules";
 import { glove80Board } from "../session/mock/glove80";
 import { ortho60Board } from "../session/mock/ortho60";
 import { renderInWorkbench, renderOnBoard } from "../test/workbench";
 import { speak, VOICES } from "../test/voices";
-import { CombosTab } from "./advanced/CombosTab";
 import { TransformsTab } from "./advanced/TransformsTab";
 import { AllBehaviors } from "./behaviors/AllBehaviors";
 import { BehaviorLibrary } from "./behaviors/BehaviorLibrary";
@@ -102,10 +100,8 @@ describe.each(VOICES)("in the %s voice", (voice) => {
     speaks(empty, voice, "combo.create", "combo.empty");
   });
 
-  it("Combos (Advanced) and Transforms speak in both voices", async () => {
+  it("Transforms speak in both voices", async () => {
     speak(voice);
-    const combos = renderInWorkbench(<CombosTab nav={null} goBehavior={() => {}} />, { bundle: { caps }, state: { want: { combos: [emptyCombo()] } } });
-    speaks(combos, voice, "section.combos", "combo.selectPrompt", "combo.add", "combo.empty");
     const transforms = await renderOnBoard(glove80Board, <TransformsTab nav={null} />);
     speaks(transforms, voice, "transform.osSwap.title", "transform.osSwap.desc", "transform.osSwap.run");
   });

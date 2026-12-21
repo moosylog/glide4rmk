@@ -5,7 +5,6 @@
 /** The screen on show: one section of one area (src/ui/areas.ts). */
 export type Mode =
   | "keymap"
-  | "combos"
   | "morse"
   | "macros"
   | "forks"

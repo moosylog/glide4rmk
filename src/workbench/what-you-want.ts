@@ -58,7 +58,7 @@ const PLACES = {
   "hold-key": { go: { section: "keymap" }, keywords: ["hold", "held", "when held", "on hold", "modifier", "mod tap", "hold tap", "layer tap", "dual function"] },
   "key-menu": { go: { section: "keymap" }, keywords: ["right click", "long press", "context menu", "copy", "paste", "copy a key", "paste a key", "options"] },
   layers: { go: { section: "keymap" }, keywords: ["layer", "layers", "rename layer", "layer name", "move layer", "delete layer", "copy layer", "reorder"] },
-  combos: { go: { section: "combos" }, keywords: ["combo", "combos", "chord", "press together", "keys together", "two keys at once", "same time", "simultaneous"] },
+  combos: { go: { section: "keymap" }, needs: "combos", keywords: ["combo", "combos", "chord", "press together", "keys together", "two keys at once", "same time", "simultaneous"] },
   morse: { go: { section: "morse" }, keywords: ["tap dance", "double tap", "doubletap", "triple tap", "tap twice", "tap pattern", "tap patterns", "morse", "second action"] },
   macros: { go: { section: "macros" }, keywords: ["macro", "macros", "type text", "text", "sequence", "string", "snippet", "type a word", "email address", "signature"] },
   forks: { go: { section: "forks" }, keywords: ["fork", "forks", "shift", "shifted", "with shift", "when shifted", "different when shifted", "conditional", "conditional key"] },

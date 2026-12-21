@@ -3,7 +3,6 @@ import { ALL_SECTIONS, areaOfSection, areasFor, type AreaFacts } from "./areas";
 
 const plainRmk: AreaFacts = {
   connected: true,
-  combos: false,
   morse: false,
   macros: false,
   forks: false,
@@ -11,7 +10,6 @@ const plainRmk: AreaFacts = {
 };
 const everything: AreaFacts = {
   connected: true,
-  combos: true,
   morse: true,
   macros: true,
   forks: true,
@@ -29,7 +27,6 @@ describe("areas", () => {
   it("offers the Behaviors editors the firmware has, in order", () => {
     expect(areasFor(everything).find((a) => a.id === "behaviors")?.sections).toEqual([
       "usage",
-      "combos",
       "morse",
       "macros",
       "forks",

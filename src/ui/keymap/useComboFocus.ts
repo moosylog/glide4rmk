@@ -8,14 +8,18 @@
 import type { KeyAction } from "../../model/action-types";
 import {
   comboAsOne,
+  type ComboMatching,
   comboIsEmpty,
   comboLayer,
   comboLayers,
+  comboMatching,
   comboNeeds,
   comboTriggerCount,
   comboTwins,
   comboWithLayer,
+  comboWithMatching,
   comboWithOutput,
+  actionThrough,
   newPositionCombo,
   toggleComboKey,
   toggleComboLayer,
@@ -63,6 +67,8 @@ export function useComboFocus() {
     /** The layers it works on, lowest first; undefined when it works on every layer. */
     layers: comboLayers(combo),
     layer,
+    /** Whether the keys are found by their place or by what they do. */
+    matching: comboMatching(combo),
 
     toggle(key: { row: number; col: number }, action: KeyAction) {
       const result = toggleComboKey(combo, key, action, maxKeys);
@@ -76,6 +82,14 @@ export function useComboFocus() {
     setOutput: (output: KeyAction) => write(comboWithOutput(combo, output)),
     /** Turn one layer on or off; ticking every layer is every layer. */
     toggleLayer: (one: number) => write(toggleComboLayer(combo, one, numLayers, state.view.uiLayer)),
+    /** Match the keys by place or by action; the keys carry over by what they do on the layer shown. */
+    setMatching(matching: ComboMatching) {
+      const cols = bundle.caps.num_cols;
+      const next = comboWithMatching(combo, matching, bundle.model.keys, (key) => actionThrough(state.want.layers, layer, key.row * cols + key.col));
+      const lost = comboTriggerCount(combo) - comboTriggerCount(next);
+      void write(next);
+      if (lost > 0) showToast(`${lost} ${lost === 1 ? "key" : "keys"} left out: ${matching === "actions" ? "they do nothing here or repeat another key" : "no single key does that"}`);
+    },
     /** Every layer, or only the layer in view. */
     setEveryLayer: (on: boolean) => write(comboWithLayer(combo, on ? undefined : state.view.uiLayer)),
 

@@ -14,7 +14,7 @@ import { usePropertiesTab } from "../properties/store";
 import type { SectionId } from "../areas";
 import { WhatYouWantButton } from "./WhatYouWantButton";
 
-const SECTIONS: SectionId[] = ["keymap", "combos", "morse", "macros", "forks", "profiles", "transforms", "usage"];
+const SECTIONS: SectionId[] = ["keymap", "morse", "macros", "forks", "profiles", "transforms", "usage"];
 
 function FlowsWhenOpen() {
   return useFlowsOpen() ? <FlowsWindow /> : null;
@@ -65,7 +65,7 @@ describe("What do you want to do?", () => {
 
     await ask(page, "keys pressed together");
     await page.click(row(page, "combos")!);
-    expect(page.state().view.mode).toBe("combos");
+    expect(page.state().view.mode).toBe("keymap");
   });
 
   it("opens Layout properties' lights from “change the lights”", async () => {

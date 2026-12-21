@@ -9,6 +9,8 @@ import {
   comboLayers,
   comboNeeds,
   comboTwins,
+  comboMatching,
+  comboWithMatching,
   comboAsOne,
   comboWithLayer,
   groupLayers,
@@ -175,5 +177,40 @@ describe("a combo on several layers", () => {
   it("stores copies on every layer as a combo on every layer", () => {
     const combos = Array.from({ length: 3 }, (_, layer) => places(layer, ...keys));
     expect(comboLayers(comboAsOne(combos, 0, 3, emptyCombo())[0].combo)).toBeUndefined();
+  });
+});
+
+describe("matching the other way", () => {
+  // Two keys that do A and B, a third that does A too, a fourth that does nothing.
+  const board = [at(0, 0), at(0, 1), at(0, 2), at(0, 3)];
+  const doing = (key: { row: number; col: number }): KeyAction =>
+    [A, B, A, "No" as KeyAction][key.col];
+
+  it("turns places into the actions on them", () => {
+    const next = comboWithMatching(places(undefined, [0, 0], [0, 1]), "actions", board, doing);
+    expect(comboMatching(next)).toBe("actions");
+    expect(next).toEqual(actions(A, B));
+  });
+
+  it("leaves a key that does nothing, and one action twice, out of the actions", () => {
+    const next = comboWithMatching(places(undefined, [0, 0], [0, 2], [0, 3]), "actions", board, doing);
+    expect(next).toEqual(actions(A));
+  });
+
+  it("turns actions into the one key that does them, leaving out any it cannot place", () => {
+    const next = comboWithMatching(actions(A, B, ESC), "positions", board, doing);
+    expect(comboMatching(next)).toBe("positions");
+    // A is on two keys and ESC on none: only B has a place.
+    expect(next).toEqual(places(undefined, [0, 1]));
+  });
+
+  it("keeps the action and the layers", () => {
+    const next = comboWithMatching(places(2, [0, 0], [0, 1]), "actions", board, doing);
+    expect(next).toEqual({ Actions: { actions: [A, B], output: ESC, layers: layerMask(2) } });
+  });
+
+  it("is the same combo when it already matches that way", () => {
+    const combo = places(undefined, [0, 0], [0, 1]);
+    expect(comboWithMatching(combo, "positions", board, doing)).toBe(combo);
   });
 });

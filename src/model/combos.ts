@@ -161,6 +161,42 @@ export function toggleComboKey(
   return { ok: true, combo: { Positions: { ...combo.Positions, positions: [...positions, place] } } };
 }
 
+export type ComboMatching = "positions" | "actions";
+
+/** How the combo finds its keys: by their place, or by what they do on a layer. */
+export function comboMatching(definition: ComboDefinition): ComboMatching {
+  return comboIsActions(definition) ? "actions" : "positions";
+}
+
+/** The combo matching the other way, with the same action and layers. Its keys
+ *  carry over by what they do on `actionAt`: a place becomes the action there
+ *  (a key that does nothing is left out), an action becomes the one key that
+ *  does it (none or several: left out, since a place would be a guess). */
+export function comboWithMatching(
+  definition: ComboDefinition,
+  matching: ComboMatching,
+  keys: readonly MatrixPosition[],
+  actionAt: (key: MatrixPosition) => KeyAction,
+): ComboDefinition {
+  if (comboMatching(definition) === matching) return definition;
+  const output = comboOutput(definition);
+  const layers = comboMask(definition);
+  if (comboIsActions(definition)) {
+    const positions = definition.Actions.actions.flatMap((action) => {
+      const holders = keys.filter((key) => same(actionAt(key), action));
+      return holders.length === 1 ? [{ row: holders[0].row, col: holders[0].col }] : [];
+    });
+    return { Positions: { positions, output, layers } };
+  }
+  const actions: KeyAction[] = [];
+  for (const position of definition.Positions.positions) {
+    const action = actionAt(position);
+    if (action === "No" || action === "Transparent" || actions.some((one) => same(one, action))) continue;
+    actions.push(action);
+  }
+  return { Actions: { actions, output, layers } };
+}
+
 /** What a combo still needs before it does anything: a second key, then an action. */
 export function comboNeeds(definition: ComboDefinition): "keys" | "action" | null {
   if (comboTriggerCount(definition) < 2) return "keys";

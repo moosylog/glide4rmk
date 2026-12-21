@@ -74,7 +74,6 @@ it("covers every simulated board", () => {
 function areasOf(bundle: ConnectedBundle) {
   return areasFor({
     connected: bundle.session.kind !== "offline",
-    combos: bundle.caps.max_combos > 0,
     morse: bundle.caps.max_morses > 0,
     macros: bundle.caps.macro_space_size > 0,
     forks: bundle.caps.max_forks > 0,
@@ -103,7 +102,7 @@ describe.each([...BOARDS, ...PROFILE_BOARDS])("%s", (_board, spec) => {
       bundle = await openBundle(session);
       // Prime lazy section boundaries once so synchronous static rendering
       // exercises AdvancedSection and DeviceMode instead of Suspense fallbacks.
-      drawWorkbench(bundle, "combos");
+      drawWorkbench(bundle, "usage");
       drawWorkbench(bundle, "device");
       await Promise.all([import("./advanced/AdvancedMode"), import("./device/DeviceMode")]);
       await new Promise((resolve) => setTimeout(resolve, 0));
