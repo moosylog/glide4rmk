@@ -119,7 +119,7 @@ export function KeymapScreen() {
   const { state } = useWorkbench();
   const term = useTerms();
   const combo = useComboFocus();
-  const selected = state.selection?.type;
+  const selected = state.view.selection?.type;
   const side = selected === "encoder" || selected === "pointing";
   const beside = useEditorBeside();
   const codeDockOpen = useCodeDockOpen();
@@ -252,8 +252,8 @@ export function Workbench({
   }, [areas]);
   // A section the board does not offer (a link from elsewhere) falls back to
   // the keymap, which every board has.
-  const currentArea = areaOfSection(areas, state.mode);
-  const section: SectionId = currentArea ? state.mode : "keymap";
+  const currentArea = areaOfSection(areas, state.view.mode);
+  const section: SectionId = currentArea ? state.view.mode : "keymap";
   const area = currentArea ?? areas[0];
   // The phone's side-panel drawer, and the side panel's width elsewhere.
   const [drawer, setDrawer] = useState(false);
@@ -270,7 +270,7 @@ export function Workbench({
   const showArea = (next: Area) => {
     const remembered = lastSection.current[next.id];
     const target = remembered && next.sections.includes(remembered) ? remembered : next.sections[0];
-    dispatch({ type: "mode", mode: target });
+    dispatch({ type: "show", mode: target });
   };
 
   // One Undo and Redo, in Draft, Live and a file alike (ADR 0018).
@@ -322,8 +322,8 @@ export function Workbench({
           // The keymap is home and the Behavior Library opens the Behaviors area: neither needs a button.
           areas={areas.filter((one) => one.id !== "layout" && one.id !== "behaviors")}
           current={area.id}
-          onArea={(next) => (next.id === area.id ? dispatch({ type: "mode", mode: "keymap" }) : showArea(next))}
-          onKeymap={() => dispatch({ type: "mode", mode: "keymap" })}
+          onArea={(next) => (next.id === area.id ? dispatch({ type: "show", mode: "keymap" }) : showArea(next))}
+          onKeymap={() => dispatch({ type: "show", mode: "keymap" })}
           onDrawer={section === "keymap" ? () => setDrawer(true) : undefined}
         />
         {checkOpen && <CheckLayoutWindow />}
@@ -359,7 +359,7 @@ export function Workbench({
             <SectionTabs
               sections={area.sections}
               current={section}
-              onSection={(mode) => dispatch({ type: "mode", mode })}
+              onSection={(mode) => dispatch({ type: "show", mode })}
             />
             <main
               className={cx(

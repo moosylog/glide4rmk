@@ -17,7 +17,7 @@ function markup(state: DeepPartial<WorkbenchState>): string {
   openTouchpad(0);
   const value = testWorkbench({
     bundle: { model: { pointingDevices: [{ id: 0, label: "Left touchpad" }] } },
-    state: { uiLayer: 0, link: { busy: { pointingBusy: false, pointingError: null } }, ...state },
+    state: { view: { uiLayer: 0 }, link: { busy: { pointingBusy: false, pointingError: null } }, ...state },
     dispatch: () => {},
     io: { reloadPointingConfig: async () => ({ ok: true as const }) },
   });

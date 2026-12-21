@@ -21,8 +21,8 @@ export function walksSelection(target: EventTarget | null): boolean {
 
 export function useArrowKeys() {
   const { bundle, state, dispatch } = useWorkbench();
-  const selection = useRef(state.selection);
-  selection.current = state.selection;
+  const selection = useRef(state.view.selection);
+  selection.current = state.view.selection;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const direction = ARROWS[event.key];

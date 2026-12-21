@@ -29,7 +29,7 @@ export function usePadsOnCanvas(): {
   const config = state.want.pointing;
   const hint = term("pad.configure");
   const decorFor = (device: { id: number }): PointingDeviceDecor => {
-    const mode = config ? pointingModeOn(config, device.id, state.uiLayer) : undefined;
+    const mode = config ? pointingModeOn(config, device.id, state.view.uiLayer) : undefined;
     return {
       selected: open === device.id,
       staged: pointingDeviceChanged(state.base.pointing, config, device.id),

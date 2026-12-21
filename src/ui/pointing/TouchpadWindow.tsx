@@ -95,7 +95,7 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
   const config = state.want.pointing;
   const layers = config ? pointingOverrideLayers(config, deviceId) : [];
   // The row chosen: the open layer's own when it has one, else the default.
-  const [chosen, setChosen] = useState<number | null>(() => (layers.includes(state.uiLayer) ? state.uiLayer : null));
+  const [chosen, setChosen] = useState<number | null>(() => (layers.includes(state.view.uiLayer) ? state.view.uiLayer : null));
   const selected = chosen !== null && layers.includes(chosen) ? chosen : null;
   const [error, setError] = useState<string | null>(null);
 

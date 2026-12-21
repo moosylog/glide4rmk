@@ -24,7 +24,7 @@ export function KeyHoverCard({ keyView }: { keyView: KeyView }) {
   const keyText = useKeyText();
   const term = useTerms();
   const { bundle, state } = useWorkbench();
-  const action = state.want.layers[state.uiLayer]?.[keyView.row * bundle.caps.num_cols + keyView.col] ?? "No";
+  const action = state.want.layers[state.view.uiLayer]?.[keyView.row * bundle.caps.num_cols + keyView.col] ?? "No";
   const slots = slotsOf(action, state.want.morse);
   const combos = state.want.combos.filter(
     (combo) =>

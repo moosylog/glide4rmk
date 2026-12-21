@@ -15,7 +15,7 @@ import { useKeyText } from "../useKeyText";
 function EncoderInspector({ id }: { id: number }) {
   const keyText = useKeyText();
   const { bundle, state, io } = useWorkbench();
-  const layer = state.uiLayer;
+  const layer = state.view.uiLayer;
   const encoder = state.want.encoders[layer]?.[id];
   const staged = isDrafted(state, { kind: "encoder", layer, id });
   const [slot, setSlot] = useState<"cw" | "ccw">("cw");
@@ -106,7 +106,7 @@ export function KeymapInspector() {
   const { state, dispatch } = useWorkbench();
   // Only an encoder opens this panel; keys and combos are edited below the
   // keyboard (KeyEditor, ComboEditor), a touchpad in its window.
-  const selection = state.selection;
+  const selection = state.view.selection;
   if (selection?.type !== "encoder") return null;
 
   return (

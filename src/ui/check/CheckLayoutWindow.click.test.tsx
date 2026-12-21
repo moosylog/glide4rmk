@@ -83,9 +83,9 @@ describe("Check my layout", () => {
     expect(keyRow).not.toBeNull();
     await page.click(keyRow.querySelector("button")!);
     expect(page.page.querySelector('[role="dialog"]')).toBeNull();
-    expect(page.state().mode).toBe("keymap");
-    expect(page.state().uiLayer).toBe(0);
-    expect(page.state().selection).toEqual({ type: "key", row: 0, col: 0 });
+    expect(page.state().view.mode).toBe("keymap");
+    expect(page.state().view.uiLayer).toBe(0);
+    expect(page.state().view.selection).toEqual({ type: "key", row: 0, col: 0 });
 
     // 2. Jump to unreachable layer
     await page.run(() => openCheckLayout());
@@ -93,8 +93,8 @@ describe("Check my layout", () => {
     expect(layerRow).not.toBeNull();
     await page.click(layerRow.querySelector("button")!);
     expect(page.page.querySelector('[role="dialog"]')).toBeNull();
-    expect(page.state().mode).toBe("keymap");
-    expect(page.state().uiLayer).toBe(2);
+    expect(page.state().view.mode).toBe("keymap");
+    expect(page.state().view.uiLayer).toBe(2);
 
     // 3. Jump to combo
     await page.run(() => openCheckLayout());
@@ -102,8 +102,8 @@ describe("Check my layout", () => {
     expect(comboRow).not.toBeNull();
     await page.click(comboRow.querySelector("button")!);
     expect(page.page.querySelector('[role="dialog"]')).toBeNull();
-    expect(page.state().mode).toBe("keymap");
-    expect(page.state().selection).toEqual({ type: "combo", index: 0 });
+    expect(page.state().view.mode).toBe("keymap");
+    expect(page.state().view.selection).toEqual({ type: "combo", index: 0 });
 
     // 4. Filter to Cleanup, then jump to unused behavior editor
     await page.run(() => openCheckLayout());

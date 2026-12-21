@@ -35,7 +35,7 @@ export function useKeyLights() {
   const scenes = useCapability("lighting.scenes");
   const rulesTable = useCapability("lighting.rules");
   const capabilities = useCapabilities();
-  const layer = state.uiLayer;
+  const layer = state.view.uiLayer;
   const layers = Array.from({ length: bundle.caps.num_layers }, (_, index) => index);
   const draft = lightingDraftFor(state, layer);
   const rules = state.want.runtimeConditionalScenes;

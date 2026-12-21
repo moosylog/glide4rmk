@@ -20,7 +20,7 @@ const draw = (ledId: number) =>
   renderInWorkbench(<LayerLighting ledId={ledId} />, {
     bundle: { sceneStatus: { capacity: 100 } },
     state: {
-      uiLayer: 0,
+      view: { uiLayer: 0 },
       reports: { lighting: { compiledScenes: [OWN, FAST, STEADY, OLD].map((effect, led_id) => ({ layer: 0, led_id, effect })) } },
     },
   });

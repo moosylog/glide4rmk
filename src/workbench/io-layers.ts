@@ -19,7 +19,7 @@ import { inDraft } from "../model/link-state";
 
 type LayerIo = Pick<
   WorkbenchIo,
-  "setDefaultLayer" | "renameLayer" | "pasteLayers" | "moveLayer" | "deleteLayer" | "refreshLayerState"
+  "setDefaultLayer" | "renameLayer" | "pasteLayers" | "moveLayer" | "deleteLayer" | "refreshLayerState" | "blockLayerDelete"
 >;
 
 /** A layer operation on an image, by name and input. */
@@ -117,6 +117,9 @@ export function layerIo(context: IoContext): LayerIo {
     },
     deleteLayer(layer) {
       return runLayerStructure((image, facts) => runOperation("delete_layer", image, { layer }, facts));
+    },
+    blockLayerDelete(message) {
+      dispatch({ type: "busy", busy: finished("layer", message) });
     },
     refreshLayerState() {
       session.keymap.layerState().then(

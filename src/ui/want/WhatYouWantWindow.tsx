@@ -76,10 +76,10 @@ export function WhatYouWantWindow({ sections }: { sections: readonly SectionId[]
   const go = ({ target }: WantAnswer) => {
     closeWhatYouWant();
     if (target.kind === "flow") openFlow(target.uid);
-    else if (target.kind === "section") dispatch({ type: "mode", mode: target.section });
+    else if (target.kind === "section") dispatch({ type: "show", mode: target.section });
     else if (target.kind === "properties") openProperties(target.tab);
     else {
-      dispatch({ type: "mode", mode: "keymap" });
+      dispatch({ type: "show", mode: "keymap" });
       openTouchpad(target.pad);
     }
   };

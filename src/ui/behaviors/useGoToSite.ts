@@ -12,11 +12,11 @@ export function useGoToSite(): (target: SiteTarget | null) => void {
     if (!target) return;
     if (target.kind === "cell") {
       // The section first: changing it clears the selection.
-      dispatch({ type: "mode", mode: "keymap" });
-      dispatch({ type: "uiLayer", layer: target.layer });
+      dispatch({ type: "show", mode: "keymap" });
+      dispatch({ type: "show", layer: target.layer });
       dispatch({ type: "select", selection: { type: "key", row: target.row, col: target.col } });
     } else if (target.kind === "combo") {
-      dispatch({ type: "mode", mode: "keymap" });
+      dispatch({ type: "show", mode: "keymap" });
       dispatch({ type: "select", selection: { type: "combo", index: target.index } });
     } else {
       openBehaviorEditor("forks", target.index);

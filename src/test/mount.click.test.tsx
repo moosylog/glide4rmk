@@ -16,7 +16,7 @@ describe("the click harness", () => {
   it("waits for a step that returns a promise: Undo in Draft on the simulated Glove80", async () => {
     const page = await mountWorkbench(<KeymapCenter />, { board: glove80Board, mode: "draft" });
     const before = keyText(page);
-    await page.run(() => page.bench.io.setKey(page.state().uiLayer, 0, 1, B));
+    await page.run(() => page.bench.io.setKey(page.state().view.uiLayer, 0, 1, B));
     await page.run(() => page.bench.io.travel("undo"));
     expect(keyText(page)).toBe(before);
   });
@@ -24,7 +24,7 @@ describe("the click harness", () => {
   it("mounts a screen that redraws after that test", async () => {
     const page = await mountWorkbench(<KeymapCenter />, { board: glove80Board, mode: "draft" });
     const before = keyText(page);
-    await page.run(() => page.bench.io.setKey(page.state().uiLayer, 0, 1, B));
+    await page.run(() => page.bench.io.setKey(page.state().view.uiLayer, 0, 1, B));
     expect(keyText(page)).not.toBe(before);
   });
 });

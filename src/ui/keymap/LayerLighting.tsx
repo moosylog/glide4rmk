@@ -87,7 +87,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
   const lights = useKeyLights();
   const tryOut = useTryOut();
   const term = useTerms();
-  const layer = state.uiLayer;
+  const layer = state.view.uiLayer;
 
   useEffect(() => {
     lightView.setOpen(true);
@@ -95,7 +95,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
   }, []);
 
   // Every selected key that has an LED; the tab shows the light of the editor's key.
-  const keys = selectedKeys(state.selection);
+  const keys = selectedKeys(state.view.selection);
   const several = keys.length > 1;
   const leds = several ? ledsOf(bundle.model.keys, keys) : ledId === undefined ? [] : [ledId];
   const lead = ledId ?? leds.at(-1);
@@ -191,7 +191,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
           <button
             type="button"
             className="shrink-0 cursor-pointer font-semibold text-accent hover:underline"
-            onClick={() => state.selection?.type === "key" && dispatch({ type: "select", selection: { type: "key", row: state.selection.row, col: state.selection.col } })}
+            onClick={() => state.view.selection?.type === "key" && dispatch({ type: "select", selection: { type: "key", row: state.view.selection.row, col: state.view.selection.col } })}
           >
             Select only this key
           </button>

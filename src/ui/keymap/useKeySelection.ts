@@ -125,7 +125,7 @@ export function selectDrag(keyAt: (x: number, y: number, scope: Element | null) 
 
 export function useKeySelection(choosing: "one" | "many" | null) {
   const { bundle, state, dispatch } = useWorkbench();
-  const chosen = useMemo(() => new Set(selectedKeys(state.selection).map(idOf)), [state.selection]);
+  const chosen = useMemo(() => new Set(selectedKeys(state.view.selection).map(idOf)), [state.view.selection]);
   const [drag] = useState(() => selectDrag());
   useEffect(
     () =>
@@ -143,7 +143,7 @@ export function useKeySelection(choosing: "one" | "many" | null) {
     const place = { row: key.row, col: key.col };
     if (gesture === null) return undefined;
     if (gesture === "only") dispatch({ type: "select", selection: { type: "key", ...place } });
-    else if (gesture === "extend") dispatch({ type: "select", selection: selectionExtended(state.selection, place, bundle.model.keys) });
+    else if (gesture === "extend") dispatch({ type: "select", selection: selectionExtended(state.view.selection, place, bundle.model.keys) });
     else {
       const how = chosen.has(idOf(key)) ? "remove" : "add";
       dispatch({ type: "selectKeys", keys: [place], how });

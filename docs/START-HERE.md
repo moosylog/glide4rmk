@@ -55,7 +55,7 @@ With Nix, `nix develop` then `just` lists everything: `just dev-mocks`, `just ch
 
 ## The five rules that matter
 
-1. **A screen never writes.** It calls `io` (`useWorkbench()`); `io` asks Guard, commits to what you want and lets the mode decide when the keyboard gets it. Screens dispatch only their own state (`src/architecture/dispatching.ts`).
+1. **A screen never writes.** It calls `io` (`useWorkbench()`); `io` asks Guard, commits to what you want and lets the mode decide when the keyboard gets it. Screens dispatch only `view` (`src/architecture/dispatching.ts`, ADR 0087).
 2. **One way to the keyboard.** Every write reads fresh, writes only the difference and reads it back (`src/sync/`, [specs/sync.md](specs/sync.md)). Never write a whole table "to be sure"; never add a write that skips the path.
 3. **A change is a pure function.** A bulk change is an operation in `src/operations/`, image in, image out, with a plain test. Guard judges its result once; it is one Undo step.
 4. **One place per fact.** A board's facts are its profile in `src/model/boards/`; what a keyboard can do is a capability. Nothing else names a board or reads a raw firmware field (`src/architecture/board-facts.ts`, `probing.ts`).

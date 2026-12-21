@@ -2,12 +2,13 @@
 // topic events and read-backs from the keyboard arrive here too. This
 // file has keys, key history, Draft, encoders and layers; lighting, settings and
 // what the keyboard reports have their own parts (reduce-lighting.ts,
-// reduce-settings.ts, reduce-reports.ts).
+// reduce-reports.ts).
 
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { selectionWith } from "../model/key-selection";
 import { busyOf, withBusy } from "../model/busy-state";
 import { withLink } from "../model/link-state";
+import { withView } from "../model/view-state";
 import { draftEditCount } from "./draft/selectors";
 import { sameValue } from "../model/deep-equal";
 import { reduceReported } from "./reduce-reports";
@@ -66,14 +67,15 @@ export function makeWorkbenchReducer() {
 
   function reduceRest(state: WorkbenchState, act: WorkbenchAction): WorkbenchState {
     switch (act.type) {
-      case "mode":
-        return { ...state, mode: act.mode, selection: null, hoverLeds: null };
-      case "uiLayer":
-        return { ...state, uiLayer: act.layer };
+      case "show": {
+        const { mode = state.view.mode, layer = state.view.uiLayer } = act;
+        const sectionChanged = act.mode !== undefined;
+        return withView(state, sectionChanged ? { mode, uiLayer: layer, selection: null, hoverLeds: null } : { uiLayer: layer });
+      }
       case "select":
-        return { ...state, selection: act.selection };
+        return withView(state, { selection: act.selection });
       case "selectKeys":
-        return { ...state, selection: selectionWith(state.selection, act.keys, act.how) };
+        return withView(state, { selection: selectionWith(state.view.selection, act.keys, act.how) });
       case "historyTravel": {
         const moved = travel(state.history, act.direction);
         if (!moved) return state;
@@ -100,7 +102,7 @@ export function makeWorkbenchReducer() {
         return withNotes(state, act.notes);
       case "commit": {
         const next = withNotes(withWant(state, act.image), act.notes ?? {});
-        return act.layerOrder ? { ...next, uiLayer: movedLayer(state.uiLayer, act.layerOrder), selection: null } : next;
+        return act.layerOrder ? withView(next, { uiLayer: movedLayer(state.view.uiLayer, act.layerOrder), selection: null }) : next;
       }
       case "draftRestore": {
         const restored = new Set(act.patch.map(({ item }) => itemKey(item)));

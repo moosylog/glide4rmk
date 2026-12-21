@@ -20,6 +20,7 @@ export type DeviceIo = Pick<
   | "setFollowCable"
   | "setSplitLatency"
   | "refreshDeviceState"
+  | "loadBleStatus"
   | "rebootToBootloader"
   | "resetStorage"
 >;
@@ -103,6 +104,9 @@ export function deviceIo({ session, dispatch, features }: IoContext): DeviceIo {
       }
     },
     refreshDeviceState,
+    async loadBleStatus() {
+      dispatch({ type: "reported", part: { kind: "device", device: { connection: (await readBleStatus(session)).connection } } });
+    },
     rebootToBootloader(target) {
       return session.device.rebootToBootloader(target);
     },

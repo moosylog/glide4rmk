@@ -22,7 +22,7 @@ function panel(overrides: Record<string, unknown> = {}) {
         forks: [],
         behaviorOptions: null,
       },
-      uiLayer: 1,
+      view: { uiLayer: 1 },
       reports: { device: { currentLayer: 0 } },
       link: { busy: { layerBusy: false, layerError: null } },
       ...overrides,

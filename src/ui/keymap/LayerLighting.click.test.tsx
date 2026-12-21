@@ -21,7 +21,7 @@ async function open(lead: number) {
     </>,
     { board: { ...glove80Board, seedScenes: [] }, mode: "draft" },
   );
-  await page.dispatch({ type: "uiLayer", layer: 0 });
+  await page.dispatch({ type: "show", layer: 0 });
   return page;
 }
 

@@ -52,7 +52,7 @@ describe("What do you want to do?", () => {
     await page.click(page.page.querySelector('[data-testid^="want-touchpad:"]')!);
     expect(page.page.querySelector('[data-testid="want-search"]')).toBeNull();
     expect(page.page.querySelector('[data-testid="touchpad-window"]')).not.toBeNull();
-    expect(page.state().mode).toBe("keymap");
+    expect(page.state().view.mode).toBe("keymap");
   });
 
   it("opens the home-row mods Flow, and a screen, by what the person wants", async () => {
@@ -65,7 +65,7 @@ describe("What do you want to do?", () => {
 
     await ask(page, "keys pressed together");
     await page.click(row(page, "combos")!);
-    expect(page.state().mode).toBe("combos");
+    expect(page.state().view.mode).toBe("combos");
   });
 
   it("opens Layout properties' lights from “change the lights”", async () => {

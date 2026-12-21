@@ -32,7 +32,7 @@ export function KeyMenuLight({ led, lights, onPicked }: { led: number; lights: K
   const onPick = async (color: LightingRgb8 | null) => {
     onPicked();
     // The menu opened on one of several selected keys keeps them selected: each with an LED gets it.
-    const keys = selectedKeys(state.selection);
+    const keys = selectedKeys(state.view.selection);
     const result = await lights.set(withColor(light, color), keys.length > 1 ? ledsOf(bundle.model.keys, keys) : [led]);
     if (!result.ok && !result.guarded) showToast(`The light was not changed: ${result.message}`, { tone: "danger" });
   };

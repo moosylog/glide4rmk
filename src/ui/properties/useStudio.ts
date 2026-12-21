@@ -68,7 +68,7 @@ export function useStudio() {
   const scenes = useCapability("lighting.scenes");
   const canPut = scenes !== undefined;
   const [mode, setMode] = useState<StudioMode>(canRun ? "program" : "breathe");
-  const [layer, setLayer] = useState(state.uiLayer);
+  const [layer, setLayer] = useState(state.view.uiLayer);
   const [stillAtMs, setStillAtMs] = useState(0);
   const [periodOverride, setPeriodOverride] = useState<number | null>(null);
   const [sample, setSample] = useState<StudioFrame[] | null>(null);

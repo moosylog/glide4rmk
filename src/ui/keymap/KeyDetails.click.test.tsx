@@ -11,7 +11,7 @@ import { KeymapCenter } from "./KeymapCenter";
 
 async function detailsOf(row: number, col: number): Promise<Mounted> {
   const page = await mountWorkbench(<KeymapCenter />, { fixture: "tailorkey", mode: "draft" });
-  await page.dispatch({ type: "uiLayer", layer: 0 });
+  await page.dispatch({ type: "show", layer: 0 });
   const key = page.canvasKey(row, col);
   act(() => {
     key.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 20, button: 2 }));

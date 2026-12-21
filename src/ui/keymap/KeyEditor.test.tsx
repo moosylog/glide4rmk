@@ -53,8 +53,7 @@ function editor(binding: KeyAction | null, { morse = [] as Morse[], forks = [] a
       lightingOutputMode: null,
     },
     state: {
-      selection: binding ? { type: "key", row: 0, col: 0 } : null,
-      uiLayer: 0,
+      view: { selection: binding ? { type: "key", row: 0, col: 0 } : null, uiLayer: 0 },
       want: {
         layers: [[binding ?? "No", "No"]],
         metadata: [{ occupied: true, name: "Base" }, { occupied: true, name: "Lower" }],

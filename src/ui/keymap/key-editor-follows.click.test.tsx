@@ -23,7 +23,7 @@ const HOME_ROW_A = [3, 1] as const;
 
 async function onTailorKey(): Promise<Mounted> {
   const page = await mountWorkbench(<Keymap />, { fixture: "tailorkey", mode: "draft" });
-  await page.dispatch({ type: "uiLayer", layer: 0 });
+  await page.dispatch({ type: "show", layer: 0 });
   return page;
 }
 
@@ -68,13 +68,13 @@ describe("the key editor follows the selected key", () => {
     const page = await onTailorKey();
     await click(page, Q);
     await page.key("ArrowRight", {}, document.body);
-    expect(page.state().selection).toMatchObject({ row: 2, col: 2 });
+    expect(page.state().view.selection).toMatchObject({ row: 2, col: 2 });
     expect(pressed(page)).toContain("char:W");
     await page.key("ArrowDown", {}, document.body);
-    expect(page.state().selection).toMatchObject({ row: 3, col: 2 });
+    expect(page.state().view.selection).toMatchObject({ row: 3, col: 2 });
     expect(pressed(page)).toContain("char:S");
     await click(page, LAYER_KEY);
-    await page.dispatch({ type: "uiLayer", layer: 1 });
+    await page.dispatch({ type: "show", layer: 1 });
     expect(openTab(page)).not.toContain("Switch Layer");
   });
 

@@ -36,7 +36,7 @@ afterEach(() => vi.restoreAllMocks());
 /** Two keys with LEDs on the same row, the first lit red on layer 0. */
 async function open(board: BoardSpec) {
   const page = await mountWorkbench(<KeymapCenter />, { board, mode: "draft" });
-  await page.dispatch({ type: "uiLayer", layer: 0 });
+  await page.dispatch({ type: "show", layer: 0 });
   const lit = page.bench.bundle.model.keys.filter((key) => key.ledId !== undefined);
   const [from, to] = lit.filter((key) => key.row === lit[0].row);
   expect(await page.bench.io.apply("set_key_effects", { layer: 0, cells: [{ led: from.ledId!, effect: red }] })).toMatchObject({ ok: true });

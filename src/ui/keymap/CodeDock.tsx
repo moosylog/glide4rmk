@@ -20,7 +20,7 @@ export function CodeDock({ width }: { width: number }) {
   const term = useTerms();
   const file = useLayoutFile();
   const cols = bundle.caps.num_cols;
-  const activeLayer = state.uiLayer;
+  const activeLayer = state.view.uiLayer;
   const openLayerName = layerName(layerMetadataOf(state), activeLayer);
   const loading = file === undefined;
 

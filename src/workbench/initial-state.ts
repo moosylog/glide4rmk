@@ -47,8 +47,6 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
     base,
     want: base,
     basedOn: [],
-    mode: "keymap",
-    uiLayer: bundle.currentLayer,
     reports: {
       lighting,
       device: {
@@ -65,7 +63,6 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
         otherHalf: null,
       },
     },
-    selection: null,
     history: emptyHistory(),
     notes: { labels: noLabels(), modules: [], keyGroups: {} },
     link: {
@@ -83,6 +80,6 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
       },
       tryOut: { ...lighting.overlay },
     },
-    hoverLeds: null,
+    view: { mode: "keymap", uiLayer: bundle.currentLayer, selection: null, hoverLeds: null },
   };
 }

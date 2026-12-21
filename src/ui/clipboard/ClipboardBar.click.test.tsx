@@ -44,7 +44,7 @@ const point = (on: boolean) =>
 async function copiedThree(voice: Wording = "technical"): Promise<Mounted> {
   speak(voice);
   const page = await mountWorkbench(<KeymapCenter />, { fixture: "tailorkey", mode: "draft" });
-  await page.dispatch({ type: "uiLayer", layer: 0 });
+  await page.dispatch({ type: "show", layer: 0 });
   await page.click(page.canvasKey(3, 1));
   await page.click(page.canvasKey(3, 2), { ctrl: true });
   await page.click(page.canvasKey(4, 2), { ctrl: true });
@@ -83,7 +83,7 @@ describe("the clipboard bar", () => {
 
   it("outlines the keys a paste would overwrite while pointing at Paste, and none when it would not land", async () => {
     const page = await copiedThree();
-    await page.dispatch({ type: "uiLayer", layer: 3 });
+    await page.dispatch({ type: "show", layer: 3 });
     await page.click(page.canvasKey(1, 1));
     point(true);
     expect(outlined()).toEqual(["1,1", "1,2", "2,2"]);
@@ -97,7 +97,7 @@ describe("the clipboard bar", () => {
 
   it("closes to a chip on a paste, opens again on the chip, and Clear empties it", async () => {
     const page = await copiedThree();
-    await page.dispatch({ type: "uiLayer", layer: 3 });
+    await page.dispatch({ type: "show", layer: 3 });
     await page.click(page.canvasKey(1, 1));
     point(true);
     await page.click(paste());
@@ -139,15 +139,15 @@ describe("the clipboard bar", () => {
     });
 
     const page = await mountWorkbench(<KeymapCenter />, { board: offlineBoard("go60"), mode: "draft" });
-    await page.dispatch({ type: "uiLayer", layer: 0 });
+    await page.dispatch({ type: "show", layer: 0 });
     const before = page.state().want.layers;
 
     // Paste Glove80 main keys + lower thumb onto Go60 home row.
     clipboard = gloveText;
     await page.click(page.canvasKey(2, 1));
     await page.key("v", { ctrl: true });
-    await page.until(() => selectedKeys(page.state().selection).length === 3, "the pasted Go60 keys");
-    expect(selectedKeys(page.state().selection)).toEqual([{ row: 2, col: 1 }, { row: 2, col: 2 }, { row: 0, col: 6 }]);
+    await page.until(() => selectedKeys(page.state().view.selection).length === 3, "the pasted Go60 keys");
+    expect(selectedKeys(page.state().view.selection)).toEqual([{ row: 2, col: 1 }, { row: 2, col: 2 }, { row: 0, col: 6 }]);
 
     // Open the clipboard bar: shows the Glove80 badge and outlines cross-board landing keys on hover.
     await page.click(chip()!);

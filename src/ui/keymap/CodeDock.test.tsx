@@ -36,7 +36,7 @@ describe.each(VOICES)("CodeDock in the %s voice", (voice) => {
   beforeEach(() => speak(voice));
 
   it("shows the loading state and explains the disabled Copy button while the layout file renders", () => {
-    const state = { ...initialWorkbenchState(glove80Bundle), uiLayer: 0 };
+    const state = initialWorkbenchState(glove80Bundle);
     const html = renderInWorkbench(<CodeDock width={380} />, { bundle: glove80Bundle, state });
     expect(html).toContain(termFor("codeDock.title", voice));
     expect(html).toContain(termFor("codeDock.readOnly", voice));
@@ -47,7 +47,7 @@ describe.each(VOICES)("CodeDock in the %s voice", (voice) => {
   });
 
   it("falls back to Rynk notation with a note on a board whose layouts are not files", () => {
-    const state = { ...initialWorkbenchState(plainBundle), uiLayer: 0 };
+    const state = initialWorkbenchState(plainBundle);
     const html = renderInWorkbench(<CodeDock width={380} />, { bundle: plainBundle, state });
     expect(html).toContain(termFor("codeDock.title", voice));
     expect(html).toContain(termFor("codeDock.noFile", voice));

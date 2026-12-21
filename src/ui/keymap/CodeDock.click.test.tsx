@@ -57,7 +57,7 @@ describe("read-only code dock", () => {
   it("shows the open layer's TOML section on TailorKey, updates when switching layers and editing keys, and copies", async () => {
     const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     const page = await mountWorkbench(<KeymapWithBar />, { fixture: "tailorkey", mode: "draft" });
-    await page.dispatch({ type: "uiLayer", layer: 0 });
+    await page.dispatch({ type: "show", layer: 0 });
     await page.click(toggleButton(page));
 
     await page.until(() => dockText(page).includes("MT(KC_A,LGui,HRM_pinky_v1_TK)"), "layer 0 TOML");
@@ -67,14 +67,14 @@ describe("read-only code dock", () => {
     expect(dockText(page)).not.toContain('name = "Cursor"');
 
     // Switching layers updates the dock immediately to the open layer.
-    await page.dispatch({ type: "uiLayer", layer: 4 });
+    await page.dispatch({ type: "show", layer: 4 });
     expect(dockLayer(page)).toBe("Cursor");
     expect(dockText(page)).toContain('name = "Cursor"');
     expect(dockText(page)).toContain("MACRO(4)");
     expect(dockText(page)).not.toContain('name = "Base"');
 
     // Editing a key updates the rendered layer TOML.
-    await page.dispatch({ type: "uiLayer", layer: 0 });
+    await page.dispatch({ type: "show", layer: 0 });
     await act(async () => {
       await page.bench.io.setKey(0, 0, 0, { Single: { Key: { Hid: "Space" } } } as KeyAction);
     });
@@ -103,14 +103,14 @@ describe("read-only code dock", () => {
 
   it("falls back to Rynk notation on a board without layout files and updates when switching layers", async () => {
     const page = await mountWorkbench(<KeymapWithBar />, { board: plain36Board, mode: "draft" });
-    await page.dispatch({ type: "uiLayer", layer: 0 });
+    await page.dispatch({ type: "show", layer: 0 });
     await page.click(toggleButton(page));
 
     expect(page.page.querySelector('[data-testid="code-dock-fallback"]')).not.toBeNull();
     expect(dockLayer(page)).toBe("Base");
     expect(dockText(page)).toContain("# Base");
 
-    await page.dispatch({ type: "uiLayer", layer: 1 });
+    await page.dispatch({ type: "show", layer: 1 });
     expect(dockLayer(page)).toBe("Numbers");
     expect(dockText(page)).toContain("# Numbers");
     await page.unmount();

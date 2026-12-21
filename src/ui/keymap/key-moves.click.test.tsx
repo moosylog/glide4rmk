@@ -14,12 +14,12 @@ const pill = (page: Mounted) => page.page.querySelector("[aria-live=polite]")?.t
 const toasts = () => getMessages().toasts.map((toast) => toast.text);
 const actionAt = (page: Mounted, row: number, col: number) => {
   const cols = page.bench.bundle.caps.num_cols;
-  return page.state().want.layers[page.state().uiLayer][row * cols + col];
+  return page.state().want.layers[page.state().view.uiLayer][row * cols + col];
 };
 
 async function open(): Promise<Mounted> {
   const page = await mountWorkbench(<KeymapCenter />, { board: glove80Board, mode: "draft" });
-  await page.dispatch({ type: "uiLayer", layer: 0 });
+  await page.dispatch({ type: "show", layer: 0 });
   return page;
 }
 
@@ -51,7 +51,7 @@ describe("moving keys from the keyboard", () => {
   it("cancels a move when the layer changes, in a toast that leaves the pill", async () => {
     const page = await open();
     await pickUp(page, 3, 1);
-    await page.dispatch({ type: "uiLayer", layer: 1 });
+    await page.dispatch({ type: "show", layer: 1 });
     expect(toasts()).toContain("Nothing moved: the layer changed");
     expect(pill(page)).not.toContain("Nothing moved");
     expect(pill(page)).not.toContain("Picked up");

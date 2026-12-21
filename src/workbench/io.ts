@@ -105,6 +105,8 @@ export interface WorkbenchIo {
   moveLayer(layer: number, to: number): Promise<IoWriteResult>;
   deleteLayer(layer: number): Promise<IoWriteResult>;
   refreshLayerState(): void;
+  /** Says why a layer cannot be deleted (what still uses it), before any read; nothing is written. */
+  blockLayerDelete(message: string): void;
   refreshLighting(): void;
   setLightingState(state: LightingMutableState): Promise<IoWriteResult>;
   setScenePolicy(policy: LightingLayerPolicy): Promise<IoWriteResult>;
@@ -165,6 +167,8 @@ export interface WorkbenchIo {
   setFollowCable(enabled: boolean): Promise<IoWriteResult>;
   /** The split link's latency policy; answers what the keyboard now uses. */
   setSplitLatency(policy: SplitCentralLatencyPolicy): Promise<SplitLatencyResult>;
+  /** Reads the Bluetooth connection into `state.reports.device`; rejects when the keyboard does not answer. */
+  loadBleStatus(): Promise<void>;
   /** Re-reads maintenance mode and the split link into `state.device`; a no-op offline. */
   refreshDeviceState(): Promise<void>;
   rebootToBootloader(target?: BootloaderTarget): Promise<void>;

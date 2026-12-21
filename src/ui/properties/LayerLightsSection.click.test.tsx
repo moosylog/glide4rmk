@@ -94,8 +94,8 @@ describe.each(BOARDS)("Layer lights on the %s", (_, board, led) => {
     const page = await open({ board: memorySession(board, "mock"), mode: "draft" });
     await page.run(() => openProperties("layers"));
     await page.click(page.page.querySelector('[data-layer-lights="2"] button')!);
-    expect(page.state().uiLayer).toBe(2);
-    expect(page.state().mode).toBe("keymap");
+    expect(page.state().view.uiLayer).toBe(2);
+    expect(page.state().view.mode).toBe("keymap");
     expect(tab).toBeNull();
   });
 });

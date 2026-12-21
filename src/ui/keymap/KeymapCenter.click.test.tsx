@@ -17,7 +17,7 @@ import { keyAtElement } from "./useKeySelection";
 const COLS = 14; // the Glove80's matrix
 const hid = (key: string): KeyAction => ({ Single: { Key: { Hid: key } } }) as KeyAction;
 const place = (row: number, col: number) => ({ row, col });
-const chosen = (page: Mounted) => selectedKeys(page.state().selection);
+const chosen = (page: Mounted) => selectedKeys(page.state().view.selection);
 const onLayer0 = (page: Mounted, row: number, col: number) => page.state().want.layers[0][row * COLS + col];
 async function onBoard(page: Mounted, row: number, col: number): Promise<KeyAction> {
   const layers = await page.bench.session.keymap.readAll();
@@ -27,7 +27,7 @@ async function onBoard(page: Mounted, row: number, col: number): Promise<KeyActi
 /** The keymap on the simulated Glove80, showing its base layer (it opens on the active one). */
 async function open(mode: "draft" | "live"): Promise<Mounted> {
   const page = await mountWorkbench(<KeymapCenter />, { board: glove80Board, mode });
-  await page.dispatch({ type: "uiLayer", layer: 0 });
+  await page.dispatch({ type: "show", layer: 0 });
   return page;
 }
 

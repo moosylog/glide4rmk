@@ -10,35 +10,12 @@ One PR per step, each from `master`.
 
 | # | Step | Todo | Size | Why here |
 |---|---|---|---|---|
-| 1 | `view`; screens dispatch only it | 74 S7 | M | Strikes 74 |
-| 2 | `model/` the bottom layer | 83 | M | After S7, which reshape `model/workbench-state.ts` |
-| 3 | Each board once | 73 | M | Before todo 49 |
-| 4 | WebMCP behind a flag | 48 | M | A thin layer over the host, the catalog and the queries |
+| 1 | `model/` the bottom layer | 83 | M | Moves `model/workbench-state.ts`, now types only, to `workbench/` |
+| 2 | Each board once | 73 | M | Before todo 49 |
+| 3 | WebMCP behind a flag | 48 | M | A thin layer over the host, the catalog and the queries |
 | — | A real keyboard replayed | 78, with 22 | M | Independent of the rest; needs a Glove80 |
 
-**The next PR:** todo 74 S7.
-
-## State shape: S7 (todo 74)
-
-**Where it stands.** The state is the layout (`base`, `want`, `basedOn`, `history`), `notes`, `reports`, `link` and, still flat, the screen's `mode`, `uiLayer`, `selection` and `hoverLeds` (`model/workbench-state.ts`). The target:
-
-```ts
-interface WorkbenchState {
-  base: KeyboardImage; want: KeyboardImage;          // the layout (ADR 0018, 0058)
-  basedOn: readonly { item: SyncItem; value: unknown }[];
-  history: History;
-  notes: LayoutNotes;                                  // beside the keys, never sent
-  reports: Reports;                                    // what the keyboard said (ADR 0069)
-  link: Link;                                          // Draft or Live, busy, try-out (ADR 0070, 0074)
-  view: { section: Mode; layer: number; selection: Selection | null; hoverLeds: number[] | null };
-}
-```
-
-| Step | Moves |
-|---|---|
-| S7 | `mode`, `uiLayer`, `selection`, `hoverLeds` become `view`, `mode` and `uiLayer` one `show`; the side panel's busy message (`ui/sidepanel/SidePanel.tsx`) and the Bluetooth card's report (`ui/device/BleCard.tsx`) go through `io`, so the dispatching test says in one line that a screen dispatches only `view`. |
-
-`testState` (`src/test/state.ts`) takes each in one edit. Done when about 20 action kinds are left.
+**The next PR:** todo 83.
 
 ## `model/` as the bottom layer (todo 83)
 
