@@ -4,6 +4,7 @@
 // for or nothing. Pure.
 
 import type { KeyboardImage } from "../../sync/image";
+import { followLayers, noDecorations } from "../../model/decorations";
 import { OPERATIONS, runOperation, type OperationName } from "../catalog";
 import type { OperationFacts, OperationResult } from "../types";
 
@@ -65,12 +66,21 @@ export type FoldResult = OperationResult | { ok: false; message: string; said?: 
 /** Runs the calls in order on `image`; the result of the last, or the first failure. */
 export function foldCalls(image: KeyboardImage, calls: readonly FlowCall[], facts: OperationFacts): FoldResult {
   let result: Extract<OperationResult, { ok: true }> = { ok: true, image };
+  // The decorations as the calls have them so far: a layer rewrite takes them with their layers, so a
+  // later call names the layers as they are by then (ADR 0094).
+  let decorations = facts.decorations ?? noDecorations;
+  let decorated = false;
   for (const [index, call] of calls.entries()) {
     if (!Object.hasOwn(OPERATIONS, call.name)) return { ok: false, message: `Step ${index + 1}: there is no operation called ${call.name}` };
-    const next = runOperation(call.name as OperationName, result.image, call.input as never, { ...facts, labels: result.labels ?? facts.labels });
+    const next = runOperation(call.name as OperationName, result.image, call.input as never, { ...facts, labels: result.labels ?? facts.labels, decorations });
     if (!next.ok) {
       const message = `Step ${index + 1} (${call.name}): ${next.message}`;
       return isPlainFlowMessage(next.message) ? { ok: false, message, said: next.message } : { ok: false, message };
+    }
+    if (next.layerOrder) decorations = followLayers(decorations, next.layerOrder);
+    if (next.decorations) {
+      decorations = next.decorations;
+      decorated = true;
     }
     const notes = [...(result.notes ?? []), ...(next.notes ?? [])];
     result = {
@@ -78,6 +88,7 @@ export function foldCalls(image: KeyboardImage, calls: readonly FlowCall[], fact
       image: next.image,
       layerOrder: thenOrder(result.layerOrder, next.layerOrder),
       labels: next.labels ?? result.labels,
+      ...(decorated ? { decorations } : {}),
       ...(notes.length > 0 ? { notes } : {}),
     };
   }

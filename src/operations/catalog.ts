@@ -4,6 +4,7 @@
 // io's own calls, for Flows and later WebMCP; nothing is registered.
 
 import { setKeys, swapKeys } from "./keys";
+import { setKeyDecorations } from "./decorations";
 import { pasteKeys, pasteKeyStyle } from "./paste-keys";
 import { setKeyTiming } from "./key-timing";
 import { addLayer, deleteLayer, moveLayer, renameLayer } from "./layers";
@@ -35,6 +36,7 @@ const NAMED = {
   set_keys: setKeys,
   swap_keys: swapKeys,
   set_key_timing: setKeyTiming,
+  set_key_decorations: setKeyDecorations,
   set_combos: setCombos,
   rename_combo: renameCombo,
   add_layer: addLayer,

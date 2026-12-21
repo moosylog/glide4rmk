@@ -91,6 +91,8 @@ const ALREADY: Record<string, string> = {
   "home-row-mods-remove": "hrm-remove",
   "hrm-timing": "hrm-timing",
   "mirror-halves": "mirror-halves",
+  "auto-decorate": "auto-decorate",
+  "magic-key-style": "magic-key-style",
 };
 
 // What happens on [Go60, Glove80].
@@ -138,7 +140,7 @@ describe("GLIDE's Flows as they are", () => {
     expect([go60.outcome, glove80.outcome], `${go60.why ?? ""}\n${glove80.why ?? ""}`).toEqual(OUTCOMES[name]);
   });
 
-  it("are not GLIDE4RMK Flows as written, and six have one already", () => {
+  it("are not GLIDE4RMK Flows as written, and eight have one already", () => {
     for (const name of names) {
       const read = readFlowFile(readFileSync(`${FOLDER}/${name}.flows`, "utf8"), `shared/${name}.flows`);
       expect(read.ok ? "" : read.message).toContain("is missing");
@@ -148,6 +150,7 @@ describe("GLIDE's Flows as they are", () => {
     }
   });
 
+  // Run as written, on the MoErgo JSON, they write decorations the converter does not read.
   it("decoration and lighting Flows leave GLIDE4RMK's layout as it was", async () => {
     for (const name of ["auto-decorate", "magic-key-style", "underglow-from-key-colors"]) {
       for (const board of BOARDS) {

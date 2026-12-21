@@ -1,0 +1,160 @@
+uid = "auto_decorate"
+
+runs_on = "glide4rmk"
+
+title = "Auto-label and colour keys"
+
+subtitle = "Colours and shortcut labels by theme and system"
+
+description = '''
+Labels and colours your keys for you: a background colour from your chosen theme, and a label and picture for common shortcuts (Copy, Paste, Undo, Save, Find, browser shortcuts …) that knows the difference between Windows/Linux and macOS (⌘C or Ctrl+C).
+
+**What to change** controls what gets touched: colours and labels together, either one on its own, or strip both off. Arrow keys never get a label: the keymap already shows them as arrows.
+
+Colours and labels are kept in the layout file, not on the keyboard.'''
+
+category = "Looks & lighting"
+
+script = '''
+# ==============================================================================
+# Auto-label and colour keys
+#
+# Choices: $mode (colors_labels | colors | labels | remove), $os (win | mac), $theme.
+# Colours the home row of the base layer (from the board's home_row group) and
+# every shortcut in the table below, on all layers, and gives the shortcuts a
+# short label and a picture. Keys that are neither are never touched. "remove"
+# takes the colours and labels off those same keys, and only them: a Flow cannot
+# see the decorations a key has, so it cannot find the ones it did not style.
+# ==============================================================================
+
+def THEMES: {
+  engrammer: {pinky: "#ffcdd2", ring: "#bbdefb", middle: "#dcedc8", index: "#ffecb3",
+              clipboard: "#ffecb3", app: "#ffcdd2", system: "#dcedc8", nav: "#bbdefb", select: "#e0ebf6", browser: "#fbe6fe"},
+  tailorkey: {pinky: "#fbe6fe", ring: "#e5feff", middle: "#d9f9c9", index: "#fffec9",
+              clipboard: "#fffec9", app: "#fbe6fe", system: "#f8e6d7", nav: "#d9f9c9", select: "#e0ebf6", browser: "#fbe6fe"},
+  nordic:    {pinky: "#eceff4", ring: "#d8dee9", middle: "#b3d4e0", index: "#a3c9c6",
+              clipboard: "#f0e2b6", app: "#e8b4b8", system: "#c4d7b2", nav: "#b3d4e0", select: "#a3c9c6", browser: "#d2c4d4"},
+  sunset:    {pinky: "#ffc8a2", ring: "#ffb7b2", middle: "#e2f0cb", index: "#b5ead7",
+              clipboard: "#fff2b2", app: "#ff9aa2", system: "#ffd3b6", nav: "#c7ceea", select: "#b5ead7", browser: "#e2b6cf"}
+};
+
+THEMES[$theme] as $pal |
+(if $os == "mac" then "g" else "c" end) as $mod |
+
+# Each shortcut: [group, modifiers, key, system, picture, label]. In the modifiers c is Ctrl,
+# s Shift, a Alt, g Cmd/Windows and M the system's main one (Cmd on macOS, Ctrl elsewhere).
+# A picture or label of null leaves it out; the system is win, mac or both.
+[
+  ["clipboard", "M", "C", "both", "fa-copy", "Copy"], ["clipboard", "M", "V", "both", "fa-paste", "Paste"],
+  ["clipboard", "M", "X", "both", "fa-cut", "Cut"], ["clipboard", "M", "A", "both", null, "Select All"],
+  ["clipboard", "M", "Z", "both", "fa-undo", "Undo"], ["clipboard", "c", "Y", "win", "fa-redo", "Redo"],
+  ["clipboard", "sM", "Z", "both", "fa-redo", "Redo"],
+  ["app", "M", "S", "both", "fa-save", "Save"], ["app", "M", "N", "both", "fa-plus", "New"],
+  ["app", "M", "O", "both", "fa-folder-open", "Open"], ["app", "M", "P", "both", "fa-print", "Print"],
+  ["app", "M", "W", "both", "fa-times", "Close"], ["app", "g", "Q", "mac", "fa-power-off", "Quit App"],
+  ["app", "a", "F4", "win", "fa-power-off", "Quit App"], ["app", "g", "H", "mac", "fa-eye-slash", "Hide App"],
+  ["app", "g", "Down", "win", "fa-eye-slash", "Min App"], ["app", "g", "E", "win", "fa-folder", "Explorer"],
+  ["system", "M", "F", "both", "fa-search", "Find"], ["system", "M", "G", "both", "fa-search-plus", "Next"],
+  ["system", "sM", "G", "both", "fa-search-minus", "Prev"], ["system", "g", "Space", "mac", "fa-search", "Spotlight"],
+  ["system", "g", "S", "win", "fa-search", "Search"], ["system", "g", "D", "win", "fa-desktop", "Desktop"],
+  ["system", "a", "Tab", "win", "fa-exchange-alt", "Switch App"], ["system", "g", "Tab", "both", "fa-tasks", "Switch / Tasks"],
+  ["system", "c", "Up", "mac", "fa-th-large", "Mission Ctrl"], ["system", "g", "Grave", "mac", "fa-window-restore", "Next Win"],
+  ["system", "a", "Escape", "win", "fa-window-restore", "Next Win"], ["system", "g", "L", "win", "fa-lock", "Lock"],
+  ["system", "cg", "Q", "mac", "fa-lock", "Lock"], ["system", "", "PrintScreen", "win", "fa-camera", "Screenshot"],
+  ["system", "gs", "S", "win", "fa-crop", "Snip Tool"], ["system", "gs", "Kc4", "mac", "fa-crop", "Screenshot"],
+  ["system", "g", "Dot", "win", "fa-smile", "Emoji"], ["system", "cg", "Space", "mac", "fa-smile", "Emoji"],
+  ["system", "", "Enter", "both", null, null], ["system", "", "Escape", "both", null, null],
+  ["nav", "", "Home", "both", null, null], ["nav", "", "End", "both", null, null], ["nav", "", "Up", "both", null, null],
+  ["nav", "", "Down", "both", null, null], ["nav", "", "Left", "both", null, null], ["nav", "", "Right", "both", null, null],
+  ["nav", "", "PageUp", "both", null, null], ["nav", "", "PageDown", "both", null, null],
+  ["nav", "g", "Left", "mac", "fa-step-backward", "Line Start"], ["nav", "g", "Right", "mac", "fa-step-forward", "Line End"],
+  ["nav", "c", "Home", "win", "fa-fast-backward", "Doc Top"], ["nav", "g", "Up", "mac", "fa-fast-backward", "Doc Top"],
+  ["nav", "c", "End", "win", "fa-fast-forward", "Doc Bottom"], ["nav", "g", "Down", "mac", "fa-fast-forward", "Doc Bottom"],
+  ["nav", "c", "Left", "win", "fa-angle-double-left", "Prev Word"], ["nav", "a", "Left", "mac", "fa-angle-double-left", "Prev Word"],
+  ["nav", "c", "Right", "win", "fa-angle-double-right", "Next Word"], ["nav", "a", "Right", "mac", "fa-angle-double-right", "Next Word"],
+  ["nav", "c", "Backspace", "win", null, "Del Word"], ["nav", "a", "Backspace", "mac", null, "Del Word"],
+  ["nav", "g", "Backspace", "mac", null, "Del Line"],
+  ["select", "s", "Home", "win", "fa-outdent", "Sel Start"], ["select", "gs", "Left", "mac", "fa-outdent", "Sel Start"],
+  ["select", "s", "End", "win", "fa-indent", "Sel End"], ["select", "gs", "Right", "mac", "fa-indent", "Sel End"],
+  ["select", "cs", "Home", "win", "fa-level-up-alt", "Sel Top"], ["select", "gs", "Up", "mac", "fa-level-up-alt", "Sel Top"],
+  ["select", "cs", "End", "win", "fa-level-down-alt", "Sel Bottom"], ["select", "gs", "Down", "mac", "fa-level-down-alt", "Sel Bottom"],
+  ["select", "cs", "Left", "win", "fa-angle-left", "Sel Prev"], ["select", "as", "Left", "mac", "fa-angle-left", "Sel Prev"],
+  ["select", "cs", "Right", "win", "fa-angle-right", "Sel Next"], ["select", "as", "Right", "mac", "fa-angle-right", "Sel Next"],
+  ["browser", "M", "L", "both", "fa-link", "Focus URL"], ["browser", "M", "T", "both", "fa-plus-square", "New Tab"],
+  ["browser", "sM", "T", "both", "fa-history", "Reopen Tab"], ["browser", "c", "Tab", "both", "fa-chevron-right", "Next Tab"],
+  ["browser", "cs", "Tab", "both", "fa-chevron-left", "Prev Tab"], ["browser", "M", "R", "both", "fa-sync", "Refresh"],
+  ["browser", "sM", "R", "both", "fa-sync-alt", "Hard Refresh"], ["browser", "c", "F5", "win", "fa-sync-alt", "Hard Refresh"]
+] as $table |
+
+# The look of each shortcut, by "<modifiers>:<key>" with the modifiers sorted.
+def sorted_mods: split("") | sort | join("");
+([$table[] | select(.[3] == "both" or .[3] == $os)
+  | {key: ((.[1] | gsub("M"; $mod) | sorted_mods) + ":" + .[2]),
+     value: ({background: $pal[.[0]], icon: .[4], label: .[5]} | with_entries(select(.value != null)))}]
+ | from_entries) as $shortcuts |
+
+# What a key presses as that text: its modifiers sorted, then its key; null for anything else.
+def shortcut_of:
+  (if type == "object" then (.Single // .Tap // .) else null end) as $action |
+  if ($action | type) != "object" then null
+  elif $action.KeyWithModifier then
+    ([$action.KeyWithModifier[1] | to_entries[] | select(.value) | .key | if test("ctrl") then "c" elif test("shift") then "s" elif test("alt") then "a" else "g" end] | unique | join("")) + ":" + $action.KeyWithModifier[0]
+  else (($action | plain_hid) // null) | if . == null then null else ":" + . end end;
+
+# The home row of the base layer: left pinky to left index, then right index to right pinky,
+# every key coloured by its finger; the pinky and the middle finger trade colours on a Mac.
+(if $os == "mac" then {pinky: "middle", middle: "pinky"} else {} end) as $swap |
+def home_look: {background: $pal[$swap[.finger] // .finger], icon: (if .hand == "left" then "fa-align-left" else "fa-align-right" end)};
+([group("home_row")[] | select(.finger != "thumb") | {key: "\(.row),\(.col)", value: home_look}] | from_entries) as $home |
+
+# The part of a look the mode lets through.
+def only_mode: if $mode == "colors" then del(.label) elif $mode == "labels" then del(.background, .icon) else . end;
+
+[$view.layers[] | . as $layer | $layer.keys | to_entries[] | . as $row | $row.value | to_entries[]
+ | (.value | shortcut_of) as $sig
+ | ((if $sig == null then null else $shortcuts[$sig] end) // (if $layer.index == $view.default_layer then $home["\($row.key),\(.key)"] else null end)) as $look
+ | select($look != null)
+ | {layer: $layer.index, row: $row.key, col: .key} + (if $mode == "remove" then {clear: true} else ($look | only_mode) end)
+ | select($mode == "remove" or (keys | length) > 3)] as $keys |
+
+if ($keys | length) == 0 then
+  {operations: [], report: {changed: false, message: "Nothing was changed: no key matches, so there is nothing to colour or label.", log: ["0 keys matched"]}}
+else
+  {operations: [set_key_decorations($keys)],
+   report: {
+     message: (if $mode == "remove" then "Took the colours and labels off \($keys | length) keys." else "Coloured or labelled \($keys | length) keys." end),
+     lines: [{ok: true, text: "\($keys | length) keys on \([$keys[].layer] | unique | length) layers"}],
+     log: ["mode \($mode), \($os), theme \($theme)", "\($keys | length) keys"]
+   }}
+end
+'''
+
+[manifest]
+author = "moosyresearch"
+icon = "🌈"
+needs_keys = ["home_row"]
+keywords = ["labels", "colors", "colours", "theme", "decorate"]
+
+[[param]]
+id = "mode"
+label = "What to change"
+type = "select"
+options = ["colors_labels", "colors", "labels", "remove"]
+labels = ["🎨 Colours + labels", "🖌️ Colours only", "🏷️ Labels only", "🗑️ Remove what this Flow styles"]
+default = "colors_labels"
+
+[[param]]
+id = "os"
+label = "Operating system"
+type = "select"
+options = ["win", "mac"]
+labels = ["Windows / Linux", "macOS (swaps pinky and middle)"]
+default = "win"
+
+[[param]]
+id = "theme"
+label = "Colour theme"
+type = "select"
+options = ["engrammer", "tailorkey", "nordic", "sunset"]
+labels = ["Glorious Engrammer", "TailorKey", "Nordic Frost", "Sunset Horizon"]
+default = "tailorkey"

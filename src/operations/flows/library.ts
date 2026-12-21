@@ -48,6 +48,7 @@ def is_punctuation: IN("Equal", "Minus", "Backslash", "Quote", "Grave", "Dot", "
 
 # Operations, as the script gives them back.
 def set_keys($keys): {name: "set_keys", input: {keys: $keys}};
+def set_key_decorations($keys): {name: "set_key_decorations", input: {keys: $keys}};
 def set_timing_profile($name; $timing): {name: "set_timing_profile", input: {name: $name, timing: $timing}};
 def add_layer($name; $after): {name: "add_layer", input: {name: $name, after: $after}};
 def rename_layer($layer; $name): {name: "rename_layer", input: {layer: $layer, name: $name}};

@@ -6,6 +6,7 @@
 import type { LightingConditionalSceneCell, LightingSceneCell } from "../model/wire";
 import type { KeyboardImage } from "../sync/image";
 import type { BehaviorLabels } from "../model/behavior-labels";
+import type { Decorations } from "../model/decorations";
 import type { Schema, SchemaProblem } from "../model/schema";
 
 /** What the keyboard is but does not store: what an operation may need besides the image. */
@@ -30,6 +31,8 @@ export interface OperationFacts {
   ledNodes: Readonly<Record<number, number>>;
   /** The behaviors' names and descriptions, which the keyboard does not store (ADR 0020). */
   labels: BehaviorLabels;
+  /** The layout's key decorations (ADR 0094): colours, labels and pictures the keyboard does not store; absent means none. */
+  decorations?: Decorations;
   /** Macro slots and the bytes they share; null when the keyboard has no macros. */
   macroSpace: { slots: number; bytes: number } | null;
   /** How many hold-trigger keys the keyboard keeps for all profiles together; null when it keeps none. */
@@ -44,6 +47,8 @@ export type OperationResult =
       layerOrder?: number[];
       /** The behavior labels after the change, when it changed them (ADR 0020). */
       labels?: BehaviorLabels;
+      /** The key decorations after the change, when it changed them (ADR 0094). */
+      decorations?: Decorations;
       /** What the person should look at: done, but not all as asked. */
       notes?: string[];
     }

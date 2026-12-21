@@ -25,7 +25,7 @@ GLIDE gives a key a colour, a label and a picture and writes them into a MoErgo 
 ## Consequences
 
 - A GLIDE layout's colours and labels survive an import and a save; GLIDE's `fa-…` picture names survive too, and ADR 0095 draws them all.
-- A Flow that writes decorations (`auto-decorate`, `magic-key-style`) still runs on the keyboard's image, so what it writes is not in the notes (todo 88).
+- A Flow sets decorations through the `set_key_decorations` operation (`auto-decorate`, `magic-key-style`): the operation result carries the decorations as it carries the labels, so the run is one commit and one Undo step. A Flow cannot read the decorations a key has.
 
 ## Kept true by
 

@@ -1,0 +1,67 @@
+uid = "magic_key_style"
+
+runs_on = "glide4rmk"
+
+title = "Style your Magic keys"
+
+subtitle = "One look for every key that holds the Magic layer"
+
+description = '''
+Gives every key that holds the Magic layer down, on every layer, the same look: the classic MoErgo picture on a colour you choose.
+
+- Set the background colour with the choice below.
+- **To remove the styling:** leave the background blank and run it.
+- Colours are kept in the layout file, not on the keyboard (GLIDE's picture colour is not kept).'''
+
+category = "Looks & lighting"
+
+script = '''
+# ==============================================================================
+# Style your Magic keys
+#
+# Finds the layer named Magic, then every key on any layer that holds it down
+# (a LayerOn of that layer, alone or inside a tap-hold), and gives each the
+# same colour and picture, or, with a blank background, takes the look off
+# again. Nothing else changes: a key keeps the label it has.
+#
+# It stops, and changes nothing, when the colour is not a hex colour
+# (#rrggbb or #rrggbbaa).
+# ==============================================================================
+
+def is_color: type == "string" and test("^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$");
+
+(($background | gsub("^\\s+|\\s+$"; "")) == "") as $clearing |
+(first($view.layers[] | select(.name | ascii_downcase | gsub("^\\s+|\\s+$"; "") == "magic")) // null) as $magic |
+
+if $magic == null then
+  {operations: [], report: {changed: false, message: "Nothing was changed: there is no layer named Magic, so no key holds it.", log: ["no Magic layer"]}}
+elif ($clearing | not) and ($background | gsub("^\\s+|\\s+$"; "") | is_color | not) then
+  error("\"\($background)\" is not a colour. Use a hex colour such as #d4dde1 or #d4dde1ff, so nothing was changed.")
+else
+  [$view.layers[] | . as $layer | $layer.keys | to_entries[] | . as $row | $row.value | to_entries[]
+   | select(.value | [.. | objects | select(has("LayerOn") and .LayerOn == $magic.index)] | length > 0)
+   | {layer: $layer.index, row: $row.key, col: .key}] as $found |
+  if ($found | length) == 0 then
+    {operations: [], report: {changed: false, message: "Nothing was changed: no key holds the Magic layer down.", log: ["no keys hold layer \($magic.index)"]}}
+  else
+    ($background | gsub("^\\s+|\\s+$"; "")) as $colour |
+    {operations: [set_key_decorations([$found[] | . + (if $clearing then {clear: true} else {background: $colour, icon: "moergo-long"} end)])],
+     report: {
+       message: (if $clearing then "The Magic keys have no styling now." else "Every Magic key has your colour now. Run this again with the background left blank to remove it." end),
+       lines: [{ok: true, text: (if $clearing then "Removed the styling from \($found | length) keys" else "Styled \($found | length) keys" end)}],
+       log: ["magic layer \($magic.index)", "keys \($found | length)"]
+     }}
+  end
+end
+'''
+
+[manifest]
+author = "moosyresearch"
+icon = "✨"
+keywords = ["colour", "icon", "magic"]
+
+[[param]]
+id = "background"
+label = "Background colour (leave blank to remove styling)"
+type = "text"
+default = "#d4dde1"

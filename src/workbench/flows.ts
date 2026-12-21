@@ -22,7 +22,7 @@ import {
   type JqRunner,
 } from "../operations/flows";
 import { patchBetween } from "../sync";
-import { commitImage, factsOf } from "./apply";
+import { commitImage, factsOf, notesOfResult } from "./apply";
 import type { IoContext } from "./io";
 import type { ConnectedBundle } from "../session/bundle";
 import type { LayoutNotes } from "../model/history";
@@ -143,7 +143,7 @@ export async function runFlow(
   }
   logLine(log, `${calls.length} operations: ${[...new Set(calls.map(({ name }) => name))].join(", ")}`);
 
-  const committed = await commitImage(context, folded.image, { layerOrder: folded.layerOrder, notes: folded.labels && { labels: folded.labels } });
+  const committed = await commitImage(context, folded.image, { layerOrder: folded.layerOrder, notes: notesOfResult(folded) });
   if (!committed.ok) return stop(committed.message);
   endLog(log, "done", "Applied as one change");
   const noted = { ...report, lines: [...report.lines, ...(folded.notes ?? []).map((text) => ({ text, ok: false }))] };

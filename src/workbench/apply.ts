@@ -38,6 +38,7 @@ export function factsOf(state: WorkbenchState, context: Pick<IoContext, "cols" |
     compiledRules: state.reports.lighting.conditionalScenes,
     ledNodes: context.ledNodes,
     labels: state.notes.labels,
+    decorations: state.notes.decorations,
     macroSpace: context.features.macroSpace,
     holdTriggerCapacity: context.features.holdTriggerCapacity,
   };
@@ -90,12 +91,18 @@ export async function commitImage(context: IoContext, after: KeyboardImage, opti
   return refused(sent.reason, back.ok ? `${sent.message}; nothing was changed` : `${sent.message}; putting it back failed too: ${back.message}`);
 }
 
+/** The layout notes an operation's result changed (labels: ADR 0020; decorations: ADR 0094); none when it changed none. */
+export function notesOfResult(result: { labels?: LayoutNotes["labels"]; decorations?: LayoutNotes["decorations"] }): Partial<LayoutNotes> | undefined {
+  if (!result.labels && !result.decorations) return undefined;
+  return { ...(result.labels && { labels: result.labels }), ...(result.decorations && { decorations: result.decorations }) };
+}
+
 /** Runs an operation on what you want and commits its result. */
 export function applyOperation<Name extends OperationName>(context: IoContext, name: Name, input: InputOf<Name>): Promise<IoWriteResult> {
   const state = context.getState();
   const result = runOperation(name, state.want, input, factsOf(state, context));
   if (!result.ok) return Promise.resolve(result.input ? { ...refused("invalid", result.message), input: result.input } : refused("invalid", result.message));
-  return commitImage(context, result.image, { layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } }).then((done) =>
+  return commitImage(context, result.image, { layerOrder: result.layerOrder, notes: notesOfResult(result) }).then((done) =>
     done.ok && result.notes ? { ...done, notes: result.notes } : done,
   );
 }

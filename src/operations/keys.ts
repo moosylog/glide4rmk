@@ -5,7 +5,8 @@ import { KEY_ACTION, KEY_ACTION_INPUT } from "../model/action-catalog";
 import { about, integer, list, object, type Infer } from "../model/schema";
 import { failed, type Operation } from "./types";
 
-const PLACE = {
+/** The fields that name a key: its layer, row and column. */
+export const PLACE = {
   layer: about(integer(0), "The key's layer, by its slot from 0."),
   row: about(integer(0), "The key's row in the keyboard's matrix."),
   col: about(integer(0), "The key's column in the keyboard's matrix."),
@@ -24,7 +25,7 @@ const KEY_SET_INPUT = object({ ...PLACE, action: KEY_ACTION_INPUT });
 type KeySetInput = Infer<typeof KEY_SET_INPUT>;
 
 /** The key's offset in its layer, or a message when there is no such key. */
-function offsetOf(image: KeyboardImage, cols: number, { layer, row, col }: KeyPlace): number | string {
+export function offsetOf(image: KeyboardImage, cols: number, { layer, row, col }: KeyPlace): number | string {
   const cells = image.layers[layer];
   if (!cells) return `Layer ${layer} does not exist`;
   const offset = row * cols + col;
