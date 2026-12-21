@@ -42,7 +42,7 @@ describe("Guard on every write, with nobody to ask", () => {
 
   it("keeps a broken draft off the keyboard at Send", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, dispatch, bundle }) => {
-      dispatch({ type: "keyStage", layer: 0, row: 0, col: 0, action: mo(bundle.caps.num_layers + 3) });
+      dispatch({ type: "wantSet", values: [{ item: { kind: "key", layer: 0, offset: 0 }, value: mo(bundle.caps.num_layers + 3) }] });
       expect(await io.applyBatch()).toMatchObject({ ok: false, guarded: true, reason: "stopped" });
     });
   });

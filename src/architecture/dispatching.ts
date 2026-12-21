@@ -28,7 +28,7 @@ import { isProbeChecked } from "./probing";
 /** The action types that change what you want. */
 export const EDIT_ACTIONS: ReadonlyArray<WorkbenchAction["type"]> = [
   // Draft edits and operations.
-  "keyStage", "encoderStage", "slotStage", "wantSet", "commit", "notesSet",
+  "wantSet", "commit", "notesSet",
   // Lighting and pointing drafts.
   "paint", "erase", "draftReset", "conditionalDraft", "conditionalDraftReset", "pointingDraftSet", "pointingDraftReset",
   // What you want set back, or put back.
@@ -38,7 +38,7 @@ export const EDIT_ACTIONS: ReadonlyArray<WorkbenchAction["type"]> = [
 ];
 
 /** Actions only `io` dispatches, though they change no layout: Draft or Live. */
-export const IO_ONLY_ACTIONS: ReadonlyArray<WorkbenchAction["type"]> = ["linkMode"];
+export const IO_ONLY_ACTIONS: ReadonlyArray<WorkbenchAction["type"]> = ["linkMode", "historyStroke"];
 
 export const DISPATCH_RULE = "ui-never-dispatches-edits";
 

@@ -109,10 +109,10 @@ describe("one history in Live", () => {
     await workbench(false, async ({ session, io, state, dispatch }) => {
       const original = state().want.layers[0][0];
       await io.setKey(0, 0, 0, key("F13"));
-      dispatch({ type: "historyStroke", open: true });
+      io.beginStroke();
       dispatch({ type: "paint", cells: [{ led_id: 3, effect: RED, ttl_ms: undefined }], layer: 1 });
       dispatch({ type: "paint", cells: [{ led_id: 4, effect: RED, ttl_ms: undefined }], layer: 1 });
-      dispatch({ type: "historyStroke", open: false });
+      io.endStroke();
       expect(state().history.past).toHaveLength(2);
 
       expect(await io.travel("undo")).toMatchObject({ ok: true }); // the whole stroke

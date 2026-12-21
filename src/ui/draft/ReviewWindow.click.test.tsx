@@ -73,7 +73,7 @@ describe("Review & send: discarding a group Guard asks about", () => {
     const cols = page.bench.bundle.caps.num_cols;
     const ways = page.state().want.layers[0].flatMap((action, index) => (JSON.stringify(action) === JSON.stringify(layerOn(MAGIC)) ? [index] : []));
     expect(ways.length).toBeGreaterThan(0);
-    for (const index of ways) await page.run(() => page.bench.dispatch({ type: "keyStage", layer: 0, row: Math.floor(index / cols), col: index % cols, action: "No" }));
+    for (const index of ways) await page.run(() => page.bench.dispatch({ type: "wantSet", values: [{ item: { kind: "key", layer: 0, offset: index }, value: "No" }] }));
     await page.run(async () => expect(await page.bench.io.applyBatch()).toMatchObject({ ok: true }));
     const [row, col] = [Math.floor(ways[0] / cols), ways[0] % cols];
     await page.run(async () => expect(await page.bench.io.setKey(0, row, col, layerOn(MAGIC))).toMatchObject({ ok: true }));

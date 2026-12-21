@@ -59,7 +59,7 @@ export interface WorkbenchHost {
 
 /** Opens a workbench on a connected (or offline) bundle. */
 export function openWorkbench(bundle: ConnectedBundle, options: HostOptions = {}): WorkbenchHost {
-  const reducer = makeWorkbenchReducer(bundle.caps.num_cols);
+  const reducer = makeWorkbenchReducer();
   const initial = initialWorkbenchState(bundle);
   let state: WorkbenchState = options.mode ? withLink(initial, { mode: options.mode }) : initial;
   const listeners = new Set<() => void>();

@@ -29,7 +29,7 @@ export function settingsIo(context: IoContext): SettingsIo {
       const pass = await judgeValues(context, values);
       if (!pass.ok) return pass;
       if (busyOf(getState()).batchBusy) return SENDING;
-      dispatch({ type: "slotStage", kind, index, value });
+      dispatch({ type: "wantSet", values });
       return { ok: true, went: destinationOf(session.kind === "offline", true) };
     },
     setBehavior(config) {

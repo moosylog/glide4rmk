@@ -285,7 +285,7 @@ export function KeymapCenter() {
             // A secondary click opens the quick menu, which selects for itself.
             if (chosen.press(key, event) || chosen.secondary(event)) return;
             if (light.brush) {
-              beginStroke(dispatch);
+              beginStroke(io);
               paintKey(key, light.brush);
             } else dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } });
           }}
@@ -308,7 +308,7 @@ export function KeymapCenter() {
           onBackgroundPointerDown={() => {
             moves.cancelKeyboardMove();
             // A Paint drag can start off the keys too: it is still one stroke.
-            if (light.brush) beginStroke(dispatch);
+            if (light.brush) beginStroke(io);
             dispatch({ type: "select", selection: null });
           }}
         />
