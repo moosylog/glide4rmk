@@ -48,6 +48,7 @@ With Nix, `nix develop` then `just` lists everything: `just dev-mocks`, `just ch
 | [todo.md](todo.md) | To pick work: the one list of what is left |
 | [architecture-evaluation.md](architecture-evaluation.md) | To see where the architecture leaks, with the evidence |
 | [plans/reviewer-points.md](plans/reviewer-points.md) | Before working on the reviewer's points or WebMCP: what is still true, and in what order to fix it |
+| [plans/glide-interface-study.md](plans/glide-interface-study.md) | Before changing how a screen looks or reads: where GLIDE's is better, what to take |
 | [glide-parity.md](glide-parity.md) | Before porting from GLIDE: what came from it, from which commit |
 | [glossary.md](glossary.md), [wording.md](wording.md) | For a word, and for where each screen stands with the two voices |
 | [ux-brief.md](ux-brief.md), [more-rmk-keyboards.md](more-rmk-keyboards.md) | The UX brief; what more RMK boards would take |

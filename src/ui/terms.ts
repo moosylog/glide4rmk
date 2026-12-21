@@ -210,6 +210,17 @@ export const TERMS = {
   "fork.wholeBinding": { technical: "Now {binding}. A pick replaces it.", friendly: "Now {binding}. Pick something to replace it." },
   "fork.more": { technical: "Other conditions", friendly: "More conditions" },
   "fork.pickHeld": { technical: "Pick a modifier to match", friendly: "Pick the modifier to hold" },
+  // What a fork is, said once under its sentence, and what happens to the modifier (GLIDE's "used up" and "passed on").
+  "fork.intro": {
+    technical: "A fork sends its positive output while a matching modifier is held, and its negative output otherwise. Select a card to change a part.",
+    friendly: "A conditional key sends one thing normally and something else while a modifier is held, like Esc that becomes ~ with Shift. Click a card to change a part.",
+  },
+  "fork.usedUp": { technical: "none kept", friendly: "used up" },
+  "fork.passedOn": { technical: "modifiers kept", friendly: "passed on" },
+  "fork.keepNote": {
+    technical: "Kept modifiers stay held while the positive output is sent. Left off, the modifiers that matched are released first.",
+    friendly: "Used up (usual): the computer gets only what the key becomes. Passed on: it gets the modifier too, like Shift+A.",
+  },
   // History, in the top bar.
   "history.covers": { technical: "Undo covers every change, in Draft and Live.", friendly: "Undo takes back any change, one at a time." },
   // Send under way (the connection chip, Review & send): the layer lights go in chunks, then the keyboard stores them all at once.

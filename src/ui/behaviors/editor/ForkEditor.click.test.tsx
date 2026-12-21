@@ -38,6 +38,17 @@ describe("the fork editor", () => {
     });
   }
 
+  it("says what a fork is, and whether the held modifier is used up or passed on (GLIDE's mod-morph words)", async () => {
+    speak("friendly");
+    const page = await open();
+    expect(page.page.textContent).toContain("A conditional key sends one thing normally");
+    expect(page.page.textContent).toContain("used up");
+    const passed = await open({ ...fork, kept_modifiers: { ...noModifiers(), left_shift: true } });
+    expect(passed.page.textContent).toContain("passed on");
+    speak("technical");
+    expect((await open()).page.textContent).toContain("A fork sends its positive output");
+  });
+
   it("opens the picker on the key, then on what it sends, from the sentence", async () => {
     const page = await open();
     expect(page.page.querySelector('[data-tile="char:."]')?.getAttribute("aria-pressed")).toBe("true");

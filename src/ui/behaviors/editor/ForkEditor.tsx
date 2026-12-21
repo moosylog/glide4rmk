@@ -57,6 +57,7 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
   const apply = useApply("forks", slot);
   const one = termFor(LIBRARY_KINDS.forks.one, wording);
   const held = heldGroups(draft.match_any).map(({ group }) => modifierLook(group, keyText.os).word).join(" or ");
+  const kept = Object.values(draft.kept_modifiers).some(Boolean);
 
   const cards: EditorCard[] = [
     ...FORK_PARTS.map(({ id, term: label }) => ({
@@ -69,7 +70,9 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
           <span className="flex min-w-0 flex-col">
             <span>{term(label)}</span>
             <span className="truncate text-small font-normal text-mute">
-              {id === "positive_output" ? `${keyText.glyph(draft[id]).text || term("action.none")}${held ? ` · ${held}` : ""}` : keyText.glyph(draft[id]).text || term("action.none")}
+              {id === "positive_output"
+                ? `${keyText.glyph(draft[id]).text || term("action.none")}${held ? ` · ${held} · ${term(kept ? "fork.passedOn" : "fork.usedUp")}` : ""}`
+                : keyText.glyph(draft[id]).text || term("action.none")}
             </span>
           </span>
         </span>
@@ -98,6 +101,7 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
       onSwap={() => edit(withOutputsSwapped(draft))}
     >
       <ForkSentence fork={draft} selected={part} onSelect={setSelected} onChange={edit} />
+      <p className="text-small leading-relaxed text-mute">{term("fork.intro")}</p>
       {part ? (
         <>
           {pickOf(draft[part]) === null && (
@@ -124,6 +128,7 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
           <div className="flex flex-col gap-2">
             <SectionLabel>{term("fork.keep")}</SectionLabel>
             <ModGrid mods={draft.kept_modifiers} onChange={(kept_modifiers) => edit({ ...draft, kept_modifiers })} />
+            <p className="text-small text-mute">{term("fork.keepNote")}</p>
           </div>
         </div>
       )}

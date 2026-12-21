@@ -43,6 +43,7 @@ Side panel                                  All your behaviors (a section)
 
 - Filters: "Everything", "Not used", "In use". Usage words from `src/ui/terms.ts`: "{count}×", "not used", "only unused use it" (RMK) / "used only by unused ones" (Friendly), "Select all not used ({count})", "Delete {count} not used".
 - Row menus in the Behavior Library, each kind's list and All your behaviors offer "Show details…", opening the read-only Friendly, RMK and JSON details window for that macro, tap pattern, fork or profile.
+- The fork editor is GLIDE's mod-morph editor in RMK's words: one sentence ("When you press [key] with [Shift] held, it sends [this], otherwise [that]"), a line saying what a fork is, and on the "Becomes" card whether the held modifier is used up or passed on; "More conditions" holds the rest of what a fork matches. What is left: `docs/plans/glide-interface-study.md`.
 - Every edit is an operation (`add_behavior`, `update_behavior`, `rename_behavior`, `delete_behavior`, `delete_unused_behaviors`, `paste_behaviors`): one Undo step, judged by Guard. Deleting what is still used asks first, with Guard's label and Show me.
 
 ## What adapts

@@ -1,0 +1,62 @@
+# GLIDE's interface, studied
+
+GLIDE (ZMK) and GLIDE4RMK (RMK) do the same job on many screens. This page says where GLIDE reads or looks better, what to take, and what has to stay RMK's. It lists only what is left; each gap is a todo item (`docs/todo.md`, "GLIDE parity"). GLIDE's screens are in `moosylog/glide-src`: `docs/specs/ui/*.md`, `docs/STYLE-GUIDE.md`, `dev/ui/`. Read so far: the behavior editors in full, the specs of the other screens. What was not read is named in each section.
+
+## The example: Mod-Morph and Fork
+
+Both are "a key that sends one thing normally and another while a modifier is held".
+
+| | GLIDE's Mod-Morph editor | GLIDE4RMK's Fork editor |
+|---|---|---|
+| Layout | Two panes in one window. Left: cards (the behavior, "Normally", "With Shift held"), a grip to swap the two. Right: the selected card's editor. | The same window and cards (`EditorShell`): "Key", "Normally", "Becomes", "More conditions". Above the right pane, one sentence. |
+| First thing you see | A summary card: "Normally Esc, with Shift ~" and "Used on 3 keys"; a description field; one paragraph saying what a mod-morph is. | The sentence: "When you press [key] with [Shift] held, it sends [this], otherwise [that]"; one paragraph saying what a conditional key is. No description field and no use count in the window. |
+| Modifiers | Four big buttons (Shift, Ctrl, Alt, Cmd/Win/Super as the OS names it), either side; "Left or right only" shows eight. "It switches when any of these is held." | Four chips in the sentence, either side only. A one-sided match shows as "Right Shift" but the screen cannot set it; the eight toggles are in "More conditions" under "While any of these". |
+| What happens to the modifier | "Keep the modifier held?" as one chip per held modifier, red "used up" or blue "passed on", and a line: used up (usual): the computer gets only the new key; passed on: it gets the modifier too, like Shift+A. | "Keep held" is an eight-button grid. The card now says "used up" or "passed on" and the grid has the same line (this change); the chips per held modifier are still missing. |
+| Pictures | Cards show what a key sends in words. | Cards and the sentence also show it as a key face (`ActionCap`). |
+| Mistake | A red line in the footer: "Pick at least one modifier." Apply is disabled. | The same place: "Pick the key it changes", "Pick what it becomes", "Pick what makes it change". |
+| Empty | A new mod-morph is two `&none` cases and Shift; it can be applied once a modifier is set. | A new fork needs three picks first. |
+| Code view | Visual / DTS switch in the header (ZMK voice). | None: RMK has no devicetree. |
+
+The words:
+
+| Part | GLIDE Friendly / ZMK | GLIDE4RMK Friendly / RMK |
+|---|---|---|
+| The behavior | Modifier Swap / Mod-Morph | Conditional key / Fork |
+| What it sends normally | Normally / `bindings[0]` | Normally / Negative output |
+| What it sends with the modifier | With Shift held / `bindings[1] (with Shift)` | Becomes / Positive output |
+| The modifiers | Which modifiers switch it / `mods` | While any of these / Match any |
+| Keeping them | Keep the modifier held? / `keep-mods` | Keep held / Kept modifiers |
+| The key it acts on | none: the behavior is put on a key | Key / Trigger |
+
+What RMK really does differently, and so stays: a fork has its own trigger key (a mod-morph is put on a key, so it has none), and its condition is "match any" and "match none" over modifiers, LED states and mouse buttons, not only modifiers. So "While any of these" and "Unless any of these" stay (GLIDE's "Which modifiers switch it" would be wrong for an LED). Everything else in GLIDE's editor can be taken.
+
+## Left to do in the Fork editor
+
+- Left or right only, in the sentence (an "either side / left / right" choice on a held chip). `withHeldGroup` takes a side.
+- The summary GLIDE shows first: what it does in one line, and on how many keys it is used (the usage report has it), plus a description field (`state.notes.labels`).
+- "With Shift held" as the card's name once a modifier is chosen (the card is now "Becomes").
+- Used up / passed on as one chip per held modifier, not an eight-button grid.
+
+## The other screens
+
+Each: what GLIDE does that GLIDE4RMK does not, the words to take, the smallest change.
+
+**Behavior library lists and All your behaviors.** Already a close port (parity: no GLIDE change since). Nothing to take except the Fork editor above.
+
+**Hold-tap.** GLIDE's hold-tap builder (`dev/ui/holdTapBuilders.jsx`) is the counterpart of RMK's tap patterns and tap-hold profiles. Not read in this study; compare it with `MorseEditor.tsx` and `ProfileEditor.tsx` (a todo item).
+
+**Key editor and its tabs.** Parity says GLIDE changed nothing since the port. The picker's groups and quick links are in `PickKey.tsx`. Not compared tile by tile.
+
+**Check my layout.** GLIDE groups findings by what to do: "Fix these first" (what MoErgo would refuse), "Worth a look", "Tidy up", each with a one-line lead and a consequence-first text, "Show me" on each, "Don't warn me about this" on a note, one button to fix all that can be fixed and a log of what was fixed (its spec in glide-src, Check my layout). GLIDE4RMK groups by mechanism ("Broken references", "Unreachable layers", "Keys that send nothing", "Unused and inactive behaviors") with Errors, Warnings and Cleanup filters, and a "Go to" button. The words to take: the three urgency headings and the one-line lead "Nothing here changes your file unless you press a fix button". Limits: RMK has no Layout Editor to be refused by; its "fix" is only what needs no guessing. Smallest change: put the urgency heading above the mechanism groups, in both voices.
+
+**Layout properties.** GLIDE edits as a draft: a dot on each changed section, "Changes are not applied yet", and on leaving "Keep editing / Discard changes / Apply and close". Whether GLIDE4RMK's tabs do this was not checked (a todo item).
+
+**Canvas, side panel, top bar.** GLIDE4RMK has the hover card, clipboard bar, the layer and combo lists and the Check and Print buttons. The ledger commits of these rows (`canvas`, `top-bar`, `side-panel`, `layout-properties`) are not in the shallow clone of glide-src, so what GLIDE changed lately is not known (a todo item).
+
+**Print.** GLIDE's dialog (layers per page, paper, direction, colours, a preview) is todo 89; not repeated here.
+
+**Style.** GLIDE's STYLE-GUIDE rules on messages (consequence first, keys by place, never numbers) are already in GLIDE4RMK's own.
+
+## Not about the interface
+
+- `scripts/glide-since.sh` needs `git -C ../glide-src fetch --depth=3000 origin main` for four rows to work.
