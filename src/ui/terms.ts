@@ -272,6 +272,10 @@ export const TERMS = {
   "details.macroOps": { technical: "Macro operations", friendly: "Macro steps" },
   "details.morseActions": { technical: "Pattern actions", friendly: "Tap actions" },
   // How a behavior is used (the library's rows, All your behaviors, ADR 0053). {count} is a number.
+  // What an open editor says about how many keys use the entry (tap pattern, timing profile).
+  "usage.onKeysNone": { technical: "On no key", friendly: "On no key yet" },
+  "usage.onKeysOne": { technical: "On 1 key", friendly: "Used on 1 key" },
+  "usage.onKeysMany": { technical: "On {count} keys", friendly: "Used on {count} keys" },
   "usage.times": { technical: "{count}×", friendly: "{count}×" },
   "usage.notUsed": { technical: "not used", friendly: "not used" },
   "usage.onlyUnused": { technical: "only unused use it", friendly: "used only by unused ones" },

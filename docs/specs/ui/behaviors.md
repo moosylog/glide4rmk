@@ -36,6 +36,7 @@ Side panel                                  All your behaviors (a section)
 ## States
 
 - **Used, not used, used only by unused ones**, from one answer (`slotUses`, ADR 0053), so a row's count and its verdict agree.
+- **An open tap pattern or timing profile** says on how many keys it is used beside its number (`usedOnKeys`, `morseUses` and `profileUses` in `model/key-slots.ts`), as the fork editor does; a new one has no count yet.
 - **Hovering a row** lights the keys that use it on the layer shown.
 - **A kind the firmware lacks** has no tab or section.
 

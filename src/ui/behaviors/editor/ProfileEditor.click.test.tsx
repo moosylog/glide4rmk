@@ -39,6 +39,21 @@ describe("a profile's keys that can make it a hold", () => {
     });
   }
 
+  for (const voice of VOICES) {
+    it(`say on how many keys the profile is used (${voice})`, async () => {
+      speak(voice);
+      const home = { TapHold: [{ Key: { Hid: "A" } }, { Modifier: { left_shift: true } }, 2] } as unknown as KeyAction;
+      const layers = structuredClone(glove80Board.defaultLayers);
+      layers[0][3 * 14 + 1] = home;
+      const none = await open("draft");
+      expect(none.shows(voice === "friendly" ? "On no key yet" : "On no key")).toBe(true);
+      await none.unmount();
+      speak(voice);
+      const one = await open("draft", { ...board, defaultLayers: layers });
+      expect(one.shows(voice === "friendly" ? "Used on 1 key" : "On 1 key")).toBe(true);
+    });
+  }
+
   it("are applied with the timing as one Undo step, in the draft until Send", async () => {
     const page = await open("draft");
     await page.click(card(page, "keys"));

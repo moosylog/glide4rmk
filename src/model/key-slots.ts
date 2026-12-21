@@ -143,6 +143,17 @@ export function morseUses(layers: readonly (readonly KeyAction[])[]): Map<number
   return uses;
 }
 
+/** How many keys, on every layer, are bound to a tap-hold with each timing profile. */
+export function profileUses(layers: readonly (readonly KeyAction[])[]): Map<number, number> {
+  const uses = new Map<number, number>();
+  for (const layer of layers) {
+    for (const action of layer) {
+      if (typeof action === "object" && "TapHold" in action) uses.set(action.TapHold[2], (uses.get(action.TapHold[2]) ?? 0) + 1);
+    }
+  }
+  return uses;
+}
+
 export type SlotWrite =
   | { kind: "morse"; index: number; entry: Morse }
   | { kind: "fork"; index: number; fork: Fork }

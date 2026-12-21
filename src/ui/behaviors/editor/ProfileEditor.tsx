@@ -7,6 +7,8 @@
 import { useState } from "react";
 import type { MatrixPosition, MorseProfile } from "../../../model/action-types";
 import { emptyMorseProfile } from "../../../model/slots";
+import { profileUses } from "../../../model/key-slots";
+import { usedOnKeys } from "./used-on";
 import { same } from "../../../model/deep-equal";
 import { holdTriggerProblem, holdTriggersOf, sameKeys } from "../../../model/hold-triggers";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../../../model/morse";
@@ -52,7 +54,7 @@ export function ProfileEditor({ focus, onClose }: { focus: BehaviorFocus; onClos
 
   return (
     <EditorShell
-      subtitle={slot === null ? `New ${one.toLowerCase()}` : `${one} ${slot}`}
+      subtitle={slot === null ? `New ${one.toLowerCase()}` : `${one} ${slot} · ${usedOnKeys(term, profileUses(state.want.layers).get(slot) ?? 0)}`}
       name={name}
       onName={setName}
       namePlaceholder="Name"

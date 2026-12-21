@@ -34,6 +34,19 @@ const chip = (page: Mounted, word: string) => [...page.page.querySelectorAll<HTM
 const value = (page: Mounted) => page.page.querySelector('[data-testid="behavior-value"]')?.textContent;
 const action = (page: Mounted, at: number) => page.state().want.morse[0]?.actions[at]?.[1];
 
+describe("the tap pattern editor's count", () => {
+  for (const voice of VOICES) {
+    it(`says on how many keys the pattern is used (${voice})`, async () => {
+      speak(voice);
+      const layers = structuredClone(glove80Board.defaultLayers);
+      layers[0][3 * 14 + 1] = { Morse: 0 };
+      layers[0][3 * 14 + 2] = { Morse: 0 };
+      const page = await mountWorkbench(<MorseEditor focus={0} onClose={() => {}} />, { board: { ...glove80Board, seedMorse: [morse], defaultLayers: layers }, mode: "draft" });
+      expect(page.shows(voice === "friendly" ? "Used on 2 keys" : "On 2 keys")).toBe(true);
+    });
+  }
+});
+
 describe("the tap pattern editor's picker", () => {
   for (const voice of VOICES) {
     it(`says what the pattern sends and borders its key (${voice})`, async () => {

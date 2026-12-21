@@ -33,7 +33,7 @@ describe("the Profiles section", () => {
       expect(board?.textContent).toContain(voice === "friendly" ? "Keyboard default" : "Default profile");
       expect(board?.textContent).toMatch(/2 keys/);
       await page.click(page.button("Fast"));
-      expect(dialog(page)?.getAttribute("aria-label")).toMatch(/1$/);
+      expect(dialog(page)?.getAttribute("aria-label")).toMatch(/ 1( · .*)?$/);
       expect(page.page.querySelector('[data-card-id="keys"]')).not.toBeNull();
     });
   }

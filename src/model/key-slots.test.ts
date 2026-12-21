@@ -9,6 +9,7 @@ import {
   bindingOf,
   morseOf,
   morseUses,
+  profileUses,
   planSlotWrites,
   putSlot,
   slotsOf,
@@ -93,6 +94,11 @@ describe("planning slot writes", () => {
   it("counts the keys bound to each morse entry", () => {
     const layers = [[{ Morse: 1 }, { Single: A }], [{ Morse: 1 }, { Morse: 0 }]] as KeyAction[][];
     expect(morseUses(layers)).toEqual(new Map([[1, 2], [0, 1]]));
+  });
+
+  it("counts the keys bound to each tap-hold profile", () => {
+    const layers = [[{ TapHold: [A, SHIFT, 2] }, { Single: A }], [{ TapHold: [A, SHIFT, 2] }, { TapHold: [A, SHIFT, DEFAULT_TAP_HOLD_PROFILE] }]] as KeyAction[][];
+    expect(profileUses(layers)).toEqual(new Map([[2, 2], [DEFAULT_TAP_HOLD_PROFILE, 1]]));
   });
 
   it("writes a plain binding when there is no double tap", () => {

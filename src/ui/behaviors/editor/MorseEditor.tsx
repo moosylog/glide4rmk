@@ -7,6 +7,8 @@
 import { useState } from "react";
 import type { Action, Morse } from "../../../model/action-types";
 import { emptyMorse } from "../../../model/slots";
+import { morseUses } from "../../../model/key-slots";
+import { usedOnKeys } from "./used-on";
 import { labelAt } from "../../../model/behavior-labels";
 import { same } from "../../../model/deep-equal";
 import { MAX_MORSE_ELEMENTS, elementsToPattern, morsePatternGlyph, patternElements, type MorseElement } from "../../../model/morse";
@@ -104,7 +106,7 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
 
   return (
     <EditorShell
-      subtitle={slot === null ? `New ${one.toLowerCase()}` : `${one} ${slot}`}
+      subtitle={slot === null ? `New ${one.toLowerCase()}` : `${one} ${slot} · ${usedOnKeys(term, morseUses(state.want.layers).get(slot) ?? 0)}`}
       name={name}
       onName={setName}
       namePlaceholder={slot === null ? one : `${one} ${slot}`}
