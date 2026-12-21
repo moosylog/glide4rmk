@@ -1,12 +1,15 @@
 name: Checks
 
-# Every pull request is typechecked, linted, tested and built, and smoke-tested
-# in a browser, on the merge result GitHub would make, so a change is known to
-# pass before it is merged.
-# Pull requests only: a push to a PR's branch used to start a second, identical
-# run. Run it by hand (workflow_dispatch) for a branch without a PR.
+# Every push to master is typechecked, linted, tested and built, and
+# smoke-tested in a browser (work goes straight to master; run the same checks
+# locally first, see CLAUDE.md). A pull request, if one is opened, gets the same
+# run on the merge result. A push to any other branch starts nothing: run it by
+# hand (workflow_dispatch) for a branch without a PR.
 
 on:
+  push:
+    branches:
+      - master
   pull_request:
   workflow_dispatch:
 
@@ -15,7 +18,8 @@ permissions:
 
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push to a PR replaces its run; every commit on master keeps its own.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   check:
