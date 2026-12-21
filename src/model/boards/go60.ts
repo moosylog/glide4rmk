@@ -3,6 +3,8 @@
 // the Glove80 table next door.
 
 import type { BoardEnrichment } from "../keyboard";
+import type { BoardLeds } from "./profile";
+import { GO60_GLIDE_CENTERS } from "./go60-geometry";
 import { buildMoergoAddresses, type MatrixPosition } from "./moergo";
 
 export const GO60_ROWS = 5;
@@ -86,3 +88,16 @@ export const go60Enrichment: BoardEnrichment = {
   addresses: GO60_ADDRESSES,
   pointingDevices: [...GO60_POINTING_DEVICES],
 };
+
+/** 30 LEDs a half, in one per-key zone (go60-rmk). */
+export const GO60_LEDS: BoardLeds = {
+  perHalf: 30,
+  byKey: Object.fromEntries(GO60_KEYS.map((key) => [`${key.row},${key.col}`, key.led])),
+  thumbKeys: [],
+  zones: [{ id: 1, name: "per-key", covers: "all" }],
+};
+
+/** GLIDE's drawing of the Go60, keyed by matrix "row,col". */
+export const GO60_KEY_CENTERS: Readonly<Record<string, { x: number; y: number; r: number }>> = Object.fromEntries(
+  Object.entries(GO60_GLIDE_CENTERS).map(([key, [x, y, r]]) => [key, { x, y, r }]),
+);

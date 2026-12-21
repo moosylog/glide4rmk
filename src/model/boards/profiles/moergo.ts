@@ -1,6 +1,6 @@
 import type { BoardDocumentTools, BoardProfile } from "../profile";
-import { glove80Enrichment } from "../glove80";
-import { go60Enrichment } from "../go60";
+import { GLOVE80_LEDS, glove80Enrichment } from "../glove80";
+import { GO60_KEY_CENTERS, GO60_LEDS, go60Enrichment } from "../go60";
 import { GLOVE80_KEY_GROUPS, GO60_KEY_GROUPS } from "../key-groups";
 import { GLOVE80_ADD_ONS, GO60_ADD_ONS } from "../add-ons";
 import { GLOVE80_MAGIC_LAYER, GO60_MAGIC_LAYER } from "../magic-layer";
@@ -50,13 +50,15 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     identity: { vendorId: 0x16c0, productId: 0x27db, productName: "Glove80" },
     matrix: { rows: 6, cols: 14 },
     enrichment: glove80Enrichment,
+    keyCenters: glove80Enrichment.geometry,
+    leds: GLOVE80_LEDS,
     documents: documentTools("go60", "Go60", [80], GLOVE80_NEW_LAYOUT),
     userActions: bleUserActions,
     magicLayer: GLOVE80_MAGIC_LAYER,
     // moergo-rmk crates/glove80-rmk/keyboard.toml: layers = 16, ble_profiles_num = 4. Scene cells:
     // BOARD_SCENE_CAPACITY (crates/glove80-rmk/src/central.rs); the different
     // lights they share: rmk SCENE_STYLE_CAP (rmk/src/lighting/standard/scenes.rs).
-    build: { layers: 16, bleProfiles: 4, sceneCells: 160, sceneEffects: 64 },
+    build: { layers: 16, bleProfiles: 4, sceneCells: 160, sceneEffects: 64, morses: 16 },
     keyGroups: GLOVE80_KEY_GROUPS,
     addOns: GLOVE80_ADD_ONS,
     firmware: {
@@ -87,6 +89,8 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     identity: { vendorId: 0x16c0, productId: 0x27db, productName: "Go60" },
     matrix: { rows: 5, cols: 14 },
     enrichment: go60Enrichment,
+    keyCenters: GO60_KEY_CENTERS,
+    leds: GO60_LEDS,
     keyGroups: GO60_KEY_GROUPS,
     addOns: GO60_ADD_ONS,
     // 62: some exports add the trackpads' two slots to each layer.
@@ -94,7 +98,7 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     magicLayer: GO60_MAGIC_LAYER,
     // moergo-rmk crates/go60-rmk/keyboard.toml: ble_profiles_num = 3; scene cells and
     // lights as the Glove80 (crates/go60-rmk/src/central.rs, rmk SCENE_STYLE_CAP).
-    build: { layers: 16, bleProfiles: 3, sceneCells: 160, sceneEffects: 64 },
+    build: { layers: 16, bleProfiles: 3, sceneCells: 160, sceneEffects: 64, morses: 64 },
     userActions: bleUserActions,
     firmware: {
       source: releaseSource,

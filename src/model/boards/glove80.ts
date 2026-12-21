@@ -3,6 +3,7 @@
 // firmware's Vial grid; positions 5, 8, 75, 78 are matrix holes).
 
 import type { BoardEnrichment } from "../keyboard";
+import type { BoardLeds } from "./profile";
 import { buildMoergoAddresses, type MatrixPosition } from "./moergo";
 import { GLOVE80_GLIDE_CENTERS } from "./glove80-geometry";
 
@@ -135,3 +136,27 @@ export const glove80Enrichment: BoardEnrichment = {
   addresses: GLOVE80_ADDRESSES,
   geometry: buildGeometry(),
 };
+
+function buildLeds(): BoardLeds {
+  const byKey: Record<string, number> = {};
+  const thumbKeys: string[] = [];
+  GLOVE80_GRID.forEach((logical, grid) => {
+    if (logical === null) return;
+    const key = `${Math.floor(grid / GLOVE80_COLS)},${grid % GLOVE80_COLS}`;
+    const board = GLOVE80_BOARD_KEYS.get(logical)!;
+    byKey[key] = board.led;
+    if (board.thumb) thumbKeys.push(key);
+  });
+  return {
+    perHalf: 40,
+    byKey,
+    thumbKeys,
+    zones: [
+      { id: 0, name: "left-half", covers: "left" },
+      { id: 1, name: "right-half", covers: "right" },
+      { id: 2, name: "thumbs", covers: "thumbs" },
+    ],
+  };
+}
+
+export const GLOVE80_LEDS: BoardLeds = buildLeds();

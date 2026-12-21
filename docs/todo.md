@@ -6,7 +6,6 @@ How to use it: take one item per PR and remove it in that PR, with its progress 
 
 ## Architecture
 
-73. **Each board defined once.** Why: a board is its profile, a simulated board with tables of its own and an offline board (the Go60's borrows the Glove80's). Where: `model/boards/`, `session/mock/`, `session/offline/`. Done when: the simulated and offline boards are built from the profile, and a test opens a profile alone as a simulated board, a new layout and on every screen. M, before item 49.
 83. **`model/` as the bottom layer.** Why: files in `model/` take domain types from `session/types.ts` and image and patch types from `sync/`, so the session interface's types reach pure code and no boundary rule covers `model/`; `model/workbench-state.ts` calls itself an interim home (`docs/plans/reviewer-points.md`, point 14). Where: `session/types.ts`, `model/`, `model/workbench-state.ts`, `model/history.ts`, `src/architecture/boundaries.ts`. Done when: those domain types live in `model/` and the session imports them, the workbench's own types live in `workbench/`, and a boundary rule says `model/` imports only `model/` and the wire seam, with an empty baseline. M.
 
 ## Tests and speed

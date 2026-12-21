@@ -9,7 +9,7 @@ Opening a layout file from the start screen always made an offline Glove80, what
 ## Decision
 
 - **The file names its board, read before it is parsed** (`config/document-board.ts`, `documentBoard`): a MoErgo JSON's `keyboard` field (also inside a `{"keymap": …}` wrapper; without one, its layer length, as the converter reads it), a TOML's `rows` and `cols` (5x14 a Go60; none, or 6x14, a Glove80). A file for any other board opens nothing, and the message names the board.
-- **The offline board takes the board as a parameter** (`session/offline/board.ts`: `offlineBoard`, `offlineCatalog`, `offlineTopology`, `openOfflineBoard`): one surface laid over a template per board. The Glove80's template is the simulated Glove80; the Go60's (`session/offline/go60.ts`) is built from what the codebase knows of it: `GO60_KEYS`, GLIDE's Go60 geometry (`model/boards/go60-geometry.ts`, generated), the LED chain and trackpads as `go60-rmk` declares them. `session/offline/glove80.ts` keeps the Glove80 names as thin wrappers.
+- **The offline board takes the board as a parameter** (`session/offline/board.ts`: `offlineBoard`, `offlineCatalog`, `offlineTopology`, `openOfflineBoard`): one surface laid over a template per board. Each template is built from the board's profile (`profileBoard`, ADR 0089): its keys on GLIDE's geometry (`model/boards/go60-geometry.ts`, generated), the LED chain and trackpads as `go60-rmk` declares them. `session/offline/glove80.ts` keeps the Glove80 names as thin wrappers.
 - **The file is parsed with that board's catalog and LED topology** (`session/offline/document.ts`, `openOfflineDocument`), and the offline board takes the file's trackpad settings when it has them.
 - **A new file is still a Glove80**; the start screen has no board choice yet (`docs/todo.md`).
 
@@ -25,4 +25,4 @@ Opening a layout file from the start screen always made an offline Glove80, what
 
 ## Kept true by
 
-`src/config/document-board.test.ts`, `src/session/offline/go60.test.ts`
+`src/config/document-board.test.ts`, `src/session/mock/from-profile.test.ts`

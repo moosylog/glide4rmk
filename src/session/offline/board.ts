@@ -1,17 +1,16 @@
 // The offline board: a layout file (or a new one) opened without a keyboard,
 // as the board it is for. Each MoErgo board has a template, the simulated
-// firmware it is shaped like; the file's keys, behaviors and lights are laid
-// over it (ADR 0034). With no file it is the board's new layout, the file on
-// its profile (ADR 0067).
+// firmware its profile describes (ADR 0089); the file's keys, behaviors and
+// lights are laid over it (ADR 0034). With no file it is the board's new
+// layout, the file on its profile (ADR 0067).
 
 import { parseDocument, type ExtensionCatalog, type RuntimeSnapshot } from "../../config/document";
 import { profileById } from "../../model/boards/profiles";
 import type { MoErgoBoard } from "../../model/boards/transfer";
 import type { LightingTopology, RynkSession } from "../types";
 import { memorySession, type BoardSpec } from "../mock/board";
-import { glove80Board } from "../mock/glove80";
+import { profileBoard } from "../mock/from-profile";
 import { ruleFromWire } from "../lighting-rules";
-import { go60Template } from "./go60";
 import { startingProfiles } from "../mock/ble";
 
 interface OfflineTemplate {
@@ -19,15 +18,23 @@ interface OfflineTemplate {
   spec: BoardSpec;
 }
 
-const TEMPLATES: Record<MoErgoBoard, OfflineTemplate> = {
-  glove80: { name: "Glove80", spec: glove80Board },
-  go60: { name: "Go60", spec: go60Template },
-};
+const templates = new Map<MoErgoBoard, OfflineTemplate>();
+
+function templateOf(board: MoErgoBoard): OfflineTemplate {
+  let template = templates.get(board);
+  if (!template) {
+    const profile = profileById(board);
+    if (!profile) throw new Error(`no profile for ${board}`);
+    template = { name: profile.name, spec: profileBoard(profile) };
+    templates.set(board, template);
+  }
+  return template;
+}
 
 /** The file a new layout on `board` is: its profile's (ADR 0067). */
 export function newLayoutText(board: MoErgoBoard): string {
   const text = profileById(board)?.documents?.newLayout;
-  if (text === undefined) throw new Error(`no new layout for ${TEMPLATES[board].name}`);
+  if (text === undefined) throw new Error(`no new layout for ${templateOf(board).name}`);
   return text;
 }
 
@@ -38,7 +45,7 @@ function newLayout(board: MoErgoBoard): RuntimeSnapshot {
 
 /** Catalog compiled into a board's offline template, used to parse names before a session exists. */
 export function offlineCatalog(board: MoErgoBoard): ExtensionCatalog {
-  const pack = TEMPLATES[board].spec.extensionEffects;
+  const pack = templateOf(board).spec.extensionEffects;
   if (!pack) return { effects: [], palettes: [], params: [] };
   return {
     effects: [...pack.effects],
@@ -54,7 +61,7 @@ export function offlineCatalog(board: MoErgoBoard): ExtensionCatalog {
 /** Topology of a board's offline template, used to lower a document's `key`,
  *  zone and `all` lighting targets before a session exists to advertise them. */
 export function offlineTopology(board: MoErgoBoard): LightingTopology {
-  return TEMPLATES[board].spec.topology;
+  return templateOf(board).spec.topology;
 }
 
 /** What the offline board has besides keys and behaviors; both on unless
@@ -91,7 +98,7 @@ export function openOfflineBoard(
 const layerMask = (layers: number[]): number => layers.reduce((mask, layer) => mask + 2 ** layer, 0);
 
 function surface(board: MoErgoBoard, snapshot: RuntimeSnapshot): BoardSpec {
-  const { name, spec: template } = TEMPLATES[board];
+  const { name, spec: template } = templateOf(board);
   const { num_rows: rows, num_cols: cols } = template.capabilities;
   const size = snapshot.layers[0]?.length;
   if (size !== undefined && size !== rows * cols) {
@@ -138,7 +145,7 @@ function surface(board: MoErgoBoard, snapshot: RuntimeSnapshot): BoardSpec {
     // The file's trackpad settings, or the board's stock ones.
     pointingConfig: structuredClone(snapshot.pointing ?? template.pointingConfig),
     // A parsed document names its own layers; only a document that says
-    // nothing falls back to the board's stock labels.
+    // nothing is numbered.
     layerNames: used.map(
       (_, layer) =>
         snapshot.layer_names?.[layer]?.name ||

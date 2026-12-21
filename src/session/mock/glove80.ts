@@ -1,91 +1,35 @@
-// Simulated Glove80: split ergo, 80 keys on a 6x14 matrix (with 4 holes),
-// per-key RGB mirroring the real LED-chain order. Physical geometry (column
-// stagger, thumb-cluster fans) is representative mock data; chain indices are
-// ported from ui/src/lib/glove80-layout.ts; legends come from the shared
-// enrichment tables so the default keymap and rendered labels agree.
+// The demo Glove80: the Glove80 profile's simulated board (from-profile.ts) with
+// a keymap, advanced slots and lights laid over it so the editors open onto
+// real data. Four layer slots, not the build's sixteen: tests that need room
+// paste into vacant slots, so keep fixtures free of keys that turn on a
+// vacant one. Legends come from the profile's labels, so the default keymap
+// and rendered labels agree.
 
 import type {
   ComboDefinition,
-  DeviceCapabilities,
-  DeviceInfo,
-  EncoderAction,
-  Fork,
   HidKeyCode,
-  Key,
+  Fork,
   KeyAction,
   LightingConditionalSceneCell,
   LightingAdvancedConditionalSceneCell,
   LightingSceneCell,
-  LightingZone,
   Morse,
 } from "../../vendor/rynk-wasm/rynk_wasm";
-import { GLOVE80_BOARD_KEYS, GLOVE80_COLS, GLOVE80_GRID, GLOVE80_ROWS, glove80Enrichment, type Glove80Key } from "../../model/boards/glove80";
-import { emptyFork, emptyMorse, emptyMorseProfile, noModifiers, noStateBits } from "../../model/slots";
+import { GLOVE80_COLS, GLOVE80_ROWS } from "../../model/boards/glove80";
+import { emptyFork, emptyMorse, noModifiers, noStateBits } from "../../model/slots";
 import { profileById } from "../../model/boards/profiles";
 import { hid, layerOn, type BoardSpec } from "./board";
-import { buildTopology, type SimLed } from "./topology";
-import { startingProfiles } from "./ble";
+import { profileBoard } from "./from-profile";
 
-// Placement + LED-chain data is the shared board table in model/boards —
-// the same real geometry current firmware serves through GetLayout.
-type BoardKey = Glove80Key;
+const profile = profileById("glove80")!;
+const base = profileBoard(profile);
 
-const boardKeys = GLOVE80_BOARD_KEYS;
-
-const gridEntries = GLOVE80_GRID.flatMap((logical, grid) =>
-  logical === null
-    ? []
-    : [{ logical, row: Math.floor(grid / GLOVE80_COLS), col: grid % GLOVE80_COLS }],
-);
-
-// Wire semantics (rmk-config layout.rs walk()): rect.x/y is the key's final
-// visual center and r is clockwise degrees about that center — so the visual
-// coordinates are stored directly.
-function placedKey(row: number, col: number, board: BoardKey): Key {
-  return {
-    row,
-    col,
-    rect: { x: board.x, y: board.y, w: 1, h: 1 },
-    r: board.rot,
-    rect2: undefined,
-    pivot: undefined,
-  };
-}
-
-const layoutKeys: Key[] = gridEntries.map(({ logical, row, col }) =>
-  placedKey(row, col, boardKeys.get(logical)!),
-);
-
-const ZONE_LEFT = 0;
-const ZONE_RIGHT = 1;
-const ZONE_THUMBS = 2;
-
-const zones: LightingZone[] = [
-  { id: ZONE_LEFT, name: "left-half" },
-  { id: ZONE_RIGHT, name: "right-half" },
-  { id: ZONE_THUMBS, name: "thumbs" },
-];
-
-// LED id = chain index; the left half is node 0 (chain 0–39), the right half
-// node 1 (chain 40–79, per-node physical index 0–39).
-const simLeds: SimLed[] = gridEntries
-  .map(({ logical, row, col }): SimLed => {
-    const board = boardKeys.get(logical)!;
-    const left = board.led < 40;
-    return {
-      id: board.led,
-      row,
-      col,
-      x: board.x,
-      y: board.y,
-      node: left ? 0 : 1,
-      physicalIndex: left ? board.led : board.led - 40,
-      zoneIds: [left ? ZONE_LEFT : ZONE_RIGHT, ...(board.thumb ? [ZONE_THUMBS] : [])],
-    };
-  })
-  .sort((a, b) => a.id - b.id);
-
-const labels = glove80Enrichment.labels ?? {};
+const labels = profile.enrichment.labels ?? {};
+const ledOf = (row: number, col: number): number => profile.leds!.byKey[`${row},${col}`];
+const keyPlaces = Object.keys(profile.leds!.byKey).map((key) => {
+  const [row, col] = key.split(",").map(Number);
+  return { row, col };
+});
 
 const LEGEND_ACTIONS: Record<string, KeyAction> = {
   "=": hid("Equal"),
@@ -152,33 +96,6 @@ function buildLayers(): KeyAction[][] {
   return layers;
 }
 
-const capabilities: DeviceCapabilities = {
-  num_layers: NUM_LAYERS,
-  num_rows: GLOVE80_ROWS,
-  num_cols: GLOVE80_COLS,
-  num_encoders: 0,
-  max_combos: 32,
-  max_combo_keys: 4,
-  macro_space_size: 512,
-  max_morses: 16,
-  max_patterns_per_key: 8,
-  max_forks: 16,
-  storage_enabled: true,
-  lighting_enabled: true,
-  is_split: true,
-  num_split_peripherals: 1,
-  ble_enabled: true,
-  num_ble_profiles: profileById("glove80")!.build!.bleProfiles,
-  max_payload_size: 256,
-  max_bulk_keys: 28,
-  max_bulk_items: 4,
-  max_macros: 32,
-  macros_writable: true,
-  bulk_transfer_supported: true,
-  max_connections: 1,
-  dongle_profile: undefined,
-};
-
 // A few pre-programmed advanced slots so the editors open onto real data;
 // the rest of each table reads back as empty, like fresh firmware.
 
@@ -216,11 +133,11 @@ const seedForks: Fork[] = [
 
 // A small on-device scene: layer 1 tints the number row amber, the durable
 // per-layer lighting the real firmware keeps in flash.
-const seedScenes: LightingSceneCell[] = gridEntries
+const seedScenes: LightingSceneCell[] = keyPlaces
   .filter(({ row, col }) => /^[0-9]$/.test(labels[`${row},${col}`] ?? ""))
-  .map(({ logical }) => ({
+  .map(({ row, col }) => ({
     layer: 1,
-    led_id: boardKeys.get(logical)!.led,
+    led_id: ledOf(row, col),
     effect: { Solid: { color: { r: 255, g: 170, b: 30 } } },
   }));
 
@@ -250,9 +167,9 @@ const solid = (r: number, g: number, b: number) =>
   ({ Solid: { color: { r, g, b } } }) as const;
 
 function ledForLabel(wanted: string): number {
-  const entry = gridEntries.find(({ row, col }) => labels[`${row},${col}`] === wanted);
+  const entry = keyPlaces.find(({ row, col }) => labels[`${row},${col}`] === wanted);
   if (!entry) throw new Error(`mock Glove80 has no ${wanted} key`);
-  return boardKeys.get(entry.logical)!.led;
+  return ledOf(entry.row, entry.col);
 }
 
 // Representative keyboard.toml-compiled rules: F1-F5 show active layers,
@@ -474,150 +391,25 @@ const seedRuntimeConditionalScenes: LightingAdvancedConditionalSceneCell[] = [
   },
 ];
 
-const info: DeviceInfo = {
-  rmk_version: { major: 0, minor: 7, patch: 0 },
-  vendor_id: 0x16c0,
-  product_id: 0x27db,
-  manufacturer: "MoErgo",
-  product_name: "Glove80",
-  serial_number: "MOCK-GLOVE80-001",
-};
-
-const defaultEncoders: EncoderAction[][] = Array.from({ length: NUM_LAYERS }, () => []);
+const capabilities = { ...base.capabilities, num_layers: NUM_LAYERS };
 
 export const glove80Board: BoardSpec = {
+  ...base,
   title: "Demo: Glove80",
   description: "Simulated split ergo board — 80 keys, dual halves, per-key RGB.",
-  info,
+  info: { ...base.info, serial_number: "MOCK-GLOVE80-001" },
   capabilities,
-  protocol: { major: 1, minor: 0 },
   build: { label: "config 0e70aaf9 / glove80-rmk v0.1.0 (mockbuil) / RMK rmk-v0.8.2-992-gmockbuil" },
-  connection: {
-    usb: "Suspended",
-    ...startingProfiles(capabilities.num_ble_profiles, { state: "Connected", bonded: true }),
-    preferred: "Ble",
-  },
-  layout: {
-    default_variant: 0,
-    variants: [{ name: "Glove80", keys: layoutKeys, encoders: [] }],
-  },
-  topology: buildTopology(1, zones, simLeds),
   defaultLayers: buildLayers(),
   layerNames: ["Base", "Lower", "Magic", "Games"],
-  pointingConfig: {
-    revision: 1,
-    device_count: 0,
-    devices: [],
-    override_count: 0,
-    overrides: [],
-  },
   initialDefaultLayer: 1,
-  defaultEncoders,
-  battery: { Available: { charge_state: "Discharging", level: 84 } },
-  brightness: 180,
-  background: { enabled: false, hue: 0, saturation: 0, value: 32, speed: 128, mode: "Solid" },
-  behavior: {
-    combo_timeout_ms: 50,
-    oneshot_timeout_ms: 1000,
-    tap_interval_ms: 200,
-    tap_capslock_interval_ms: 350,
-    morse_default_profile: emptyMorseProfile(),
-    morse_prior_idle_time_ms: 0,
-  },
-  ledIndicator: { num_lock: false, caps_lock: false, scroll_lock: false, compose: false, kana: false },
-  peripheralBattery: { Available: { charge_state: "Discharging", level: 79 } },
+  defaultEncoders: Array.from({ length: NUM_LAYERS }, () => []),
   seedCombos,
   seedMorse,
   seedForks,
-  holdTriggerPositionCapacity: 32,
   seedHoldTriggerPositions: [{ profile: 255, row: 3, col: 8 }, { profile: 255, row: 3, col: 9 }],
-  sceneCapacity: profileById("glove80")!.build!.sceneCells,
-  sceneEffectCapacity: profileById("glove80")!.build!.sceneEffects,
-  otherHalf: "current",
   seedScenes,
   compiledScenes,
-  compiledScenePolicy: "EffectiveOnly",
   conditionalScenes,
-  lightingControls: { output_toggle_user_action: undefined, wake_layers: 1 << 2 },
-  runtimeConditionalCapacity: 64,
-  runtimeConditionalPredicates: true,
   seedRuntimeConditionalScenes,
-  // The real firmware's extension band: PaletteFX effects with its palette
-  // pack (display names from rmk-palettefx/palettes/*.toml).
-  extensionEffects: {
-    effects: [
-      "Gradient",
-      "Flow",
-      "Vortex",
-      "Sparkle",
-      "Ripple",
-      "Rain",
-      "Reactive",
-      "Crosshair",
-      "Tracer",
-      "Keyfall",
-      "Shockwave",
-      "Comet",
-      "Custom",
-    ],
-    programs: true,
-    palettes: [
-      "Afterburn",
-      "Amber",
-      "Bad Wolf",
-      "Carnival",
-      "Classic",
-      "Dracula",
-      "Groovy",
-      "Not Pink",
-      "Phosphor",
-      "Polarized",
-      "Rose Gold",
-      "Sport",
-      "Synthwave",
-      "Thermal",
-      "Viridis",
-      "Watermelon",
-    ],
-    initial: { effect: 5, palette: 0, value: 128, speed: 128 },
-    overlay: 6,
-    // Only some effects declare parameters, and the names/bounds are the
-    // firmware's to choose — the UI renders whatever is advertised here.
-    params: {
-      5: [
-        { name: "Drops", min: 1, max: 32, default: 6 },
-        { name: "Spawn x10ms", min: 1, max: 255, default: 30 },
-        { name: "Trail", min: 16, max: 255, default: 128 },
-        { name: "Width", min: 4, max: 64, default: 14 },
-        { name: "Rain hue", min: 0, max: 255, default: 172 },
-      ],
-      7: [
-        { name: "Motion", min: 0, max: 3, default: 0 },
-        { name: "Duration x10ms", min: 4, max: 255, default: 16 },
-        { name: "Arm width", min: 0, max: 48, default: 8 },
-        { name: "Pulse width", min: 4, max: 192, default: 56 },
-        { name: "Crosses", min: 1, max: 16, default: 4 },
-        { name: "Arm hue", min: 0, max: 255, default: 172 },
-        { name: "Key hue", min: 0, max: 255, default: 16 },
-      ],
-      11: [
-        { name: "Lag x10ms", min: 4, max: 120, default: 32 },
-        { name: "Distance pace", min: 0, max: 255, default: 200 },
-        { name: "Momentum", min: 0, max: 255, default: 168 },
-        { name: "Trail x10ms", min: 0, max: 80, default: 20 },
-        { name: "Head size", min: 4, max: 40, default: 14 },
-        { name: "Linger x10ms", min: 4, max: 255, default: 80 },
-      ],
-    },
-  },
-  lightingOutputMode: {
-    mode: "PoweredOnly",
-    powered: false,
-    wake_active: true,
-    effective_enabled: true,
-    powered_only_scope: "Local",
-    cycle_user_action: 13,
-    wake_layers: 1 << 2,
-    indicator: undefined,
-  },
 };

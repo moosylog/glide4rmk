@@ -11,7 +11,6 @@ One PR per step, each from `master`.
 | # | Step | Todo | Size | Why here |
 |---|---|---|---|---|
 | 1 | `model/` the bottom layer | 83 | M | Moves `model/workbench-state.ts`, now types only, to `workbench/` |
-| 2 | Each board once | 73 | M | Before todo 49 |
 | 3 | WebMCP behind a flag | 48 | M | A thin layer over the host, the catalog and the queries |
 | — | A real keyboard replayed | 78, with 22 | M | Independent of the rest; needs a Glove80 |
 
@@ -22,12 +21,6 @@ One PR per step, each from `master`.
 **Where it stands.** Files in `model/` import the layer metadata, the lighting topology, the runtime rules and other domain types from `session/types.ts`, and `model/workbench-state.ts` and `model/history.ts` import image and patch types from `sync/`. So the session interface's types reach pure code, and the boundary test has no rule for `model/`.
 
 **What fixing it means.** The domain types `model/` uses move to `model/` (the session imports them from there, as it already takes the wire types through `model/wire.ts`); the workbench's own types (`model/workbench-state.ts`, the self-described interim home) move to `workbench/`, which may import `sync/`; `model/history.ts`'s patch type comes from the pure `sync/patch` or moves too. A boundary rule (`src/architecture/boundaries.ts`) then says `model/` imports only `model/` and the wire seam, with an empty baseline.
-
-## Each board once (todo 73)
-
-**Where it stands.** A board is its profile (`model/boards/`), its simulated board (`session/mock/glove80.ts`, with tables of its own; the one file the size rule still exempts) and its offline board (`session/offline/go60.ts` borrows the Glove80's simulated board).
-
-**What fixing it means.** The profile is the one source; the simulated and offline boards are built from it and from what its RMK build keeps (already in the profile), `session/mock/glove80.ts` leaves the size list, and a test opens a profile alone as a simulated board, as a new layout and on every screen. More RMK keyboards (todo 49) then start with a profile.
 
 ## WebMCP behind a flag (todo 48)
 

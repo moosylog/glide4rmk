@@ -3,7 +3,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { initSync } from "../../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeSnapshot } from "../../config/document";
 import { offlineGlove80Board, openOfflineGlove80 } from "./glove80";
-import { glove80Board } from "../mock/glove80";
 import { ruleFromWire, ruleToWire } from "../lighting-rules";
 import { profileById } from "../../model/boards/profiles";
 
@@ -131,7 +130,7 @@ describe("offline Glove80 workspace", () => {
     await session.close();
   });
 
-  it("labels layers from the document rather than the board's stock names", async () => {
+  it("labels layers from the document, or numbers them", async () => {
     const named: RuntimeSnapshot = {
       rows: 6,
       cols: 14,
@@ -153,10 +152,9 @@ describe("offline Glove80 workspace", () => {
     });
     await session.close();
 
-    // A document that says nothing about names keeps the board's labels.
-    expect(offlineGlove80Board({ ...named, layer_names: undefined }).layerNames).toEqual(
-      glove80Board.layerNames?.slice(0, 2),
-    );
+    // A document that says nothing about names gets Base and numbered layers: a
+    // board's profile has no stock names.
+    expect(offlineGlove80Board({ ...named, layer_names: undefined }).layerNames).toEqual(["Base", "Layer 1"]);
   });
 
   it("holds the scene cells its build holds, and opens a file with more over the limit", async () => {
