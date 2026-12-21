@@ -90,11 +90,12 @@ export function useDraft() {
       if (!live) return void io.setLive(false);
       if (size > 0) return;
       const yes = await askConfirm({
-        title: "Send each change to the keyboard at once?",
+        title: "Warning: Live updates use your keyboard's limited flash write cycles",
         body:
-          "Your keyboard keeps its layout in flash memory, which lasts for a limited number of writes.\n\n" +
-          "In Live, a key change is written as you make it: once, and only what changed. Painted lights and other waiting changes are sent together after a short pause. Lights, brightness and effects wait for Apply, so dragging a slider writes nothing.\n\n" +
-          "Planning many changes? Stay in Draft: Send writes them all in one go.",
+          "Your keyboard stores its layout in flash memory, which has a limited number of write cycles.\n\n" +
+          "When Live mode is enabled, changes are written to the keyboard immediately. Although each change is written only once and only the modified data is sent, making many individual changes can result in unnecessary flash writes and reduce the memory's lifespan.\n\n" +
+          "Recommended: Use Draft mode when making multiple changes. All changes are then sent to the keyboard in a single operation when you click Send.\n\n" +
+          "Use Live mode only when making occasional changes.",
         confirmLabel: "Turn on Live",
       });
       if (yes) io.setLive(true);

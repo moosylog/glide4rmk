@@ -48,7 +48,7 @@ Review & send window
 - A layer move, delete or add is one line, "Layers: “Games” deleted, 1 layer moved" with "{N} changes, the moved layers' keys and lights and what names them": the keys, combos, tap patterns, forks, settings and lights it only rewrote have no line of their own. Its Discard takes all of that back; an edit made since stays and keeps naming its layer. Another line's Discard, while the layer change stays, puts the keyboard's value where the layers are now (ADR 0062).
 - After Send: "{N} changes sent: the keyboard has them all", or "{N} changes could not be sent and stay in the draft…: try Send again". When the keyboard stopped answering, its own message alone: "Nothing was saved: the keyboard did not answer in 120 s while storing …, so the link was closed. Your changes stay in the draft: connect again and Send, which sends only what the keyboard does not have."
 - Discard all: "Discard {N} changes?" / "They are not on the keyboard, and they will be gone. The keyboard keeps what it has."
-- Turning Live on: "Send each change to the keyboard at once?", confirmed with "Turn on Live".
+- Turning Live on: a warning, "Warning: Live updates use your keyboard's limited flash write cycles": Live writes each change at once, many single changes wear the flash, use Draft for several and Live for occasional changes; confirmed with "Turn on Live".
 - Overwrite (Guard): "Send overwrites {N} changes made on the keyboard", "Send anyway" / "Don't send".
 
 ## What adapts
