@@ -1,30 +1,15 @@
-// The reducer's lighting part: the try-out lights (the overlay), layer drafts,
-// rules, realtime writes read back. What the keyboard reports is reduce-reports.ts.
+// The reducer's lighting part: the try-out lights (the overlay) and the LEDs
+// a zone hover marks. Layer lights and rules are edits like any other (`wantSet`,
+// workbench/io-drafts.ts); what the keyboard reports is reduce-reports.ts.
 
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
-import { withLightingRead, withRead, withWant } from "./draft/base";
+import { withLightingRead } from "./draft/base";
 import { withLightingReports } from "../model/reports";
-import { cellsToRecord, layerSceneCells, lightingDraftFor, withLayerDraft } from "./lighting-drafts";
+import { cellsToRecord } from "./lighting-drafts";
 import { withBusy } from "../model/busy-state";
 import { tryOutOf, withLink } from "../model/link-state";
 
-/** A lighting write the keyboard answered: nothing is being written, nothing failed. */
-const DONE = { lightingBusy: false, lightingError: null } as const;
-
-const LIGHTING_ACTION_TYPES = [
-  "paint",
-  "erase",
-  "draftReset",
-  "tryOutSet",
-  "tryOutSent",
-  "tryOutCleared",
-  "tryOutFailed",
-  "conditionalDraft",
-  "conditionalDraftReset",
-  "hoverLeds",
-  "lightingStateSet",
-  "realtimeStored",
-] as const;
+const LIGHTING_ACTION_TYPES = ["tryOutSet", "tryOutSent", "tryOutCleared", "tryOutFailed", "hoverLeds"] as const;
 
 export type LightingAction = Extract<WorkbenchAction, { type: (typeof LIGHTING_ACTION_TYPES)[number] }>;
 
@@ -36,18 +21,6 @@ export function isLightingAction(act: WorkbenchAction): act is LightingAction {
 
 export function reduceLighting(state: WorkbenchState, act: LightingAction): WorkbenchState {
   switch (act.type) {
-    case "paint": {
-      const draft = { ...lightingDraftFor(state, act.layer) };
-      for (const cell of act.cells) draft[cell.led_id] = cell;
-      return withBusy(withLayerDraft(state, act.layer, draft), { lightingError: null });
-    }
-    case "erase": {
-      const draft = { ...lightingDraftFor(state, act.layer) };
-      for (const id of act.ledIds) delete draft[id];
-      return withLayerDraft(state, act.layer, draft);
-    }
-    case "draftReset":
-      return withBusy(withLayerDraft(state, act.layer, layerSceneCells(state.base.scenes, act.layer)), { lightingError: null });
     case "tryOutSet": {
       const tryOut = { ...tryOutOf(state) };
       for (const led of act.erase) delete tryOut[led];
@@ -60,18 +33,7 @@ export function reduceLighting(state: WorkbenchState, act: LightingAction): Work
       return withBusy(withLink(withLightingReports(withLightingRead(state, act.state), { overlay: {} }), { tryOut: {} }), { lightingError: null });
     case "tryOutFailed":
       return withBusy(state, { lightingError: act.error });
-    case "conditionalDraft":
-      return withBusy(withWant(state, { ...state.want, runtimeConditionalScenes: act.cells }), { lightingError: null });
-    case "conditionalDraftReset":
-      return withBusy(withWant(state, { ...state.want, runtimeConditionalScenes: state.base.runtimeConditionalScenes }), { lightingError: null });
     case "hoverLeds":
       return { ...state, hoverLeds: act.leds };
-    case "lightingStateSet":
-      return withBusy(withLightingRead(state, act.state), DONE);
-    case "realtimeStored": {
-      const parts = act.parts.effectParams ? { ...act.parts, effectParams: { ...state.base.effectParams, ...act.parts.effectParams } } : act.parts;
-      const read = withRead(state, parts);
-      return withBusy(act.lighting ? withLightingRead(read, act.lighting) : read, { lightingError: null });
-    }
   }
 }

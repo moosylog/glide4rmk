@@ -50,7 +50,7 @@ Firmware that stores one item per key still works: it gets every cell of a chang
 ### Base and what a draft was based on
 
 - `state.base` is the last value read from the keyboard for every item: a full read, a send's read-back, a refresh, a topic, or the answer to a Live write. `state.want` is what you want, the same kind of image (ADR 0058); `withWant` sets it, kept to what the keyboard keeps (`workbench/draft/base.ts`). The draft is `patchBetween(base, want)`.
-- `state.basedOn` keeps, only for drafted items the keyboard has changed since, the value the draft was based on. Send's check reads it (`draftWithBasis`); the kept draft stores it. An item a send wrote is based on its read-back (`draftStored` with `wrote`).
+- `state.basedOn` keeps, only for drafted items the keyboard has changed since, the value the draft was based on. Send's check reads it (`draftWithBasis`); the kept draft stores it. An item a send wrote is based on its read-back (`read` with `wrote`).
 - A Live write moves into `base` only the items it wrote. Discard sets what you want to `base`.
 
 ### Write order

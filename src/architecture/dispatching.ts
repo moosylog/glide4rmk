@@ -14,7 +14,7 @@
 // topics, try-out) are not edits and stay allowed.
 //
 // Counted in a screen:
-//  - an action literal of an edit type (`{ type: "paint", … }`), wherever it
+//  - an action literal of an edit type (`{ type: "wantSet", … }`), wherever it
 //    is built; the edit names are not used for anything else in src/ui; and
 //  - `dispatch(x)` with an action the screen did not spell out, which may be
 //    an edit built elsewhere.
@@ -29,12 +29,8 @@ import { isProbeChecked } from "./probing";
 export const EDIT_ACTIONS: ReadonlyArray<WorkbenchAction["type"]> = [
   // Draft edits and operations.
   "wantSet", "commit", "notesSet",
-  // Lighting and pointing drafts.
-  "paint", "erase", "draftReset", "conditionalDraft", "conditionalDraftReset", "pointingDraftSet", "pointingDraftReset",
   // What you want set back, or put back.
   "batchDiscard", "draftRestore", "historyTravel",
-  // What the keyboard's lighting holds after a send, as you want it.
-  "lightingStateSet",
 ];
 
 /** Actions only `io` dispatches, though they change no layout: Draft or Live. */

@@ -10,6 +10,7 @@ import { judgeValues } from "./guard-io";
 import type { IoContext, WorkbenchIo } from "./io";
 import { busyOf, finished, started } from "../model/busy-state";
 import { inDraft } from "../model/link-state";
+import { pointingReloaded } from "./pointing-reload";
 
 type SettingsIo = Pick<
   WorkbenchIo,
@@ -43,7 +44,7 @@ export function settingsIo(context: IoContext): SettingsIo {
       dispatch({ type: "busy", busy: started("pointing") });
       try {
         const config = await session.pointing.get();
-        dispatch({ type: "pointingReloaded", config });
+        for (const action of pointingReloaded(getState(), config)) dispatch(action);
         return { ok: true };
       } catch (error) {
         const message = errorMessage(error);

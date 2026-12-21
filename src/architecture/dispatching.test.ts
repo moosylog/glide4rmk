@@ -20,13 +20,13 @@ describe("the dispatching rule itself", () => {
         'dispatch({ type: "mode", mode: "keymap" });',
         'dispatch({ type: "hoverLeds", leds: null });',
         'dispatch({ type: "uiLayer", layer: 0 });',
-        'dispatch({ type: "paint", cells, layer });',
-        "const reset = { type: 'conditionalDraftReset' } as const;",
+        'dispatch({ type: "wantSet", values });',
+        "const reset = { type: 'batchDiscard' } as const;",
         "for (const action of actions) dispatch(action);",
         "useThing(dispatch);",
       ].join("\n"),
     });
-    expect(found.map((f) => f.to)).toEqual(["paint#1", "conditionalDraftReset#1", "dispatch(action)#1"].sort());
+    expect(found.map((f) => f.to)).toEqual(["wantSet#1", "batchDiscard#1", "dispatch(action)#1"].sort());
   });
 
   it("finds Draft or Live switched by a screen: only io.setLive does that", () => {
@@ -35,8 +35,8 @@ describe("the dispatching rule itself", () => {
   });
 
   it("numbers repeats, so another edit of the same kind is a new entry", () => {
-    const found = findEditDispatches({ "src/ui/a.tsx": 'dispatch({ type: "erase" }); dispatch({ type: "erase" });' });
-    expect(found.map((f) => f.to)).toEqual(["erase#1", "erase#2"]);
+    const found = findEditDispatches({ "src/ui/a.tsx": 'dispatch({ type: "wantSet" }); dispatch({ type: "wantSet" });' });
+    expect(found.map((f) => f.to)).toEqual(["wantSet#1", "wantSet#2"]);
   });
 
   it("counts as an edit everything the reducer makes a step of the history", () => {

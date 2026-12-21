@@ -84,9 +84,25 @@ export function draftWithBasis(state: WorkbenchState): PatchEntry[] {
   });
 }
 
-/** The workbench after some items were read: `withBase` for those items. */
-export function withStored(state: WorkbenchState, values: Iterable<{ item: SyncItem; value: unknown }>): WorkbenchState {
-  return withBase(state, withValues(state.base, values));
+/** The workbench after some items were read: `withBase` for those items (`wrote`:
+ *  the items a send wrote before this read). `replaces`: items whose drafted
+ *  value the read takes too, so nothing of them stays drafted. */
+export function withStored(
+  state: WorkbenchState,
+  values: ReadonlyArray<{ item: SyncItem; value: unknown }>,
+  wrote: readonly SyncItem[] = [],
+  replaces: readonly SyncItem[] = [],
+): WorkbenchState {
+  const read = withBase(state, withValues(state.base, values), wrote);
+  if (replaces.length === 0) return read;
+  const held = new Set(replaces.map(itemKey));
+  return withWant(read, withValues(read.want, values.filter(({ item }) => held.has(itemKey(item)))));
+}
+
+/** The items, with their values, in which `read` differs from `base`: what a
+ *  read of parts of the keyboard tells the base (`read` action). */
+export function readValues(base: KeyboardImage, read: KeyboardImage): Array<{ item: SyncItem; value: unknown }> {
+  return differences(base, read).map(({ item, to }) => ({ item, value: to }));
 }
 
 /** The workbench with nothing drafted: what the keyboard holds. */

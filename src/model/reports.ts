@@ -70,11 +70,13 @@ export interface LightingRead {
 /** The part a report carries. `device`: the device reports it changes (only
  *  those that differ change the state); `layers`: the layer report, whose
  *  default layer is stored and whose active layers are reported; `lighting`: a
- *  lighting read; `params`: one effect's parameters read. */
+ *  lighting read; `state`: the lighting state alone (after a send or
+ *  a realtime write); `params`: one effect's parameters read. */
 export type ReportedPart =
   | { kind: "device"; device: Partial<DeviceReports> }
   | { kind: "layers"; defaultLayer: number; activeLayers: number[]; complete: boolean }
   | ({ kind: "lighting" } & LightingRead)
+  | { kind: "state"; state: LightingState }
   | { kind: "params"; effect: number; items: LightingExtensionParam[] };
 
 /** The lighting reports, as screens and io read them. */

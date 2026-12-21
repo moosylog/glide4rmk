@@ -13,6 +13,7 @@ import { liveSendDue, sendWaits } from "./selectors";
 import { UNATTENDED } from "./send";
 import { busyOf } from "../../model/busy-state";
 import { lightingStateOf, outputModeOf } from "../../model/wanted";
+import { paintAction } from "../../test/state";
 
 const key = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 const light = (led_id: number) => ({ led_id, effect: { Solid: { color: { r: 255, g: 0, b: 0 } } }, ttl_ms: undefined });
@@ -199,7 +200,7 @@ describe("Send", () => {
       const item = { kind: "lightingState" as const };
       dispatch({ type: "draftRestore", patch: [{ item, before: held, after: { ...held, output_brightness: held.output_brightness === 40 ? 41 : 40 } }] });
       await session.lighting.setState({ ...held, output_brightness: held.output_brightness === 60 ? 61 : 60 }); // changed elsewhere meanwhile
-      dispatch({ type: "paint", layer: 1, cells: [light(4)] });
+      dispatch(paintAction(state(), 1, [light(4)]));
       expect(await io.applyBatch({ settingNow: [] })).toMatchObject({ ok: true, waiting: 1 });
       expect(draftOf(state()).changes.map((change) => change.item)).toEqual([item]);
       let asked: unknown[] = [];
@@ -210,12 +211,12 @@ describe("Send", () => {
 
   it("a change made while its item is being sent is not taken for a change on the keyboard", async () => {
     await inDraft(async ({ session, io, state, dispatch }) => {
-      dispatch({ type: "paint", layer: 1, cells: [light(4)] });
+      dispatch(paintAction(state(), 1, [light(4)]));
       const capabilities = session.device.capabilities.bind(session.device);
       let reads = 0;
       // Painted on while the send reads back what it wrote.
       const reading = vi.spyOn(session.device, "capabilities").mockImplementation(() => {
-        if ((reads += 1) === 2) dispatch({ type: "paint", layer: 1, cells: [light(5)] });
+        if ((reads += 1) === 2) dispatch(paintAction(state(), 1, [light(5)]));
         return capabilities();
       });
       expect(await io.applyBatch()).toMatchObject({ ok: true, waiting: 1 });
@@ -249,21 +250,21 @@ describe("Live's own send, once edits pause", () => {
       expect(liveSendDue(state())).toBe(false);
       expect(sendWaits(state())).toBe(true);
 
-      dispatch({ type: "paint", layer: 1, cells: [light(4)] });
+      dispatch(paintAction(state(), 1, [light(4)]));
       expect(liveSendDue(state())).toBe(true);
     }, false);
   });
 
   it("does not try again after a send that failed, until the next edit", async () => {
     await inDraft(async ({ session, io, state, dispatch }) => {
-      dispatch({ type: "paint", layer: 1, cells: [light(4)] });
+      dispatch(paintAction(state(), 1, [light(4)]));
       const gone = vi.spyOn(session.device, "capabilities").mockRejectedValue(new Error("Session is closed"));
       expect(await io.applyBatch(UNATTENDED)).toMatchObject({ ok: false });
       expect(liveSendDue(state())).toBe(false);
       expect(sendWaits(state())).toBe(true);
 
       gone.mockRestore();
-      dispatch({ type: "paint", layer: 1, cells: [light(5)] });
+      dispatch(paintAction(state(), 1, [light(5)]));
       expect(liveSendDue(state())).toBe(true);
       expect(await io.applyBatch(UNATTENDED)).toMatchObject({ ok: true });
       expect(draftOf(state()).changes).toEqual([]);
@@ -274,11 +275,11 @@ describe("Live's own send, once edits pause", () => {
 
   it("is due again for a change made while it was sending", async () => {
     await inDraft(async ({ session, io, state, dispatch }) => {
-      dispatch({ type: "paint", layer: 1, cells: [light(4)] });
+      dispatch(paintAction(state(), 1, [light(4)]));
       const capabilities = session.device.capabilities.bind(session.device);
       let reads = 0;
       vi.spyOn(session.device, "capabilities").mockImplementation(() => {
-        if ((reads += 1) === 2) dispatch({ type: "paint", layer: 1, cells: [light(5)] });
+        if ((reads += 1) === 2) dispatch(paintAction(state(), 1, [light(5)]));
         return capabilities();
       });
       expect(await io.applyBatch(UNATTENDED)).toMatchObject({ ok: true, waiting: 1 });

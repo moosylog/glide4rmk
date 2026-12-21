@@ -12,12 +12,13 @@ import { draftGroups, draftSize } from "../../workbench/draft/changes";
 import { readSetting, SETTING_KEYS, writeSetting } from "../settings";
 import { ConnectionChip } from "./ConnectionChip";
 import { DraftKeeper } from "./DraftKeeper";
+import { paintAction } from "../../test/state";
 
 const LED = 34; // the Glove80's key at row 0, column 0
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };
 const changes = (page: Mounted) => draftSize(draftGroups(page.state()));
 const kept = (page: Mounted) => readSetting(SETTING_KEYS.draft(page.bench.bundle.info.serial_number));
-const paint = (page: Mounted) => page.dispatch({ type: "paint", cells: [{ led_id: LED, effect: red, ttl_ms: undefined }], layer: 0 });
+const paint = (page: Mounted) => page.dispatch(paintAction(page.state(), 0, [{ led_id: LED, effect: red, ttl_ms: undefined }]));
 async function litOnBoard(page: Mounted): Promise<boolean> {
   const scenes = await page.bench.session.lighting.scenes.readScenes();
   return scenes.some((cell) => cell.layer === 0 && cell.led_id === LED);
@@ -44,7 +45,7 @@ describe("Live's own send", () => {
     const page = await mountWorkbench(<DraftKeeper />, { board: glove80Board, mode: "live" });
     await paint(page);
     await page.wait(400);
-    await page.dispatch({ type: "paint", cells: [{ led_id: LED, effect: { Solid: { color: { r: 0, g: 200, b: 0 } } }, ttl_ms: undefined }], layer: 0 });
+    await page.dispatch(paintAction(page.state(), 0, [{ led_id: LED, effect: { Solid: { color: { r: 0, g: 200, b: 0 } } }, ttl_ms: undefined }]));
     await page.wait(400);
     expect(await litOnBoard(page)).toBe(false);
     await page.until(() => changes(page) === 0, "Live's own send", 3000);

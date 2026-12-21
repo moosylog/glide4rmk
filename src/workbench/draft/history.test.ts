@@ -11,6 +11,7 @@ import { emptyHistory, HISTORY_LIMIT, recordStep, travel, type History } from ".
 import { draftOf } from "./base";
 import { noLabels, withLabel, type BehaviorLabels } from "../../model/behavior-labels";
 import { layerMetadataOf } from "../../model/wanted";
+import { paintAction } from "../../test/state";
 
 const key = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 const change = (offset: number, before: KeyAction, after: KeyAction): PatchEntry => ({ item: { kind: "key", layer: 0, offset }, before, after });
@@ -110,8 +111,8 @@ describe("one history in Live", () => {
       const original = state().want.layers[0][0];
       await io.setKey(0, 0, 0, key("F13"));
       io.beginStroke();
-      dispatch({ type: "paint", cells: [{ led_id: 3, effect: RED, ttl_ms: undefined }], layer: 1 });
-      dispatch({ type: "paint", cells: [{ led_id: 4, effect: RED, ttl_ms: undefined }], layer: 1 });
+      dispatch(paintAction(state(), 1, [{ led_id: 3, effect: RED, ttl_ms: undefined }]));
+      dispatch(paintAction(state(), 1, [{ led_id: 4, effect: RED, ttl_ms: undefined }]));
       io.endStroke();
       expect(state().history.past).toHaveLength(2);
 

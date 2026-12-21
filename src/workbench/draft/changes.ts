@@ -7,11 +7,10 @@
 
 import type { KeyAction } from "../../model/action-types";
 import type { LightingOverlayCell } from "../../model/lighting-types";
-import type { WorkbenchAction, WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchState } from "../../model/workbench-state";
 import type { Rules } from "../../model/lighting/rules";
 import { itemKey, valueAt, type KeyboardImage, type PatchEntry, type ReviewArea, type SyncItem } from "../../sync";
 import { sameValue } from "../../model/deep-equal";
-import { lightingBaseFor } from "../lighting-drafts";
 import type { LayerStructure } from "../../model/layer-structure";
 import { draftOf, draftWithBasis } from "./base";
 import { layerChangeOf, mappedValue, onlyRewritten, type LayerChange } from "./layer-change";
@@ -214,14 +213,4 @@ export function keptPatch(kept: KeptDraft, base: KeyboardImage, cols: number): P
     }),
     ...(kept.rules ? [entry({ kind: rules.kind }, kept.rules)] : []),
   ];
-}
-
-/** The actions that make a layer's lighting draft exactly `cells`. */
-export function layerLightingActions(state: WorkbenchState, layer: number, cells: readonly LightingOverlayCell[]): WorkbenchAction[] {
-  const keep = new Set(cells.map((cell) => cell.led_id));
-  const gone = Object.keys(lightingBaseFor(state, layer)).map(Number).filter((led) => !keep.has(led));
-  const actions: WorkbenchAction[] = [{ type: "draftReset", layer }];
-  if (cells.length) actions.push({ type: "paint", cells: [...cells], layer });
-  if (gone.length) actions.push({ type: "erase", ledIds: gone, layer });
-  return actions;
 }

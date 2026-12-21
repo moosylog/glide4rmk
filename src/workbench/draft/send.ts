@@ -25,7 +25,7 @@ import { stepRecordOf } from "../../sync/kinds/records";
 import { errorMessage } from "../../session/errors";
 import { RequestTimeout } from "../../session/link-watchdog";
 import { sameValue } from "../../model/deep-equal";
-import { draftOf, draftWithBasis } from "./base";
+import { draftOf, draftWithBasis, readValues } from "./base";
 import { checkOtherHalf } from "./other-half";
 import type { WorkbenchDispatch } from "../io";
 import { refused, type Refusal } from "../io-result";
@@ -92,7 +92,10 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
     const { readback } = await syncTo(session, now, sending, reading, (progress) => dispatch({ type: "busy", busy: { sendProgress: progress } }));
     stored(readback, sent);
     const lit = patch.some(({ item }) => item.kind === "lighting" || item.kind === "rules");
-    if (lit) dispatch({ type: "lightingStateSet", state: await session.lighting.state() });
+    if (lit) {
+      dispatch({ type: "reported", part: { kind: "state", state: await session.lighting.state() } });
+      dispatch({ type: "busy", busy: finished("lighting", null) });
+    }
     dispatch({ type: "busy", busy: finished("batch", leftBehind()) });
     // The send is done; whether the other half took the lights is known a moment later.
     if (lit) void checkOtherHalf(session, dispatch);
@@ -124,7 +127,7 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
   /** The keyboard now holds what was read: what reached it is no longer in the
    *  draft, and what this send wrote (`wrote`) is based on it. */
   function stored({ activeLayers: _layers, layerStateComplete: _complete, ...image }: ReadImage, wrote: SyncItem[] = []) {
-    dispatch({ type: "draftStored", image, wrote });
+    dispatch({ type: "read", values: readValues(getState().base, image), wrote });
   }
 }
 
