@@ -97,6 +97,7 @@ const ALREADY: Record<string, string[]> = {
   "number-row-symbols": ["shared/number-row-symbols"],
   "programmer-punctuation": ["shared/programmer-punctuation"],
   "macos-windows-swap": ["shared/macos-windows-swap"],
+  "mouse-emulation": ["glove80/mouse-keys", "go60/mouse-keys"],
 };
 
 // What happens on [Go60, Glove80].

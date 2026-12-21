@@ -24,7 +24,7 @@ The result of the spike that ran GLIDE's Flows unchanged. `src/test/glide-flows.
 | `number-row-symbols` | already a GLIDE4RMK Flow | `number_row_symbols`; the mod-morphs are forks on the base layer, the tap dances tap patterns, the hold-tap a tap-hold on one profile |
 | `programmer-punctuation` | already a GLIDE4RMK Flow | `programmer_punctuation`; the mod-morphs are forks on the base layer, the F4 tap dance a tap pattern |
 | `symbol-layer` | already a GLIDE4RMK Flow | `symbol_layer_glove80` and `symbol_layer_go60`, one per board: GLIDE's key lists, each with its places; its colours and labels are the layout's decorations |
-| `mouse-emulation` | survives with losses | layers and mouse keys are kept; the MouseSlow and MouseFast pointer speeds are lost (compile-time firmware config) |
+| `mouse-emulation` | already a GLIDE4RMK Flow | `mouse_keys_glove80` and `mouse_keys_go60`: the Mouse layer with GLIDE's move, scroll and click keys; the MouseSlow, MouseFast and MouseWarp layers are left out, since their pointer speeds are compile-time firmware config |
 | `swap-trackpads` | survives with losses | nothing of it is kept: trackpad settings are not read (Go60; the Glove80 layout has none) |
 | `app-switcher-key` | does not parse here | its macro has no Rynk equivalent |
 | `app-switcher-layer` | does not parse here | the navigation layer reads, the switcher macros it is for do not |
@@ -46,7 +46,7 @@ The result of the spike that ran GLIDE's Flows unchanged. `src/test/glide-flows.
 
 ## Files
 
-`src/operations/` (one file per family, `decorations.ts` the key decorations; `catalog.ts`, `describe.ts`, `guard-input.ts`), `src/model/schema.ts`, `src/model/item-schemas.ts`, `src/operations/flows/`, `src/workbench/apply.ts`, `src/workbench/calls.ts`, `src/workbench/query.ts`, `src/workbench/queries.ts`, `src/workbench/queries-layout.ts`, `src/workbench/queries-reports.ts`, `src/model/find.ts`, `src/workbench/flows.ts`, `flows/shared/`.
+`src/operations/` (one file per family, `decorations.ts` the key decorations; `catalog.ts`, `describe.ts`, `guard-input.ts`), `src/model/schema.ts`, `src/model/item-schemas.ts`, `src/operations/flows/`, `src/workbench/apply.ts`, `src/workbench/calls.ts`, `src/workbench/query.ts`, `src/workbench/queries.ts`, `src/workbench/queries-layout.ts`, `src/workbench/queries-reports.ts`, `src/model/find.ts`, `src/workbench/flows.ts`, `flows/shared/`, `flows/glove80/`, `flows/go60/`.
 
 ## Tests
 
@@ -59,5 +59,5 @@ The result of the spike that ran GLIDE's Flows unchanged. `src/test/glide-flows.
 ## Known limits
 
 - A file import is a commit, not an operation, by decision (ADR 0023); a caller imports with the `import_layout` call (ADR 0079).
-- GLIDE's own Flows are rewritten by hand (todo 27).
+- GLIDE's own Flows are rewritten by hand: the ones the table marks as already a GLIDE4RMK Flow are done; the rest of the table does not read here as it is (the shift dance, app switcher and emoji ones need behaviors Rynk has no equivalent for) and is ported when people ask.
 - The MoErgo JSON converter does not read the parameters ZMK passes into a macro: GLIDE's Autoshift macro is read with its placeholder, so each of its keys types A, with no note. A file that carries the same macro is read the same way.

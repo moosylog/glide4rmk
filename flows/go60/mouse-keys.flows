@@ -1,0 +1,84 @@
+uid = "mouse_keys_go60"
+
+runs_on = "glide4rmk"
+
+title = "Mouse keys"
+
+subtitle = "Move the pointer and click with keys"
+
+description = '''
+Adds a **Mouse** layer to move the pointer, scroll and click from your keyboard, with GLIDE's keys.
+
+- Your base layer's thumb key becomes a layer-tap into the Mouse layer when it is a plain key press. If it is something else it is left alone, so assign a layer-tap or toggle key yourself.
+- Not carried over: GLIDE's MouseSlow, MouseFast and MouseWarp layers, which set the pointer's speed. Those speeds are settings compiled into the firmware, not something a layout holds, so this Flow adds the Mouse layer alone.
+- If your layout already has a layer named Mouse, nothing is changed.'''
+
+category = "Mouse"
+
+script = '''
+# ==============================================================================
+# Mouse keys
+#
+# Adds a layer called "Mouse" after your last layer: the pointer moves on the
+# arrows of GLIDE's layout, the wheel scrolls, the buttons click. Then, if the
+# base layer's thumb key is a plain key press, it becomes a layer-tap: tap it for
+# the same key, hold it for Mouse (on the profile mouse_lt_v1).
+# The keys are GLIDE's, in the order of its list, with the places of this board.
+# Left out: GLIDE's slow, fast and warp layers, which set pointer speeds that are
+# compiled into the firmware.
+# ==============================================================================
+
+"Mouse" as $layerName |
+"mouse_lt_v1" as $profileName |
+
+# GLIDE's keys: the number of the key in its list, and what it does.
+def mouseKeys: [
+  [13, "MouseWheelUp"],    [14, "MouseWheelLeft"],  [15, "MouseUp"],         [16, "MouseWheelRight"], [17, "MouseWheelDown"],
+  [25, "MouseWheelDown"],  [26, "MouseLeft"],       [27, "MouseDown"],       [28, "MouseRight"],
+  [50, "MouseBtn3"],       [51, "MouseBtn1"],       [52, "MouseBtn2"],
+  [56, "MouseBtn3"],       [57, "MouseBtn1"],       [58, "MouseBtn2"]
+];
+
+# The places of the keys, in the order of GLIDE's list: row and column of each.
+def places: [range(4) as $r | ([range(0; 6)] + [range(8; 14)])[] | [$r, .]]
+  + [[4,2],[4,3],[4,4],[4,9],[4,10],[4,11]]
+  + [range(3) as $r | [$r,6],[$r,7]];
+
+# The base layer's key that becomes the layer-tap, as GLIDE's list numbers it.
+def thumbAt: 58;
+
+(base_layer // error("Your base layer is not in use, so nothing was changed.")) as $base |
+if layer_named($layerName) != null then
+  {operations: [], report: {changed: false, message: "Your layout already has a layer named \($layerName), so nothing was changed, to keep your own edits. Rename or remove it first.", log: ["layer \($layerName) exists"]}}
+elif ($view.layers | length) >= $view.max_layers then
+  error("Every one of your \($view.max_layers) layers is in use, so there is no room for the Mouse layer. Delete a layer you do not use, then run this again.")
+else
+  (places) as $spots
+  | ($view.layers | map(.index) | max) as $last
+  | ($last + 1) as $new
+  | [mouseKeys[] | {layer: $new, row: $spots[.[0]][0], col: $spots[.[0]][1], action: tap(.[1])}] as $keys
+  | $spots[thumbAt] as $thumbSpot
+  | $base.keys[$thumbSpot[0]][$thumbSpot[1]] as $thumb
+  | (($thumb | type) == "object" and (($thumb.Single | plain_hid) // null) != null) as $upgrade
+  | (has_profile($profileName) | not) as $needsProfile
+  | {operations:
+      ([add_layer($layerName; $last)]
+       + (if $upgrade and $needsProfile then [set_timing_profile($profileName; {hold_timeout_ms: 200, quick_tap_timeout_ms: 200, mode: "PermissiveHold"})] else [] end)
+       + [set_keys($keys + (if $upgrade then [{layer: $base.index, row: $thumbSpot[0], col: $thumbSpot[1], action: tap_hold($thumb.Single; {LayerOn: $new}; $profileName)}] else [] end))]),
+     report: {
+       message: "Added the Mouse layer, with keys to move, scroll and click.",
+       lines: ([{ok: true, text: "Added the Mouse layer (layer \($new + 1))"},
+                {ok: true, text: "Assigned \($keys | length) keys on the Mouse layer"}]
+               + [if $upgrade
+                  then {ok: true, text: "The base layer's thumb key is now a layer-tap: hold it for Mouse"}
+                  else {ok: false, text: "The base layer's thumb key is not a plain key, so it was left alone. Assign a layer-tap or toggle key to reach Mouse yourself."} end]
+               + [{ok: false, text: "The pointer speeds of GLIDE's slow, fast and warp layers are compiled into the firmware, so they are not part of this layer."}]),
+       log: ["\($view.board.name), \($keys | length) keys on the new layer", "thumb key \(if $upgrade then "became a layer-tap" else "left alone" end)"]
+     }}
+end
+'''
+
+[manifest]
+author = "moosyresearch"
+icon = "🖱️"
+keywords = ["mouse", "pointer", "cursor", "click"]
