@@ -4,7 +4,8 @@
 // fork. For tests that run Flows and operations on something real; a test
 // that needs only a plain board opens `{ fixture: "plain" }` (`harness.ts`).
 
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "../workbench/state";
+import type { ConnectedBundle } from "../session/bundle";
 import type { WorkbenchIo } from "../workbench/io";
 import type { FlowEnvironment } from "../workbench/flows";
 import { fixtureText, withTestWorkbench } from "./harness";

@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { KeyAction } from "../../model/wire";
-import type { ConnectedBundle } from "../../model/workbench-state";
+import type { ConnectedBundle } from "../../session/bundle";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak } from "../../test/voices";
 import { analyzeUsage, keyActionRefs, layerReach, usageInputOf } from "../../workbench/usage";

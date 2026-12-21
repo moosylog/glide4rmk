@@ -13,7 +13,7 @@
 //
 // Pure: it works on file text, so the rule can be tested without a file system.
 
-import type { WorkbenchAction } from "../model/workbench-state";
+import type { WorkbenchAction } from "../workbench/state";
 import type { Violation } from "./boundaries";
 import { isProbeChecked } from "./probing";
 

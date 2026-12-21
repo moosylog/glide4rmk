@@ -29,7 +29,7 @@ The workbench holds two pictures of the keyboard as `KeyboardImage`s (`sync/imag
 
 Each idea removes a class of bugs instead of fixing them one at a time. Where an idea is only partly true in the code, [architecture-evaluation.md](architecture-evaluation.md) shows where, and [todo.md](todo.md) has the item.
 
-1. **Two pictures; a change is their difference** (ADR 0018, 0022). Review & send, Send, Discard, the kept draft and Undo all read the same two images, so there is no second bookkeeping to drift. Both are stored: `state.base` and `state.want` (ADR 0058, `workbench/draft/base.ts`); screens read `want` directly or through `model/wanted.ts`.
+1. **Two pictures; a change is their difference** (ADR 0018, 0022). Review & send, Send, Discard, the kept draft and Undo all read the same two images, so there is no second bookkeeping to drift. Both are stored: `state.base` and `state.want` (ADR 0058, `workbench/draft/base.ts`); screens read `want` directly or through `workbench/wanted.ts`.
 2. **One way to the keyboard** (ADR 0012, 0021; [specs/sync.md](specs/sync.md)). Read fresh, check nobody changed the same thing, write only what differs, read back.
 3. **A change is a named, pure function** (ADR 0019, 0020, 0031). Image in, image out, typed inputs as data, tested in milliseconds. Flows call exactly what a click calls (ADR 0025).
 4. **A guard that understands the layout** (ADR 0011, 0036, 0044). Guard reads the reference graph and judges a change whole, before it is made; it stops what breaks a reference, asks before cutting a layer off, and reads every saved file back. It is on by default in `io` (`workbench/guard.ts`), so a caller other than the screen is judged too; with nobody to ask, a question is a no.
@@ -59,13 +59,13 @@ The full description, with what goes through this path and what does not yet: [s
 | `sync/` | The write path: `image`, `items`, `patch`, `plan`, `read`, `write`, `conflicts` | `model/`, the session interface |
 | `domain/` | The reference graph (`sources.ts`, the edge table; `graph.ts`; `queries.ts`) and Guard's rules (`guard.ts`) | `model/`; the wire types (`model/wire.ts`) only in `sources.ts` |
 | `layers/` | Layer move and delete rewrites | below `operations/` |
-| `config/` | Layout files in and out: TOML, MoErgo JSON, the import (`transfer.ts`, `import-layout.ts`), the saved-file check | below `operations/` |
-| `model/` | Plain data and pure rules: key slots, selection, combos, macros, morse, history, lighting, board profiles (`boards/`), the state's types | below `operations/` |
+| `config/` | Layout files in and out: TOML, MoErgo JSON, the import (`transfer.ts`, `import-layout.ts`), a snapshot moved between boards (`snapshot-transfer.ts`), the saved-file check | below `operations/` |
+| `model/` | Plain data and pure rules: key slots, selection, combos, macros, morse, lighting, board profiles (`boards/`), what a screen shows (`view-types.ts`) and the domain types the session speaks (layer metadata, lighting topology, runtime rules) | the bottom: imports only itself and the wire seam (ADR 0088) |
 | `capabilities/` | Capability ids and their resolution from the connect-time facts | nothing outside itself |
-| `session/` | The interface (`types.ts`), the protocol core (`link-session.ts`, with its watchdog, keymap and lighting parts in `link-*.ts`), transports, simulated boards (`mock/`), files (`offline/`) | below `operations/` |
+| `session/` | The interface (`types.ts`), what an open produces (`bundle.ts`), the protocol core (`link-session.ts`, with its watchdog, keymap and lighting parts in `link-*.ts`), transports, simulated boards (`mock/`), files (`offline/`) | below `operations/` |
 | `vendor/` | The generated WASM clients (`rynk-wasm`, `moergo-config-wasm`), never committed | — |
 
-Below `sync/` the layers are a set, not a stack: `model/` uses types from `session/`, and the offline boards in `session/` parse files with `config/`. Where a new piece of code goes is one question: what does it need? Only data: `model/`. The workbench, the graph or the write path: `workbench/`. React, words or the person's attention: `ui/` (ADR 0017).
+Below `sync/` the layers are a set, not a stack, but `model/` is the bottom of it: it imports nothing else but the wire seam, and the session takes its domain types from it (ADR 0088). The offline boards in `session/` parse files with `config/`. Where a new piece of code goes is one question: what does it need? Only data: `model/`. The workbench, the graph or the write path: `workbench/`. React, words or the person's attention: `ui/` (ADR 0017).
 
 ## The tests that keep the architecture
 
@@ -93,5 +93,4 @@ A baseline may only shrink: a fixed entry must be removed from it, and a new vio
 Each is a todo item; the evidence is in [architecture-evaluation.md](architecture-evaluation.md).
 
 - The simulated board is the only keyboard the tests know (todo 22, 78); a real keyboard is checked against the session contract by hand (`src/session/contract.ts`).
-- `model/` takes types from `session/` and `sync/` (todo 83).
 - A caller without the screens reads through the queries (`workbench/queries.ts`) and calls through `catalog()` (`workbench/calls.ts`), file imports included, but nothing offers them to an assistant yet (todo 48).

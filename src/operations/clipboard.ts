@@ -5,7 +5,7 @@
 // operation, through `io`. Pure.
 
 import type { KeyAction } from "../model/wire";
-import type { Selection } from "../model/workbench-state";
+import type { Selection } from "../model/view-types";
 import { same } from "../model/deep-equal";
 import { selectedKeys } from "../model/key-selection";
 import { keyGrid, landing, relativePlaces, type KeyGrid, type Landing, type MatrixPlace } from "../model/key-grid";

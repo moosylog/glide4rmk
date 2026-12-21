@@ -4,7 +4,8 @@
 // workbench, and the crash screen takes it the moment an error is caught,
 // before the workbench's own clean-up ends it.
 
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "../workbench/state";
+import type { ConnectedBundle } from "../session/bundle";
 import type { SaveSource } from "../workbench/save-file";
 import { createWorkbenchStore } from "./workbench-store";
 

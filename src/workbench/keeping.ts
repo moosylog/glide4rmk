@@ -7,7 +7,8 @@
 // one nothing is kept. A layout file opened without a keyboard brings its own
 // notes, whoever opens it.
 
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import type { LayoutNotes } from "../model/history";
 import { labelsFromText, labelsToText } from "../model/behavior-labels";
 import { readModules, writeModules } from "../model/boards/add-ons";

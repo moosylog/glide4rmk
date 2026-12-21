@@ -12,7 +12,7 @@ import { cx } from "../kit";
 import { LAYER_KINDS, type LayerKind } from "./layer-kinds";
 import { useTerms } from "../terms";
 import { PICKED_TILE } from "./pickTiles";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 
 export type { LayerKind } from "./layer-kinds";
 

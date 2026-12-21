@@ -1,7 +1,8 @@
 import type { ExtensionCatalog, ImportNote, RuntimeSnapshot } from "./document";
 import { emptyBehaviors, parseDocument, renderDocument } from "./document";
 import { WHOLE_ITEMS } from "../sync/kinds";
-import { boardForMatrix, boardForSnapshot, transferSnapshot } from "../model/boards/transfer";
+import { boardForMatrix } from "../model/boards/transfer";
+import { boardForSnapshot, transferSnapshot } from "./snapshot-transfer";
 import type { MoErgoBoard } from "../model/boards/transfer";
 import { profileById } from "../model/boards/profiles";
 

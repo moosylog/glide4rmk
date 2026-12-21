@@ -4,13 +4,12 @@ What is still open in GLIDE4RMK's architecture, and why it matters. What holds i
 
 ## Verdict
 
-The architecture holds where it matters most: every bulk change is a pure operation judged once by Guard and committed as one Undo step; every write to the keyboard reads fresh, writes only the difference and reads it back; every kind of stored item is one record; the layer rules are tests with empty baselines; and the workbench runs without the screens, so the screens, Flows and a future assistant are callers of one thing. What is left is to make `model/` the bottom layer, to check the simulation against a real keyboard, and to offer the workbench to an assistant.
+The architecture holds where it matters most: every bulk change is a pure operation judged once by Guard and committed as one Undo step; every write to the keyboard reads fresh, writes only the difference and reads it back; every kind of stored item is one record; the layer rules are tests with empty baselines; and the workbench runs without the screens, so the screens, Flows and a future assistant are callers of one thing. What is left is to check the simulation against a real keyboard, and to offer the workbench to an assistant.
 
 ## What a critical reviewer would still raise
 
 1. **The simulated board is a second firmware (todo 22, 78).** One contract suite (`session/contract.ts`) runs on every simulated board and, by hand with a flag, on a real keyboard. Nothing in CI has seen a real keyboard's answers, and the browser smoke (`tests/e2e/smoke.spec.ts`) runs on the same simulation.
-3. **`model/` is not the bottom layer (todo 83).** Files in `model/` import domain types from `session/types.ts` (the layer metadata, the lighting topology, the runtime rules) and image and patch types from `sync/`, and `model/workbench-state.ts` calls itself an interim home. A change to the session interface's types reaches pure code, and the boundary test cannot say "model imports nothing above it".
-4. **An assistant cannot reach the workbench yet (todo 48).** Inputs are JSON Schema (ADR 0078), and `workbench/queries.ts` and `workbench/calls.ts` list what a caller reads and calls; nothing offers them to an assistant. Flows change only what you want (ADR 0025): they never Send or switch Draft and Live, and should not start to.
+3. **An assistant cannot reach the workbench yet (todo 48).** Inputs are JSON Schema (ADR 0078), and `workbench/queries.ts` and `workbench/calls.ts` list what a caller reads and calls; nothing offers them to an assistant. Flows change only what you want (ADR 0025): they never Send or switch Draft and Live, and should not start to.
 
 ## Measurements (14 December 2026, `master` at `f20a099`; 2 cores, Node 22)
 
@@ -29,4 +28,4 @@ Re-measured on 21 December: `model/` imports (12 files without tests import `ses
 | CI | Checks on a pull request about 3.2 min; the production deploy runs only by hand (ADR 0086), about 2.6 min |
 | Bundle | first load (entry, React, app-shared) 503 kB (148 kB gzip); largest chunk `workbench-shared` 316 kB (103 kB gzip); WASM `moergo_config_wasm` 1.91 MB, `rynk_wasm` 1.57 MB; jq 0.82 MB (worker, on first use) |
 
-To measure again: lines with `wc -l` over each folder without tests; the state by counting `WorkbenchState`'s fields and `WorkbenchAction`'s kinds (`model/workbench-state.ts`); tests with `npx vitest run --reporter=json`; CI with `gh api repos/moosylog/glide4rmk/actions/runs`; the bundle with `npx vite build`; `model/`'s imports with `rg -l 'from "\.\./(\.\./)?session' src/model --glob '!*.test.*'`.
+To measure again: lines with `wc -l` over each folder without tests; the state by counting `WorkbenchState`'s fields and `WorkbenchAction`'s kinds (`workbench/state.ts`); tests with `npx vitest run --reporter=json`; CI with `gh api repos/moosylog/glide4rmk/actions/runs`; the bundle with `npx vite build`; `model/`'s imports with `rg -l 'from "\.\./(\.\./)?session' src/model --glob '!*.test.*'`.

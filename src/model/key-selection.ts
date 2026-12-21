@@ -4,7 +4,7 @@
 // (its slots, copy and paste, the quick menu) works on the last one. Pure.
 
 import type { KeyPlace } from "./key-moves";
-import type { Selection } from "./workbench-state";
+import type { Selection } from "./view-types";
 
 const same = (a: KeyPlace, b: KeyPlace) => a.row === b.row && a.col === b.col;
 const among = (keys: readonly KeyPlace[], key: KeyPlace) => keys.some((each) => same(each, key));

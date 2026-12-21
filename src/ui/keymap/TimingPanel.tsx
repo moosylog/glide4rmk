@@ -19,7 +19,7 @@ import { Button } from "../kit";
 import { ProfileSelect } from "./ProfileSelect";
 import { TimingFields } from "../behaviors/editor/TimingFields";
 import { LIBRARY_KINDS } from "../behaviors/library";
-import { morseProfilesOf, timingInputOf } from "../../model/wanted";
+import { morseProfilesOf, timingInputOf } from "../../workbench/wanted";
 
 export function TimingPanel({
   layer,

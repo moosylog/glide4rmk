@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { notesChange, notesOf, withNotes } from "./notes";
 import { testState } from "../test/state";
 

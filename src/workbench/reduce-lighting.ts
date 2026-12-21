@@ -2,13 +2,13 @@
 // a zone hover marks. Layer lights and rules are edits like any other (`wantSet`,
 // workbench/io-drafts.ts); what the keyboard reports is reduce-reports.ts.
 
-import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchAction, WorkbenchState } from "./state";
 import { withLightingRead } from "./draft/base";
 import { withLightingReports } from "../model/reports";
 import { cellsToRecord } from "./lighting-drafts";
 import { withBusy } from "../model/busy-state";
 import { tryOutOf, withLink } from "../model/link-state";
-import { withView } from "../model/view-state";
+import { withView } from "./view-state";
 
 const LIGHTING_ACTION_TYPES = ["tryOutSet", "tryOutSent", "tryOutCleared", "tryOutFailed", "hoverLeds"] as const;
 

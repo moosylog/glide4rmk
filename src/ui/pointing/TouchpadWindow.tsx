@@ -7,7 +7,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { PointingConfig, PointingMode } from "../../model/action-types";
-import { layerCountOf } from "../../model/wanted";
+import { layerCountOf } from "../../workbench/wanted";
 import {
   POINTING_OVERRIDE_CAPACITY,
   activePointingDevices,

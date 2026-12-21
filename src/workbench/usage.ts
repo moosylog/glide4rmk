@@ -18,7 +18,7 @@ import type { KeyboardImage } from "../sync/image";
 import { layerName as nameOfLayer } from "../model/layer-names";
 import { activators, attributedEdges, buildGraph, keyActionIsBound, keyActionReferences, layerRef, reachableLayers, referencedBy, refKey, slotRef, slotUses } from "../domain";
 import type { Attributed, BehaviorUse, Ref } from "../domain";
-import { layersInUse } from "../model/wanted";
+import { layersInUse } from "../model/layer-metadata";
 import { comboIsEmpty, comboLayer, comboLayers } from "../model/combos";
 import { forkIsEmpty, morseIsEmpty } from "../model/slots";
 import { decodeMacros, macroActions, macroPreview } from "../model/macros";

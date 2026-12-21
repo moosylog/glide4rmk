@@ -12,7 +12,7 @@ ADR 0032 grouped the device reports as `state.device` and kept the lighting repo
 
 - **`state.reports`** (`model/reports.ts`) is `{ lighting: LightingReports; device: DeviceReports }`: everything the keyboard said, never drafted or sent, outside the history. The lighting reports drop their prefix: `state`, `outputMode`, `controls`, `extension`, `extensionLayers`, `params`, `compiledScenes`, `conditionalScenes`, `compiledPolicy` and `overlay` (the overlay the keyboard holds, before `applied`).
 - **One action, `reported`, with the part it carries** (`ReportedPart`): `device` (any device reports; only those that differ change the state), `layers` (the layer report, whose default layer is a read of what the keyboard stores), `lighting` (a lighting read) and `params` (one effect's parameters). `workbench/reduce-reports.ts` reduces it. A new device report is a field of `DeviceReports` and needs no action kind.
-- **Read through selectors:** `deviceOf`, `lightingReportsOf`, and for a report with a wanted value over it the selectors in `model/wanted.ts` (`lightingStateOf`, `outputModeOf` …), which now take `{ want, reports }`.
+- **Read through selectors:** `deviceOf`, `lightingReportsOf`, and for a report with a wanted value over it the selectors in `workbench/wanted.ts` (`lightingStateOf`, `outputModeOf` …), which now take `{ want, reports }`.
 - **Tests** give `state.reports.lighting` and `state.reports.device` overrides by field; `testState` merges both.
 
 ## Alternatives

@@ -6,7 +6,8 @@
 // or on the keyboard as the mode says. Flows reach the operations this way
 // already (`io.runFlow`); WebMCP (todo 48) offers this list.
 
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import { KEY_ACTION } from "../model/action-catalog";
 import { about, anyObject, flag, integer, object, optional, present, problemWith, text, type JsonSchema, type Schema } from "../model/schema";
 import { OPERATIONS, operationCatalog, type OperationName } from "../operations";

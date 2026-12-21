@@ -17,7 +17,7 @@ import type {
   LightingSceneCell,
   LightingState,
 } from "./wire";
-import type { RuntimeLightingRule } from "../session/types";
+import type { RuntimeLightingRule } from "./lighting/runtime-rule";
 import type { DeviceReports } from "./device-state";
 
 /** Parameter lists as last read from the keyboard, keyed by effect index. An
@@ -29,7 +29,7 @@ export type ExtensionParamSet = Record<number, LightingExtensionParam[]>;
 
 /** The lighting reports, as the keyboard last gave them (ADR 0058). What you
  *  want of them (on, brightness, background, wake layers, the effect, its
- *  parameters) is in `want`; read both through the selectors in model/wanted.ts. */
+ *  parameters) is in `want`; read both through the selectors in workbench/wanted.ts. */
 export interface LightingReports {
   state: LightingState | null;
   outputMode: LightingOutputModeState | null;

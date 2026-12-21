@@ -6,7 +6,6 @@ How to use it: take one item per PR and remove it in that PR, with its progress 
 
 ## Architecture
 
-83. **`model/` as the bottom layer.** Why: files in `model/` take domain types from `session/types.ts` and image and patch types from `sync/`, so the session interface's types reach pure code and no boundary rule covers `model/`; `model/workbench-state.ts` calls itself an interim home (`docs/plans/reviewer-points.md`, point 14). Where: `session/types.ts`, `model/`, `model/workbench-state.ts`, `model/history.ts`, `src/architecture/boundaries.ts`. Done when: those domain types live in `model/` and the session imports them, the workbench's own types live in `workbench/`, and a boundary rule says `model/` imports only `model/` and the wire seam, with an empty baseline. M.
 
 ## Tests and speed
 

@@ -11,7 +11,7 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { setImmediate } from "node:timers";
 import { afterEach, vi } from "vitest";
-import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchAction, WorkbenchState } from "../workbench/state";
 import type { BoardSpec } from "../session/mock/board";
 import type { RynkSession } from "../session/types";
 import { ledNodesOf, type WorkbenchIo } from "../workbench";

@@ -6,7 +6,8 @@
 // reach the keyboard, so importing a file it already holds changes nothing,
 // which is what makes re-importing a file a safe way to check it.
 
-import { boardForTarget, transferSnapshot } from "../model/boards/transfer";
+import { boardForTarget } from "../model/boards/transfer";
+import { transferSnapshot } from "./snapshot-transfer";
 import type { MoErgoBoard } from "../model/boards/transfer";
 import type { LightingTopology } from "../session/types";
 import {
@@ -16,7 +17,8 @@ import {
   RULES,
 } from "../session/lighting-features";
 import { ruleFromWire } from "../session/lighting-rules";
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { ConnectedBundle } from "../session/bundle";
+import type { DocumentState } from "./document";
 import { same } from "../model/deep-equal";
 import type { KeyboardImage } from "../sync/image";
 import { parseDocument, renderDocument, snapshotFromState } from "./document";
@@ -44,13 +46,13 @@ export interface LayoutImport {
    *  when the workbench has none, and the effects whose parameters the file sets. */
   reads: { pointing: boolean; paramEffects: number[] };
   /** The file over `want`, against the workbench's limits. Pure. */
-  onto(state: WorkbenchState, want: KeyboardImage, pointingUnread?: string): ImportedLayout;
+  onto(state: DocumentState, want: KeyboardImage, pointingUnread?: string): ImportedLayout;
 }
 
 interface ImportArgs {
   text: string;
   bundle: ConnectedBundle;
-  state: WorkbenchState;
+  state: DocumentState;
   catalog: ExtensionCatalog;
 }
 
@@ -111,7 +113,7 @@ export function layersThatDoNotFit(
 function preflightLighting(
   snapshot: RuntimeSnapshot,
   bundle: ConnectedBundle,
-  state: WorkbenchState,
+  state: DocumentState,
 ): void {
   const desired = snapshot.lighting;
   if (!desired) return;
@@ -164,7 +166,7 @@ function preflightLighting(
 
 /** Live state rendered as a document, ready to be written to a file. */
 export function exportDocument(
-  state: WorkbenchState,
+  state: DocumentState,
   catalog: ExtensionCatalog,
   format: ConfigFormat,
   previous?: string,
@@ -177,7 +179,7 @@ export function exportDocument(
 /** The document a save writes, and what it reads back as (ADR 0036): GLIDE4RMK
  *  Guard's check that the file opens again as what was saved. */
 export function exportChecked(
-  state: WorkbenchState,
+  state: DocumentState,
   catalog: ExtensionCatalog,
   format: ConfigFormat,
   previous?: string,
@@ -189,7 +191,7 @@ export function exportChecked(
 }
 
 function rendered(
-  state: WorkbenchState,
+  state: DocumentState,
   catalog: ExtensionCatalog,
   format: ConfigFormat,
   previous: string | undefined,

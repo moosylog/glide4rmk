@@ -22,8 +22,8 @@ import { HoldTriggerKeys } from "./HoldTriggerKeys";
 import { useHoldKeysSummary } from "./holdKeysSummary";
 import { TimingFields } from "./TimingFields";
 import { useApply } from "./useApply";
-import { morseProfilesOf } from "../../../model/wanted";
-import { holdTriggerPositionsOf } from "../../../model/wanted";
+import { morseProfilesOf } from "../../../workbench/wanted";
+import { holdTriggerPositionsOf } from "../../../workbench/wanted";
 
 type Card = "timing" | "keys";
 

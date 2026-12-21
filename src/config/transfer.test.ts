@@ -7,7 +7,7 @@ import { offlineGlove80Catalog, openOfflineGlove80 } from "../session/offline/gl
 import { openBundle } from "../workbench/open";
 import { initialWorkbenchState } from "../workbench/initial-state";
 import type { LayerMetadata } from "../session/types";
-import type { ConnectedBundle } from "../model/workbench-state";
+import type { ConnectedBundle } from "../session/bundle";
 import { testState } from "../test/state";
 import type { KeyboardImage } from "../sync/image";
 import type { PointingConfig } from "../model/wire";

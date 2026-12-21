@@ -4,7 +4,8 @@
 
 import type { LightingReports } from "../../model/reports";
 import { describe, expect, it } from "vitest";
-import type { ConnectedBundle, WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchState } from "../../workbench/state";
+import type { ConnectedBundle } from "../../session/bundle";
 import type { LightingEffect } from "../../model/lighting-types";
 import { mockProvider, type BoardSpec } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";

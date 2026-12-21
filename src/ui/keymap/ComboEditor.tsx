@@ -22,7 +22,7 @@ import { SwitchLayer, type LayerKind } from "./SwitchLayer";
 import { ComboLayerPicker } from "./ComboLayerPicker";
 import type { ComboFocus } from "./useComboFocus";
 import { useKeyText } from "../useKeyText";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 
 function LayerChoice({ focus }: { focus: ComboFocus }) {
   const { bundle, state } = useWorkbench();

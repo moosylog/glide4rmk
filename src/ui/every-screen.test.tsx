@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { firmwareFactsOf, resolveCapabilities } from "../capabilities";
-import type { ConnectedBundle } from "../model/workbench-state";
+import type { ConnectedBundle } from "../session/bundle";
 import { memorySession, mockProvider, type BoardSpec } from "../session/mock/board";
 import { glove80Board } from "../session/mock/glove80";
 import { mockProviders } from "../session/mock";

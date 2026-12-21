@@ -28,13 +28,13 @@ import { partOf, WHOLE_ITEMS } from "../sync/kinds";
 import { ITEM_RECORDS } from "../sync/kinds/records";
 import type { FileReports, FileSection } from "../sync/kinds/indexed";
 import type { KeyboardImage } from "../sync/image";
+import type { LayoutNotes } from "../model/history";
+import type { Reports } from "../model/reports";
 import { withBlinkDuties } from "../model/lighting/effect";
 import { withFileBlinkDuties } from "./blink-duty";
 import { withOffTimings } from "./off-timings";
 import { withKnownKeyNames } from "./zmk-key-aliases";
-import type { WorkbenchState } from "../model/workbench-state";
 import { initWasm as initRynkWasm } from "../session/wasm";
-import { lightingStateOf, scenePolicyOf } from "../model/wanted";
 
 export type { ConfigFormat, ExtensionCatalog, ImportNote, ParsedConfig, RuntimeSnapshot };
 
@@ -62,7 +62,7 @@ export function initConfigWasm(): Promise<unknown> {
  *  reported rather than silently represented as an effect with no parameters. */
 export async function loadCatalog(
   session: RynkSession,
-  state: WorkbenchState,
+  state: Pick<DocumentState, "reports">,
   effectNames: string[],
   paletteNames: string[],
 ): Promise<ExtensionCatalog> {
@@ -75,6 +75,15 @@ export async function loadCatalog(
   return { effects: effectNames, palettes: paletteNames, params };
 }
 
+/** What a file is made from: what the keyboard held, what you want and what it
+ *  reported and the notes kept beside it (a `WorkbenchState` holds all four). */
+export interface DocumentState {
+  base: KeyboardImage;
+  want: KeyboardImage;
+  reports: Reports;
+  notes: LayoutNotes;
+}
+
 /** What you want as a snapshot, which is what an export renders and what an
  *  imported document is compared against: the keys, tables, lights, rules and
  *  pointing alike (a drafted change is saved; the keyboard's copy is not).
@@ -83,7 +92,7 @@ export async function loadCatalog(
  *  describes. A device without them still exports a keymap, which is the whole
  *  of a MoErgo document anyway. */
 export function snapshotFromState(
-  state: WorkbenchState,
+  state: Pick<DocumentState, "want" | "reports">,
   bluetoothName?: string,
 ): RuntimeSnapshot {
   const layerSize = state.want.layers[0]?.length;
@@ -95,7 +104,7 @@ export function snapshotFromState(
   // a keyboard without a lighting state or layer scenes has none. A file holds
   // each blink at the duty it runs at (a stored 128 is 100).
   const lighting =
-    lightingStateOf(state) === null || scenePolicyOf(state) === null
+    state.reports.lighting.state === null || (state.want.layerPolicy ?? null) === null
       ? undefined
       : withBlinkDuties(filedIn(state.want, state.reports, "lighting") as unknown as Lighting);
   return {

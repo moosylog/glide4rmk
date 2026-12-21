@@ -11,7 +11,8 @@ import { loadDocumentAdapter, NO_FILE_TOOLS } from "../config/adapters";
 import { labelsFromToml } from "../config/behavior-labels";
 import { keyGroupsFromFile } from "../config/key-groups";
 import type { ImportedLayout, LayoutImport } from "../config/transfer";
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import type { WorkbenchIo } from "./io";
 import { refused, type ChangeDestination, type Refusal } from "./io-result";
 

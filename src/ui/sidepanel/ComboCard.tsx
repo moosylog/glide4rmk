@@ -15,7 +15,7 @@ import { MoreIcon, WarningIcon } from "../icons";
 import { PICKED } from "../clipboard/listKeys";
 import { useKeyText } from "../useKeyText";
 import { useTerms, type TermLookup } from "../terms";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 
 function warningOf(combo: ComboDefinition, twins: number, term: TermLookup): string | null {
   const needs = comboNeeds(combo);

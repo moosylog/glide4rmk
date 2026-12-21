@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { LayerMetadata } from "../session/types";
 import type { LayerNames } from "./labels";
 import { useWorkbench } from "./state";
-import { layerMetadataOf } from "../model/wanted";
+import { layerMetadataOf } from "../workbench/wanted";
 
 export { layerName } from "../model/layer-names";
 

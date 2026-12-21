@@ -3,7 +3,7 @@
 
 import { same } from "../deep-equal";
 import type { LightingOverlayCell } from "../lighting-types";
-import type { RuntimeLightingRule } from "../../session/types";
+import type { RuntimeLightingRule } from "./runtime-rule";
 
 export function overlaysEqual(
   a: Record<number, LightingOverlayCell>,

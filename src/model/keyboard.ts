@@ -10,7 +10,7 @@ import type { Key, LayoutInfo, Variant } from "./wire";
 /** A key's, an encoder's and a rectangle's geometry, for screens that draw the board. */
 export type { Encoder, Key, Rect } from "./wire";
 import type { LightingLedId } from "./wire";
-import type { LightingTopology } from "../session/types";
+import type { LightingTopology } from "./lighting-topology";
 
 export interface KeyView {
   /** Matrix identity — the wire address for keymap operations. */

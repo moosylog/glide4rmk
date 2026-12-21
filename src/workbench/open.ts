@@ -27,7 +27,7 @@ import { buildKeyboardModel } from "../model/keyboard";
 import { resolveBoardProfile } from "../model/boards";
 import type { LightingTopology, RynkSession } from "../session/types";
 import { isUnsupportedError } from "../session/unsupported";
-import type { ConnectedBundle } from "../model/workbench-state";
+import type { ConnectedBundle } from "../session/bundle";
 import { errorMessage } from "../session/errors";
 import { initWasm as initRynkWasm } from "../session/wasm";
 import { readImage, type KeyboardImage, type ReadPart } from "../sync";

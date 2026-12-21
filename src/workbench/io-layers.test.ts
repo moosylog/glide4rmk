@@ -5,9 +5,9 @@ import { storedSegmentsOf } from "../session/mock/board";
 import { glove80Board } from "../session/mock/glove80";
 import type { RynkSession } from "../session/types";
 import { type WorkbenchIo } from "./io";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { draftOf } from "./draft/base";
-import { layerMetadataOf } from "../model/wanted";
+import { layerMetadataOf } from "./wanted";
 
 /** A simulated Glove80 in Live (or in Draft) with the io the workbench uses. */
 async function withLayers(

@@ -13,10 +13,11 @@ import type { RuntimeLightingRule, RynkSession } from "../session/types";
 import { encodeMacros, hidStep } from "../model/macros";
 import { emptyMorse } from "../model/slots";
 import { addPointingDevice, normalizePointingConfig, pointingConfigsEqual } from "../model/pointing";
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import { type IoOptions, type WorkbenchIo } from "./io";
 import { draftOf } from "./draft/base";
-import { behaviorOf, layerMetadataOf } from "../model/wanted";
+import { behaviorOf, layerMetadataOf } from "./wanted";
 
 const catalog = offlineGlove80Catalog();
 const letter = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;

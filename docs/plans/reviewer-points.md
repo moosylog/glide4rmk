@@ -10,17 +10,10 @@ One PR per step, each from `master`.
 
 | # | Step | Todo | Size | Why here |
 |---|---|---|---|---|
-| 1 | `model/` the bottom layer | 83 | M | Moves `model/workbench-state.ts`, now types only, to `workbench/` |
-| 3 | WebMCP behind a flag | 48 | M | A thin layer over the host, the catalog and the queries |
+| 1 | WebMCP behind a flag | 48 | M | A thin layer over the host, the catalog and the queries |
 | — | A real keyboard replayed | 78, with 22 | M | Independent of the rest; needs a Glove80 |
 
-**The next PR:** todo 83.
-
-## `model/` as the bottom layer (todo 83)
-
-**Where it stands.** Files in `model/` import the layer metadata, the lighting topology, the runtime rules and other domain types from `session/types.ts`, and `model/workbench-state.ts` and `model/history.ts` import image and patch types from `sync/`. So the session interface's types reach pure code, and the boundary test has no rule for `model/`.
-
-**What fixing it means.** The domain types `model/` uses move to `model/` (the session imports them from there, as it already takes the wire types through `model/wire.ts`); the workbench's own types (`model/workbench-state.ts`, the self-described interim home) move to `workbench/`, which may import `sync/`; `model/history.ts`'s patch type comes from the pure `sync/patch` or moves too. A boundary rule (`src/architecture/boundaries.ts`) then says `model/` imports only `model/` and the wire seam, with an empty baseline.
+**The next PR:** todo 48.
 
 ## WebMCP behind a flag (todo 48)
 

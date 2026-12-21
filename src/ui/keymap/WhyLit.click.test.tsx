@@ -13,7 +13,7 @@ import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
 import { MessageHost } from "../messages/MessageHost";
 import { getMessages } from "../messages/store";
-import { extensionOf, lightingStateOf } from "../../model/wanted";
+import { extensionOf, lightingStateOf } from "../../workbench/wanted";
 import { termFor } from "../terms";
 import { WhyLit } from "./WhyLit";
 

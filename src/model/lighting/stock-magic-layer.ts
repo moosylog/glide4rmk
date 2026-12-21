@@ -8,7 +8,7 @@
 import type { KeyAction, LightingConnectionCondition, LightingEffect, LightingSceneCell } from "../wire";
 import type { MagicLayerTable } from "../boards/magic-layer";
 import { same } from "../deep-equal";
-import { layersInUse } from "../wanted";
+import { layersInUse } from "../layer-metadata";
 import type { Lock } from "./status-light";
 import type { StatusRule } from "./status-presets";
 

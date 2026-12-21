@@ -21,7 +21,7 @@ import { MacroStepList, stepId } from "./MacroStepList";
 import { MacroAdd } from "./MacroAdd";
 import { MacroSpace } from "./MacroSpace";
 import { useApply } from "./useApply";
-import { macroOpsOf } from "../../../model/wanted";
+import { macroOpsOf } from "../../../workbench/wanted";
 
 const ROOT = "macro";
 const indexOf = (id: string) => (id.startsWith("s") ? Number(id.slice(1)) : -1);

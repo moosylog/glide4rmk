@@ -40,32 +40,22 @@ import type {
   LightingCapabilities,
   LightingCompiledSceneStatus,
   LightingConditionalSceneCell,
-  LightingAdvancedConditionalSceneCell,
-  LightingMaintenanceCondition,
-  LightingPredicate,
-  LightingSplitTransportCondition,
   LightingConditionalSceneStatus,
   LightingExtension,
   LightingExtensionLayers,
   LightingExtensionNameKind,
   LightingExtensionParam,
   LightingExtensionState,
-  LightingLed,
-  LightingMatrixPosition,
   LightingMutableState,
   LightingOverlayCell,
   LightingOutputModeState,
   LightingLayerPolicy,
-  LightingPhysicalKey,
   LightingProgramStatus,
-  LightingRoute,
   LightingRuntimeConditionalSceneStatus,
   LightingSceneCell,
   LightingSceneStatus,
   LightingSceneStyleStatus,
   LightingState,
-  LightingZone,
-  LightingZoneId,
   MatrixState,
   MaintenanceMode,
   ModifierCombination,
@@ -85,21 +75,14 @@ import type {
 } from "../vendor/rynk-wasm/rynk_wasm";
 import type { BootloaderTarget } from "../model/boards/profile";
 import type { OtherHalf } from "../model/device-state";
+import type { LayerMetadata } from "../model/layer-metadata";
+import type { LightingTopology } from "../model/lighting-topology";
+import type { RuntimeLightingRule } from "../model/lighting/runtime-rule";
 
-export type { OtherHalf };
+export type { OtherHalf, LayerMetadata, LightingTopology, RuntimeLightingRule };
 
 /** What the device screen shows, named here so screens need not import the wire package. */
 export type { BuildInfo, SplitCentralLatencyPolicy, SplitCentralLatencyState };
-
-/** The editor's semantic view of a self-describing lighting rule. The first
- * seven fields deliberately retain the former advanced-cell shape so existing
- * controls and previews remain stable while the transport uses RULES. */
-export type RuntimeLightingRule = LightingAdvancedConditionalSceneCell & {
-  maintenance?: LightingMaintenanceCondition;
-  split_transport?: LightingSplitTransportCondition;
-  /** Preserved verbatim so a newer firmware's rule is never rewritten lossy. */
-  unknown_predicates?: LightingPredicate[];
-};
 
 /** Which backend produced a session. Drives labels, never behavior. */
 export type SessionKind =
@@ -110,18 +93,6 @@ export type SessionKind =
   | "webbluetooth"
   | "native"
   | "nativeble";
-
-/** A fully-assembled lighting topology (all pages, one revision). */
-export interface LightingTopology {
-  revision: number;
-  keys: LightingMatrixPosition[];
-  physicalKeys: LightingPhysicalKey[];
-  leds: LightingLed[];
-  routes: LightingRoute[];
-  zones: LightingZone[];
-  /** Flat zone-membership table indexed by LightingLed.zone_start/zone_len. */
-  zoneMemberships: LightingZoneId[];
-}
 
 /** One layer's key actions in matrix order (row-major, rows × cols). */
 export interface LayerKeymap {
@@ -135,12 +106,6 @@ export interface LayerSnapshot {
   defaultLayer: number;
   activeLayers: number[];
   complete: boolean;
-}
-
-/** Persistent logical metadata for one fixed firmware layer slot. */
-export interface LayerMetadata {
-  occupied: boolean;
-  name: string;
 }
 
 export interface KeymapOps {

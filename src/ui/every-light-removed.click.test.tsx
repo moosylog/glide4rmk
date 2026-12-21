@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import type { LightingEffect } from "../model/lighting-types";
 import { newRule } from "../model/lighting/rules";
-import { extensionOf, lightingStateOf } from "../model/wanted";
+import { extensionOf, lightingStateOf } from "../workbench/wanted";
 import { memorySession, type BoardSpec } from "../session/mock/board";
 import { glove80Board } from "../session/mock/glove80";
 import { offlineBoard } from "../session/offline/board";

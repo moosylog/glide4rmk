@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Selection } from "./workbench-state";
+import type { Selection } from "./view-types";
 import { keyInDirection, ledsOf, secondaryPress, selectedKeys, selectGesture, selectionExtended, selectionShowing, selectionStepped, selectionWith } from "./key-selection";
 
 const at = (row: number, col: number) => ({ row, col });

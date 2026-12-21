@@ -3,7 +3,7 @@
 // without RGB.
 
 import { describe, expect, it } from "vitest";
-import type { ConnectedBundle } from "../../model/workbench-state";
+import type { ConnectedBundle } from "../../session/bundle";
 import { mockProvider, type BoardSpec } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";
 import { plain36Board } from "../../session/mock/plain36";

@@ -77,10 +77,26 @@ describe("the rules themselves", () => {
       "src/test/wasm.ts": 'import { initSync } from "../vendor/rynk-wasm/rynk_wasm";',
       "src/sync/ok.ts": 'import type { K } from "../model/wire";',
     });
-    expect(violations.map((v) => `${v.rule} ${v.from}`).sort()).toEqual([
+    expect(violations.filter((v) => v.rule === "wire-types-through-the-seam").map((v) => `${v.rule} ${v.from}`).sort()).toEqual([
       "wire-types-through-the-seam src/model/b.ts",
       "wire-types-through-the-seam src/sync/c.ts",
       "wire-types-through-the-seam src/workbench/d.test.ts",
+    ]);
+  });
+
+  it("keeps the model at the bottom: itself and the wire seam only", () => {
+    const violations = findViolations({
+      "src/model/a.ts": 'import type { S } from "../session/types";\nimport type { I } from "../sync";\nimport type { C } from "../capabilities";\nimport type { W } from "../workbench/state";',
+      "src/model/wire.ts": 'export type * from "../vendor/rynk-wasm/rynk_wasm";',
+      "src/model/ok.ts": 'import type { K } from "./wire";\nimport type { L } from "./lighting/rules";\nimport type { P } from "react";',
+      "src/model/lighting/ok.ts": 'import type { K } from "../wire";',
+      "src/sync/ok.ts": 'import type { K } from "../model/wire";',
+    });
+    expect(violations.filter((v) => v.rule === "model-is-the-bottom-layer").map((v) => `${v.from} -> ${v.to}`)).toEqual([
+      "src/model/a.ts -> src/capabilities",
+      "src/model/a.ts -> src/session/types",
+      "src/model/a.ts -> src/sync",
+      "src/model/a.ts -> src/workbench/state",
     ]);
   });
 

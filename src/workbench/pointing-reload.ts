@@ -5,7 +5,7 @@
 import type { PointingConfig } from "../model/wire";
 import { finished } from "../model/busy-state";
 import { normalizePointingConfig } from "../model/pointing";
-import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchAction, WorkbenchState } from "./state";
 import { valueAt, type SyncItem } from "../sync";
 
 const POINTING: SyncItem = { kind: "pointing" };

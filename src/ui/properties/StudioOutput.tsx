@@ -12,7 +12,7 @@ import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import type { Studio } from "./useStudio";
-import { extensionLayersOf, extensionOf, layerMetadataOf } from "../../model/wanted";
+import { extensionLayersOf, extensionOf, layerMetadataOf } from "../../workbench/wanted";
 import { openProperties } from "./store";
 import { rememberEffectsOn } from "./useEffectsDraft";
 import { SceneBudgetLine } from "../lighting/SceneBudgetLine";

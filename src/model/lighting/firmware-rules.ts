@@ -9,8 +9,7 @@ import type {
   LightingSceneCell,
   SplitTransportState,
 } from "../wire";
-import type { RuntimeLightingRule } from "../../session/types";
-import type { TableCapability } from "../../capabilities";
+import type { RuntimeLightingRule } from "./runtime-rule";
 import { selectedBle, type DeviceReports } from "../device-state";
 
 /** Whether this firmware has a mutable ordered conditional table at all.
@@ -19,7 +18,7 @@ import { selectedBle, type DeviceReports } from "../device-state";
  *  entirely — that is distinct from a supported table that happens to be
  *  empty, which shows an editor with no rules yet. */
 export function runtimeConditionalSupported(
-  rules: TableCapability | undefined,
+  rules: { slots: number } | undefined,
 ): boolean {
   return rules !== undefined && rules.slots > 0;
 }

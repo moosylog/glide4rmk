@@ -4,7 +4,8 @@
 // path. In Live it is all or nothing: a send that stops part-way is put back,
 // unless the keyboard can no longer be read; then the change stays in the draft.
 
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import { deviceOf } from "../model/device-state";
 import { runOperation, type InputOf, type OperationFacts, type OperationName } from "../operations";
 import { applyPatch, patchBetween, withValues, type KeyboardImage, type SyncItem } from "../sync";

@@ -5,7 +5,8 @@
 import type { ConfigFormat } from "../config/document";
 import { FORMAT_LABEL } from "../config/formats";
 import type { SavedCheck } from "../config/saved-check";
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import { renderSave, saveFormats, type SaveSource } from "./save-file";
 
 export interface SavedLayoutCheck {

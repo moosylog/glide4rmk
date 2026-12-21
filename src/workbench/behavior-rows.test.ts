@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { withTestWorkbench, type TestBoard } from "../test/harness";
 import { plain36Board } from "../session/mock/plain36";
 import { BEHAVIOR_ORDER, allBehaviorRows, behaviorRowsInputOf, unusedBehaviorRows } from "./behavior-rows";
-import { macroOpsOf } from "../model/wanted";
+import { macroOpsOf } from "./wanted";
 
 const BOARDS: Array<[string, TestBoard]> = [
   ["TailorKey on a Glove80", { fixture: "tailorkey" }],

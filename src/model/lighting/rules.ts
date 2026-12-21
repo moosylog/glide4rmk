@@ -10,7 +10,7 @@ import type {
   LightingEffect,
   LightingLedId,
 } from "../wire";
-import type { RuntimeLightingRule } from "../../session/types";
+import type { RuntimeLightingRule } from "./runtime-rule";
 
 export type Rule = RuntimeLightingRule;
 export type Rules = Rule[];

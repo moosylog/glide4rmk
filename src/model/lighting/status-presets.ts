@@ -2,7 +2,7 @@ import type {
   KeyAction,
   LightingEffect,
 } from "../wire";
-import type { RuntimeLightingRule } from "../../session/types";
+import type { RuntimeLightingRule } from "./runtime-rule";
 
 export type StatusRule = RuntimeLightingRule;
 
