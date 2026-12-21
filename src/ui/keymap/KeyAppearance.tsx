@@ -5,8 +5,30 @@
 
 import { useEffect, useState } from "react";
 import { DECORATION_COLOURS, DECORATION_PICKER_START, decorationAt, withDecoration, type KeyDecoration } from "../../model/decorations";
+import { iconData } from "../keyface/keyIconData";
+import { searchPictures } from "../keyface/pictures";
 import { Button, cx, TextInput } from "../kit";
 import { useWorkbench } from "../state";
+
+/** One picture, small, in the text colour. */
+function PictureThumb({ name }: { name: string }) {
+  const icon = iconData(name);
+  if (!icon) return null;
+  return (
+    <svg
+      viewBox={icon.viewBox}
+      className="size-5"
+      fill={icon.fill}
+      stroke={icon.stroke}
+      strokeWidth={icon.strokeWidth}
+      strokeLinecap={icon.strokeLinecap as "round" | undefined}
+      strokeLinejoin={icon.strokeLinejoin as "round" | undefined}
+      aria-hidden="true"
+      // Static markup from the repo's picture data, never user input.
+      dangerouslySetInnerHTML={{ __html: icon.body }}
+    />
+  );
+}
 
 export function KeyAppearance() {
   const { bundle, state, io } = useWorkbench();
@@ -70,12 +92,33 @@ export function KeyAppearance() {
         Picture
         <TextInput
           value={icon}
-          placeholder="A picture's name, as GLIDE writes it"
+          placeholder="Search pictures, or a name as GLIDE writes it"
           onChange={(event) => setIcon(event.target.value)}
           onBlur={() => change({ icon })}
           onKeyDown={(event) => event.key === "Enter" && change({ icon })}
         />
       </label>
+      <div className="flex flex-wrap gap-1" role="group" aria-label="Pictures">
+        {searchPictures(icon, 24).map((name) => (
+          <button
+            key={name}
+            type="button"
+            title={name}
+            aria-label={`Picture ${name}`}
+            aria-pressed={given?.icon === name}
+            onClick={() => {
+              setIcon(name);
+              change({ icon: name });
+            }}
+            className={cx(
+              "flex size-8 cursor-pointer items-center justify-center rounded border border-line bg-well text-ink",
+              given?.icon === name && "ring-2 ring-accent",
+            )}
+          >
+            <PictureThumb name={name} />
+          </button>
+        ))}
+      </div>
       <p className="text-small text-mute">Kept in the layout file; the keyboard does not store them.</p>
       {given && (
         <div>

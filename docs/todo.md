@@ -29,7 +29,6 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 34. **Theme editor.** Why: your own colours. Where: `ui/theme/themes.ts`. Done when: a theme can be made, undone and saved, with contrast warnings. M.
 35. **A layout's language.** Why: symbol layers converted for another typing language. Where: `ui/locale.ts`, an operation. Done when: the top bar shows and changes it. M.
 38. **Other-layout conversion.** Why: bring a layout from another keyboard. Where: a parser per format. Done when: one format other than MoErgo's opens. L.
-87. **Pictures GLIDE gives keys.** Why: GLIDE writes a key's picture as a FontAwesome name (`fa-angle-double-up`); the key faces draw only their own set (`isKeyIcon`), so most pictures of an imported layout are kept in the file but not drawn (ADR 0094). Where: `ui/keyface/keyIconData.ts`, `ui/keymap/KeymapCenter.tsx` (`decorFor`), `ui/keymap/KeyAppearance.tsx` (a picker). Done when: GLIDE's `fa-` names draw (by a map to the set, or by adding the pictures) and the Appearance tab offers them. S.
 88. **Flows that decorate.** Why: `auto-decorate` and `magic-key-style` write colours and labels into a layout file; a Flow runs on the keyboard's image, so what they write is not in `state.notes.decorations`. Where: `workbench/flows.ts`, `operations/flows/`, `src/test/glide-flows.test.ts` (their outcome), `model/decorations.ts`. Done when: a Flow can set a key's decoration as an operation, and both run. M.
 
 ## Product

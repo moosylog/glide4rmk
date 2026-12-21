@@ -2,7 +2,7 @@
 // The pictures are GLIDE4RMK's own static set (keyface/keyIconData.ts), drawn
 // in the given colour (currentColor).
 
-import { KEY_ICON_DATA } from "../keyface/keyIconData";
+import { iconData } from "../keyface/keyIconData";
 import type { FacePart } from "../keyface/keyFace";
 import { faceLayout } from "./legend";
 
@@ -40,7 +40,8 @@ export function FaceRow({
               {part.text}
             </text>
           );
-        const icon = KEY_ICON_DATA[part.icon];
+        const icon = iconData(part.icon);
+        if (!icon) return null;
         return (
           <svg
             key={item.part}

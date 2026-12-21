@@ -7,7 +7,7 @@
 // GLIDE sizes these in px for its 62 px key and its zoom scales them with the
 // keys, so here they are fractions of the key pitch (GLIDE's is 70 px). Pure.
 
-import { KEY_ICON_DATA } from "../keyface/keyIconData";
+import { iconData } from "../keyface/keyIconData";
 
 const PITCH_PX = 70;
 const SIZE = {
@@ -96,7 +96,7 @@ export interface FaceItem {
 
 /** A picture's width over its height (its viewBox). */
 function aspectOf(name: string): number {
-  const box = (KEY_ICON_DATA as Record<string, { viewBox: string } | undefined>)[name]?.viewBox.split(" ").map(Number);
+  const box = iconData(name)?.viewBox.split(" ").map(Number);
   return box && box[3] ? box[2] / box[3] : 1;
 }
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { KeyAction, ModifierCombination } from "../../model/action-types";
 import { faceLayout } from "../canvas/legend";
 import { actionFace, keyFace, specialKind, type FaceContext } from "./keyFace";
-import { KEY_ICON_DATA, type KeyIconName } from "./keyIconData";
+import { iconData, type KeyIconName } from "./keyIconData";
 import { chordLook, chordText } from "./modifiers";
 
 const NONE: ModifierCombination = {
@@ -72,7 +72,7 @@ describe("key faces", () => {
       keyFace(single({ Light: "RgbModeForward" }), [], mac).face,
       keyFace(single({ KeyboardControl: "OutputUsb" }), [], mac).face,
     ].flat();
-    for (const part of names) if (part && "icon" in part) expect(KEY_ICON_DATA[part.icon]).toBeDefined();
+    for (const part of names) if (part && "icon" in part) expect(iconData(part.icon)).toBeDefined();
   });
 });
 

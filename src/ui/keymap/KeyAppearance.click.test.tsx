@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import { mountWorkbench } from "../../test/mount";
+import { iconData } from "../keyface/keyIconData";
 import { KeyEditor } from "./KeyEditor";
 import { KeymapCenter } from "./KeymapCenter";
 
@@ -56,6 +57,21 @@ describe("a key's appearance", () => {
     await page.click(page.button("Colour #d6ecff"));
     await page.click(page.button("Remove all three"));
     expect(page.state().notes.decorations).toEqual({});
+    await page.unmount();
+  });
+
+  it("offers GLIDE's pictures by a search, and draws the one picked", async () => {
+    const page = await mountWorkbench(<Keymap />, { fixture: "tailorkey", mode: "draft" });
+    await page.dispatch({ type: "show", layer: 0 });
+    await page.click(page.canvasKey(2, 1));
+    await page.click(page.button("Appearance"));
+    const search = page.page.querySelector<HTMLInputElement>('input[placeholder^="Search pictures"]')!;
+    typeInto(search, "angle-double-up");
+    await page.wait(0);
+    await page.click(page.button("Picture fa-angle-double-up"));
+    expect(page.state().notes.decorations["0.29"]).toEqual({ icon: "fa-angle-double-up" });
+    // The key itself draws it, not only the picker.
+    expect(page.page.innerHTML.split(iconData("fa-angle-double-up")!.body.slice(0, 40)).length).toBeGreaterThan(2);
     await page.unmount();
   });
 });

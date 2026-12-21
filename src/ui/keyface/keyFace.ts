@@ -7,13 +7,13 @@
 import type { Action, KeyAction, Morse } from "../../model/action-types";
 import { characterWithModifiers, hidLabel, keyActionGlyph, layerOf, type KeyGlyph, type LayerNames } from "../labels";
 import type { Os } from "../preferences";
-import { KEY_ICON_DATA, type KeyIconName } from "./keyIconData";
+import { iconData, KEY_ICON_DATA, type KeyIconName } from "./keyIconData";
 import { chordLook, chordText } from "./modifiers";
 import type { SpecialKey } from "../theme/themes";
 import { heldModifiers } from "../../model/modifier-keys";
 
 /** One piece of a face: a picture or a little text, laid out in a row. */
-export type FacePart = { icon: KeyIconName } | { text: string };
+export type FacePart = { icon: string } | { text: string };
 
 export interface FaceContext {
   os: Os;
@@ -88,6 +88,9 @@ const KEY_FACES: Partial<Record<string, KeyIconName>> = {
 };
 
 export const isKeyIcon = (name: string): name is KeyIconName => name in KEY_ICON_DATA;
+
+/** A name GLIDE or the key faces have a picture for. */
+export const hasPicture = (name: string): boolean => iconData(name) !== undefined;
 
 const withIcon = (parts: FacePart[]) => (parts.some((part) => "icon" in part) ? parts : undefined);
 

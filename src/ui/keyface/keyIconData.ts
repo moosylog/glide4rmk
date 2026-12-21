@@ -1,6 +1,9 @@
 // The pictures key faces show instead of text, copied from GLIDE (assets/keys/icons
 // there, Moosy's own set): single colour, drawn in the key's text colour
 // (currentColor). Which key shows which picture: keyIcons.ts. Data only.
+// GLIDE's `decoration.icon` pictures (decorationIcons.json, ADR 0095) join them in `iconData`.
+
+import decorationIcons from "./decorationIcons.json";
 
 export interface KeyIconData {
   viewBox: string;
@@ -56,3 +59,13 @@ export const KEY_ICON_DATA = {
 } satisfies Record<string, KeyIconData>;
 
 export type KeyIconName = keyof typeof KEY_ICON_DATA;
+
+/** GLIDE's key pictures by the id its files write (`fa-angle-double-up`, `tb-bell`, `moergo`); converted from
+ *  GLIDE's assets/decoration-icons (Font Awesome Free, Tabler, game-icons.net and others: their licences apply). */
+export const DECORATION_ICON_DATA = decorationIcons as unknown as Record<string, KeyIconData>;
+
+/** A picture by name, from the key faces' own set or GLIDE's; undefined when there is none. */
+export function iconData(name: string): KeyIconData | undefined {
+  if (Object.hasOwn(KEY_ICON_DATA, name)) return (KEY_ICON_DATA as Record<string, KeyIconData>)[name];
+  return Object.hasOwn(DECORATION_ICON_DATA, name) ? DECORATION_ICON_DATA[name] : undefined;
+}
