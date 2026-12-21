@@ -44,7 +44,7 @@ Each: what GLIDE does that GLIDE4RMK does not, the words to take, the smallest c
 
 **Layout properties.** GLIDE edits the whole window as one draft: a dot on each changed section, "Changes are not applied yet", one Apply that is one undo step, and on leaving "Keep editing / Discard changes / Apply and close" (its spec, Layout properties). GLIDE4RMK's window keeps no draft of its own (ADR 0015: each tab saves as it does elsewhere; one Apply waits for one history, ADR 0013). What each tab does:
 - Details: the name takes effect on Enter or leaving the field and only renames the file the layout is saved under; it is not a change to the keyboard, so nothing is pending. Convert closes the window and opens its own report first.
-- Firmware options: a draft of its own with "Unsaved changes", Save timings and Reset. Switching tab or closing the window throws it away without asking; the tab list shows no dot. This is the one difference worth closing (todo 96).
+- Firmware options: a draft of its own with "Unsaved changes", Save timings and Reset. The tab list shows a dot while timings are unsaved, and switching tab or closing the window asks (Keep editing / Discard / Save timings).
 - The lighting tabs and RGB Studio: edits go into the workbench draft (or straight to the keyboard in Live), which the top bar shows as a count with Review & send and Discard, and closing the page asks. Nothing is lost on leaving the window.
 - Insights shows the keyboard; nothing to apply.
 GLIDE's single Apply and its per-window leave prompt are not taken: the workbench draft already covers the same ground for everything but the timings.

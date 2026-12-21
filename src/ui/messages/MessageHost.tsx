@@ -84,6 +84,17 @@ function ConfirmDialog({ request }: { request: PendingConfirm }) {
               Show me
             </Button>
           )}
+          {request.alternate && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                request.resolve(false);
+                request.alternate?.run();
+              }}
+            >
+              {request.alternate.label}
+            </Button>
+          )}
           <Button variant="ghost" autoFocus onClick={() => request.resolve(false)}>
             {request.cancelLabel ?? (request.guard ? "Reject" : "Cancel")}
           </Button>

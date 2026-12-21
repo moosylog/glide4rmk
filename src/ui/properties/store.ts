@@ -3,6 +3,7 @@
 // open the same window. It ends with the workbench (ui/workbench-store.ts).
 
 import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { askConfirm } from "../messages/store";
 
 import type { PropertiesTab } from "../../workbench/properties-tabs";
 
@@ -21,4 +22,38 @@ export function closeProperties(): void {
 /** The open tab, or null while the window is closed. */
 export function usePropertiesTab(): PropertiesTab | null {
   return useWorkbenchStore(shown);
+}
+
+/** Whether the Firmware options tab holds timings not yet saved. */
+const unsavedTimings = createWorkbenchStore(false);
+let saveTimings: (() => Promise<boolean>) | null = null;
+
+/** The timings tab says what it holds while it is open; null when it closes. */
+export function holdTimings(unsaved: boolean, save: () => Promise<boolean>): () => void {
+  unsavedTimings.set(unsaved);
+  saveTimings = save;
+  return () => {
+    unsavedTimings.set(false);
+    saveTimings = null;
+  };
+}
+
+export function useUnsavedTimings(): boolean {
+  return useWorkbenchStore(unsavedTimings);
+}
+
+/** Moves the window to a tab (null closes it); with unsaved timings it asks first. */
+export async function leaveProperties(next: PropertiesTab | null): Promise<void> {
+  const go = () => (next === null ? closeProperties() : openProperties(next));
+  if (!unsavedTimings.get() || next === shown.get()) return go();
+  const save = saveTimings;
+  const discard = await askConfirm({
+    title: "Leave with unsaved timings?",
+    body: "The timings you changed have not been saved to the keyboard.",
+    confirmLabel: "Discard",
+    cancelLabel: "Keep editing",
+    danger: true,
+    alternate: save ? { label: "Save timings", run: () => void save().then((ok) => ok && go()) } : undefined,
+  });
+  if (discard) go();
 }

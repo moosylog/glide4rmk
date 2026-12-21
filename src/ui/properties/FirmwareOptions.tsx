@@ -2,12 +2,13 @@
 // one-shot, tap intervals, the flow-tap window), as GLIDE keeps its firmware
 // options in Layout properties. Written through the device draft (io.setBehavior).
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BehaviorConfig } from "../../model/action-types";
 import { useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
 import { SaveBar } from "../write-status";
 import { TextInput } from "../kit";
+import { holdTimings } from "./store";
 import { behaviorOf } from "../../workbench/wanted";
 
 /** The millisecond knobs this card edits. `BehaviorConfig` also carries the
@@ -67,6 +68,20 @@ export function FirmwareOptions() {
   const { draft, setDraft, dirty, reset } = useDeviceDraft(saved, writing);
   const [justSaved, setJustSaved] = useState(false);
 
+  const save = async () => {
+    if (!draft) return false;
+    setWriting(true);
+    const result = await io.setBehavior({ ...draft });
+    setWriting(false);
+    setJustSaved(result.ok);
+    return result.ok;
+  };
+
+  // Tell the window what is unsaved, so leaving the tab can ask.
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useEffect(() => holdTimings(dirty, () => saveRef.current()), [dirty]);
+
   // Flash "Saved" once the write is through.
   useEffect(() => {
     if (!justSaved) return;
@@ -77,13 +92,6 @@ export function FirmwareOptions() {
   if (!saved || !draft) {
     return <p className="text-body text-faint">This keyboard did not report its firmware options.</p>;
   }
-
-  const save = async () => {
-    setWriting(true);
-    const result = await io.setBehavior({ ...draft });
-    setWriting(false);
-    setJustSaved(result.ok);
-  };
 
   return (
     <div className="flex flex-col gap-4">

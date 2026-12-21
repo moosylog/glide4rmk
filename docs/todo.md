@@ -2,7 +2,7 @@
 
 The one list of what is left. Grouped by what it makes better; within a group, the best value for the effort first. Each item: why, where, done when, size (S a day or less, M a few days, L more than a week or several PRs). Why the architecture items matter: `docs/architecture-evaluation.md`. What GLIDE has that is not ported: the feature table, `docs/glide-parity.md`.
 
-How to use it: take one item per PR and remove it in that PR, with its progress notes. Only what is left is listed, so a number you do not see is done (`git log`). Numbers are stable: an item keeps its number until it is removed, and a new item takes the next free number, 96 at the last count. A decision goes in an ADR, not here. No log of what shipped.
+How to use it: take one item per PR and remove it in that PR, with its progress notes. Only what is left is listed, so a number you do not see is done (`git log`). Numbers are stable: an item keeps its number until it is removed, and a new item takes the next free number, 97 at the last count. A decision goes in an ADR, not here. No log of what shipped.
 
 ## Architecture
 
@@ -33,7 +33,6 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 90. **Check the picture in a real browser.** Why: `makePicture` (`ui/print/PrintHost.tsx`: SVG with its colours written in, drawn on a canvas, `toBlob`) cannot run in happy-dom, so only its pure parts are tested (`ui/print/picture.test.ts`). Where: `tests/e2e/smoke.spec.ts`. Done when: the smoke test saves a layer as a picture and the PNG has the size and a non-blank middle. S.
 93. **Compare GLIDE's hold-tap builder with the tap pattern and profile editors.** Why: the study read the mod-morph pair only; hold-tap is the same kind of match. Where: GLIDE `dev/ui/holdTapBuilders.jsx`, `dev/ui/builderInputs.jsx`; ours `ui/behaviors/editor/MorseEditor.tsx`, `ProfileEditor.tsx`. Done when: a section in the study page says what to take, and an item per gap. S.
 95. **Read what GLIDE changed on canvas, side panel, top bar and Layout properties.** Why: `scripts/glide-since.sh` cannot find those four rows' commits in the shallow clone of `glide-src`. Where: `docs/glide-parity.md`; run `git -C ../glide-src fetch --depth=3000 origin main` first. Done when: each row's commit is set and what GLIDE changed since is ported or listed. S.
-96. **Firmware options: keep unsaved timings when leaving.** Why: the timings tab holds a draft of its own; switching tab or closing Layout properties discards it without asking, and the tab list shows no mark (study, Layout properties). Where: `ui/properties/FirmwareOptions.tsx`, `LayoutProperties.tsx`, `ui/device-draft.ts`. Done when: a tab or the window with unsaved timings is marked, and leaving asks (Keep editing / Discard / Save timings) in the app's words. S.
 
 ## Product
 

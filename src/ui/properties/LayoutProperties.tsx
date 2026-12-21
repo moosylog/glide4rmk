@@ -20,7 +20,7 @@ import { LayerLightsSection } from "./LayerLightsSection";
 import { StatusLightsSection } from "./StatusLightsSection";
 import { TERMS, useTerms, type TermId } from "../terms";
 import { FirmwareOptions } from "./FirmwareOptions";
-import { closeProperties, openProperties, usePropertiesTab, type PropertiesTab } from "./store";
+import { leaveProperties, usePropertiesTab, useUnsavedTimings, type PropertiesTab } from "./store";
 import { propertiesTabsOffered } from "../../workbench/properties-tabs";
 
 const EffectsSection = lazy(() =>
@@ -63,6 +63,7 @@ const TABS: { id: PropertiesTab; name: string | TermId; help: string | TermId }[
 
 export function LayoutProperties() {
   const tab = usePropertiesTab();
+  const unsavedTimings = useUnsavedTimings();
   const { bundle, dispatch } = useWorkbench();
   const capabilities = useCapabilities();
   const { workspaceName } = useSharedDocumentTransfer();
@@ -74,7 +75,7 @@ export function LayoutProperties() {
   useEffect(() => {
     if (tab === null) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) closeProperties();
+      if (event.key === "Escape" && !event.defaultPrevented) void leaveProperties(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -87,7 +88,7 @@ export function LayoutProperties() {
   return createPortal(
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center bg-well/80 backdrop-blur-md sm:p-4"
-      onClick={closeProperties}
+      onClick={() => void leaveProperties(null)}
     >
       <div
         role="dialog"
@@ -102,7 +103,7 @@ export function LayoutProperties() {
               {workspaceName} · {keyboard} · {bundle.session.kind === "offline" ? "a file" : term("rgb.onKeyboard")}
             </div>
           </div>
-          <button type="button" aria-label="Close" onClick={closeProperties} className="shrink-0 cursor-pointer px-2 text-mute hover:text-ink">
+          <button type="button" aria-label="Close" onClick={() => void leaveProperties(null)} className="shrink-0 cursor-pointer px-2 text-mute hover:text-ink">
             <CloseIcon size={18} />
           </button>
         </div>
@@ -113,13 +114,16 @@ export function LayoutProperties() {
                 key={entry.id}
                 type="button"
                 aria-current={entry.id === current.id ? "page" : undefined}
-                onClick={() => openProperties(entry.id)}
+                onClick={() => void leaveProperties(entry.id)}
                 className={cx(
                   "cursor-pointer rounded-lg px-3 py-2.5 text-left text-body font-semibold whitespace-nowrap transition-colors",
                   entry.id === current.id ? "bg-accent-fill text-on-accent" : "text-mute hover:bg-hover hover:text-ink",
                 )}
               >
                 {entry.name}
+                {entry.id === "options" && unsavedTimings && (
+                  <span role="img" aria-label="Unsaved timings" className="ml-2 inline-block size-1.5 rounded-full bg-warn align-middle" />
+                )}
               </button>
             ))}
           </nav>
@@ -131,8 +135,7 @@ export function LayoutProperties() {
                 <button
                   type="button"
                   onClick={() => {
-                    closeProperties();
-                    dispatch({ type: "show", mode: "keymap" });
+                    void leaveProperties(null).then(() => dispatch({ type: "show", mode: "keymap" }));
                   }}
                   className="mt-1 cursor-pointer text-body font-semibold text-accent hover:underline"
                 >

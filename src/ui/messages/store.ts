@@ -21,6 +21,8 @@ export interface ConfirmRequest {
   details?: string[];
   /** Adds Show me: it answers no and takes you to the first place concerned. */
   showMe?: () => void;
+  /** A third way out: it answers no, then runs (Save timings beside Keep editing and Discard). */
+  alternate?: { label: string; run: () => void };
 }
 
 export interface PendingConfirm extends ConfirmRequest {
