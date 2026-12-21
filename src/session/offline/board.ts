@@ -73,7 +73,7 @@ export function offlineBoard(
   snapshot: RuntimeSnapshot = newLayout(board),
   options: OfflineBoardOptions = {},
 ): BoardSpec {
-  const spec = surface(TEMPLATES[board], snapshot);
+  const spec = surface(board, snapshot);
   const { pointing = true, lighting = true } = options;
   if (!pointing) delete spec.pointingConfig;
   if (!lighting) spec.capabilities = { ...spec.capabilities, lighting_enabled: false };
@@ -90,13 +90,18 @@ export function openOfflineBoard(
 
 const layerMask = (layers: number[]): number => layers.reduce((mask, layer) => mask + 2 ** layer, 0);
 
-function surface({ name, spec: template }: OfflineTemplate, snapshot: RuntimeSnapshot): BoardSpec {
+function surface(board: MoErgoBoard, snapshot: RuntimeSnapshot): BoardSpec {
+  const { name, spec: template } = TEMPLATES[board];
   const { num_rows: rows, num_cols: cols } = template.capabilities;
   const size = snapshot.layers[0]?.length;
   if (size !== undefined && size !== rows * cols) {
     throw new Error(`this layout has ${size} keys a layer; a ${name} has ${rows * cols}`);
   }
-  const layers = structuredClone(snapshot.layers);
+  // The file lists the layers in use; the keyboard it is for has more slots,
+  // free to add a layer to (ADR 0084). Saving leaves the unused ones out again.
+  const used = structuredClone(snapshot.layers);
+  const free = Math.max(0, profileById(board)!.build!.layers - used.length);
+  const layers = [...used, ...Array.from({ length: free }, () => Array.from({ length: rows * cols }, () => "Transparent" as const))];
   const behaviors = snapshot.behaviors;
   const lighting = snapshot.lighting;
   const wakeLayers = lighting ? layerMask(lighting.wake_layers) : template.lightingControls?.wake_layers ?? 0;
@@ -134,7 +139,7 @@ function surface({ name, spec: template }: OfflineTemplate, snapshot: RuntimeSna
     pointingConfig: structuredClone(snapshot.pointing ?? template.pointingConfig),
     // A parsed document names its own layers; only a document that says
     // nothing falls back to the board's stock labels.
-    layerNames: layers.map(
+    layerNames: used.map(
       (_, layer) =>
         snapshot.layer_names?.[layer]?.name ||
         template.layerNames?.[layer] ||

@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { KeyAction } from "../model/wire";
 import { renderDocument, snapshotFromState } from "../config/document";
-import { readImport } from "../config/transfer";
+import { layersInUse, readImport } from "../config/transfer";
 import { fetchLayoutFromUrl } from "../config/url-import";
 import { storedSegmentsOf } from "../session/mock/board";
 import { offlineGlove80Catalog, openOfflineGlove80 } from "../session/offline/glove80";
@@ -19,7 +19,7 @@ const letter = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyActi
 describe("workbench URL import", () => {
   it("downloads a GitHub blob TOML and stages it in Draft with single-step Undo", async () => {
     await withTestWorkbench(openOfflineGlove80(), { mode: "draft" }, async ({ session, bundle, io, state }) => {
-      const snapshot = structuredClone(snapshotFromState(state()));
+      const snapshot = structuredClone(layersInUse(snapshotFromState(state())));
       snapshot.layers[0][0] = letter("Q");
       snapshot.layers[1][2] = letter("W");
       const toml = renderDocument(snapshot, catalog, "toml");
@@ -57,7 +57,7 @@ describe("workbench URL import", () => {
   it("downloads a MoErgo JSON layout from a raw URL and writes changed keys in Live", async () => {
     const baseSession = openOfflineDocument(fixtureText("plain")).session;
     await withTestWorkbench(baseSession, { mode: "live" }, async ({ session, bundle, io, state }) => {
-      const snapshot = structuredClone(snapshotFromState(state()));
+      const snapshot = structuredClone(layersInUse(snapshotFromState(state())));
       snapshot.layers[0][0] = letter("Z");
       const json = renderDocument(snapshot, catalog, "moergo-json");
 
@@ -90,7 +90,7 @@ describe("workbench URL import", () => {
     }));
     await withTestWorkbench(openOfflineGlove80(), { mode: "live", io: { judge } }, async ({ session, bundle, io, state }) => {
       const before = (await session.keymap.readAll())[0].actions;
-      const snapshot = structuredClone(snapshotFromState(state()));
+      const snapshot = structuredClone(layersInUse(snapshotFromState(state())));
       snapshot.layers[0][0] = letter("K");
       const toml = renderDocument(snapshot, catalog, "toml");
 

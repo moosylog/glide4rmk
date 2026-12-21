@@ -81,12 +81,13 @@ describe("copying and pasting layers", () => {
 
   it("refuses a layer where every layer is in use, saying so", async () => {
     const page = await mounted();
+    for (let spare = 9; spare < 16; spare++) expect(await page.bench.io.apply("add_layer", { name: `Spare ${spare}`, after: 0 })).toMatchObject({ ok: true });
     await openMenu(page, `Layer actions for ${names(page)[1]}`);
     await page.click(menuItem(termFor("clip.copyLayer", "technical"))!);
     await page.click(page.button(termFor("clip.pasteLayerOne", "technical"), 1));
     await page.until(() => toasts().length > 0, "the refusal");
-    expect(toasts()[0]).toBe("This keyboard has 9 layers in use; adding 1 would go over its 9. Delete a layer first, or copy fewer.");
-    expect(names(page)).toHaveLength(9);
+    expect(toasts()[0]).toBe("This keyboard has 16 layers in use; adding 1 would go over its 16. Delete a layer first, or copy fewer.");
+    expect(names(page)).toHaveLength(16);
   });
 
   it("copies a group picked with Ctrl-click and pastes it with Ctrl V in the list", async () => {

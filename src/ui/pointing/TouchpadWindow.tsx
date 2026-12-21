@@ -7,6 +7,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { PointingConfig, PointingMode } from "../../model/action-types";
+import { layerCountOf } from "../../model/wanted";
 import {
   POINTING_OVERRIDE_CAPACITY,
   activePointingDevices,
@@ -146,8 +147,8 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
         <LayerRail
           rows={[{ layer: null, mode: pointingModeOn(config, deviceId, null)! }, ...layers.map((layer) => ({ layer, mode: pointingModeOn(config, deviceId, layer)! }))]}
           selected={selected}
-          addable={pointingLayersToAdd(config, deviceId, state.want.layers.length)}
-          noRoom={full && layers.length < state.want.layers.length ? term("pad.noRoom", { capacity: String(POINTING_OVERRIDE_CAPACITY) }) : null}
+          addable={pointingLayersToAdd(config, deviceId, layerCountOf(state))}
+          noRoom={full && layers.length < layerCountOf(state) ? term("pad.noRoom", { capacity: String(POINTING_OVERRIDE_CAPACITY) }) : null}
           layerName={layerName}
           onSelect={setChosen}
           onAdd={(layer) => void edit((now) => setPointingModeOn(now, deviceId, layer, pointingModeOn(now, deviceId, null)!)).then((ok) => ok && setChosen(layer))}

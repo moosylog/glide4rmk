@@ -190,6 +190,7 @@ describe("MoErgo Magic layer found by its name", () => {
 
   it("says, without blaming the Flow, when the layout has no Magic layer and no room for one", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, flows }) => {
+      for (let spare = 3; spare < 16; spare++) expect(await io.apply("add_layer", { name: `Spare ${spare}`, after: 0 })).toMatchObject({ ok: true });
       const run = await io.runFlow(flow, {}, flows);
       expect(run).toMatchObject({ ok: false, message: expect.stringMatching(/^There is no layer named Magic, .*Nothing was changed\.$/) });
       expect(run.message).not.toMatch(/author/);

@@ -4,6 +4,7 @@
 // it (TailorKey's 9 layers over the plain 3-layer Glove80). With a keyboard, the
 // keyboard's limit stands and the report names the layers that do not fit.
 
+import { layerCountOf } from "../model/wanted";
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fixtureText, withTestWorkbench } from "../test/harness";
@@ -39,13 +40,13 @@ describe("Open, with no keyboard connected", () => {
   it("opens a file with more layers than the open one, as the start menu does", async () => {
     const openFile = vi.fn<OpenFile>(async () => {});
     const page = await mountWorkbench(<Shell />, { fixture: "plain", mode: "draft", openFile });
-    expect(page.state().want.layers).toHaveLength(3);
+    expect(layerCountOf(page.state())).toBe(3);
     await choose(page, tailorKey());
     expect(openFile).toHaveBeenCalledWith(expect.objectContaining({ name: "tailorkey.toml" }));
     expect(page.shows(/Could not/)).toBe(false);
     // What the start menu opens: the file on its own board, with all its layers.
     await withTestWorkbench({ fixture: "tailorkey" }, { mode: "draft" }, async ({ state }) => {
-      expect(state().want.layers).toHaveLength(9);
+      expect(layerCountOf(state())).toBe(9);
     });
   });
 
@@ -72,7 +73,7 @@ describe("Open, with no keyboard connected", () => {
     await choose(page, tailorKey());
     expect(page.shows("Could not open tailorkey.toml")).toBe(true);
     expect(page.shows("60 keys a layer")).toBe(true);
-    expect(page.state().want.layers).toHaveLength(3);
+    expect(layerCountOf(page.state())).toBe(3);
   });
 });
 

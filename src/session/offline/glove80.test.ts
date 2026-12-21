@@ -29,7 +29,7 @@ describe("offline Glove80 workspace", () => {
   it("opens the Glove80's new layout, not the simulated board's demo, when there is no file", () => {
     const board = offlineGlove80Board();
     expect(board.layerNames).toEqual(["Base", "Lower", "Magic"]);
-    expect(board.defaultLayers).toHaveLength(3);
+    expect(board.defaultLayers).toHaveLength(16);
     expect(board.seedCombos).toEqual([]);
     expect(board.seedMorse).toEqual([]);
     expect(board.seedForks).toEqual([]);
@@ -104,7 +104,7 @@ describe("offline Glove80 workspace", () => {
     };
 
     const board = offlineGlove80Board(snapshot);
-    expect(board.capabilities.num_layers).toBe(2);
+    expect(board.capabilities.num_layers).toBe(16);
     expect(board.initialDefaultLayer).toBe(1);
     expect(board.brightness).toBe(177);
     expect(board.initialLayerPolicy).toBe("ActiveStack");

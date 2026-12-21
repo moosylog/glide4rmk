@@ -25,7 +25,7 @@ The "MoErgo Magic layer" Flow put the layer where MoErgo's default layout keeps 
 
 - The Flow works on any Glove80 or Go60 layout: one with a Magic layer anywhere, one reaching it only by the Magic key, or one without it.
 - Running it again changes only the Magic layer. Lights an earlier version left on another layer stay until that layer's lights are cleared.
-- On a layout file whose every layer slot is in use, with no Magic layer, the Flow cannot add one and says so. A keyboard has free slots.
+- On a layout whose every layer slot is in use, with no Magic layer, the Flow cannot add one and says so. A layout file has the keyboard's free slots (ADR 0084).
 
 ## Kept true by
 

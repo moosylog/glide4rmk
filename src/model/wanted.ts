@@ -40,6 +40,10 @@ function remembered<A extends unknown[], R>(make: (...args: A) => R): (...args: 
 /** The layer names you want; null when the keyboard keeps none. */
 export const layerMetadataOf = ({ want }: State): LayerMetadata[] | null => (want.metadata.length > 0 ? want.metadata : null);
 
+/** How many layers are in use: the slots up to the last occupied one (all of them when the keyboard keeps no names). */
+export const layerCountOf = ({ want }: State): number =>
+  want.metadata.length > 0 ? want.metadata.reduce((count, slot, index) => (slot.occupied ? index + 1 : count), 0) : want.layers.length;
+
 /** The morse (tap-hold) profiles you want, used slots only. */
 export const morseProfilesOf = ({ want }: State): MorseProfileEntry[] => usedProfiles(want.morseProfiles);
 const usedProfiles = remembered((slots: (MorseProfileEntry | null)[] | undefined): MorseProfileEntry[] =>
