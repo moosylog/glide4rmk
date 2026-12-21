@@ -19,6 +19,7 @@ import { CHECK_TERMS } from "./terms-check";
 import { DEVICE_TERMS } from "./terms-device";
 import { KEYMAP_TERMS } from "./terms-keymap";
 import { POINTING_TERMS } from "./terms-pointing";
+import { TIMING_TERMS } from "./terms-timing";
 import { WANT_TERMS } from "./terms-want";
 
 export type Wording = "technical" | "friendly";
@@ -43,6 +44,7 @@ export const TERMS = {
   ...DEVICE_TERMS,
   ...KEYMAP_TERMS,
   ...POINTING_TERMS,
+  ...TIMING_TERMS,
   ...WANT_TERMS,
   // Windows the top bar opens, named the same wherever they are pointed to.
   "flows.title": { technical: "Flows Automations", friendly: "Flows Automations" },

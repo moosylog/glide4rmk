@@ -1,0 +1,48 @@
+// @vitest-environment happy-dom
+// The tap timing fields explain themselves: a line under every field, and the
+// decision mode as buttons with a line each, in both voices, in a profile's
+// editor and a tap pattern's.
+
+import { describe, expect, it } from "vitest";
+import type { Morse, MorseProfileEntry } from "../../../model/action-types";
+import { emptyMorse, emptyMorseProfile } from "../../../model/slots";
+import { glove80Board } from "../../../session/mock/glove80";
+import { mountWorkbench, type Mounted } from "../../../test/mount";
+import { VOICES, speak } from "../../../test/voices";
+import { TERMS, termFor, type TermId } from "../../terms";
+import { MorseEditor } from "./MorseEditor";
+import { ProfileEditor } from "./ProfileEditor";
+
+const fast: MorseProfileEntry = { index: 2, name: "Fast", profile: { ...emptyMorseProfile(), hold_timeout_ms: 180 } };
+const profileEditor = (): Promise<Mounted> =>
+  mountWorkbench(<ProfileEditor focus={2} onClose={() => {}} />, { board: { ...glove80Board, seedMorseProfiles: [fast] }, mode: "draft" });
+const morseEditor = (): Promise<Mounted> =>
+  mountWorkbench(<MorseEditor focus={0} onClose={() => {}} />, { board: { ...glove80Board, seedMorse: [{ ...emptyMorse(), actions: [] } as Morse] }, mode: "draft" });
+
+const HELP = Object.keys(TERMS).filter((id) => id.startsWith("timing.help.") || id.startsWith("timing.mode.")) as TermId[];
+const button = (page: Mounted, label: string) => [...page.page.querySelectorAll<HTMLButtonElement>("button")].find((one) => one.textContent === label)!;
+
+describe("the tap timing fields' help lines", () => {
+  for (const voice of VOICES) {
+    it(`show a line for every field and every mode in a profile (${voice})`, async () => {
+      speak(voice);
+      const page = await profileEditor();
+      for (const id of HELP) expect(page.page.textContent, id).toContain(termFor(id, voice));
+    });
+
+    it(`show them in a tap pattern's editor too (${voice})`, async () => {
+      speak(voice);
+      const page = await morseEditor();
+      for (const id of HELP) expect(page.page.textContent, id).toContain(termFor(id, voice));
+    });
+  }
+
+  it("make the decision mode buttons that set it, Default clears it", async () => {
+    const page = await profileEditor();
+    await page.click(button(page, "Hold on other press"));
+    expect(button(page, "Hold on other press").className).toContain("bg-raised");
+    await page.click(button(page, "Default"));
+    expect(button(page, "Default").className).toContain("bg-raised");
+    expect(button(page, "Hold on other press").className).not.toContain("bg-raised");
+  });
+});
