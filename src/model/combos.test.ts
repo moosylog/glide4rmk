@@ -17,6 +17,7 @@ import {
   layerMask,
   maskOfLayers,
   newPositionCombo,
+  toggleComboAction,
   toggleComboKey,
   toggleComboLayer,
 } from "./combos";
@@ -48,6 +49,14 @@ describe("combos on the canvas", () => {
     const full = places(undefined, [0, 0], [0, 1]);
     expect(toggleComboKey(full, at(0, 2), A, 2)).toMatchObject({ ok: false, reason: "full" });
     expect(toggleComboKey(full, at(0, 1), A, 2).ok).toBe(true);
+  });
+
+  it("adds an action that sits on no key as a trigger, and takes it out again", () => {
+    const combo = actions(A) as { Actions: Parameters<typeof toggleComboAction>[0]["Actions"] };
+    expect(toggleComboAction(combo, B, 4)).toMatchObject({ ok: true, combo: actions(A, B) });
+    expect(toggleComboAction(actions(A, B) as typeof combo, B, 4)).toMatchObject({ ok: true, combo: actions(A) });
+    expect(toggleComboAction(combo, "No", 4)).toMatchObject({ ok: false, reason: "no-action" });
+    expect(toggleComboAction(combo, B, 1)).toMatchObject({ ok: false, reason: "full" });
   });
 
   it("matches a combo of actions by what the key does", () => {

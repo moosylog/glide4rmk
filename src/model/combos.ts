@@ -142,15 +142,7 @@ export function toggleComboKey(
 ): ComboToggle {
   const combo = comboIsEmpty(definition) ? newPositionCombo() : definition;
   const full = comboTriggerCount(combo) >= maxKeys;
-  if (comboIsActions(combo)) {
-    const { actions } = combo.Actions;
-    if (actions.some((candidate) => same(candidate, action))) {
-      return { ok: true, combo: { Actions: { ...combo.Actions, actions: actions.filter((a) => !same(a, action)) } } };
-    }
-    if (action === "No" || action === "Transparent") return { ok: false, reason: "no-action" };
-    if (full) return { ok: false, reason: "full" };
-    return { ok: true, combo: { Actions: { ...combo.Actions, actions: [...actions, action] } } };
-  }
+  if (comboIsActions(combo)) return toggleComboAction(combo, action, maxKeys);
   const { positions } = combo.Positions;
   if (positions.some((position) => samePosition(position, key))) {
     const rest = positions.filter((position) => !samePosition(position, key));
@@ -159,6 +151,23 @@ export function toggleComboKey(
   if (full) return { ok: false, reason: "full" };
   const place = { row: key.row, col: key.col };
   return { ok: true, combo: { Positions: { ...combo.Positions, positions: [...positions, place] } } };
+}
+
+/** An action added as a trigger of a combo that matches actions, or taken out
+ *  when it is in already. The action need not sit on any key (picked from the
+ *  key picker); one that does nothing cannot be a trigger. */
+export function toggleComboAction(
+  definition: { Actions: Combo },
+  action: KeyAction,
+  maxKeys: number,
+): ComboToggle {
+  const { actions } = definition.Actions;
+  if (actions.some((candidate) => same(candidate, action))) {
+    return { ok: true, combo: { Actions: { ...definition.Actions, actions: actions.filter((a) => !same(a, action)) } } };
+  }
+  if (action === "No" || action === "Transparent") return { ok: false, reason: "no-action" };
+  if (actions.length >= maxKeys) return { ok: false, reason: "full" };
+  return { ok: true, combo: { Actions: { ...definition.Actions, actions: [...actions, action] } } };
 }
 
 export type ComboMatching = "positions" | "actions";

@@ -20,6 +20,7 @@ import { SlotList } from "./SlotList";
 import { ProfileSelect } from "./ProfileSelect";
 import { SwitchLayer, type LayerKind } from "./SwitchLayer";
 import { ComboLayerPicker } from "./ComboLayerPicker";
+import { ComboTriggers } from "./ComboTriggers";
 import type { ComboFocus } from "./useComboFocus";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
@@ -65,7 +66,13 @@ export function ComboEditor({ focus, size }: { focus: ComboFocus; size: number }
   const tabs = useEditorTabs(false);
   const [tab, setTab] = useState<EditorTab>("pick");
   const [slot, setSlot] = useState<Slot>("tap");
-  useEffect(() => setSlot("tap"), [focus.index]);
+  const [picking, setPicking] = useState(false);
+  useEffect(() => {
+    setSlot("tap");
+    setPicking(false);
+  }, [focus.index]);
+  // Picking a trigger only makes sense while the combo matches by action.
+  const pickingTrigger = picking && focus.actions !== null;
 
   const output = comboOutput(focus.combo);
   const slots = slotsOf(output);
@@ -77,6 +84,12 @@ export function ComboEditor({ focus, size }: { focus: ComboFocus; size: number }
   // "Transparent" and a tap pattern are the whole output; anything else fills the slot.
   const fill = (value: Pick) =>
     value === "Transparent" || isTapPattern(value) ? void focus.setOutput(value) : put(slot, value);
+  // An action from the key picker as a trigger: the plain binding it makes, as for the combo's own action.
+  const pickTrigger = (value: Pick) => {
+    if (value === "Transparent" || isTapPattern(value)) return;
+    const [write] = planSlotWrites("No", putSlot(slotsOf("No"), "tap", value), [], new Map()) ?? [];
+    if (write?.kind === "key") focus.toggleAction(write.binding);
+  };
   const pickLayer = (kind: LayerKind, target: number) => {
     if (kind === "HoldTap") {
       put("hold", { LayerOn: target } as Action);
@@ -123,9 +136,18 @@ export function ComboEditor({ focus, size }: { focus: ComboFocus; size: number }
         <ProfileSelect value={slots.profile} onChange={(profile) => void focus.setOutput(withProfile(output, profile))} />
       )}
       <MatchChoice focus={focus} />
+      <ComboTriggers focus={focus} picking={pickingTrigger} onPicking={setPicking} />
       <LayerChoice focus={focus} />
     </>
   );
+
+  if (pickingTrigger) {
+    return (
+      <EditorPanel size={size} side={side} tabs={[]} tab={tab} onTab={setTab}>
+        <PickKey onPick={pickTrigger} disabled={false} />
+      </EditorPanel>
+    );
+  }
 
   return (
     <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={setTab}>

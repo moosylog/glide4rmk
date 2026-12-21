@@ -17,4 +17,4 @@ Two screens edited combos: the keymap's Focus Mode (click keys on the board, pic
 ## Consequences
 
 - The Behaviors → Combos section, the slot editor hook it alone used and its terms are removed.
-- A trigger picked from the key picker (an action on no key) and the chord window link were only in the old tab; they are todo 79.
+- A trigger picked from the key picker (an action on no key) and the chord window link were only in the old tab; Focus Mode now has both: a combo that matches actions lists its triggers, takes one from the key picker (`toggleComboAction`, `ComboTriggers.tsx`) and links to Layout properties' combo timeout.

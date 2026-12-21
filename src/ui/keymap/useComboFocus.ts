@@ -8,6 +8,7 @@
 import type { KeyAction } from "../../model/action-types";
 import {
   comboAsOne,
+  comboIsActions,
   type ComboMatching,
   comboIsEmpty,
   comboLayer,
@@ -21,6 +22,7 @@ import {
   comboWithOutput,
   actionThrough,
   newPositionCombo,
+  toggleComboAction,
   toggleComboKey,
   toggleComboLayer,
 } from "../../model/combos";
@@ -70,6 +72,9 @@ export function useComboFocus() {
     /** Whether the keys are found by their place or by what they do. */
     matching: comboMatching(combo),
 
+    /** The actions that trigger it, when it matches by action; they need not sit on any key. */
+    actions: comboIsActions(combo) ? combo.Actions.actions : null,
+
     toggle(key: { row: number; col: number }, action: KeyAction) {
       const result = toggleComboKey(combo, key, action, maxKeys);
       if (result.ok) return void write(result.combo);
@@ -77,6 +82,17 @@ export function useComboFocus() {
         result.reason === "full"
           ? `Key not added: a combo has at most ${maxKeys} keys`
           : "Key not added: it does nothing on this layer, and this combo matches what keys do",
+      );
+    },
+    /** Add an action picked from the key picker as a trigger, or take it out when it is one. */
+    toggleAction(action: KeyAction) {
+      if (!comboIsActions(combo)) return;
+      const result = toggleComboAction(combo, action, maxKeys);
+      if (result.ok) return void write(result.combo);
+      showToast(
+        result.reason === "full"
+          ? `Trigger not added: a combo has at most ${maxKeys} keys`
+          : "Trigger not added: an action that does nothing cannot trigger a combo",
       );
     },
     setOutput: (output: KeyAction) => write(comboWithOutput(combo, output)),

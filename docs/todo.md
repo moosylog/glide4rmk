@@ -37,4 +37,3 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 ## Parked
 
 49. **More RMK keyboards.** Waits on a conversation with colonelpanic8 about upstreaming the fork's Rynk additions: `docs/more-rmk-keyboards.md`.
-79. **Combo trigger without a physical key, and the chord window.** Why: the removed Combos tab (ADR 0092) could add an action that sits on no key as a trigger of an action-matching combo, and linked to the chord window setting; combo focus has neither. Where: `ui/keymap/ComboEditor.tsx`, `ui/keymap/useComboFocus.ts`, `model/combos.ts` (`toggleComboKey` takes a key and its action), `ui/keymap/SlotPicker.tsx`. Done when: an action-matching combo in focus can take a trigger picked from the key picker, and the editor links to Layout properties' combo timeout. S.
