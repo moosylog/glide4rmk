@@ -154,7 +154,9 @@ describe("checkLayout", () => {
     expect(rules).toContain("key-empty-morse");
     expect(rules).toContain("key-empty-taphold");
     expect(rules).toContain("key-missing-profile");
-    expect(rules).toContain("key-vacant-layer");
+    // MO(1) points at a free slot past the layers in use: one broken reference, not a vacant-layer warning too.
+    expect(rules).toContain("broken-reference");
+    expect(rules).not.toContain("key-vacant-layer");
     // Only-one-side TapHold (col 4) is NOT flagged as empty TapHold.
     const emptyTapHolds = report.findings.filter((f) => f.rule === "key-empty-taphold");
     expect(emptyTapHolds.map((f) => f.target)).toEqual([
@@ -291,10 +293,18 @@ describe("checkLayout", () => {
 });
 
 describe("checkLayout with free layer slots", () => {
-  it("flags a key that turns on a free slot of the file", () => {
+  it("gives one finding, a broken reference, for a key that turns on a free slot past the layers in use", () => {
     const image = layout().layer("Base", row("A MO(3) -- --")).layer("Nav", row("B -- -- --")).vacant().vacant().vacant().build();
     const report = checkLayout({ image, cols: 4 });
-    expect(report.findings.some((f) => f.rule === "key-vacant-layer" && f.meta.rule === "key-vacant-layer" && f.meta.targetLayer === 3)).toBe(true);
+    const aboutLayer3 = report.findings.filter((f) => f.target?.kind === "key" && f.target.layer === 0 && f.target.col === 1);
+    expect(aboutLayer3.map((f) => f.rule)).toEqual(["broken-reference"]);
+  });
+
+  it("still warns about a vacant layer between used layers", () => {
+    const image = layout().layer("Base", row("A MO(1) -- --")).vacant().layer("Third", row("B -- -- --")).build();
+    const report = checkLayout({ image, cols: 4 });
+    const aboutLayer1 = report.findings.filter((f) => f.target?.kind === "key" && f.target.layer === 0 && f.target.col === 1);
+    expect(aboutLayer1.map((f) => f.rule)).toEqual(["key-vacant-layer"]);
   });
 
   it("flags a combo limited to a free slot of the file as unreachable", () => {

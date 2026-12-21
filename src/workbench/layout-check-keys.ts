@@ -78,6 +78,8 @@ export interface KeyCheckContext {
   image: KeyboardImage;
   cols: number;
   metadata: readonly LayerMetadata[] | null;
+  /** Layers in use: a free slot past them is a broken reference (reported once, as that), not a vacant layer. */
+  layersInUse: number;
   decodedMacros: readonly DecodedMacro[];
   profileSlots: ReadonlySet<number>;
   profileCount?: number;
@@ -89,7 +91,7 @@ export interface KeyCheckContext {
 
 /** Checks every key and encoder on occupied layers for bindings that send nothing. */
 export function checkKeyBindings(ctx: KeyCheckContext): void {
-  const { image, cols, metadata, decodedMacros, profileSlots, profileCount, occupied, isPhysical, layerName, addFinding } = ctx;
+  const { image, cols, metadata, layersInUse, decodedMacros, profileSlots, profileCount, occupied, isPhysical, layerName, addFinding } = ctx;
 
   const inspectAction = (place: KeyOrEncoderPlace, action: KeyAction) => {
     const emptyKind = emptyTapHoldKind(action);
@@ -168,7 +170,7 @@ export function checkKeyBindings(ctx: KeyCheckContext): void {
         if (
           metadata &&
           targetLayer >= 0 &&
-          targetLayer < image.layers.length &&
+          targetLayer < layersInUse &&
           !metadata[targetLayer]?.occupied &&
           !seenVacantLayer.has(targetLayer)
         ) {
@@ -180,7 +182,7 @@ export function checkKeyBindings(ctx: KeyCheckContext): void {
             severity: "warning",
             target: placeTarget(place),
             title: `${placeText(place, layerName)} turns on empty Layer ${targetLayer}`,
-            explanation: `Layer ${targetLayer} is an unused layer slot with no keys.`,
+            explanation: `Layer ${targetLayer} sits between used layers but has no keys.`,
             meta: { rule: "key-vacant-layer", place, targetLayer },
           });
         }
