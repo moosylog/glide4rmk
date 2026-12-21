@@ -6,7 +6,6 @@ How to use it: take one item per PR and remove it in that PR, with its progress 
 
 ## Architecture
 
-102. **The write-path guard covers every file outside `session/` and `sync/`.** Why: `src/architecture/live-writes.ts` scans only `workbench/io-*.ts`; a write call in `workbench/host.ts`, `workbench/draft/`, `operations/` or `ui/` would not be seen. With the guard's own pattern the rest of `src/` has only the two allowed parts (`io-device.ts`, `io-try-out.ts`), so widening finds nothing today. Where: `src/architecture/live-writes.ts`, `src/architecture/live-writes.test.ts`. Done when: the test scans every non-test file outside `session/`, `sync/` and `test/`, keeps the two exceptions, and fails on a new write call with an empty baseline. S. Verdict: do next.
 
 ## Tests and speed
 

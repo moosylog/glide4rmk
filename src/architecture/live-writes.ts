@@ -1,9 +1,10 @@
-// Every change the io makes reaches the keyboard through the one write path
+// Every change reaches the keyboard through the one write path
 // (ADR 0012, 0021; docs/specs/sync.md): a commit sent by Send's path, which reads
 // fresh, checks nothing changed on the keyboard since, writes only the difference
-// and reads it back. A `session.…set…(` call in an io part would skip all of
-// that, so this guard finds them in `src/workbench/io-*.ts`. Two parts
-// write directly, each only its own kind: the try-out lights, the keyboard's
+// and reads it back. A `session.…set…(` call anywhere else would skip all of
+// that, so this guard finds them in every non-test file outside `session/`,
+// `sync/` (the write path itself), `test/` and the generated vendor
+// client. Two parts write directly, each only its own kind: the try-out lights, the keyboard's
 // overlay, never stored, so not part of what you want (io-try-out.ts); and the
 // device settings, `session.device`, which no layout keeps (io-device.ts, ADR
 // 0056). No baseline: there are none left.
@@ -27,9 +28,14 @@ const DIRECT: Readonly<Record<string, (call: string) => boolean>> = {
   "src/workbench/io-device.ts": (call) => call.startsWith("device."),
 };
 
-/** Whether the guard applies to a file: the io's parts, not their tests. */
+/** Whether the guard applies to a file: every source file of `src/` but the tests,
+ *  the write path (`session/`, `sync/`), the test helpers and the vendor client. */
 export function isLiveWriteChecked(path: string): boolean {
-  return /^src\/workbench\/io-[\w-]+\.ts$/.test(path) && !path.endsWith(".test.ts");
+  return (
+    /^src\/.+\.tsx?$/.test(path) &&
+    !/\.(test|d)\.tsx?$/.test(path) &&
+    !/^src\/(session|sync|test|vendor)\//.test(path)
+  );
 }
 
 export function findLiveWrites(files: Readonly<Record<string, string>>): Violation[] {
