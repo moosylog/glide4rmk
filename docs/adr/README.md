@@ -111,4 +111,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0093](0093-the-round-trip-runs-on-a-transcript.md) | The round trip runs on a transcript | Accepted |
 | [0094](0094-key-decorations-are-layout-notes.md) | A key's colour, label and picture are a layout note | Accepted |
 | [0095](0095-glide-key-pictures-are-drawn.md) | GLIDE's key pictures are drawn | Accepted |
+| [0096](0096-a-layer-prints-and-saves-as-a-picture.md) | A layer prints and saves as a picture | Accepted |
 <!-- /adr-index -->

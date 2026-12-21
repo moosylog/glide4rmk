@@ -13,6 +13,8 @@ import { UrlImportDialog } from "./UrlImportDialog";
 import { useWorkbench } from "./state";
 import { RowMenu, type MenuEntry } from "./RowMenu";
 import { useTerms } from "./terms";
+import { PrintHost, printLayer, saveLayerPicture } from "./print/PrintHost";
+import { useKeyText } from "./useKeyText";
 import { cx } from "./kit";
 import { ChevronDownIcon, DownloadIcon, FolderIcon } from "./icons";
 
@@ -50,8 +52,9 @@ function BarButton({
 }
 
 export function FileMenus() {
-  const { bundle, history } = useWorkbench();
+  const { bundle, history, state } = useWorkbench();
   const term = useTerms();
+  const keyText = useKeyText();
   const transfer = useSharedDocumentTransfer();
   const { documentTools, phase, report, dismissReport, importFile, importSource, exportFile, migrationTarget, previewMigration } =
     transfer;
@@ -75,6 +78,10 @@ export function FileMenus() {
       label: `${FORMAT_LABEL[format]} (.${FORMAT_EXTENSION[format]})`,
       hint: format === mainFormat ? "What Save writes" : undefined,
     })),
+    "-" as const,
+    { heading: "This layer" },
+    { id: "print", label: "Print…", hint: "Or save it as a PDF" },
+    { id: "picture", label: "Save as a picture (PNG)" },
     ...(migrationTarget
       ? (["-", { id: "migrate", label: `For ${migrationTarget}…`, hint: `See what carries over, then save it` }] as MenuEntry[])
       : []),
@@ -161,6 +168,8 @@ export function FileMenus() {
           onClose={() => setSaveMenu(null)}
           onAction={(id) => {
             if (id === "migrate") void previewMigration();
+            else if (id === "print") printLayer(state.view.uiLayer, keyText.layer(state.view.uiLayer));
+            else if (id === "picture") saveLayerPicture(state.view.uiLayer, keyText.layer(state.view.uiLayer));
             else if (id.startsWith("format:")) {
               const format = documentTools.formats.find((candidate) => `format:${candidate}` === id);
               if (format) void exportFile(format);
@@ -175,6 +184,7 @@ export function FileMenus() {
           onLoaded={(fetched) => void importSource({ name: fetched.name, text: fetched.text })}
         />
       )}
+      <PrintHost />
       {report && <TransferReportPanel report={report} onDismiss={dismissReport} />}
     </div>
   );

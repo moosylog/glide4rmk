@@ -316,3 +316,13 @@ a:focus-visible,
 .pad-hint { opacity: 0; transition: opacity 150ms var(--ease-out-soft); }
 .key-group:not(.key-static):hover .pad-hint,
 .key-group:not(.key-static):focus-visible .pad-hint { opacity: 1; }
+
+/* Print and picture of a layer (ADR 0096): the sheet is drawn off-screen; a printed page shows it alone. */
+.print-host { position: fixed; left: -10000px; top: 0; width: 1600px; background: var(--color-bg); color: var(--color-cap-ink); }
+.layer-sheet-title { margin: 0 0 16px; text-align: center; font-family: var(--font-sans); font-size: 28px; font-weight: 600; }
+.layer-sheet-board { display: block; width: 100%; height: auto; }
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  body > *:not(.print-host) { display: none !important; }
+  .print-host { position: static; width: auto; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

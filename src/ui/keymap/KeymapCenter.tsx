@@ -23,8 +23,8 @@ import { stagedBetween } from "../../model/lighting/compare";
 
 import { effectAnim, effectColor } from "../lighting/decor";
 import { isDark } from "../../model/lighting/effect";
-import { decorationAt, inkOn } from "../../model/decorations";
-import { hasPicture } from "../keyface/keyFace";
+import { decorationAt } from "../../model/decorations";
+import { keyLook } from "../keyface/keyLook";
 import { RowMenu, type MenuEntry } from "../RowMenu";
 import { KeyHoverCard } from "./KeyHoverCard";
 import { KeyMenuLight } from "./KeyMenuLight";
@@ -126,18 +126,15 @@ export function KeymapCenter() {
       sceneEffects && key.ledId !== undefined ? sceneEffects.get(key.ledId) : undefined;
     // A light that is off (black) leaves the key as it is: its own face and special colour.
     const sceneEffect = scene && !isDark(scene) ? scene : undefined;
-    const glyph = action !== undefined ? keyFace(action, state.want.morse, face) : { text: "" };
-    // As in GLIDE: what Shift types shows on the base layer, or on every layer.
-    if (!shiftedEverywhere && state.view.uiLayer !== 0) glyph.top = undefined;
-    // A key with no binding at all shows the board's label.
-    if (action === undefined && key.label) {
-      glyph.text = key.label;
-      glyph.dim = true;
-    }
-    // What GLIDE gave the key (ADR 0094): its own words and picture over what the key does, its colour on the cap.
-    const given = decorationAt(state.notes.decorations, state.view.uiLayer, key.row * cols + key.col);
-    if (given?.label) glyph.text = given.label;
-    if (given?.icon && hasPicture(given.icon)) glyph.face = [{ icon: given.icon }];
+    // The face, and what GLIDE gave the key (ADR 0094): shared with the print and the picture.
+    const { glyph, appearance } = keyLook({
+      action,
+      boardLabel: key.label,
+      decoration: decorationAt(state.notes.decorations, state.view.uiLayer, key.row * cols + key.col),
+      morse: state.want.morse,
+      face,
+      shifted: shiftedEverywhere || state.view.uiLayer === 0,
+    });
     const selected =
       state.view.selection?.type === "key" &&
       state.view.selection.row === key.row &&
@@ -166,7 +163,7 @@ export function KeymapCenter() {
       pasteTarget: pasteTargets.has(`${key.row},${key.col}`),
       lifted,
       special: highlightSpecial && action !== undefined ? specialKind(action, face) : undefined,
-      appearance: given?.background ? { background: given.background, ink: inkOn(given.background) } : undefined,
+      appearance,
       ...(light.open
         ? {
             lit: litKey(key),
