@@ -8,7 +8,7 @@ The architecture holds where it matters most: every bulk change is a pure operat
 
 ## What a critical reviewer would still raise
 
-1. **The simulated board is a second firmware (todo 22, 78).** One contract suite (`session/contract.ts`) runs on every simulated board and, by hand with a flag, on a real keyboard. Nothing in CI has seen a real keyboard's answers, and the browser smoke (`tests/e2e/smoke.spec.ts`) runs on the same simulation.
+1. **The simulated board is a second firmware (todo 22, 78).** One contract suite (`session/contract.ts`) runs on every simulated board and, by hand with a flag, on a real keyboard. A contract run can be recorded and replayed in CI (`session/record-session.ts`, ADR 0091), but nothing in CI has yet seen a real keyboard's answers: the kept transcript is the simulated Glove80's. The browser smoke (`tests/e2e/smoke.spec.ts`) runs on the same simulation.
 
 ## Measurements (14 December 2026, `master` at `f20a099`; 2 cores, Node 22)
 

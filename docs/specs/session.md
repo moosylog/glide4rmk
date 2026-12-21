@@ -22,15 +22,19 @@ The promises every session keeps are listed once, as checks, in `src/session/con
 - **In the tests:** `src/session/contract.test.ts` runs every promise on each simulated board (Glove80, ortho 60, stub 48, plain 36 without RGB, Bluetooth or pointing) and on the Glove80 and Go60 layout files and a Glove80 file without lighting or pointing, then the whole list with writes, and checks that the writes left the keyboard as it was.
 - **On a real keyboard, by hand:** in the browser's console, `localStorage.setItem("rynk:contract", "1")`, reload and connect; then `await rynkContract()` checks the read-only promises and `await rynkContract({ writes: true })` the writes too (each puts back what it changed). The results are printed as a table: kept, broken (with why) or skipped. A new board's firmware is checked against the same list.
 
+## Transcripts
+
+A contract run can be kept and replayed (ADR 0091). `recordSession` (`src/session/record-session.ts`) wraps any session and writes each request and its answer to a transcript (`src/session/transcript.ts`: board, firmware label, `kind`, whether it wrote, one call per line); `replaySession` (`src/session/replay-session.ts`) is a session that answers from one, in the order recorded, and fails a request that is not the next one with what was asked and what the transcript has. `src/session/transcript.test.ts` replays each kept transcript in `src/session/transcripts/` through the whole contract, and checks that the simulated Glove80 still answers as its transcript says (refresh it on purpose with `UPDATE_TRANSCRIPTS=1`). On a real keyboard, `await rynkRecord({ writes: true })` (with the `rynk:contract` flag) runs the contract and returns the transcript as text.
+
 ## Files
 
-`src/session/types.ts`, `bundle.ts` (what an open produces: `ConnectedBundle`), `contract.ts`, `contract-flag.ts`, `errors.ts`, `unsupported.ts`; transports in `webhid/`, `webbluetooth/`, `webserial/`, `native/`, `native-ble/`, and their shared core `link-session.ts` with its parts by topic (`link-watchdog.ts`, `link-keymap.ts`, `link-lighting.ts`, `link-lighting-reads.ts`); `mock/`, `offline/`; `src/ui/device/useContractHandle.ts`.
+`src/session/types.ts`, `bundle.ts` (what an open produces: `ConnectedBundle`), `contract.ts`, `contract-flag.ts`, `transcript.ts`, `record-session.ts`, `replay-session.ts`, `errors.ts`, `unsupported.ts`; transports in `webhid/`, `webbluetooth/`, `webserial/`, `native/`, `native-ble/`, and their shared core `link-session.ts` with its parts by topic (`link-watchdog.ts`, `link-keymap.ts`, `link-lighting.ts`, `link-lighting-reads.ts`); `mock/`, `offline/`; `src/ui/device/useContractHandle.ts`.
 
 ## Tests
 
-`src/session/contract.test.ts`; `src/workbench/prior-idle.test.ts` (a prior-idle time of 0 through a TOML file on the plain fixture and the Glove80; the plain 36 has no file); `errors.test.ts`; `link-session.test.ts`, `link-session.session.test.ts`; `src/session/mock/mock.test.ts`.
+`src/session/contract.test.ts`, `transcript.test.ts`; `src/workbench/prior-idle.test.ts` (a prior-idle time of 0 through a TOML file on the plain fixture and the Glove80; the plain 36 has no file); `errors.test.ts`; `link-session.test.ts`, `link-session.session.test.ts`; `src/session/mock/mock.test.ts`.
 
 ## Known limits
 
-- The contract is checked on a real keyboard only by hand; CI has none (todo 22).
+- The contract is checked on a real keyboard only by hand; CI replays only the simulated Glove80's transcript until a keyboard's is kept (todo 78, 22).
 - The lighting tables are checked for size and for saying so when absent, not yet for a write read back; nor is the split link, the matrix or the effect program.
