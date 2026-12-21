@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Proposed. Started: the reference graph (`src/domain/`) exists and the usage report runs on it. Proposed until 1 December 2026, when it was marked Accepted: the reference graph is built and every reader of references uses it. Still to do: the policy engine and `offer()` (todo 14).
+**History:** Proposed. Started: the reference graph (`src/domain/`) exists and the usage report runs on it. Proposed until 1 December 2026, when it was marked Accepted: the reference graph is built and every reader of references uses it. Still to do: the policy engine and `offer()`.
 
 ## Context
 What refers to what is computed in several places (usage report, layer rewrites, board transfer), each with its own idea of identity. The reference to GLIDE (ZMK) showed the cost: the same knowledge copied seven times, until one edge table replaced it.

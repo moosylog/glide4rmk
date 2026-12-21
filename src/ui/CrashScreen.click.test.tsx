@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The crash screen (todo 23, as GLIDE's): a render error shows the error to
+// The crash screen (as GLIDE's): a render error shows the error to
 // copy and the layout as it was just before, downloaded as Save saves it.
 
 import { useEffect, type ReactNode } from "react";

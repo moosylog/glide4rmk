@@ -2,7 +2,7 @@
 // (ADR 0012, 0021; docs/specs/sync.md): a commit sent by Send's path, which reads
 // fresh, checks nothing changed on the keyboard since, writes only the difference
 // and reads it back. A `session.…set…(` call in an io part would skip all of
-// that, so this guard finds them in `src/workbench/io-*.ts` (todo 2). Two parts
+// that, so this guard finds them in `src/workbench/io-*.ts`. Two parts
 // write directly, each only its own kind: the try-out lights, the keyboard's
 // overlay, never stored, so not part of what you want (io-try-out.ts); and the
 // device settings, `session.device`, which no layout keeps (io-device.ts, ADR

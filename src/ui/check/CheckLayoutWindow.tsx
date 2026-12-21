@@ -1,4 +1,4 @@
-// Check my layout window (todo 31): one list of what looks wrong across layers,
+// Check my layout window: one list of what looks wrong across layers,
 // keys, combos, behaviors, and saved-file round-trip, grouped cleanly with a
 // one-click jump action to each affected item.
 

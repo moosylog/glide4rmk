@@ -1,4 +1,4 @@
-// The Friendly tab of Layer, Combo and Behavior details (ADR 0041, todo 25):
+// The Friendly tab of Layer, Combo and Behavior details (ADR 0041):
 // each report in sentences, in sections omitted when empty, formatted as
 // Markdown on Copy via sectionsMarkdown. Pure: words and OS come from the caller.
 

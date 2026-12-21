@@ -1,5 +1,5 @@
 // Running a Flow (ADR 0025): read what you want as the layout's queries do
-// (`flowView`, todo 76), run the script, fold the operations it gives back,
+// (`flowView`), run the script, fold the operations it gives back,
 // and commit the result as one change: Guard judges it once, it is one Undo
 // step, and Draft or Live decides when the keyboard gets it (`commitImage`,
 // ADR 0019). Any step can stop the run, and then nothing changes.

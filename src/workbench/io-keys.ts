@@ -26,7 +26,7 @@ export function keyIo(context: IoContext): KeyIo {
 
   const setKey = async (layer: number, row: number, col: number, action: KeyAction): Promise<IoWriteResult> => {
     const values = [{ item: { kind: "key" as const, layer, offset: row * cols + col }, value: action }];
-    // Live: one commit through Send's path, judged by Guard (todo 2, 69).
+    // Live: one commit through Send's path, judged by Guard.
     if (!inDraft(getState())) return commitValues(context, values);
     const pass = await judgeValues(context, values);
     if (!pass.ok) return pass;

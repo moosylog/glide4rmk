@@ -1,7 +1,7 @@
 // The io's lighting: refresh, the lighting state, scenes, the rule table, wake
 // layers and the extension effect with its parameters. In Draft the controls
 // change what you want through the io's `draft`, judged by Guard and refused
-// while Send runs (ADR 0018, todo 82); in Live they are written at once. With
+// while Send runs (ADR 0018); in Live they are written at once. With
 // realtime lighting on, the lights and effects go at once in both (ADR 0019).
 
 import { paramEffects } from "./lighting-drafts";
@@ -94,7 +94,7 @@ export function lightingIo(context: IoContext): LightingIo {
       if (realtime.enabled()) return Promise.resolve(realtime.commit(values));
       const drafted = draft(values);
       if (drafted) return drafted;
-      // Live: one commit through Send's path, which writes only the parts that changed (todo 2).
+      // Live: one commit through Send's path, which writes only the parts that changed.
       return commitValues(context, values).then((done) => {
         if (!done.ok) return done;
         const now = getState();

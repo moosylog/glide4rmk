@@ -3,7 +3,7 @@
 // own tile comes first. Stays in `ui/` because it builds and filters Pick Key's
 // screen `Tile` / `TileGroup` presentation (`pickTiles.ts`) with UI headings
 // and labels; what is found is found as the `find` query finds it
-// (`model/find.ts`, todo 76). No React.
+// (`model/find.ts`). No React.
 
 import type { Action, Morse } from "../../model/action-types";
 import { hasEveryWord, layersFound } from "../../model/find";

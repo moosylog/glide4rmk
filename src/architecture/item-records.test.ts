@@ -1,8 +1,8 @@
 // A kind of stored item that has a record (src/sync/kinds, ADR 0076, 0077) is
 // handled through it: the files that read, compare, plan, write, rewrite for a
 // layer move, group for Review & send, open a keyboard or put a layout in a
-// file never name it. So a new item is its record and its session call
-// (todo 71). Features that use an item's value (an operation that edits the
+// file never name it. So a new item is its record and its session call.
+// Features that use an item's value (an operation that edits the
 // tri-layer, a screen that shows the auto-mouse layers) name it as they must.
 // The file code is checked for the items whose record gives their place in a
 // file, with every key of it (the lighting controls' several keys too). The

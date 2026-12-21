@@ -98,7 +98,7 @@ export async function openTestWorkbench(board: TestBoard, options: TestWorkbench
     const bundle = await openBundle(session);
     options.connected?.(bundle);
     const extra = typeof options.io === "function" ? options.io(bundle) : options.io;
-    // The same workbench the screens open (todo 70); not listening to topics, so
+    // The same workbench the screens open; not listening to topics, so
     // a test's own writes to the session do not read the keyboard again behind its back.
     const dispatched: WorkbenchAction[] = [];
     const host = openWorkbench(bundle, { mode: options.mode, io: extra, storage: options.storage, onDispatch: (action) => dispatched.push(action) });

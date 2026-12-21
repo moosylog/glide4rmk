@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Every light can be removed (ADR 0068, todo 67): on the simulated Glove80 and
+// Every light can be removed (ADR 0068): on the simulated Glove80 and
 // the Go60, a key is lit by every source the person can set, then each source
 // is removed from its own screen, in Live: the layer's lights from Layer lights,
 // the status lights from Status lights, the try-out light from the connection

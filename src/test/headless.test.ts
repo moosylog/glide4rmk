@@ -1,9 +1,8 @@
-// Everything a person does in the app, done without the screens (todo 57,
-// docs/plans/reviewer-points.md): open a simulated keyboard and a layout file,
+// Everything a person does in the app, done without the screens (docs/plans/reviewer-points.md): open a simulated keyboard and a layout file,
 // read the state as a Flow or an assistant reads it, run an operation through
 // Guard (and answer Guard's question without a dialog), send in Draft and in
 // Live, Undo, run a Flow, and call anything by name with JSON input, its shape
-// read from the catalog (todo 75).
+// read from the catalog.
 
 import Ajv2020 from "ajv/dist/2020";
 import { describe, expect, it, vi } from "vitest";
@@ -36,7 +35,7 @@ function cutLayer1(layers: KeyAction[][], cols: number) {
 
 const waiting = (state: Parameters<typeof draftGroups>[0]) => draftSize(draftGroups(state));
 
-describe("without the screens: what works today (todo 57)", () => {
+describe("without the screens: what works today", () => {
   it("opens a simulated Glove80 and reads it as a Flow or an assistant would", async () => {
     await withTestWorkbench(glove80Board, { mode: "draft" }, async ({ state, flows, capabilities }) => {
       const view = describeImage(state().want, flows.board);
@@ -188,7 +187,7 @@ function untyped(schema: JsonSchema, at: string): string[] {
   return [...own, ...children.flat()];
 }
 
-describe("without the screens: calling by name with JSON input (todo 75)", () => {
+describe("without the screens: calling by name with JSON input", () => {
   it("every operation's and call's input has a shape a caller can read", () => {
     const ajv = new Ajv2020({ strict: true });
     for (const { name, input } of catalog()) expect(ajv.validateSchema(input), name).toBe(true);

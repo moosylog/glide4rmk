@@ -28,7 +28,7 @@ export function judgeValues(context: Judging, values: ReadonlyArray<{ item: Sync
   return patchBetween(before, after).length === 0 ? Promise.resolve({ ok: true }) : context.judge(before, after);
 }
 
-/** The one path for an edit of what you want that is not a commit (todo 82):
+/** The one path for an edit of what you want that is not a commit:
  *  refused while Send runs (`SENDING`), what the reducer would make of `actions`
  *  judged as a key is, then the actions dispatched. In Live they wait in the
  *  draft for Live's own send (workbench/host.ts). `judged: false` only for

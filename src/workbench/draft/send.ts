@@ -33,7 +33,7 @@ import { busyOf, finished, started } from "../../model/busy-state";
 
 export interface SendOptions {
   /** Asked when items you changed were also changed on the keyboard; true sends anyway.
-   *  Without it nobody is asked, and those items are not sent: they stay in the draft (todo 68). */
+   *  Without it nobody is asked, and those items are not sent: they stay in the draft. */
   confirmOverwrite?: (items: SyncItem[]) => Promise<boolean>;
   /** Live: the items being set right now, written without asking. Any other
    *  drafted item that was also changed on the keyboard is not sent and stays

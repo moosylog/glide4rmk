@@ -6,7 +6,7 @@
 
 ## Context
 
-After the host (todo 70, `workbench/host.ts`), three things still happened only on the screen: keeping the draft per keyboard and offering it back (`DraftKeeper`), keeping the behavior labels (a label keeper) and the add-on modules and marked key groups (a notes keeper), each reading `localStorage` through `ui/settings.ts`; and building a Flow's environment, done in the Flows window and again in the test harness. A caller without the screens lost the notes of a layout file it opened and kept nothing.
+After the host (`workbench/host.ts`), three things still happened only on the screen: keeping the draft per keyboard and offering it back (`DraftKeeper`), keeping the behavior labels (a label keeper) and the add-on modules and marked key groups (a notes keeper), each reading `localStorage` through `ui/settings.ts`; and building a Flow's environment, done in the Flows window and again in the test harness. A caller without the screens lost the notes of a layout file it opened and kept nothing.
 
 ## Decision
 

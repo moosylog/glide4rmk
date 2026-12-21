@@ -1,4 +1,4 @@
-// Types for the layout-check engine (`workbench/layout-check.ts`, todo 31).
+// Types for the layout-check engine (`workbench/layout-check.ts`).
 
 import type { SavedCheck } from "../config/saved-check";
 import type { Ref } from "../domain";

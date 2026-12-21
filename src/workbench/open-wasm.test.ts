@@ -5,7 +5,7 @@ import { openBundle } from "./open";
 
 // The order things happen in: the Rynk client must be loaded before the board
 // is read, so no screen can call into it before it is ready; the file
-// converter waits for a file (todo 77).
+// converter waits for a file.
 const order = vi.hoisted(() => [] as string[]);
 vi.mock("../session/wasm", async (original) => ({
   ...(await original<typeof import("../session/wasm")>()),

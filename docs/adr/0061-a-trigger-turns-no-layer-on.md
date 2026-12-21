@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted. Amends ADR 0053, which left open whether a combo's or a fork's trigger counts as a way to a layer (todo 7).
+**History:** Accepted. Amends ADR 0053, which left open whether a combo's or a fork's trigger counts as a way to a layer.
 
 ## Context
 

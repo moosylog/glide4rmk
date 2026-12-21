@@ -1,7 +1,7 @@
 // The io's settings: combo, morse and fork slots, macros, behavior and
 // pointing. (A profile's hold-trigger keys are an operation's, ADR 0020.) In Draft each changes what
 // you want (ADR 0018); in Live each is one commit sent at once through Send's
-// path (todo 2).
+// path.
 
 import { destinationOf, refused, SENDING } from "./io-result";
 import { errorMessage } from "../session/errors";

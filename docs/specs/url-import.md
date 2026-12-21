@@ -1,6 +1,6 @@
 # GitHub and URL import
 
-Opening or importing a public TOML or MoErgo JSON layout file by pasting its link (todo 36). Decisions it follows: ADR 0011, 0012, 0019, 0023 and 0047.
+Opening or importing a public TOML or MoErgo JSON layout file by pasting its link. Decisions it follows: ADR 0011, 0012, 0019, 0023 and 0047.
 
 ## What it promises
 

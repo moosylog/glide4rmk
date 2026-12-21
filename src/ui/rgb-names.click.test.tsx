@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The lights have one set of names (ADR 0068, todo 63), in both voices: the
+// The lights have one set of names (ADR 0068), in both voices: the
 // sun menu names Layout properties' tabs as the window does, the key editor's
 // tab is Key lighting (Key light), and Review & send and Undo name a layer's
 // lights and the status lights as those tabs do.

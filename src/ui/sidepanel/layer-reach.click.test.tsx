@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// A layer nothing can reach says so on its row in the side panel (todo 44):
+// A layer nothing can reach says so on its row in the side panel:
 // "No key turns this layer on" when nothing does; when only a key on a layer
 // out of reach does, the line names it and a click goes to that key.
 

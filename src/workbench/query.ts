@@ -1,4 +1,4 @@
-// The parts every read-only query is made of (todo 76): a description, its
+// The parts every read-only query is made of: a description, its
 // input and output as JSON Schema (ADR 0078), and what it reads. The list is in
 // `queries.ts`; the queries in `queries-layout.ts` and `queries-reports.ts`.
 

@@ -1,4 +1,4 @@
-// Layout check engine (todo 31): one pure pass over what you want (`state.want`)
+// Layout check engine: one pure pass over what you want (`state.want`)
 // that returns everything that looks wrong — broken references (Guard's rules),
 // unreachable layers, keys that send nothing, broken/incomplete combos, unused
 // or non-firing behaviors, and saved-file round-trip issues (`config/saved-check.ts`)

@@ -127,7 +127,7 @@ export interface WorkbenchIo {
   /** Stores the try-out lights on `layer` as one change and one Undo step, then clears them. */
   keepTryOut(layer: number): Promise<IoWriteResult>;
   /* Edits of what you want that are not operations (io-drafts): each is judged by
-   * Guard as a key is, and refused while Send runs (todo 82). */
+   * Guard as a key is, and refused while Send runs. */
   /** Paint and erase on a layer's lights, in what you want; refused without layer lighting. */
   paintLights(layer: number, paint: readonly LightingOverlayCell[], erase?: readonly number[]): Promise<IoWriteResult>;
   /** A layer's lights made exactly `cells`, in what you want; refused without layer lighting. */
@@ -259,7 +259,7 @@ export interface IoOptions {
   /** Whether lighting and effects reach the keyboard as they change (ADR 0019); off without one. */
   realtimeLighting?: () => boolean;
   /** Whether Send may overwrite these items the keyboard changed since; without
-   *  one nobody is asked and they stay in the draft (todo 68). The screen asks. */
+   *  one nobody is asked and they stay in the draft. The screen asks. */
   confirmOverwrite?: (items: SyncItem[], state: WorkbenchState) => Promise<boolean>;
 }
 

@@ -6,7 +6,7 @@
 
 ## Context
 
-Every screen test rendered static markup (`renderInWorkbench`, `renderToStaticMarkup`): no effects run, nothing can be clicked. Send, drag-swap, the selection gestures, the pick flow and `DraftKeeper`'s effect were checked only by hand-written browser scripts (todo 25, 26). GLIDE runs its screen tests in jsdom on one harness.
+Every screen test rendered static markup (`renderInWorkbench`, `renderToStaticMarkup`): no effects run, nothing can be clicked. Send, drag-swap, the selection gestures, the pick flow and `DraftKeeper`'s effect were checked only by hand-written browser scripts. GLIDE runs its screen tests in jsdom on one harness.
 
 ## Decision
 

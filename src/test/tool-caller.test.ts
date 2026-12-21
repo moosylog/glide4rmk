@@ -1,4 +1,4 @@
-// A tool caller without the screens (todo 76): it learns what it can call and
+// A tool caller without the screens: it learns what it can call and
 // read from the lists alone, reads the layout through the queries only, makes
 // a change with JSON only, is refused by Guard with the reason as data, and
 // sees its change through the draft query. Nothing here comes from `ui/`.
@@ -59,7 +59,7 @@ const KEYBOARD_READS = [
   { query: "split_latency", input: {}, needs: ["split", "bluetooth"], sends: "splitCentralLatency" },
 ] as const;
 
-describe("a tool caller without the screens (todo 76)", () => {
+describe("a tool caller without the screens", () => {
   it("finds every call and query named, described, and with valid JSON Schemas", () => {
     const entries = [...catalog().map(({ name, description, input }) => ({ name, description, schemas: [input] })), ...queries().map(({ name, description, input, output }) => ({ name, description, schemas: [input, output] }))];
     for (const { name, description, schemas } of entries) {

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Check my layout interaction tests (todo 31): opening from the top bar,
+// Check my layout interaction tests: opening from the top bar,
 // checking a clean layout and its saved file, seeing findings update with edits,
 // filtering by severity, and clicking jump buttons to navigate to a key, layer,
 // combo, or behavior editor.

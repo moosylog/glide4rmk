@@ -1,4 +1,4 @@
-// What a caller without the screens can read (todo 76): one list of named
+// What a caller without the screens can read: one list of named
 // read-only queries, each with a description and its input and output as JSON
 // Schema (ADR 0078). A query reads what you want, what the draft holds and
 // what the keyboard reports; three ask the keyboard (a split half, the cable

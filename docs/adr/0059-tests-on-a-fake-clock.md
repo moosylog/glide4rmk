@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted. Amends ADR 0030 ("mounted tests wait on real time where the screen does") for todo 20.
+**History:** Accepted. Amends ADR 0030 ("mounted tests wait on real time where the screen does").
 
 ## Context
 

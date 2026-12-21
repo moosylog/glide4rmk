@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// "Why is this key lit?" (ADR 0068, todo 64): the selected key's sources, top
+// "Why is this key lit?" (ADR 0068): the selected key's sources, top
 // first, each removed from the key or turned off from its row, on the
 // simulated Glove80 and the Go60; built-in lights listed without an action.
 

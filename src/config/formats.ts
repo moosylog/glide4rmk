@@ -1,6 +1,6 @@
 // The layout file formats by name and extension, for menus, reports and file
 // names: kept apart from the file converter (`document.ts`) so naming a
-// format does not load it (todo 77).
+// format does not load it.
 
 import type { ConfigFormat } from "./document";
 

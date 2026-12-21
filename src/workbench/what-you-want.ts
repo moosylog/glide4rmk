@@ -1,4 +1,4 @@
-// "What do you want to do?" (todo 24), as GLIDE's (dev/ui/quickTips.js,
+// "What do you want to do?", as GLIDE's (dev/ui/quickTips.js,
 // dev/ui/tipSearch.js): a person says what they want in their own words and
 // gets the Flows and the screens that do it, each one click away. Two kinds of
 // answer, both only what this keyboard or file can do:

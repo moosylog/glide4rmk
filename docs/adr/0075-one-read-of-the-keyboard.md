@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted. First step of todo 71 (`docs/plans/reviewer-points.md`).
+**History:** Accepted. First step of one record per stored item (ADR 0076).
 
 ## Context
 
@@ -18,7 +18,7 @@ What a keyboard stores was read in two places: `readImage` (`sync/read.ts`) for 
 
 ## Alternatives
 
-- Keep the connect read and test that it agrees with `readImage`: two reads to keep in step, which is what todo 71 removes.
+- Keep the connect read and test that it agrees with `readImage`: two reads to keep in step, which is what the records (ADR 0076) removed.
 - A tolerant read that collects failures in its result: every caller that wants a strict read would then have to check it; a callback keeps strict the default.
 
 ## Consequences

@@ -17,7 +17,7 @@ const BOARDS: Array<[string, TestBoard]> = [
   ["the plain 36 (no RGB)", plain36Board],
 ];
 
-describe("Live's single edits go through Send's path (todo 2)", () => {
+describe("Live's single edits go through Send's path", () => {
   it.each(BOARDS)("on %s, a key is one commit, written and kept, and one Undo step", async (_, board) => {
     await withTestWorkbench(board, { mode: "live" }, async ({ io, session, state }) => {
       expect(await io.setKey(0, 0, 0, key("F13"))).toMatchObject({ ok: true });

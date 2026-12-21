@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Asked by the project owner (todo items 59–63, one PR each). Amends ADR 0016's tabs; ADR 0035, 0050 and 0064 stand.
+**History:** Asked by the project owner (one PR each). Amends ADR 0016's tabs; ADR 0035, 0050 and 0064 stand.
 
 ## Context
 
@@ -56,7 +56,7 @@ Nothing says which source is showing. "RGB Lighting" names a Layout properties t
 
 - One place answers "why is it lit" for the whole keyboard (item 64 for one key), and every source can be removed from a screen (item 67 proves it per source on the simulated Glove80 and the Go60).
 - RGB Lighting's Advanced empties over items 60 and 61; the tab goes in item 62.
-- The pool of 64 different lights is known only from the board's build (`build.sceneEffects` in its profile) until the firmware reports it (todo 56); the Overview leaves the line out on boards whose build does not say.
+- The pool of 64 different lights is known only from the board's build (`build.sceneEffects` in its profile) until the firmware reports it; the Overview leaves the line out on boards whose build does not say.
 
 ## Kept true by
 

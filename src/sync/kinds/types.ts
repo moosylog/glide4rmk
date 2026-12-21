@@ -1,4 +1,4 @@
-// What one kind of stored item is, said once (todo 71, ADR 0076): its part of
+// What one kind of stored item is, said once (ADR 0076): its part of
 // the image, how it is read and written, when a send writes it, how a layer
 // move rewrites it, where Review & send counts it, its key in a layout file
 // and what it is, in words. The write path, the draft, the layer planner and
