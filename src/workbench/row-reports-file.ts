@@ -1,5 +1,5 @@
 // Layout-file fragments (the RMK voice) for layer, combo and behavior details,
-// mirroring key-report-file.ts (ADR 0041, todo 25). Pieces are cut from the
+// mirroring key-report-file.ts (ADR 0041). Pieces are cut from the
 // TOML file a save would write now; boards without layout files fall back to
 // Rynk notation. Pure.
 

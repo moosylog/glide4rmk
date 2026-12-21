@@ -1,5 +1,5 @@
 // The file converter (moergo-config-wasm, 1.9 MB) loads when a file is opened,
-// saved or shown, never on the keyboard's path (todo 77). From the page's
+// saved or shown, never on the keyboard's path. From the page's
 // entry, every import that runs (static, and every lazily loaded screen) is
 // followed, except a dynamic import into the file path: `src/config/` (the
 // board's file tools, config/adapters.ts) and `src/session/offline/` (a layout
@@ -45,7 +45,7 @@ function chain(loadedBy: Map<string, string | null>, module: string): string {
   return steps.join(" → ");
 }
 
-describe("the file converter loads only for a file (todo 77)", () => {
+describe("the file converter loads only for a file", () => {
   it("is not reached from the page's entry but through the file path", () => {
     const loaded = keyboardPath("src/main");
     expect(loaded.has("src/ui/Workbench"), "the walk reaches the open workbench").toBe(true);

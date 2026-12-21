@@ -54,7 +54,7 @@ async function onlyTheDraftReaches1({ io, state, dispatch, bundle }: TestWorkben
 
 const CUT_OFF = { ok: false, guarded: true, findings: [expect.objectContaining({ tier: "ask", rule: "unreachable-layer" })] };
 
-describe("the io's draft edits through Guard and the busy check (todo 82)", () => {
+describe("the io's draft edits through Guard and the busy check", () => {
   it("refuses, with Guard's findings, discarding the group that keeps a layer reachable when nobody is asked", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async (bench) => {
       const group = await onlyTheDraftReaches1(bench);

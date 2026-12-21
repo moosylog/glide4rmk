@@ -1,7 +1,7 @@
 // The session contract: what every RynkSession promises, whatever is on the
 // other end (the simulated boards, a file, a real keyboard over USB or
 // Bluetooth). The screens and the write path rely on these promises; a new
-// board's firmware is checked against the same ones (todo 16).
+// board's firmware is checked against the same ones.
 //
 // Each promise is a plain async check that throws on a broken promise, so the
 // same list runs in the test suite on every simulated board

@@ -1,5 +1,4 @@
-// A macro's size worked out without the file converter (model/macro-size.ts,
-// todo 77) is the converter's own, for every action a macro step can send:
+// A macro's size worked out without the file converter (model/macro-size.ts) is the converter's own, for every action a macro step can send:
 // every value of every enum and the edges of every number the action schema
 // names, and macros on both sides of a two-byte length.
 
@@ -43,7 +42,7 @@ function varied(choices: unknown[][]): unknown[][] {
   return choices.flatMap((each, slot) => each.map((value) => first.map((base, i) => (i === slot ? value : base))));
 }
 
-describe("a macro's size without the file converter (todo 77)", () => {
+describe("a macro's size without the file converter", () => {
   const { $defs = {}, ...action } = present(ACTION);
   const actions = samples(action, $defs) as Action[];
 

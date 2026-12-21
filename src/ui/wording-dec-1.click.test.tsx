@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The screens changed on 1 December, in both voices (todo 42): the Device
+// The screens changed on 1 December, in both voices: the Device
 // screen, the Bluetooth card, the key picker's tabs, the condition rules being
 // edited, and the start screen's new layouts. Each shows the term in the voice
 // it is in, and never the other voice's text where the two differ.

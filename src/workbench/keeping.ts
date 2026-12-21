@@ -1,4 +1,4 @@
-// What a workbench keeps for its keyboard beyond the session (todo 81): the
+// What a workbench keeps for its keyboard beyond the session: the
 // draft, so closing the page or losing the link loses nothing and it is
 // offered back next time (ADR 0010), and the layout notes the keyboard does
 // not store: the behaviors' names (ADR 0020), the add-on modules (ADR 0028)

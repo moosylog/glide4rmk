@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Layer, combo and behavior details from each row's menu, on TailorKey (todo 25):
+// Layer, combo and behavior details from each row's menu, on TailorKey:
 // each opens in the voice the app speaks, shows the RMK layout-file fragment,
 // Friendly summary and JSON, copies the active view, and closes with Escape.
 

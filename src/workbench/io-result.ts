@@ -1,4 +1,4 @@
-// What the io answers (todo 80): a refusal says why, in a word a caller can act
+// What the io answers: a refusal says why, in a word a caller can act
 // on (`reason`) as well as a sentence for the person (`message`); an accepted
 // change says where it went: the layout file, the draft (until Send) or the
 // keyboard. WebMCP, Flows, tests and the screens read the same answer. Pure.

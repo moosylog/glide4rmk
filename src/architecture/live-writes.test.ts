@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findLiveWrites, isLiveWriteChecked, LIVE_WRITE_WHY } from "./live-writes";
 import { readSourcesUnder } from "./sources";
 
-describe("the io writes only through the write path (todo 2)", () => {
+describe("the io writes only through the write path", () => {
   it("applies to the io's parts, not their tests or the rest of the workbench", () => {
     expect(isLiveWriteChecked("src/workbench/io-keys.ts")).toBe(true);
     expect(isLiveWriteChecked("src/workbench/io-keys.test.ts")).toBe(false);

@@ -1,4 +1,4 @@
-// Words for Check my layout (todo 31), in both voices (src/ui/terms.ts).
+// Words for Check my layout, in both voices (src/ui/terms.ts).
 // Spread into TERMS so every screen and check message follows Friendly | RMK.
 
 export const CHECK_TERMS = {

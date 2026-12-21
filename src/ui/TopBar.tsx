@@ -274,7 +274,7 @@ function PropertiesButton({ className }: { className: string }) {
   );
 }
 
-/** Check my layout (todo 31): opens one list of what looks wrong, with a count badge. */
+/** Check my layout: opens one list of what looks wrong, with a count badge. */
 function CheckLayoutButton() {
   const { bundle, state } = useWorkbench();
   const { want, notes } = state;

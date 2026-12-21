@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// "What do you want to do?" (todo 24): typed intents open what does them, one
+// "What do you want to do?": typed intents open what does them, one
 // click away: a touchpad's window, a Flow in the Flows window, a Layout
 // properties tab, a screen; nothing for what the keyboard cannot do.
 

@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted. Settles todo 8.
+**History:** Accepted.
 
 ## Context
 

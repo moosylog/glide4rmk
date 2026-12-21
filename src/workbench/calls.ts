@@ -1,4 +1,4 @@
-// What a caller without the screens can call (todo 75, ADR 0078): every
+// What a caller without the screens can call (ADR 0078): every
 // operation (ADR 0019) and the io's own calls (a key, Undo and Redo, Send, Draft
 // or Live, Discard, a Flow, a file import), each with a name, a description and its input as
 // JSON Schema. `call` checks the input through its nesting, then makes the

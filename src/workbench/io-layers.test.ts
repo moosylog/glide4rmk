@@ -127,7 +127,7 @@ describe("undo while a layer operation runs", () => {
     let asked = false;
     let waiting = false;
     let answer = () => {};
-    // Every write is judged (todo 69): only the move waits for its answer.
+    // Every write is judged: only the move waits for its answer.
     const judge = () => {
       if (!waiting) return Promise.resolve({ ok: true as const });
       asked = true;

@@ -1,4 +1,4 @@
-// Shared read-only Details window (ADR 0041, todo 25): used by Key, Layer,
+// Shared read-only Details window (ADR 0041): used by Key, Layer,
 // Combo and Behavior details. Three views — Friendly (formatted sections,
 // Markdown on Copy), RMK (layout-file fragment or Rynk notation) and JSON —
 // opening in the voice the app speaks. Copy writes to the system clipboard,

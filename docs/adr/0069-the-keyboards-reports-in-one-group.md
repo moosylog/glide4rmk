@@ -23,7 +23,7 @@ ADR 0032 grouped the device reports as `state.device` and kept the lighting repo
 ## Consequences
 
 - `WorkbenchState` goes from 23 fields to 13, its actions from 50 kinds to 42.
-- Read-only queries (todo 76) read `reports` whole.
+- Read-only queries read `reports` whole.
 
 ## Kept true by
 

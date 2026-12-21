@@ -1,5 +1,5 @@
-// Details windows for a layer row, a combo row and a behavior row (ADR 0041,
-// todo 25): each builds its pure report in workbench/, formats its Friendly
+// Details windows for a layer row, a combo row and a behavior row (ADR 0041):
+// each builds its pure report in workbench/, formats its Friendly
 // sections in rowDetailsText.ts, cuts its RMK fragment from the layout file
 // (falling back to Rynk notation), and renders inside the shared DetailsDialog.
 

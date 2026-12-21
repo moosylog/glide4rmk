@@ -7,7 +7,7 @@ import type { Term } from "./terms";
 export const KEYMAP_TERMS = {
   // Side panel & top bar drawer (ui/sidepanel/, ui/TopBar.tsx)
   "layers.heading": { technical: "Layers", friendly: "Layers" },
-  // Under a layer row that cannot be reached (todo 44, workbench/usage.ts' layerReach).
+  // Under a layer row that cannot be reached (workbench/usage.ts' layerReach).
   "layers.reachNothing": { technical: "Nothing activates this layer", friendly: "No key turns this layer on" },
   "layers.reachFrom": {
     technical: "Activated only from {where}, which nothing reaches",

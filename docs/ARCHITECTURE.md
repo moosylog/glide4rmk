@@ -96,4 +96,3 @@ Each is a todo item; the evidence is in [architecture-evaluation.md](architectur
 - A board is defined three times: its profile, its simulated board and its offline board; `session/mock/glove80.ts` is the one file over the size limit (todo 73).
 - `model/` takes types from `session/` and `sync/` (todo 83).
 - A caller without the screens reads through the queries (`workbench/queries.ts`) and calls through `catalog()` (`workbench/calls.ts`), file imports included, but nothing offers them to an assistant yet (todo 48).
-- The WASM clients come from one CI branch (todo 79).

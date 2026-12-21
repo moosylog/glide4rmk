@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted (#193). Step 71a of todo 71 (`docs/plans/reviewer-points.md`, point 11); ADR 0076 shaped the records of parts stored whole. Amended with the per-index tables (#194, 71b): `morseProfile` and `effectParam` as records, written after the whole parts; a file place of several keys, with the keyboard's reports, an import order and a change reported once (the effect), which the lighting controls take too. Amended with the keys, encoders and slots (#195, 71c): every kind of stored item is a record; the whole-row rule is the key record's plan.
+**History:** Accepted (#193). Step 71a of one record per stored item; ADR 0076 shaped the records of parts stored whole. Amended with the per-index tables (#194, 71b): `morseProfile` and `effectParam` as records, written after the whole parts; a file place of several keys, with the keyboard's reports, an import order and a change reported once (the effect), which the lighting controls take too. Amended with the keys, encoders and slots (#195, 71c): every kind of stored item is a record; the whole-row rule is the key record's plan.
 
 ## Context
 
@@ -26,7 +26,7 @@ These items differ from the whole parts in ways the whole record cannot say: the
 
 - A second plumbing loop for indexed records beside the one over `WHOLE_ITEMS`: every plumbing file would loop twice, and the planner would interleave the two lists by hand to keep the write order.
 - Moving the whole parts' read and file check into the one shape now: their read (asked, from the reports, the slot count it learns) and their file check have no indexed counterpart yet; the indexed items' reads stay in `readImage` until one needs a record.
-- Keeping the capability as a read flag: the flags are the read's, and a caller listing what a keyboard stores (todo 75, 76) asks by capability id.
+- Keeping the capability as a read flag: the flags are the read's, and a caller listing what a keyboard stores asks by capability id.
 
 ## Consequences
 

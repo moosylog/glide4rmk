@@ -1,4 +1,4 @@
-// What one kind of stored item named by an index is, said once (todo 71, ADR
+// What one kind of stored item named by an index is, said once (ADR
 // 0077): how an item of it is named and listed, its value in an image, how two
 // compare, what a send writes for a change (its steps, their phase), how a step
 // is written, how a layer move rewrites it, where Review & send counts it and

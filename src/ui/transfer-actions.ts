@@ -95,7 +95,7 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
     if (!documentTools || (format && !documentTools.formats.includes(format))) throw new Error(NO_FILE_TOOLS);
     return documentTools;
   };
-  /** The board's file tools, loaded when a file needs them (todo 77). */
+  /** The board's file tools, loaded when a file needs them. */
   const loadCodec = () => loadDocumentAdapter(requireDocumentTools());
   /** The last document imported, kept verbatim. An export reuses it for the
    *  layer labels the firmware does not store, and — for MoErgo output — as the

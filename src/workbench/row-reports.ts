@@ -1,5 +1,5 @@
 // Plain-data reports for a layer, a combo and a behavior (macro, tap pattern,
-// fork, tap-hold profile), mirroring key-report.ts (ADR 0041, todo 25): what
+// fork, tap-hold profile), mirroring key-report.ts (ADR 0041): what
 // it holds, what it uses and where it is used, read from the reference graph
 // and usage analysis (workbench/usage.ts, workbench/behavior-rows.ts). Read-
 // only; screens word them in either voice, show their layout-file fragment

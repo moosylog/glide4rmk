@@ -1,5 +1,5 @@
 // A board's file tools, by its profile's codec (`documents.codec`, model/boards/).
-// They are loaded when a file is opened, saved or shown (todo 77): MoErgo's
+// They are loaded when a file is opened, saved or shown: MoErgo's
 // converter is 1.9 MB of WASM the keyboard never needs, so nothing on the
 // keyboard's path imports `document.ts` (src/architecture/file-converter.test.ts).
 

@@ -1,4 +1,4 @@
-// Key, encoder, and combo binding checks for `workbench/layout-check.ts` (todo 31):
+// Key, encoder, and combo binding checks for `workbench/layout-check.ts`:
 // finds keys that send nothing (transparent on default layer, empty macro/morse,
 // empty tap-hold/tap, unconfigured profile slot, vacant layer target) and combo
 // issues (incomplete, unbound triggers, unreachable layers, duplicates, empty output).

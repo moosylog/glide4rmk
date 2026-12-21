@@ -4,7 +4,7 @@ One word, one meaning. Code, docs and screens use these terms. The app's own wor
 
 - **Flow:** a `.flows` file (`flows/`): a jq script with a title and choices that reads the keyboard's description and gives back operations, run as one change. See ADR 0025.
 - **Capability:** a declared unit of keyboard functionality (for example `lighting.rules`) with limits and semantics. See ADR 0002.
-- **Offer:** the answer to "is this feature shown here, and why", across board, firmware and environment (ADR 0002, 0003; not built: todo 14).
+- **Offer:** the answer to "is this feature shown here, and why", across board, firmware and environment (ADR 0002, 0003).
 - **Board profile:** what a board is, in one place: its id, geometry, LEDs, labels, key groups, add-ons, Magic layer and document tools (`src/model/boards/`, ADR 0037). A simulated board's own data is a `BoardSpec` (`src/session/mock/`).
 - **Sync:** bringing the keyboard to the layout you want by writing only what differs from a fresh read of it (ADR 0012, [specs/sync.md](specs/sync.md)).
 - **Three-way check:** before writing, each changed item is compared with what it was based on and with what the keyboard holds now; a change made on both sides is shown first.

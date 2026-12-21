@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted. Ports GLIDE's crash screen (`dev/ui/crashScreen.jsx`) for todo 23.
+**History:** Accepted. Ports GLIDE's crash screen (`dev/ui/crashScreen.jsx`).
 
 ## Context
 

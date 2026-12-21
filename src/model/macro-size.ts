@@ -1,6 +1,6 @@
 // The bytes a macro takes of the keyboard's macro buffer, worked out here
 // rather than asked of the file converter, so the keyboard's path never loads
-// it (todo 77). RMK keeps a macro as the postcard encoding of its ops back to
+// it. RMK keeps a macro as the postcard encoding of its ops back to
 // back behind their length (rmk-types keyboard_macros.rs, `Macro`): an enum is
 // its variant's position as a varint, then what it holds; a u8 is one byte; a
 // u16 a varint; modifiers one byte. Checked against the converter for every

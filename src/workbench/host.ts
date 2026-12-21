@@ -1,7 +1,7 @@
-// One open workbench without a screen (todo 70): the state, the reducer, the io
+// One open workbench without a screen: the state, the reducer, the io
 // with Guard, the keyboard's topics (and maintenance mode and the split link,
 // read again on them), Live's own send after a pause, the kept draft and
-// layout notes through the caller's storage, and the Flow environment (todo 81). The
+// layout notes through the caller's storage, and the Flow environment. The
 // screens (ui/Workbench.tsx), the test harness and later WebMCP open this same
 // one; a screen only renders its state and calls its io (ADR 0017).
 

@@ -45,7 +45,7 @@ const EMPTY_TOPOLOGY: LightingTopology = {
 };
 
 export async function openBundle(session: RynkSession): Promise<ConnectedBundle> {
-  // The file converter waits for a file (todo 77, config/adapters.ts).
+  // The file converter waits for a file (config/adapters.ts).
   await initRynkWasm();
   const incompleteReads: string[] = [];
   /** A read whose failure is always a fault worth reporting. */

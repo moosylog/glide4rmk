@@ -179,7 +179,7 @@ export const LIGHTING_TERMS = {
     technical: "Replaces {layer}'s scene cells and status lights. LEDs the effect leaves dark show the effects and layers below.",
     friendly: "Replaces {layer}'s own key lights. Keys the effect leaves dark show the effects and layers below.",
   },
-  // After Put (todo 65): what changed, consequence first; {replaced} is "" or studio.putReplaced.
+  // After Put: what changed, consequence first; {replaced} is "" or studio.putReplaced.
   "studio.put": {
     technical: "Put {count} scene cells on {layer}{replaced}: {effect} is on the keyboard",
     friendly: "Put {count} lights on {layer}{replaced}: {effect} is on the keyboard",

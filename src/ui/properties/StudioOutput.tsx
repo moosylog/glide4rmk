@@ -1,7 +1,7 @@
 // How an RGB Studio effect reaches the keyboard (ADR 0050): run as it is, as
 // the firmware's effect program, where the keyboard runs one; or fitted to a
 // layer's key lights, moving (each key breathing) or as one still frame.
-// After Put it says what changed, with the way to Layer lights (todo 65).
+// After Put it says what changed, with the way to Layer lights.
 // Where the firmware has no Custom effect it says so, and offers to turn the
 // running effect off so the stored lights show alone; the effect on top stays.
 
@@ -170,7 +170,7 @@ function NoCustomEffect({ effects }: { effects: number }) {
   function turnOff() {
     if (!extension) return;
     // Off is a value of 0, as RGB Effects' switch writes it, and the effect on
-    // top is kept (todo 65); Draft keeps it for Send (ADR 0019).
+    // top is kept; Draft keeps it for Send (ADR 0019).
     rememberEffectsOn(bundle.info.serial_number, extension.state.value);
     io.setExtensionState({ ...extension.state, value: 0 }, [], extensionLayersOf(state)?.overlay);
     showToast(term(inDraft(state) ? "studio.effectOffDraft" : "studio.effectOffDone"), { tone: "ok" });

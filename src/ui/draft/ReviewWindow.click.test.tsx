@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Review & send, discarding a layer change: a moved layer comes back with
-// everything the move rewrote (todo 8). The combo, the tap pattern and the fork
+// everything the move rewrote. The combo, the tap pattern and the fork
 // that turn the moved layer on are rewritten by the move; discarding the move
 // in the review window puts them back, so nothing names the slot the layer was
 // moved to, and the draft is empty.
@@ -60,7 +60,7 @@ describe("Review & send: discarding a layer change", () => {
 
 const MAGIC = 2;
 
-describe("Review & send: discarding a group Guard asks about (todo 82)", () => {
+describe("Review & send: discarding a group Guard asks about", () => {
   it("asks before discarding the one change that keeps a layer reachable", async () => {
     const page = await mountWorkbench(
       <>

@@ -5,7 +5,7 @@ import { plain36Board } from "../session/mock/plain36";
 
 const rule = (led: number) => newRule(led, { Solid: { color: { r: 0, g: 200, b: 0 } } } as never);
 
-describe("the condition rules reach the keyboard only through the write path (todo 1)", () => {
+describe("the condition rules reach the keyboard only through the write path", () => {
   it("in Draft, edited rules wait in the draft and Send writes them with everything else", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, session }) => {
       const before = await session.lighting.conditionalScenes.read();

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Every Apply says where it writes (todo 66): the lights' Apply bars (the RGB
+// Every Apply says where it writes: the lights' Apply bars (the RGB
 // Overview's, the background's, the effects') and the others (a behavior,
 // key timing, a colour everywhere) name the keyboard, the draft or the layout,
 // as the change will go.

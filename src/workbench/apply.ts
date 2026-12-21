@@ -101,7 +101,7 @@ export function applyOperation<Name extends OperationName>(context: IoContext, n
 
 /** A Live edit of single values (a key, a slot, a setting): one commit, judged
  *  by Guard and sent at once through Send's path (fresh read, three-way check,
- *  read back), all or nothing (todo 2). */
+ *  read back), all or nothing. */
 export function commitValues(context: IoContext, values: ReadonlyArray<{ item: SyncItem; value: unknown }>): Promise<IoWriteResult> {
   return commitImage(context, withValues(context.getState().want, values));
 }

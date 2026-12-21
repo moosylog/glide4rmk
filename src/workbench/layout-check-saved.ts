@@ -1,4 +1,4 @@
-// Saved-file round-trip check for Check my layout (todo 31): runs Guard's
+// Saved-file round-trip check for Check my layout: runs Guard's
 // saved-file check (`config/saved-check.ts`) via `renderSave` on the board's
 // main format so any export/round-trip problem shows in the same list.
 

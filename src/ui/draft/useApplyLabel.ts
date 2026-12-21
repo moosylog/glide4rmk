@@ -1,4 +1,4 @@
-// What an Apply button says (todo 66): where its change goes, as the message
+// What an Apply button says: where its change goes, as the message
 // after it does (ui/lighting/whereItGoes.ts): "Apply to the keyboard" when it is
 // written at once (Live, or the lights while Settings' "RGB Apply" is on), "Add
 // to the draft" when it waits for Send, "Apply to the layout" in a file.

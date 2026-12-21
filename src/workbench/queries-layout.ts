@@ -1,4 +1,4 @@
-// The layout's read-only queries (todo 76): what you want, as a caller reads
+// The layout's read-only queries: what you want, as a caller reads
 // it: the keys, the layers, the combos, macros and timing profiles with their
 // names, the lights per layer and the rules, and a search by name that finds
 // as Pick Key's search does (`model/find.ts`). Flows read the same in `$view`

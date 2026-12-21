@@ -46,7 +46,7 @@ const BELOW_WORKBENCH = ["session", "config", "model", "layers", "firmware", "ca
 /** The pure parts of the write path: what an image is and how two compare. */
 const PURE_SYNC = ["src/sync/image", "src/sync/items", "src/sync/patch", "src/sync/plan"];
 /** The one file outside src/session that takes the Rynk wire types from the
- *  generated package (todo 72); everything else takes them from it. */
+ *  generated package; everything else takes them from it. */
 export const WIRE_SEAM = "src/model/wire";
 /** The test loader that compiles the WASM for Node (src/test/setup.ts). */
 const WASM_LOADER = "src/test/wasm.ts";

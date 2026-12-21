@@ -6,7 +6,7 @@
 
 ## Context
 
-Every edit is a commit to what you want (ADR 0018), but the bulk changes do not commit: a transform writes key after key and slot after slot through `io` with the history suspended and cleared; the status setups, lighting key presets, the stock Magic layer and the condition rules panel write their keys at once and the whole rule table beside the draft (todo 10 and 11); an import writes part after part from `config/transfer.ts` and clears the history; a layer move in Live has its own read, plan, rollback and read-back. None of them is one Undo step, and none can be called by code without a screen. A Flow or an assistant needs one thing to call: a named change it can list, preview and apply.
+Every edit is a commit to what you want (ADR 0018), but the bulk changes do not commit: a transform writes key after key and slot after slot through `io` with the history suspended and cleared; the status setups, lighting key presets, the stock Magic layer and the condition rules panel write their keys at once and the whole rule table beside the draft; an import writes part after part from `config/transfer.ts` and clears the history; a layer move in Live has its own read, plan, rollback and read-back. None of them is one Undo step, and none can be called by code without a screen. A Flow or an assistant needs one thing to call: a named change it can list, preview and apply.
 
 ## Decision
 

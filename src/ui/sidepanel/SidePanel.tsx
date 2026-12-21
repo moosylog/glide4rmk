@@ -115,7 +115,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
     ? metadata.flatMap((entry, layer) => (entry.occupied ? [layer] : []))
     : Array.from({ length: numLayers }, (_, layer) => layer);
   const canRename = metadata !== null;
-  // A layer nothing can reach says so on its row, with the place that would turn it on a click away (todo 44).
+  // A layer nothing can reach says so on its row, with the place that would turn it on a click away.
   const cols = bundle.caps.num_cols;
   const usage = useMemo(() => analyzeUsage(usageInputOf(state.want, cols)), [state.want, cols]);
   const reachOf = (layer: number) => {
