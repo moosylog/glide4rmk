@@ -64,8 +64,11 @@ describe("TailorKey as MoErgo JSON", () => {
       const after = parseDocument(json, catalog).snapshot;
 
       expect(after.layers.length).toBe(before.layers.length);
+      // Only the layers in use: a file's unused slots are left out when it is saved (ADR 0084).
+      const inUse = (index: number) => before.layer_names?.[index]?.occupied !== false && index < before.layers.length && before.layers[index].some((action) => action !== "Transparent");
       after.layers.forEach((layer, index) =>
         layer.forEach((action, offset) => {
+          if (!inUse(index)) return;
           const was = before.layers[index][offset];
           if (isRenumbered(was)) expect(isRenumbered(action), `layer ${index} offset ${offset}`).toBe(true);
           else expect(action, `layer ${index} offset ${offset}`).toEqual(was);

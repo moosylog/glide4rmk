@@ -99,4 +99,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0081](0081-a-touchpad-module-names-its-device.md) | A touchpad module names its device, or says why it has none | Accepted; amended by 0083 |
 | [0082](0082-wasm-clients-as-releases.md) | The WASM clients are a release named by their key | Accepted |
 | [0083](0083-add-ons-only-where-driven.md) | An add-on is offered only where the firmware drives it | Accepted |
+| [0084](0084-a-layout-file-has-the-keyboards-layer-slots.md) | A layout file opens with the keyboard's layer slots | Accepted |
 <!-- /adr-index -->

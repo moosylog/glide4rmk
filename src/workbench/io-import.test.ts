@@ -2,7 +2,7 @@ import { withTestWorkbench } from "../test/harness";
 import { describe, expect, it, vi } from "vitest";
 import type { KeyAction, Morse } from "../model/wire";
 import { parseDocument, renderDocument, snapshotFromState, type RuntimeSnapshot } from "../config/document";
-import { exportDocument, readImport } from "../config/transfer";
+import { exportDocument, layersInUse, readImport } from "../config/transfer";
 import { storedSegmentsOf } from "../session/mock/board";
 import { glove80Board } from "../session/mock/glove80";
 import { offlineGlove80Catalog, openOfflineGlove80 } from "../session/offline/glove80";
@@ -46,7 +46,7 @@ async function onBoard(
   await withTestWorkbench(session, { mode: draft ? "draft" : "live", io: ioOptions, connected }, async ({ bundle, io, state }) => {
     prepare?.(bundle);
     const file = (edit: (snapshot: RuntimeSnapshot) => void) => {
-      const snapshot = structuredClone(snapshotFromState(state()));
+      const snapshot = structuredClone(layersInUse(snapshotFromState(state())));
       edit(snapshot);
       return renderDocument(snapshot, catalog, "toml");
     };

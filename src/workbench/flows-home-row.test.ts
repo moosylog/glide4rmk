@@ -126,9 +126,10 @@ describe("Autoshift", () => {
       expect(await io.runFlow(flows.autoshift, {}, env)).toMatchObject({ ok: true, message: "Nothing was changed: the Autoshift layer already matches your base layer." });
       // Its own Autoshift layer renamed, there is no room for a new one.
       expect(await io.renameLayer(2, "Old Autoshift")).toMatchObject({ ok: true });
+      for (let spare = 9; spare < 16; spare++) expect(await io.apply("add_layer", { name: `Spare ${spare}`, after: 0 })).toMatchObject({ ok: true });
       expect(await io.runFlow(flows.autoshift, {}, env)).toMatchObject({
         ok: false,
-        message: "Every one of your 9 layers is in use, so there is no room for an Autoshift layer. Delete a layer you do not use, then run this again.",
+        message: "Every one of your 16 layers is in use, so there is no room for an Autoshift layer. Delete a layer you do not use, then run this again.",
       });
 
     });

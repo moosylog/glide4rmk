@@ -43,7 +43,7 @@ describe("opening a layout file", () => {
     await withTestWorkbench({ fixture: "go60" }, { mode: "draft" }, async ({ bundle, state }) => {
       expect(bundle.info.product_name).toBe("Go60");
       expect(bundle.boardProfile?.id).toBe("go60");
-      expect(bundle.caps).toMatchObject({ num_rows: 5, num_cols: 14, num_layers: 4 });
+      expect(bundle.caps).toMatchObject({ num_rows: 5, num_cols: 14, num_layers: 16 });
       expect(keyIds(bundle.model.keys)).toEqual(keyIds([...GO60_KEYS]));
       expect(bundle.model.pointingDevices.map(({ label }) => label)).toEqual(["Left touchpad", "Right touchpad"]);
       expect(bundle.topology.leds).toHaveLength(60);

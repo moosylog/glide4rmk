@@ -70,7 +70,9 @@ export const setMagicLayer: Operation<{ layer?: number; keys?: boolean }> = {
     const written = created ? magicLayerKeys(table) : magicLayerOwnKeys(board, table);
     const bound = keys ? withKeys(base, facts.cols, written.map((key) => ({ layer: target, ...key }))) : base;
     if (typeof bound === "string") return failed(bound);
-    const rules = withMagicLayerRules(bound.runtimeConditionalScenes, table, target, base.layers.length, keys);
+    // Lit for the layers in use, not for the slots still free (ADR 0084).
+    const inUse = base.metadata.reduce((count, slot, index) => (slot.occupied ? index + 1 : count), 0);
+    const rules = withMagicLayerRules(bound.runtimeConditionalScenes, table, target, inUse, keys);
     let scenes = !keys || facts.sceneCapacity === null ? undefined : withMagicLayerScene(bound.scenes, table, target);
     if (
       scenes &&

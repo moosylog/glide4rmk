@@ -201,7 +201,7 @@ function rendered(
       `Cannot export an incomplete device snapshot. Reconnect and try again.\n\nFailed reads:\n- ${incompleteReads.join("\n- ")}`,
     );
   }
-  const snapshot = inUse(snapshotFromState(state, bluetoothNameOf(previous, catalog, topology)));
+  const snapshot = layersInUse(snapshotFromState(state, bluetoothNameOf(previous, catalog, topology)));
   const text = renderDocument(snapshot, catalog, format, previous);
   // What the keyboard does not store: the behaviors' names and descriptions
   // (ADR 0020), the add-on modules the layout turns on (ADR 0028) and the key
@@ -214,7 +214,7 @@ function rendered(
  *  as a renderer would name them and reading the file back would occupy them.
  *  Every slot stays when the firmware keeps no layer metadata; a slot that is
  *  the default layer, wakes the lights or holds a scene is kept. */
-function inUse(snapshot: RuntimeSnapshot): RuntimeSnapshot {
+export function layersInUse(snapshot: RuntimeSnapshot): RuntimeSnapshot {
   const names = snapshot.layer_names;
   if (!names) return snapshot;
   const used = [
