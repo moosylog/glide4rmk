@@ -20,7 +20,6 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 
 27. **More GLIDE Flows.** Why: shift dance, symbol and number-row layers, mouse keys, app switcher, emoji, programmer punctuation, macOS ↔ Windows swap. Where: `flows/shared/`. Done when: each is ported as people ask (S each), or by item 26.
     Item 26's run (`docs/specs/operations-and-flows.md`) finds these wanted and surviving; the shift dance, app switcher and emoji ones do not read as they are.
-    - Number-row symbols (`number-row-symbols`). S.
     - Programmer punctuation (`programmer-punctuation`). S.
     - macOS ↔ Windows swap (`macos-windows-swap`). S.
     - Mouse keys (`mouse-emulation`), without the slow and fast layers' pointer speeds. S.

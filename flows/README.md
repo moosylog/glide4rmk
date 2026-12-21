@@ -47,6 +47,8 @@ default = "GACS"
   profiles: [{ index, name, timing }],
   combos: [{ slot, name, combo }],
   macros: [{ slot, name, description, steps }],
+  forks: [{ slot, name, value }],                           # the forks that are set (value: a fork as the keyboard stores it)
+  tap_patterns: [{ slot, name, value }],                    # the tap patterns that are set (`Morse` keys name a slot)
   lights: [{ layer, led_id, effect }],                      # the keys' lights per layer
   rules: [rule, …] }                                       # the condition rules, top to bottom
 ```

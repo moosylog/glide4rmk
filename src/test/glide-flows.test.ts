@@ -94,6 +94,7 @@ const ALREADY: Record<string, string[]> = {
   "auto-decorate": ["shared/auto-decorate"],
   "magic-key-style": ["shared/magic-key-style"],
   "symbol-layer": ["glove80/symbol-layer", "go60/symbol-layer"],
+  "number-row-symbols": ["shared/number-row-symbols"],
 };
 
 // What happens on [Go60, Glove80].

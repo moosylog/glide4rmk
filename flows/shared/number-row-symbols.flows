@@ -1,0 +1,154 @@
+uid = "number_row_symbols"
+
+runs_on = "glide4rmk"
+
+title = "Symbols on the number row"
+
+subtitle = "Symbol first, number on hold (Primeagen style)"
+
+description = '''
+Type the symbol first and get the number on hold, double-tap or Shift, as you choose. Based on ThePrimeagen's number row. [How it's meant to work](https://www.youtube.com/watch?v=VzsxDbkV4rE&t=1150s).
+
+- **Shift for numbers** makes a fork for each number key on your base layer: the symbol, and the number while Shift is held.
+- **Hold** gives the number when you hold the key; **double-tap** when you tap it twice.
+- Replaces your base layer's number row; **Restore defaults** puts the plain row back and takes the behaviors this Flow made away.
+- The keys can carry a label with the symbol and the number.'''
+
+category = "Symbols"
+
+script = '''
+# ==============================================================================
+# Symbols on the number row
+#
+# The twelve keys of the base layer's number row (group "numbers", left to
+# right) type a symbol, and the number by Shift, hold or double-tap. The pairs
+# are GLIDE's. Each way is a behavior the keyboard keeps:
+#
+#   mod-morph  a fork per key on the base layer: the key stays the plain
+#              number-row key and Shift (either) swaps the symbol for the number.
+#   hold-tap   a tap-hold on the timing profile numrow_primeagen_v1.
+#   tap-dance  a tap pattern per key: tap for the symbol, double-tap the number.
+#   restore    the plain keys; the forks and tap patterns of this Flow go.
+#
+# The behaviors have names (numrow_symbol_N, numrow_dance_N), so a second run
+# updates them and a change of way takes the other way's away.
+# Not changed: other layers, combos, other behaviors.
+# ==============================================================================
+
+"numrow_primeagen_v1" as $profile |
+
+# GLIDE's twelve keys: what the plain row has, the symbol, the number, the label.
+[
+  {plain: "Equal",        symbol: shifted("Equal"),        number: shifted("Kc2"),        label: "+ @"},
+  {plain: "Kc1",          symbol: shifted("Kc1"),          number: key("Kc1"),            label: "! 1"},
+  {plain: "Kc2",          symbol: key("LeftBracket"),      number: key("Kc2"),            label: "[ 2"},
+  {plain: "Kc3",          symbol: shifted("LeftBracket"),  number: key("Kc3"),            label: "{ 3"},
+  {plain: "Kc4",          symbol: shifted("Kc9"),          number: key("Kc4"),            label: "( 4"},
+  {plain: "Kc5",          symbol: shifted("Kc7"),          number: key("Kc5"),            label: "& 5"},
+  {plain: "Kc6",          symbol: key("Equal"),            number: key("Kc6"),            label: "= 6"},
+  {plain: "Kc7",          symbol: shifted("Kc0"),          number: key("Kc7"),            label: ") 7"},
+  {plain: "Kc8",          symbol: shifted("RightBracket"), number: key("Kc8"),            label: "} 8"},
+  {plain: "Kc9",          symbol: key("RightBracket"),     number: key("Kc9"),            label: "] 9"},
+  {plain: "Kc0",          symbol: shifted("Kc8"),          number: key("Kc0"),            label: "* 0"},
+  {plain: "Minus",        symbol: shifted("Kc4"),          number: shifted("Kc5"),        label: "$ %"}
+] as $rows |
+
+def fork_name($i): "numrow_symbol_\($i)";
+def dance_name($i): "numrow_dance_\($i)";
+def named($list; $name): first($list[] | select(.name == $name)) // null;
+def no_state: {modifiers: mods([]),
+               leds: {num_lock: false, caps_lock: false, scroll_lock: false, compose: false, kana: false},
+               mouse: ([range(1; 9)] | map({key: "button\(.)", value: false}) | from_entries)};
+def next_free($taken): first(range(0; 100000) | select(. as $s | $taken | index($s) | not));
+
+(group("numbers")) as $spots |
+(if ($spots | length) != 12 then error("This keyboard's number row does not have twelve keys, so nothing was changed.") else . end) |
+(base_layer // error("Your base layer is not in use, so nothing was changed.")) as $base |
+($view.forks // []) as $forks |
+($view.tap_patterns // []) as $dances |
+
+# What each key of the row is to be.
+def fork_of($i): {
+  trigger: tap($rows[$i].plain), negative_output: {Single: $rows[$i].symbol}, positive_output: {Single: $rows[$i].number},
+  match_any: (no_state | .modifiers = mods(["left_shift", "right_shift"])), match_none: no_state,
+  kept_modifiers: mods([]), bindable: true, layers: pow(2; $base.index)};
+def dance_of($i): {profile: {hold_timeout_ms: 200, gap_timeout_ms: 200}, actions: [[2, $rows[$i].symbol], [4, $rows[$i].number]]};
+
+# Tap patterns the keys name: the slot of an existing one, else the next free.
+(reduce range(12) as $i ({slots: [], taken: [$dances[].slot]};
+   (named($dances; dance_name($i)).slot) as $have
+   | (if $have != null then $have else next_free(.taken) end) as $slot
+   | {slots: (.slots + [$slot]), taken: (.taken + [$slot])}) | .slots) as $dance_slots |
+
+def key_of($i):
+  if $behavior_type == "hold-tap" then tap_hold($rows[$i].symbol; $rows[$i].number; $profile)
+  elif $behavior_type == "tap-dance" then {Morse: $dance_slots[$i]}
+  else tap($rows[$i].plain) end;
+
+# The keys that change, and the behaviors to make, update or take away.
+[range(12) as $i | $spots[$i] as $s
+  | select($base.keys[$s.row][$s.col] != key_of($i))
+  | {layer: $base.index, row: $s.row, col: $s.col, action: key_of($i)}] as $changes |
+
+([range(12) as $i | named($forks; fork_name($i)) as $have
+  | if $behavior_type != "mod-morph" then empty
+    elif $have == null then {name: "add_behavior", input: {kind: "forks", value: fork_of($i), name: fork_name($i), description: "Number row: \($rows[$i].label)"}}
+    elif $have.value != fork_of($i) then {name: "update_behavior", input: {kind: "forks", slot: $have.slot, value: fork_of($i)}}
+    else empty end]) as $fork_ops |
+([range(12) as $i | named($dances; dance_name($i)) as $have
+  | if $behavior_type != "tap-dance" then empty
+    elif $have == null then {name: "add_behavior", input: {kind: "morse", value: dance_of($i), name: dance_name($i), description: "Number row: \($rows[$i].label)"}}
+    elif $have.value != dance_of($i) then {name: "update_behavior", input: {kind: "morse", slot: $have.slot, value: dance_of($i)}}
+    else empty end]) as $dance_ops |
+(if $behavior_type == "hold-tap" and (has_profile($profile) | not)
+ then [set_timing_profile($profile; {hold_timeout_ms: 200, mode: "TapUnlessInterrupted"})] else [] end) as $profile_ops |
+([range(12) as $i | named($forks; fork_name($i)) | select(. != null and $behavior_type != "mod-morph") | {name: "delete_behavior", input: {kind: "forks", slot: .slot}}]
+ + [range(12) as $i | named($dances; dance_name($i)) | select(. != null and $behavior_type != "tap-dance") | {name: "delete_behavior", input: {kind: "morse", slot: .slot}}]) as $removals |
+
+# The labels, on the keys of the row.
+(if $behavior_type == "restore" or $add_labels == "no" then ""  else null end) as $clear |
+[range(12) as $i | $spots[$i] as $s | {layer: $base.index, row: $s.row, col: $s.col, label: ($clear // $rows[$i].label)}] as $labels |
+
+({"hold-tap": "tap-holds", "tap-dance": "tap patterns", "mod-morph": "forks"}[$behavior_type]) as $kind |
+($fork_ops + $dance_ops + $profile_ops) as $made |
+if ($changes | length) == 0 and ($made | length) == 0 and ($removals | length) == 0 then
+  {operations: [set_key_decorations($labels)],
+   report: {changed: true, message: (if $behavior_type == "restore" then "Your number row is the plain row already." else "Your number row already is set up this way." end),
+            lines: [], log: ["\($behavior_type): no key and no behavior differs"]}}
+else
+  {operations: ($made + (if ($changes | length) > 0 then [set_keys($changes)] else [] end) + $removals + [set_key_decorations($labels)]),
+   report: {
+     message: (if $behavior_type == "restore" then "The plain number row is back." else "Your number row now types the symbols first." end),
+     lines: ([{ok: true, text: (if $behavior_type == "restore"
+                                then "Put the standard number row back on the base layer (\($changes | length) keys changed)"
+                                else "Number row on the base layer now uses \($kind) (\($changes | length) keys changed)" end)}]
+             + (if ($made | length) > 0 then [{ok: true, text: "Set \($made | length) \($kind) that make it work"}] else [] end)
+             + (if ($removals | length) > 0 then [{ok: true, text: "Took away \($removals | length) behaviors of an earlier run"}] else [] end)
+             + (if $behavior_type != "restore" and $add_labels == "yes" then [{ok: true, text: "Labeled the keys with their symbol and number"}] else [] end)),
+     log: ["\($behavior_type), labels \($add_labels), \($changes | length) keys changed, \($made | length) behaviors set, \($removals | length) taken away"]
+   }}
+end
+'''
+
+[manifest]
+author = "moosyresearch"
+icon = "🔢"
+keywords = ["numbers", "primeagen", "tap dance", "shift"]
+needs_keys = ["numbers"]
+requires = ["behaviors.forks", "behaviors.morse", "behaviors.profiles"]
+
+[[param]]
+id = "behavior_type"
+label = "When to give the number"
+type = "select"
+options = ["hold-tap", "tap-dance", "mod-morph", "restore"]
+labels = ["Hold (tap for the symbol, hold for the number)", "Double-tap (tap for the symbol, double-tap for the number)", "Shift (tap for the symbol, Shift for the number)", "Restore defaults (the standard number row)"]
+default = "mod-morph"
+
+[[param]]
+id = "add_labels"
+label = "Label the keys"
+type = "select"
+options = ["yes", "no"]
+labels = ["Yes: the symbol and the number", "No"]
+default = "yes"

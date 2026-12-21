@@ -39,6 +39,10 @@ const macros = ({ state }: LayoutSource) =>
     return [{ slot, name: label?.name || null, description: label?.description ?? "", steps }];
   });
 
+/** The forks or the tap patterns that are set: each one's slot, its name and its value. */
+const behaviorsSet = ({ state }: LayoutSource, kind: "forks" | "morse") =>
+  (slotsOf(state.want, kind) ?? []).flatMap((value, slot) => (value === null ? [] : [{ slot, name: labelAt(state.notes.labels, kind, slot)?.name || null, value }]));
+
 const lights = ({ state }: LayoutSource, layer?: number) => state.want.scenes.filter((cell) => layer === undefined || cell.layer === layer);
 
 /** Your behaviors whose name or description holds every word typed. */
@@ -121,7 +125,16 @@ export const LAYOUT_QUERIES = {
 };
 
 /** What a Flow reads as `$view` (ADR 0025): the description it always had
- *  (`describe`), and the combos, macros, lights and rules as their queries give them. */
+ *  (`describe`), the combos, macros, lights and rules as their queries give them, and the
+ *  forks and tap patterns that are set (`forks`, `tap_patterns`: slot, name, value). */
 export function flowView(source: LayoutSource, board: Board) {
-  return { ...describe(source.state.want, board), combos: combos(source), macros: macros(source), lights: lights(source), rules: source.state.want.runtimeConditionalScenes };
+  return {
+    ...describe(source.state.want, board),
+    combos: combos(source),
+    macros: macros(source),
+    forks: behaviorsSet(source, "forks"),
+    tap_patterns: behaviorsSet(source, "morse"),
+    lights: lights(source),
+    rules: source.state.want.runtimeConditionalScenes,
+  };
 }
