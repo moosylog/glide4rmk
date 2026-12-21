@@ -6,7 +6,7 @@ description: >
   about six minutes to build with Nix and change only with those files, so they
   are cached by that key and built only on a miss. A cache saved on master is
   read by every branch; one saved on a branch only by that branch.
-  With publish-branch set (the deploy on master), the clients and WASM_KEY are
+  With publish-branch set (the WASM workflow on master), the clients and WASM_KEY are
   also pushed to that branch whenever its WASM_KEY differs; with publish-release,
   they are published as the release wasm-<WASM_KEY> when it is missing (the last
   five kept, ADR 0082). scripts/setup-session.sh takes the release that matches
@@ -91,7 +91,7 @@ runs:
         cat > "$out/README.md" <<EOF
         # WASM clients built by CI
 
-        Built with Nix from ${GITHUB_REPOSITORY}@${GITHUB_SHA} by the deploy on master.
+        Built with Nix from ${GITHUB_REPOSITORY}@${GITHUB_SHA} by the WASM workflow on master.
         WASM_KEY is \`node scripts/wasm-key.mjs\` of that commit: the hash of flake.nix,
         flake.lock and nix/. \`scripts/setup-session.sh\` copies these into src/vendor/
         and warns when WASM_KEY differs from the checkout's own. Force-pushed, one commit.

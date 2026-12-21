@@ -5,7 +5,7 @@
 #     skipped when src/vendor/WASM_KEY already matches this flake;
 #   - `npm ci` when node_modules is missing or older than package-lock.json.
 # Safe to run again: it fetches nothing it already has. Warns when the clients
-# were built from another flake than this checkout's (master's deploy publishes
+# were built from another flake than this checkout's (master's WASM workflow publishes
 # its flake's; a branch that changes flake.nix, flake.lock or nix/ needs Nix:
 # `npm run wasm`).
 #   scripts/setup-session.sh      WASM_REPO=owner/repo, WASM_BRANCH=… to read others
@@ -69,7 +69,7 @@ else
       echo "WASM clients: from $branch, match this flake (${key:0:12})"
     else
       echo "Warning: no release for this flake, and the WASM clients on $branch were built from another flake (${built:0:12}; this checkout is ${key:0:12})." >&2
-      echo "  Tests run against them may not match. Master's deploy publishes this flake's once it is merged; with Nix, npm run wasm builds them." >&2
+      echo "  Tests run against them may not match. Master's WASM workflow publishes this flake's once it is merged; with Nix, npm run wasm builds them." >&2
     fi
   fi
 fi

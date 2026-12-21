@@ -1,0 +1,43 @@
+name: WASM clients
+
+# What a merge into master starts, and all it starts: the WASM clients are
+# published when the flake changed (ADR 0082), so a session without Nix gets
+# current ones. It builds no site and deploys nothing; the production deploy is
+# `deploy.yml`, run by hand (ADR 0086).
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wasm
+  cancel-in-progress: true
+
+jobs:
+  # The WASM clients, built only when the flake changed, published as the release
+  # wasm-<WASM_KEY> when it is missing and pushed to ci/vendor-wasm-out whenever
+  # that branch is stale, so a session without Nix gets current ones
+  # (scripts/setup-session.sh, ADR 0082). Its own job:
+  # the only one that may write to the repository, and it runs no npm code.
+  wasm:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: WASM clients
+        uses: ./.github/actions/wasm
+        with:
+          publish-branch: ci/vendor-wasm-out
+          publish-release: "true"
+          token: ${{ github.token }}

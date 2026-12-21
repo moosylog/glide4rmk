@@ -28,7 +28,7 @@ Re-measured on 21 December: `model/` imports (12 files without tests import `ses
 | `model/` imports | 12 files without tests import `session/`, 2 import `sync/` |
 | Tests | 318 files, 3,153 tests (1 skipped); 127 s wall, 44 s in tests; the 49 `*.click.test.tsx` files take 27 s of it |
 | `tsc -b` / `oxlint` / `vite build` | 12 s / 0.3 s (15 warnings, all `only-export-components`) / 0.9 s |
-| CI | Checks on a pull request about 3.2 min; deploy about 2.6 min |
+| CI | Checks on a pull request about 3.2 min; the production deploy runs only by hand (ADR 0086), about 2.6 min |
 | Bundle | first load (entry, React, app-shared) 503 kB (148 kB gzip); largest chunk `workbench-shared` 316 kB (103 kB gzip); WASM `moergo_config_wasm` 1.91 MB, `rynk_wasm` 1.57 MB; jq 0.82 MB (worker, on first use) |
 
 To measure again: lines with `wc -l` over each folder without tests; the state by counting `WorkbenchState`'s fields and `WorkbenchAction`'s kinds (`model/workbench-state.ts`); tests with `npx vitest run --reporter=json`; CI with `gh api repos/moosylog/glide4rmk/actions/runs`; the bundle with `npx vite build`; `model/`'s imports with `rg -l 'from "\.\./(\.\./)?session' src/model --glob '!*.test.*'`.

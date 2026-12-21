@@ -1,52 +1,85 @@
-name: Build and deploy GLIDE4RMK
+name: Deploy GLIDE4RMK to production
+
+# Only by hand (Actions > Deploy GLIDE4RMK to production > Run workflow): nothing
+# starts it, not a merge into master and not a pull request (ADR 0086). It builds
+# the commit you name and deploys that build to Cloudflare, in one run.
+#
+#   sha      the commit to build and deploy: a commit on master, full or short.
+#   dry_run  everything but the upload (`wrangler deploy --dry-run`); the only
+#            mode that runs from a branch, so a change to this file can be tried
+#            without going live. A real deploy runs only from master.
 
 on:
-  push:
-    branches:
-      - master
   workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit on master to build and deploy (full or short SHA)
+        required: true
+        type: string
+      dry_run:
+        description: Build and check only; upload nothing
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
-# Merging several pull requests close together starts a deploy for each; the
-# newer one cancels the older, so the last merge is what goes live. A cancelled
-# deploy here is expected, not a failure.
+# One production deploy at a time, never cancelled half-way.
 concurrency:
   group: deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  # The WASM clients, built only when the flake changed, published as the release
-  # wasm-<WASM_KEY> when it is missing and pushed to ci/vendor-wasm-out whenever
-  # that branch is stale, so a session without Nix gets current ones
-  # (scripts/setup-session.sh, ADR 0082). Its own job:
-  # the only one that may write to the repository, and it runs no npm code.
-  wasm:
+  deploy:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
 
     steps:
-      - name: Checkout repository
+      # The input is data: it goes through the environment, never into a script's text.
+      - name: Only master's workflow deploys
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$DRY_RUN" != "true" ] && [ "$REF" != "refs/heads/master" ]; then
+            echo "::error::A production deploy runs only from master (this run is on $REF). Pick master in 'Use workflow from', or tick dry_run."
+            exit 1
+          fi
+
+      - name: Check out master's history
         uses: actions/checkout@v6
         with:
+          ref: master
+          fetch-depth: 0
           persist-credentials: false
 
-      - name: WASM clients
-        uses: ./.github/actions/wasm
-        with:
-          publish-branch: ci/vendor-wasm-out
-          publish-release: "true"
-          token: ${{ github.token }}
-
-  deploy:
-    needs: wasm
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - name: Select the commit
+        id: commit
+        env:
+          INPUT_SHA: ${{ inputs.sha }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$INPUT_SHA" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
+            echo "::error::'sha' must be 7 to 40 hex digits."
+            exit 1
+          fi
+          sha=$(git rev-parse --verify --quiet "${INPUT_SHA}^{commit}") || {
+            echo "::error::No commit $INPUT_SHA (or it is ambiguous; give more digits)."
+            exit 1
+          }
+          if ! git merge-base --is-ancestor "$sha" origin/master; then
+            echo "::error::$sha is not on master."
+            exit 1
+          fi
+          git checkout --detach "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Production deploy"
+            echo "- Commit: \`$sha\`"
+            echo "- Subject: $(git log -1 --format=%s "$sha" | sed 's/[<>|]/ /g')"
+            echo "- Mode: $([ "$DRY_RUN" = "true" ] && echo "dry run, nothing uploaded" || echo "deploy to Cloudflare")"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: WASM clients
         uses: ./.github/actions/wasm
@@ -60,10 +93,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Checks tested each pull request on its own; two merged close together
-      # were never tested together. What goes live is tested here first.
-      # The WASM clients are in place (from the cache the wasm job saved); `npm test`
-      # and `npm run build` would only check their WASM_KEY again.
+      # What goes live is tested first, as the commit it is. The WASM clients are
+      # in place; `npm test` and `npm run build` would only check their WASM_KEY again.
       - name: Typecheck
         run: npx tsc -b
 
@@ -73,10 +104,31 @@ jobs:
       - name: Build GLIDE4RMK
         run: npx vite build
 
+      # The tree that was built is the commit that was selected.
+      - name: Confirm what was built
+        env:
+          SELECTED: ${{ steps.commit.outputs.sha }}
+        run: |
+          set -euo pipefail
+          [ "$(git rev-parse HEAD)" = "$SELECTED" ] || { echo "::error::HEAD moved off $SELECTED"; exit 1; }
+          [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "::error::Tracked files changed during the build"; exit 1; }
+          test -f dist/index.html
+
+      - name: Dry run of the Cloudflare deploy
+        if: inputs.dry_run
+        run: |
+          npx --yes wrangler@4 deploy \
+            --dry-run \
+            --assets dist \
+            --name glide4rmk \
+            --compatibility-date 2026-10-01
+
       - name: Deploy to Cloudflare
+        if: ${{ !inputs.dry_run }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SELECTED: ${{ steps.commit.outputs.sha }}
         run: |
           set -euo pipefail
 
@@ -88,4 +140,7 @@ jobs:
           npx --yes wrangler@4 deploy \
             --assets dist \
             --name glide4rmk \
-            --compatibility-date 2026-10-01
+            --compatibility-date 2026-10-01 \
+            --tag "${SELECTED:0:12}" \
+            --message "Deployed by hand from master at $SELECTED"
+          echo "Deployed \`$SELECTED\` to Cloudflare." >> "$GITHUB_STEP_SUMMARY"
