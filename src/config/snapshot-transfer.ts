@@ -81,6 +81,8 @@ export function transferSnapshot(
   targetCols: number,
   targetSnapshot: RuntimeSnapshot,
   targetKeyboard?: KeyboardModel,
+  /** The person's own mapping; the built-in one when left out. */
+  customMapping?: ReadonlyMap<string, MatrixPosition>,
 ): SnapshotTransfer {
   const source = boardForSnapshot(sourceSnapshot);
   const target = boardForMatrix(targetRows, targetCols);
@@ -94,7 +96,7 @@ export function transferSnapshot(
     };
   }
 
-  const mapping = transferMap(source.id);
+  const mapping = customMapping ?? transferMap(source.id);
   const notes: ImportNote[] = [];
   const layers = sourceSnapshot.layers.map((sourceLayer, layer) => {
     const targetLayer = targetSnapshot.layers[layer];

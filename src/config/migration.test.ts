@@ -3,6 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { initSync } from "../vendor/moergo-config-wasm/moergo_config_wasm";
 import { parseDocument, type RuntimeSnapshot } from "./document";
 import { migrationDraft } from "./migration";
+import { transferMap } from "../model/boards/transfer";
+import { withKeyMoved } from "../model/boards/transfer-edits";
 
 const catalog = { effects: [], palettes: [], params: [] };
 beforeAll(() => initSync({ module: readFileSync("src/vendor/moergo-config-wasm/moergo_config_wasm_bg.wasm") }));
@@ -29,6 +31,19 @@ describe("standalone board migration", () => {
     expect(parsed.bluetooth_name).toBeUndefined();
     expect(snapshot).toEqual(original);
     if (targetRows === 6) expect(parsed.layers[0][0]).toBe("Transparent");
+  });
+  it("moves keys by the person's own mapping, and reports a key it leaves out", () => {
+    const snapshot = source(6);
+    snapshot.layers[0][3 * 14 + 1] = { Single: { User: 12 } };
+    snapshot.layers[0][3 * 14 + 2] = { Single: { User: 13 } };
+    // Glove80 r3c1 → Go60 r2c1 by default; send it to r0c0 and leave r3c2 out.
+    const own = withKeyMoved(withKeyMoved(transferMap("glove80"), "3,1", "0,0"), "3,2", null);
+    const draft = migrationDraft(snapshot, catalog, own);
+    const parsed = parseDocument(draft.text, catalog).snapshot;
+    expect(parsed.layers[0][0]).toEqual({ Single: { User: 12 } });
+    expect(parsed.layers[0][2 * 14 + 1]).toBe("Transparent");
+    expect(parsed.layers[0][2 * 14 + 2]).toBe("Transparent");
+    expect(draft.notes.some((note) => note.location?.includes("[3, 2]"))).toBe(true);
   });
   it("reports lost function keys", () => {
     const snapshot = source(6);

@@ -113,10 +113,16 @@ const GLOVE80_TO_GO60: ReadonlyMap<string, MatrixPosition> = new Map(
   [...GO60_TO_GLOVE80].map(([go60, glove80]) => [at(glove80), parsePosition(go60)]),
 );
 
-function parsePosition(value: string): MatrixPosition {
+export function parsePosition(value: string): MatrixPosition {
   const [row, col] = value.split(",").map(Number);
   return { row, col };
 }
+
+/** The MoErgo board a profile id names, or null for any other board. */
+export const moergoBoardOf = (id: string | undefined): MoErgoBoard | null =>
+  id !== undefined && Object.hasOwn(BOARD_MODELS, id) ? (id as MoErgoBoard) : null;
+
+export const boardModelOf = (id: MoErgoBoard): BoardTransferModel => BOARD_MODELS[id];
 
 export function boardForMatrix(rows: number, cols: number): BoardTransferModel {
   const found = Object.values(BOARD_MODELS).find(

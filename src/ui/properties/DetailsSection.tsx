@@ -11,6 +11,7 @@ import { TextInput } from "../kit";
 import { closeProperties } from "./store";
 import { AddOnsSection } from "./AddOnsSection";
 import { KeyGroupsSection } from "./KeyGroupsSection";
+import { ConversionMapping } from "./ConversionMapping";
 import { useTerms } from "../terms";
 
 const LABEL = "mt-4 mb-1.5 block text-small font-semibold text-mute";
@@ -81,6 +82,7 @@ export function DetailsSection() {
           Moves your keys to the other keyboard and tells you what could not come along.
         </p>
       )}
+      {migrationTarget && <ConversionMapping label={LABEL} />}
 
       <AddOnsSection label={LABEL} />
       <KeyGroupsSection label={LABEL} />

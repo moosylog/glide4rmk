@@ -25,7 +25,6 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
     - Programmer punctuation (`programmer-punctuation`). S.
     - macOS ↔ Windows swap (`macos-windows-swap`). S.
     - Mouse keys (`mouse-emulation`), without the slow and fast layers' pointer speeds. S.
-33. **Board conversion with your own mapping.** Why: Convert to Go60 moves keys only by the built-in map. Where: Layout properties, `model/boards/`. Done when: the mapping can be edited and saved. M.
 34. **Theme editor.** Why: your own colours. Where: `ui/theme/themes.ts`. Done when: a theme can be made, undone and saved, with contrast warnings. M.
 35. **A layout's language.** Why: symbol layers converted for another typing language. Where: `ui/locale.ts`, an operation. Done when: the top bar shows and changes it. M.
 38. **Other-layout conversion.** Why: bring a layout from another keyboard. Where: a parser per format. Done when: one format other than MoErgo's opens. L.

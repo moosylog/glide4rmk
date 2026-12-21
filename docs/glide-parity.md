@@ -44,7 +44,7 @@ What RMK allows for each; the order to build them is `docs/todo.md`, "GLIDE pari
 | How-to videos | `dev/ui/quickTips.js` | GLIDE's own videos; a GLIDE4RMK set would be new | — |
 | GLIDE Flows | `dev/flows/shared/` | Most, as operations. Not: what needs a compiled setting (mouse layer scaling), Unicode that needs the host's input method. Flow by Flow: `docs/specs/operations-and-flows.md` | 27 |
 | Printing and pictures | `dev/ui/printSheet.jsx` `dev/core/print/` | All of it: the canvas is drawn from data | 32 |
-| Board conversion with your own mapping | `dev/ui/convertBoard.jsx` `dev/ui/boardMapping.jsx` | Partly there: Convert to Go60 | 33 |
+| Board conversion with your own mapping | `dev/ui/convertBoard.jsx` `dev/ui/boardMapping.jsx` | All of it: Convert to Go60 (and back) with a mapping the person edits in Layout properties, kept in this browser | — |
 | Theme editor | `dev/ui/themeEditor.jsx` | All of it: themes are data (ADR 0014) | 34 |
 | A layout's language | `dev/core/locale/` | All of it: key faces already follow a language | 35 |
 | Other-layout conversion | `dev/ui/convertOther.jsx` `dev/core/convert/` | A parser per format | 38 |

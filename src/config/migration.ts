@@ -4,6 +4,7 @@ import { WHOLE_ITEMS } from "../sync/kinds";
 import { boardForMatrix } from "../model/boards/transfer";
 import { boardForSnapshot, transferSnapshot } from "./snapshot-transfer";
 import type { MoErgoBoard } from "../model/boards/transfer";
+import type { KeyMapping } from "../model/boards/transfer-edits";
 import { profileById } from "../model/boards/profiles";
 
 export interface MigrationDraft {
@@ -13,7 +14,12 @@ export interface MigrationDraft {
 }
 
 /** Make a standalone peer-board document without carrying destination state. */
-export function migrationDraft(source: RuntimeSnapshot, catalog: ExtensionCatalog): MigrationDraft {
+export function migrationDraft(
+  source: RuntimeSnapshot,
+  catalog: ExtensionCatalog,
+  /** The person's own key mapping; the built-in one when left out. */
+  mapping?: KeyMapping,
+): MigrationDraft {
   const board = boardForSnapshot(source);
   // Each board's profile names where its layouts migrate to (model/boards/).
   const from = profileById(board.id);
@@ -33,7 +39,7 @@ export function migrationDraft(source: RuntimeSnapshot, catalog: ExtensionCatalo
     behaviors: undefined,
     pointing: undefined,
   };
-  const result = transferSnapshot(source, target.rows, target.cols, empty);
+  const result = transferSnapshot(source, target.rows, target.cols, empty, undefined, mapping);
   result.snapshot.bluetooth_name = undefined;
   const notes = [...result.notes];
   // A board without built-in trackpads gets none of their settings: its touchpads are modules a layout turns on.

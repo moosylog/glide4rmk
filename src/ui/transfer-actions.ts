@@ -27,6 +27,8 @@ import type { TransferReport } from "./TransferReport";
 import { profileById } from "../model/boards/profiles";
 import type { BoardDocumentTools } from "../model/boards/profiles";
 import { inDraft } from "../model/link-state";
+import { keptMapping } from "./board-mapping";
+import { moergoBoardOf } from "../model/boards/transfer";
 
 const boardLabel = (id: string) => profileById(id)?.name ?? id;
 
@@ -221,11 +223,14 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
     setPhase("migrating");
     try {
       const codec = await loadCodec();
-      const draft = codec.migrationDraft(codec.snapshotFromState(state), await catalog());
+      const from = moergoBoardOf(bundle.boardProfile?.id);
+      const to = moergoBoardOf(documentTools.migrationTarget.id);
+      const own = from && to ? keptMapping(from, to) : null;
+      const draft = codec.migrationDraft(codec.snapshotFromState(state), await catalog(), own ?? undefined);
       setReport({
         outcome: draft.notes.length ? "warning" : "ok",
         headline: `Migration draft: ${bundle.boardProfile?.name} → ${boardLabel(draft.target)}`,
-        detail: "Number and letter rows align. Lower thumb arcs and the shared bottom-row keys transfer. Review missing bindings and layer access below. Extra destination keys are transparent. Set a Bluetooth name in the downloaded file. Your workspace and keyboard stay unchanged.",
+        detail: `${own ? "Your own key mapping was used." : "Number and letter rows align. Lower thumb arcs and the shared bottom-row keys transfer."} Review missing bindings and layer access below. Extra destination keys are transparent. Set a Bluetooth name in the downloaded file. Your workspace and keyboard stay unchanged.`,
         notes: draft.notes,
         download: { text: draft.text, filename: `${draft.target}-migrated.toml` },
       });

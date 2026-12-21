@@ -40,6 +40,8 @@ export const SETTING_KEYS = {
   layoutDecorations: (serial: string) => `rynk:layout-decorations:${serial || "unknown"}`,
   /** Layer lighting presets on boards without scene storage, per device. */
   layerLighting: (serial: string) => `rynkbench:layer-lighting:${serial || "unknown"}`,
+  /** The key mapping the person made for Convert, per pair of boards. */
+  boardMapping: (from: string, to: string) => `rynk:board-mapping:${from}-${to}`,
   /** The effects' brightness to turn them back on at, per device: off is brightness 0 on the keyboard. */
   effectsOnValue: (serial: string) => `rynk:effects-on-value:${serial || "unknown"}`,
 } as const;
