@@ -10,9 +10,13 @@ One PR per step, each from `master`.
 
 | # | Step | Todo | Size | Why here |
 |---|---|---|---|---|
+| 1 | Cut the whole-suite time (the whole suite 203 s; `t:related` saves almost nothing for a core file) | 101 | M | Every later step and every push pays it |
+| 2 | One command for the measurements | 104 | S | Keeps this page cheap to refresh |
+| 3 | The write-path guard over every file outside `session/` and `sync/` | 102 | S | Free today (nothing outside the two allowed parts writes); catches the first stray write |
+| 4 | A property test for the write path | 103 | M | After the guard, so the test and the guard cover the same path |
 | — | A real keyboard replayed (the recording, the replay and the round trip on a replay are done; left: a Glove80's own transcripts) | 78, with 22 | M | Independent of the rest; needs a Glove80 |
 
-**The next PR:** todo 78's "Left" line.
+**The next PR:** todo 101 (the others in the table follow one per session; todo 78's "Left" line needs a Glove80).
 
 ## A real keyboard's answers, replayed (todo 78, with 22)
 
