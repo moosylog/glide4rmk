@@ -14,7 +14,7 @@
 import type { Board } from "../operations/describe";
 import { flowNotFor, type Flow } from "../operations/flows";
 import { searchByIntent } from "../model/intent-search";
-import type { Mode } from "../model/workbench-state";
+import type { Mode } from "../model/view-types";
 import { propertiesTabsOffered, type PropertiesTab } from "./properties-tabs";
 
 /** Where an answer takes the person. */

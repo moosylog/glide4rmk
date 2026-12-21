@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { renderInWorkbench, testWorkbench, type TestWorkbenchParts } from "../../test/workbench";
 import { withStatusLight } from "../../model/lighting/status-light";
-import type { Selection } from "../../model/workbench-state";
+import type { Selection } from "../../model/view-types";
 import type { LightingSceneCell } from "../../model/wire";
 import { WorkbenchContext } from "../state";
 

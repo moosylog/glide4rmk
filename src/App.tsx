@@ -10,7 +10,7 @@ import { ConnectScreen } from "./ui/ConnectScreen";
 import { SpinnerIcon } from "./ui/icons";
 import type { LayoutSource } from "./ui/transfer-actions";
 import { setLink } from "./ui/draft/link";
-import type { ConnectedBundle } from "./workbench";
+import type { ConnectedBundle } from "./session/bundle";
 import { errorMessage } from "./session/errors";
 import type { MoErgoBoard } from "./model/boards/transfer";
 

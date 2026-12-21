@@ -3,7 +3,7 @@ import { glove80Board } from "../session/mock/glove80";
 import { comboIsEmpty } from "../model/combos";
 import { withTestWorkbench } from "./harness";
 import { key, layout, mo, row } from "./image";
-import { layerMetadataOf } from "../model/wanted";
+import { layerMetadataOf } from "../workbench/wanted";
 
 describe("the test workbench", () => {
   it("opens a simulated board in the mode asked, with the real io", async () => {

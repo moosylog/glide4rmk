@@ -8,7 +8,7 @@
 // since. Pure.
 
 import { withLightingReports } from "../../model/reports";
-import type { WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchState } from "../state";
 import {
   applyPatch,
   differences,

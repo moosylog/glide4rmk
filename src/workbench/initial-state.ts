@@ -1,7 +1,8 @@
 // The workbench as it opens: everything the connect snapshot read, with
 // nothing drafted, selected or in flight: what you want is what it holds.
 
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import { cellsToRecord } from "./lighting-drafts";
 import { emptyHistory } from "./draft/history";
 import { noLabels } from "../model/behavior-labels";

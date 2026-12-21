@@ -6,13 +6,13 @@ import { glove80Board } from "../../session/mock/glove80";
 import type { RynkSession } from "../../session/types";
 import type { KeyAction } from "../../model/action-types";
 import { makeIo } from "../io";
-import type { WorkbenchAction, WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchAction, WorkbenchState } from "../state";
 import { mutableLighting } from "../../sync";
 import { draftOf } from "./base";
 import { liveSendDue, sendWaits } from "./selectors";
 import { UNATTENDED } from "./send";
 import { busyOf } from "../../model/busy-state";
-import { lightingStateOf, outputModeOf } from "../../model/wanted";
+import { lightingStateOf, outputModeOf } from "../wanted";
 import { paintAction } from "../../test/state";
 
 const key = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;

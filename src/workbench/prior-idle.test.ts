@@ -7,7 +7,7 @@ import { openOfflineDocument } from "../session/offline/document";
 import { openOfflineGlove80 } from "../session/offline/glove80";
 import type { RynkSession } from "../session/types";
 import { fixtureText, withTestWorkbench } from "../test/harness";
-import { behaviorOf } from "../model/wanted";
+import { behaviorOf } from "./wanted";
 
 // The keyboard reports its prior-idle time twice, in the timing and in the
 // options; a TOML file keeps it once. A time of 0 (off) must come back as 0.

@@ -1,7 +1,6 @@
-// The history's shape (ADR 0018; the rules are in workbench/draft/history.ts)
-// and the keyboard shortcuts for Undo and Redo.
+// What a layout keeps beside its keys, and the keyboard shortcuts for Undo and
+// Redo. The history's own shape is workbench/history-types.ts (ADR 0018).
 
-import type { PatchEntry } from "../sync";
 import type { BehaviorLabels } from "./behavior-labels";
 import type { MarkedKeyGroups } from "./boards/marked-groups";
 
@@ -12,25 +11,6 @@ export interface LayoutNotes {
   labels: BehaviorLabels;
   modules: readonly string[];
   keyGroups: MarkedKeyGroups;
-}
-
-/** The layout notes before and after a commit that changed them. */
-export interface NotesChange {
-  before: LayoutNotes;
-  after: LayoutNotes;
-}
-
-/** One commit: its items with their value before and after, and the notes when it changed them. */
-export interface HistoryStep {
-  changes: readonly PatchEntry[];
-  notes?: NotesChange;
-}
-
-export interface History {
-  past: HistoryStep[];
-  future: HistoryStep[];
-  /** A Paint stroke is open: "open" until its first step, then "joined". */
-  stroke: "none" | "open" | "joined";
 }
 
 export type HistoryShortcut = "undo" | "redo";

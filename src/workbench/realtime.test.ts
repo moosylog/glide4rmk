@@ -3,13 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import { glove80Board } from "../session/mock/glove80";
 import type { RynkSession } from "../session/types";
 import { type WorkbenchIo } from "./io";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { draftOf } from "./draft/base";
 import { mutableLighting } from "../sync";
 import { busyOf } from "../model/busy-state";
 import { compileStudioProgram } from "../model/lighting/program-compile";
 import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../model/lighting/studio";
-import { extensionLayersOf, extensionOf, lightingStateOf } from "../model/wanted";
+import { extensionLayersOf, extensionOf, lightingStateOf } from "./wanted";
 
 /** A simulated Glove80 with realtime lighting on, in Live or Draft. */
 async function withBoard(draft: boolean, check: (session: RynkSession, io: WorkbenchIo, state: () => WorkbenchState) => Promise<void>) {

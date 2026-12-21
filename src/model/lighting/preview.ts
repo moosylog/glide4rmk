@@ -5,8 +5,8 @@ import type {
   LightingOverlayCell,
   LightingSceneCell,
 } from "../wire";
-import type { RuntimeLightingRule } from "../../session/types";
-import type { LightingTarget } from "../workbench-state";
+import type { RuntimeLightingRule } from "./runtime-rule";
+import type { LightingTarget } from "../view-types";
 import type { FirmwareLightingPreview } from "./firmware-rules";
 import { firmwarePreviewCells } from "./firmware-rules";
 import { maskHasLayer } from "./wake-layers";

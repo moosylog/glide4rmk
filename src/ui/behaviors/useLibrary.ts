@@ -3,7 +3,7 @@
 // what you want (ADR 0020, 0053).
 
 import { useWorkbench } from "../state";
-import { macroOpsOf, morseProfilesOf } from "../../model/wanted";
+import { macroOpsOf, morseProfilesOf } from "../../workbench/wanted";
 import { useWording } from "../terms";
 import { useTextContext } from "../useKeyText";
 import { useUsageReport } from "./useUsage";

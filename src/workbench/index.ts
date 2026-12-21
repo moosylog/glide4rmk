@@ -2,18 +2,10 @@
 // changes it and the io that writes it to the keyboard. Screens import these
 // from here; the draft (draft/) and the reports (usage, layer-impact) by file.
 
-export type {
-  Mode,
-  LightingTarget,
-  Selection,
-  ConnectedBundle,
-  SlotKind,
-  SlotValueOf,
-  WorkbenchState,
-  ExtensionParamSet,
-  ExtensionParamWrite,
-  WorkbenchAction,
-} from "../model/workbench-state";
+export type { Mode, LightingTarget, Selection } from "../model/view-types";
+export type { SlotKind, SlotValueOf, WorkbenchState, ExtensionParamWrite, WorkbenchAction } from "./state";
+export type { ConnectedBundle } from "../session/bundle";
+export type { ExtensionParamSet } from "../model/reports";
 export { initialWorkbenchState } from "./initial-state";
 export { makeWorkbenchReducer } from "./reducer";
 export {

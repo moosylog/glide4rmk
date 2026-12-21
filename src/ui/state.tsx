@@ -4,7 +4,8 @@
 
 import { createContext, useContext } from "react";
 import type { Dispatch } from "react";
-import type { ConnectedBundle, WorkbenchAction, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchAction, WorkbenchState } from "../workbench/state";
+import type { ConnectedBundle } from "../session/bundle";
 import type { WorkbenchIo } from "../workbench";
 import type { WorkbenchKeeping } from "../workbench/keeping";
 import { busyOf, type BusyFlags } from "../model/busy-state";

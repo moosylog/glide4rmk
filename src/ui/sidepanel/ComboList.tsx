@@ -24,7 +24,7 @@ import { usePick } from "../clipboard/usePick";
 import { ListPaste, PickBar } from "../clipboard/ListClipboard";
 import { onClipKeys } from "../clipboard/listKeys";
 import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 import { ComboDetails } from "../details/RowDetails";
 
 type View = "cards" | "list";

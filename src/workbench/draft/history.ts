@@ -6,7 +6,7 @@
 // leave the history alone; Discard is a step like any other. It belongs to the
 // open workbench and starts over with another keyboard or file. Pure.
 
-import type { History, HistoryStep, NotesChange } from "../../model/history";
+import type { History, HistoryStep, NotesChange } from "../history-types";
 import { sameValue } from "../../model/deep-equal";
 import { invertPatch, joinPatches, type PatchEntry } from "../../sync";
 

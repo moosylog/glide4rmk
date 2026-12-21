@@ -7,7 +7,8 @@ import { loadDocumentAdapter, NO_FILE_TOOLS } from "../config/adapters";
 import type { ConfigFormat } from "../config/document";
 import { FORMAT_EXTENSION } from "../config/formats";
 import type { SavedCheck } from "../config/saved-check";
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 
 export interface SaveFile {
   text: string;

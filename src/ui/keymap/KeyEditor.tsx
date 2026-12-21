@@ -21,7 +21,7 @@ import { isDrafted } from "../../workbench";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { selectedKeys } from "../../model/key-selection";
-import { timingInputOf } from "../../model/wanted";
+import { timingInputOf } from "../../workbench/wanted";
 
 import { showToast } from "../messages/store";
 import {

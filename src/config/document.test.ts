@@ -9,7 +9,7 @@ import { ruleFromWire } from "../session/lighting-rules";
 import type { Morse } from "../model/wire";
 import { GO60_KEYS } from "../model/boards/go60";
 import type { LightingTopology } from "../session/types";
-import { behaviorOf, holdTriggerPositionsOf, morseProfilesOf } from "../model/wanted";
+import { behaviorOf, holdTriggerPositionsOf, morseProfilesOf } from "../workbench/wanted";
 
 // The document module is a wasm binding, so the tests load the same package the
 // app does. `--target web` init wants a fetch; under Node the bytes are handed

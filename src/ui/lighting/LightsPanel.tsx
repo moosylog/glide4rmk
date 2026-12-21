@@ -11,7 +11,7 @@ import { ApplyBar } from "../kit";
 import { BigSwitch } from "../properties/BigSwitch";
 import { Slider } from "./BackgroundPanel";
 import { useTerms } from "../terms";
-import { lightingStateOf, outputModeOf } from "../../model/wanted";
+import { lightingStateOf, outputModeOf } from "../../workbench/wanted";
 
 export function LightsPanel() {
   const { state, io } = useWorkbench();

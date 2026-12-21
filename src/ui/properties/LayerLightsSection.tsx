@@ -18,7 +18,7 @@ import { whereItWent } from "../lighting/whereItGoes";
 import { LayerLightingSettings } from "./LayerLightingSettings";
 import { closeProperties } from "./store";
 import { sceneBudget } from "../../model/lighting/scene-budget";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 
 export function LayerLightsSection() {
   const { bundle, state, io, dispatch } = useWorkbench();

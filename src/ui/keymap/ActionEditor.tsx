@@ -20,7 +20,7 @@ import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "../../model/action-catalog";
 import { useKeyText } from "../useKeyText";
 import { termFor, useWording, type TermId, type Wording } from "../terms";
 import { useCapabilities } from "../use-capabilities";
-import { macroOpsOf } from "../../model/wanted";
+import { macroOpsOf } from "../../workbench/wanted";
 
 type Tab =
   | "keys"

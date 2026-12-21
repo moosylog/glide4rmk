@@ -8,9 +8,9 @@ import type { Fork, MacroOp, Morse, MorseProfileEntry } from "../model/action-ty
 import { forkIsEmpty, morseIsEmpty } from "../model/slots";
 import { labelAt, type BehaviorKind, type BehaviorLabels } from "../model/behavior-labels";
 import type { BehaviorUse, Ref } from "../domain";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { analyzeUsage, usageInputOf, type SiteRef, type UsageReport } from "./usage";
-import { macroOpsOf, morseProfilesOf } from "../model/wanted";
+import { macroOpsOf, morseProfilesOf } from "./wanted";
 
 export const BEHAVIOR_ORDER: readonly BehaviorKind[] = ["macros", "morse", "forks", "profiles"];
 

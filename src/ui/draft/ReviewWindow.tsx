@@ -11,7 +11,7 @@ import type { DraftGroup } from "../../workbench/draft/changes";
 import type { LayerStructure } from "../../model/layer-structure";
 import { useDraft } from "./useDraft";
 import { useTerms, type TermLookup } from "../terms";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const quoted = (names: readonly string[]) => names.map((name) => `“${name}”`).join(", ");

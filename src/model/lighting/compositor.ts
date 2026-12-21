@@ -13,7 +13,7 @@ import type {
   LightingOutputModeState,
   LightingSceneCell,
 } from "../lighting-types";
-import type { RuntimeLightingRule } from "../../session/types";
+import type { RuntimeLightingRule } from "./runtime-rule";
 import { conditionalRuleMatches, runtimeConditionalRuleMatches } from "./firmware-rules";
 
 export type LitSource =

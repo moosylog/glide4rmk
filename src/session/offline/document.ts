@@ -6,7 +6,7 @@
 import { parseDocument, type ParsedConfig } from "../../config/document";
 import { documentBoard } from "../../config/document-board";
 import type { MoErgoBoard } from "../../model/boards/transfer";
-import type { ConnectedBundle } from "../../model/workbench-state";
+import type { ConnectedBundle } from "../bundle";
 import type { RynkSession } from "../types";
 import { newLayoutText, offlineCatalog, offlineTopology, openOfflineBoard, type OfflineBoardOptions } from "./board";
 

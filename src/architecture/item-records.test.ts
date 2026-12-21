@@ -25,7 +25,7 @@ const PLUMBING = [
   "src/workbench/draft/changes.ts",
   "src/workbench/draft/layer-change.ts",
   "src/layers/management.ts",
-  "src/model/workbench-state.ts",
+  "src/workbench/state.ts",
 ];
 
 /** The files that put a layout in a file and take it out again. */

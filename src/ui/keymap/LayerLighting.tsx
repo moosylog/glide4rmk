@@ -36,7 +36,7 @@ import { modifierLook } from "../keyface/modifiers";
 import { detectOs } from "../preferences";
 import { useTryOut } from "./useTryOut";
 import { TryOutPanel, TryOutSwitch } from "./TryOut";
-import { layerMetadataOf, lightingStateOf } from "../../model/wanted";
+import { layerMetadataOf, lightingStateOf } from "../../workbench/wanted";
 
 const [RED] = LED_PRESETS;
 

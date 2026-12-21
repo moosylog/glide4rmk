@@ -1,7 +1,7 @@
 // Questions asked of the workbench state about what is waiting: drafted
 // changes, writes in flight, whether undo may travel. Pure.
 
-import type { WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchState } from "../state";
 import { pointingConfigsEqual } from "../../model/pointing";
 import { draftOf } from "./base";
 import { busyOf } from "../../model/busy-state";

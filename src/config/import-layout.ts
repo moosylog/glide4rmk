@@ -11,7 +11,7 @@ import { ITEM_RECORDS } from "../sync/kinds/records";
 import { slot } from "../sync/kinds/slot";
 import type { FileContext, FileReports, FileSection } from "../sync/kinds/indexed";
 import type { KeyboardImage } from "../sync/image";
-import type { ConnectedBundle } from "../model/workbench-state";
+import type { ConnectedBundle } from "../session/bundle";
 import type { DeviceCapabilities } from "../model/wire";
 import type { RuntimeSnapshot } from "./document";
 

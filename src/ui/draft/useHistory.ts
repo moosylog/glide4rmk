@@ -14,7 +14,7 @@ import { showToast } from "../messages/store";
 import { sameValue } from "../../model/deep-equal";
 import { busyOf } from "../../model/busy-state";
 import { useOs, type Os } from "../preferences";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 

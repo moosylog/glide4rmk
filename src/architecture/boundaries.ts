@@ -61,6 +61,12 @@ export const BOUNDARY_RULES: BoundaryRule[] = [
     tests: true,
   },
   {
+    id: "model-is-the-bottom-layer",
+    why: "The model (ADR 0088) is plain data and pure functions: it imports only itself and the wire seam (model/wire.ts), never the session, the write path, the files, the capabilities or anything above them.",
+    breaks: (from, to) =>
+      layerOf(from) === "model" && from.replace(/\.tsx?$/, "") !== WIRE_SEAM && layerOf(to) !== "model" && to !== WIRE_SEAM,
+  },
+  {
     id: "capabilities-are-self-contained",
     why: "The capability layer sits below everything that uses it: it imports nothing but itself, not the wire package, session, model or screens.",
     breaks: (from, to) => layerOf(from) === "capabilities" && layerOf(to) !== "capabilities",

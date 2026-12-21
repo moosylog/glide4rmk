@@ -15,7 +15,7 @@ import { getMessages, resetMessages } from "../messages/store";
 import { SidePanel } from "../sidepanel/SidePanel";
 import { glove80Board } from "../../session/mock/glove80";
 import { termFor, type Wording } from "../terms";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 import { keyActionReferences } from "../../domain";
 import type { KeyAction } from "../../model/wire";
 

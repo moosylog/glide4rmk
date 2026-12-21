@@ -12,7 +12,7 @@ import { useKeyText } from "../useKeyText";
 import { morseProfileSummary } from "../morse-profile";
 import { LIBRARY_KINDS } from "../behaviors/library";
 import { modifierText } from "../keyface/modifiers";
-import { timingInputOf } from "../../model/wanted";
+import { timingInputOf } from "../../workbench/wanted";
 
 export function KeyBehavior({ action, doubleTapFork }: { action: KeyAction; doubleTapFork: number | null }) {
   const { state } = useWorkbench();

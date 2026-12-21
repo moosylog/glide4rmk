@@ -47,7 +47,7 @@ import { GroupTiles } from "./TileButtons";
 import { chipsFor, keyWithModifiers, layerChoice, tileFor, withModifierToggled } from "./pickCurrent";
 import { ModifierChips } from "./ModifierChips";
 import { ListedBehaviors, ListedLayers } from "./PickListed";
-import { layerMetadataOf, macroOpsOf, morseProfilesOf } from "../../model/wanted";
+import { layerMetadataOf, macroOpsOf, morseProfilesOf } from "../../workbench/wanted";
 
 function armedModifiers(side: "left" | "right", armed: ReadonlySet<Modifier>): ModifierCombination {
   const mods = noModifiers();

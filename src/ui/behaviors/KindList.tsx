@@ -17,7 +17,7 @@ import { useBehaviorKinds } from "./useBehaviorKinds";
 import { useBehaviorActions } from "./useBehaviorActions";
 import { BehaviorRows } from "./BehaviorRows";
 import { LIBRARY_KINDS, libraryRows, type LibraryKind } from "./library";
-import { holdTriggerPositionsOf } from "../../model/wanted";
+import { holdTriggerPositionsOf } from "../../workbench/wanted";
 
 /** The board default's row: what its keys that make a hold are, opening its editor. */
 function BoardDefaultRow({ onOpen }: { onOpen: () => void }) {

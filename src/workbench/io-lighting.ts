@@ -7,7 +7,7 @@
 import { paramEffects } from "./lighting-drafts";
 import { commitValues } from "./apply";
 import type { IoContext, WorkbenchIo } from "./io";
-import { extensionLayersOf, extensionOf } from "../model/wanted";
+import { extensionLayersOf, extensionOf } from "./wanted";
 import { checkOtherHalf } from "./draft/other-half";
 
 type LightingIo = Pick<

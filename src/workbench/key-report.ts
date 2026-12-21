@@ -11,9 +11,9 @@ import { keyForks, keyTiming, type KeyTiming } from "../model/key-behavior";
 import { slotsOf, type KeySlots } from "../model/key-slots";
 import { labelAt } from "../model/behavior-labels";
 import { layerName } from "../model/layer-names";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { lightingDraftFor } from "./lighting-drafts";
-import { layerCountOf, layerMetadataOf, macroOpsOf, morseProfilesOf, timingInputOf } from "../model/wanted";
+import { layerCountOf, layerMetadataOf, macroOpsOf, morseProfilesOf, timingInputOf } from "./wanted";
 
 /** Which key: a layer, a matrix cell, and the board's names for it. */
 export interface KeyPlace {

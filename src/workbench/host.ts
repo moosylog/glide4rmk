@@ -5,7 +5,8 @@
 // screens (ui/Workbench.tsx), the test harness and later WebMCP open this same
 // one; a screen only renders its state and calls its io (ADR 0017).
 
-import type { ConnectedBundle, WorkbenchAction, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchAction, WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import { firmwareFactsOf, resolveCapabilities, type CapabilitySet } from "../capabilities";
 import { initialWorkbenchState } from "./initial-state";
 import { ioFeaturesFor, makeIo, type IoOptions, type WorkbenchIo } from "./io";

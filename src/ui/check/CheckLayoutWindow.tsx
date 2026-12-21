@@ -3,7 +3,7 @@
 // one-click jump action to each affected item.
 
 import { useEffect, useMemo, useState } from "react";
-import { layerMetadataOf, morseProfilesOf } from "../../model/wanted";
+import { layerMetadataOf, morseProfilesOf } from "../../workbench/wanted";
 import {
   CHECK_CATEGORIES,
   checkLayout,

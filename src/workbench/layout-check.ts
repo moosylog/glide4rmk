@@ -11,8 +11,9 @@ import { noLabels, type BehaviorKind } from "../model/behavior-labels";
 import { layerName as nameOfLayer } from "../model/layer-names";
 import { decodeMacros, macroActions } from "../model/macros";
 import { forkIsEmpty, morseIsEmpty } from "../model/slots";
-import { layersInUse } from "../model/wanted";
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import { layersInUse } from "../model/layer-metadata";
+import type { WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import { ownBehaviorName } from "./behavior-rows";
 import {
   checkComboBindings,

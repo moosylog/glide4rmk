@@ -2,13 +2,13 @@ import { withTestWorkbench } from "../../test/harness";
 import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import type { RynkSession } from "../../session/types";
-import type { WorkbenchAction, WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchAction, WorkbenchState } from "../state";
 import type { MorseProfileEntry } from "../../model/action-types";
 import { type WorkbenchIo } from "../io";
 import { draftOf } from "./base";
 import { draftGroups } from "./changes";
-import { layerMetadataOf, morseProfilesOf } from "../../model/wanted";
-import { extensionOf, lightingStateOf, outputModeOf } from "../../model/wanted";
+import { layerMetadataOf, morseProfilesOf } from "../wanted";
+import { extensionOf, lightingStateOf, outputModeOf } from "../wanted";
 
 /** A simulated Glove80 in Draft, with the io the workbench uses. */
 async function inDraft(

@@ -4,7 +4,7 @@ import { withTestWorkbench, type TestBoard, type TestWorkbench } from "../../tes
 import { plain36Board } from "../../session/mock/plain36";
 import { draftGroups } from "./changes";
 import { draftOf } from "./base";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../wanted";
 import type { WorkbenchIo } from "../io";
 import { runOperation, type OperationFacts } from "../../operations";
 import { noLabels } from "../../model/behavior-labels";

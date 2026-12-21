@@ -16,7 +16,7 @@ import { useBusy, useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
 import { SETTING_KEYS, readSetting, writeSetting } from "../settings";
 import { same } from "../../model/deep-equal";
-import { extensionLayersOf, extensionOf, extensionParamsOf } from "../../model/wanted";
+import { extensionLayersOf, extensionOf, extensionParamsOf } from "../../workbench/wanted";
 
 /** Staged parameter values, keyed by the effect whose list they describe. */
 type ParamDrafts = Record<number, number[]>;

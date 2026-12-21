@@ -4,7 +4,8 @@
 // background under it all.
 
 import { describe, expect, it } from "vitest";
-import type { ConnectedBundle, WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchState } from "../../workbench/state";
+import type { ConnectedBundle } from "../../session/bundle";
 import { mockProvider, type BoardSpec } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";
 import { ortho60Board } from "../../session/mock/ortho60";

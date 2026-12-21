@@ -18,7 +18,7 @@ import { useTryOut } from "../keymap/useTryOut";
 import { openProperties, type PropertiesTab } from "./store";
 import { layerShares, sceneBudget } from "../../model/lighting/scene-budget";
 import { differentLights, ruleKeys } from "../../model/lighting/sources";
-import { extensionLayersOf, extensionOf, layerMetadataOf, lightingStateOf } from "../../model/wanted";
+import { extensionLayersOf, extensionOf, layerMetadataOf, lightingStateOf } from "../../workbench/wanted";
 
 function Source({ id, name, line, built, swatch, action, tab }: {
   id: string;

@@ -8,7 +8,7 @@ import { useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
 import { SaveBar } from "../write-status";
 import { TextInput } from "../kit";
-import { behaviorOf } from "../../model/wanted";
+import { behaviorOf } from "../../workbench/wanted";
 
 /** The millisecond knobs this card edits. `BehaviorConfig` also carries the
  *  default morse profile, which is a struct and belongs to the morse editor. */

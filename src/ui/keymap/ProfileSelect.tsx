@@ -7,7 +7,7 @@ import { useWorkbench } from "../state";
 import { termFor, useTerms, useWording } from "../terms";
 import { morseProfileSummary } from "../morse-profile";
 import { LIBRARY_KINDS } from "../behaviors/library";
-import { morseProfilesOf } from "../../model/wanted";
+import { morseProfilesOf } from "../../workbench/wanted";
 
 export function ProfileSelect({ value, onChange }: { value: number; onChange: (profile: number) => void }) {
   const { state } = useWorkbench();

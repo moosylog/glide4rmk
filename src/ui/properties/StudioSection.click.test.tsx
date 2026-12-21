@@ -15,7 +15,7 @@ import { isDisabled, mountWorkbench, type MountOptions } from "../../test/mount"
 import { termFor } from "../terms";
 import { MessageHost } from "../messages/MessageHost";
 import { StudioSection } from "./StudioSection";
-import { effectProgramOf, extensionLayersOf, extensionOf } from "../../model/wanted";
+import { effectProgramOf, extensionLayersOf, extensionOf } from "../../workbench/wanted";
 import { usePropertiesTab } from "./store";
 import { offlineBoard } from "../../session/offline/board";
 import { renderStudio } from "../../model/lighting/studio";

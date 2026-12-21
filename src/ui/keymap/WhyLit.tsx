@@ -18,7 +18,7 @@ import { useLightActions } from "../lighting/useLightActions";
 import { whereItWent } from "../lighting/whereItGoes";
 import type { ChangeDestination } from "../../workbench";
 import { keySources, type KeySource } from "../../model/lighting/compositor";
-import { extensionOf, layerMetadataOf, lightingStateOf } from "../../model/wanted";
+import { extensionOf, layerMetadataOf, lightingStateOf } from "../../workbench/wanted";
 
 function Row({ kind, name, line, swatch, action }: { kind: KeySource["kind"]; name: string; line: string; swatch?: string; action?: ReactNode }) {
   return (

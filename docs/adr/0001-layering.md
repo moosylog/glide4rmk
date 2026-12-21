@@ -22,9 +22,9 @@ Existing violations are listed in `boundaries.baseline.json` and may only shrink
 - The baseline is the measure of how far the migration has come.
 
 ## Progress
-- `core-never-imports-ui` is at zero. The shared helpers (`pointing`, `macros`, `deep-equal`, key-edit `history`) and the workbench state types (`model/workbench-state.ts`) moved below the UI; `ui/state.tsx` re-exports the types so screens did not change.
+- `core-never-imports-ui` is at zero. The shared helpers (`pointing`, `macros`, `deep-equal`, key-edit `history`) and the workbench state types (`workbench/state.ts`) moved below the UI; `ui/state.tsx` re-exports the types so screens did not change.
 - `ui-never-imports-wire-types` is the remaining baseline (48 entries). It is closed by the domain-types phase.
-- `model/workbench-state.ts` is an interim home: it mixes domain state with application state and will be split later.
+- The workbench state types live in `workbench/state.ts`; `model/` is the bottom layer (ADR 0088).
 
 ## Kept true by
 

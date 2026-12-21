@@ -7,7 +7,7 @@
 // the layer change stays, maps the keyboard's value through it (ADR 0062).
 // Pure: state in, plain data out.
 
-import type { WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchState } from "../state";
 import { layerSlotMapping, layerStructure, type LayerStructure } from "../../model/layer-structure";
 import { sameValue } from "../../model/deep-equal";
 import type { LayerMapping } from "../../model/layer-mapping";

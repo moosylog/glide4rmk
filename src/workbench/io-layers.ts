@@ -5,7 +5,7 @@
 // commit, sent at once in Live (all or nothing) and on Send in Draft.
 
 import { refused, type RefusalReason } from "./io-result";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { partsOf, readImage, type KeyboardImage } from "../sync";
 import { runOperation, type OperationFacts, type OperationResult } from "../operations";
 import { errorMessage } from "../session/errors";
@@ -14,7 +14,7 @@ import { draftEditCount, pointingDraftDirty } from "./draft/selectors";
 import { draftOf, readValues } from "./draft/base";
 import type { IoContext, IoFeatures, IoWriteResult, WorkbenchIo } from "./io";
 import { busyOf, finished, started } from "../model/busy-state";
-import { layerMetadataOf } from "../model/wanted";
+import { layerMetadataOf } from "./wanted";
 import { inDraft } from "../model/link-state";
 
 type LayerIo = Pick<

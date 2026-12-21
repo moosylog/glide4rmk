@@ -4,11 +4,11 @@
 // what the keyboard reports have their own parts (reduce-lighting.ts,
 // reduce-reports.ts).
 
-import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchAction, WorkbenchState } from "./state";
 import { selectionWith } from "../model/key-selection";
 import { busyOf, withBusy } from "../model/busy-state";
 import { withLink } from "../model/link-state";
-import { withView } from "../model/view-state";
+import { withView } from "./view-state";
 import { draftEditCount } from "./draft/selectors";
 import { sameValue } from "../model/deep-equal";
 import { reduceReported } from "./reduce-reports";

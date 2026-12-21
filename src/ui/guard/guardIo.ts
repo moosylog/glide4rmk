@@ -6,13 +6,13 @@
 
 import { keyActionIsBound } from "../../domain";
 import type { KeyAction } from "../../model/action-types";
-import type { ConnectedBundle } from "../../workbench";
+import type { ConnectedBundle } from "../../session/bundle";
 import { guardOf, type Judge, type WorkbenchState } from "../../workbench";
 import type { SyncItem } from "../../sync";
 import { keyAtPosition, keyPlaceName } from "../../model/key-address";
 import { layerName } from "../layer-names";
 import { askConfirm, showToast } from "../messages/store";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 import { askRequest, overwriteRequest, stopText, type GuardNames } from "./words";
 
 /** How Guard names layers and keys on this board. */

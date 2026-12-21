@@ -3,7 +3,7 @@
 // sets one layer's (ADR 0058).
 
 import type { LightingOverlayCell, LightingSceneCell } from "../model/wire";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { sceneTableWithLayer } from "../model/lighting/preview";
 import type { SyncItem } from "../sync";
 

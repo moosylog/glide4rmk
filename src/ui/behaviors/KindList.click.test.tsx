@@ -11,7 +11,7 @@ import { mountWorkbench, type Mounted } from "../../test/mount";
 import { VOICES, speak } from "../../test/voices";
 import { BehaviorEditorHost } from "./editor/BehaviorEditorHost";
 import { KindList } from "./KindList";
-import { holdTriggerPositionsOf } from "../../model/wanted";
+import { holdTriggerPositionsOf } from "../../workbench/wanted";
 
 const fast: MorseProfileEntry = { index: 1, name: "Fast", profile: { ...emptyMorseProfile(), hold_timeout_ms: 150 } };
 const open = (): Promise<Mounted> =>

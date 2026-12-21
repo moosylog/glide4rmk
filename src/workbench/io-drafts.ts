@@ -15,7 +15,7 @@ import { judgedEdit } from "./guard-io";
 import { layerLightsEdit, paintEdit } from "./lighting-drafts";
 import { normalizePointingConfig } from "../model/pointing";
 import { valueAt, type SyncItem } from "../sync";
-import type { WorkbenchAction } from "../model/workbench-state";
+import type { WorkbenchAction } from "./state";
 
 type DraftIo = Pick<
   WorkbenchIo,

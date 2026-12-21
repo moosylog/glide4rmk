@@ -10,7 +10,7 @@ import type { ComboDefinition, Fork, KeyAction, Morse } from "../../model/action
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench } from "../../test/mount";
 import { draftOf } from "../../workbench/draft/base";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 import { ConnectionChip } from "./ConnectionChip";
 import { MessageHost } from "../messages/MessageHost";
 

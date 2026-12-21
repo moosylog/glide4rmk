@@ -10,7 +10,7 @@ import { useWorkbench } from "../state";
 import { Button, Chip, Panel, SectionLabel } from "../kit";
 import { CenterScroll } from "./bits";
 import { planOsSwap, planKeyCount, planSize, type TransformPlan } from "../../model/transforms";
-import { macroOpsOf } from "../../model/wanted";
+import { macroOpsOf } from "../../workbench/wanted";
 import { useTerms, useWording } from "../terms";
 import { inDraft } from "../../model/link-state";
 

@@ -9,7 +9,7 @@ import { memorySession } from "../../session/mock/board";
 import { mountWorkbench } from "../../test/mount";
 import { compileStudioProgram } from "../../model/lighting/program-compile";
 import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../../model/lighting/studio";
-import { lightingStateOf } from "../../model/wanted";
+import { lightingStateOf } from "../../workbench/wanted";
 import { termFor } from "../terms";
 import { EffectsSection } from "./EffectsSection";
 import { usePropertiesTab } from "./store";
