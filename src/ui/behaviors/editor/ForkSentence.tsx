@@ -1,15 +1,17 @@
 // The fork said as a sentence, as GLIDE's mod-morph builder says it: "When you
 // press [key] with [Shift] held, it sends [this], otherwise [that]." Each key is
-// a key face that opens its picker; the modifiers are chips, either side, named
-// as the computer chosen in Settings names them.
+// a key face that opens its picker; the modifiers are chips, each off, either
+// side, left or right as it is clicked, named as the computer chosen in
+// Settings names them.
 
 import type { Fork } from "../../../model/action-types";
-import { heldGroups, withHeldGroup, type ModifierGroup } from "../../../model/fork-draft";
+import { heldGroups, nextSide, withHeldGroup, type ModifierGroup } from "../../../model/fork-draft";
 import { MODIFIER_ORDER, modifierLook } from "../../keyface/modifiers";
 import { useOs } from "../../preferences";
 import { useTerms, type TermId } from "../../terms";
 import { cx } from "../../kit";
 import { ActionCap } from "./ActionCap";
+import { sidedWord } from "./fork-words";
 
 export type ForkPart = "trigger" | "positive_output" | "negative_output";
 
@@ -70,13 +72,14 @@ export function ForkSentence({
               key={group}
               type="button"
               aria-pressed={side !== undefined}
-              onClick={() => onChange({ ...fork, match_any: withHeldGroup(fork.match_any, group, side === undefined) })}
+              title={term("fork.cycleSide")}
+              onClick={() => onChange({ ...fork, match_any: withHeldGroup(fork.match_any, group, nextSide(side)) })}
               className={cx(
                 "h-8 cursor-pointer rounded-full border px-3 text-body font-semibold transition-colors",
                 side !== undefined ? "border-accent bg-accent-dim/40 text-accent" : "border-line-strong text-mute hover:text-ink",
               )}
             >
-              {side === "left" ? `Left ${word}` : side === "right" ? `Right ${word}` : word}
+              {sidedWord(word, side)}
             </button>
           );
         })}

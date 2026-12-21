@@ -65,6 +65,41 @@ describe("the fork editor", () => {
     expect(page.state().want.forks[0].match_any.modifiers.right_ctrl).toBe(true);
   });
 
+  it("goes round off, either side, left, right as a chip is clicked", async () => {
+    const page = await open();
+    await page.click(chip(page, "Shift"));
+    expect(chip(page, "Left Shift").getAttribute("aria-pressed")).toBe("true");
+    await page.click(chip(page, "Left Shift"));
+    await page.click(chip(page, "Right Shift"));
+    expect(chip(page, "Shift").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("opens on one line, what it is for and how many keys use it, and the card says With Shift held", async () => {
+    speak("friendly");
+    const page = await open();
+    const summary = page.page.querySelector<HTMLElement>('[data-testid="fork-summary"]')!;
+    expect(summary.textContent).toContain("Normally .");
+    expect(summary.textContent).toMatch(/with Shift/);
+    expect(summary.textContent).toMatch(/On no key yet|Used on \d+ keys?/);
+    expect(page.page.querySelector('[data-card-id="positive_output"]')?.textContent).toContain("With Shift held");
+    const field = summary.querySelector<HTMLInputElement>("input")!;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Colon on Shift");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    await page.click(page.button(/^(Apply|Add) to /));
+    await page.until(() => page.state().notes.labels.forks?.[0]?.description === "Colon on Shift", "the description kept");
+  });
+
+  it("says used up or passed on as one chip per held modifier", async () => {
+    speak("friendly");
+    const page = await open();
+    const used = [...page.page.querySelectorAll<HTMLElement>('[aria-label="What happens to the held key"] button')];
+    expect(used.map((one) => one.textContent)).toEqual(["Shift · used up"]);
+    await page.click(used[0]);
+    expect(page.page.textContent).toContain("Shift · passed on");
+    await page.click(page.button(/^(Apply|Add) to /));
+    await page.until(() => page.state().want.forks[0].kept_modifiers.left_shift === true, "the fork applied");
+  });
+
   it("names one side when only one is set", async () => {
     const page = await open({ ...fork, match_any: { ...fork.match_any, modifiers: { ...noModifiers(), right_alt: true } } });
     expect(chip(page, "Right Alt").getAttribute("aria-pressed")).toBe("true");

@@ -215,6 +215,16 @@ export const TERMS = {
     technical: "A fork sends its positive output while a matching modifier is held, and its negative output otherwise. Select a card to change a part.",
     friendly: "A conditional key sends one thing normally and something else while a modifier is held, like Esc that becomes ~ with Shift. Click a card to change a part.",
   },
+  // The summary the editor opens on, and the card with the modifier held (GLIDE's "With Shift held").
+  "fork.summary": { technical: "Negative {normal}, positive {becomes} while {held} matched", friendly: "Normally {normal}, with {held} {becomes}" },
+  "fork.summaryNone": { technical: "No modifier matched yet", friendly: "Pick the modifier that changes it" },
+  "fork.usedNone": { technical: "Trigger on no key", friendly: "On no key yet" },
+  "fork.usedOne": { technical: "Trigger on 1 key", friendly: "Used on 1 key" },
+  "fork.usedMany": { technical: "Trigger on {count} keys", friendly: "Used on {count} keys" },
+  "fork.descriptionHint": { technical: "Description (optional)", friendly: "What it is for (optional)" },
+  "fork.withHeldCard": { technical: "Positive output, {held} matched", friendly: "With {held} held" },
+  "fork.cycleSide": { technical: "Click to go round: off, either side, left, right", friendly: "Click to go round: off, either side, left only, right only" },
+  "fork.heldGroup": { technical: "Kept modifiers", friendly: "What happens to the held key" },
   "fork.usedUp": { technical: "none kept", friendly: "used up" },
   "fork.passedOn": { technical: "modifiers kept", friendly: "passed on" },
   "fork.keepNote": {

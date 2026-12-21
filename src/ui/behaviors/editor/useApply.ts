@@ -12,7 +12,7 @@ import { LIBRARY_KINDS, type LibraryKind } from "../library";
 export function useApply<K extends LibraryKind>(kind: K, slot: number | null) {
   const { io } = useWorkbench();
   const one = termFor(LIBRARY_KINDS[kind].one, useWording());
-  return async (value: BehaviorValues[K], name: string, extra: { holdTriggers?: MatrixPosition[] } = {}): Promise<boolean> => {
+  return async (value: BehaviorValues[K], name: string, extra: { holdTriggers?: MatrixPosition[]; description?: string } = {}): Promise<boolean> => {
     const behavior = { kind, value, ...extra } as AnyBehavior;
     const done =
       slot === null ? await io.apply("add_behavior", { ...behavior, name }) : await io.apply("update_behavior", { ...behavior, slot, name });

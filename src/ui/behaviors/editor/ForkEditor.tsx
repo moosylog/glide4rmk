@@ -9,7 +9,7 @@ import type { Fork, KeyAction } from "../../../model/action-types";
 import { emptyFork } from "../../../model/slots";
 import { labelAt } from "../../../model/behavior-labels";
 import { same } from "../../../model/deep-equal";
-import { forkProblem, heldGroups, withOutputsSwapped } from "../../../model/fork-draft";
+import { forkProblem, groupKept, heldGroups, keysUsingFork, withGroupKept, withOutputsSwapped } from "../../../model/fork-draft";
 import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
@@ -19,11 +19,15 @@ import type { Pick } from "../../keymap/pickKey";
 import { ModGrid } from "../../keymap/ModGrid";
 import { StateBitsEditor } from "../../advanced/bits";
 import { modifierLook } from "../../keyface/modifiers";
+import { useOs } from "../../preferences";
+import { cx } from "../../kit";
 import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
 import { EditorShell, type EditorCard } from "./EditorShell";
 import { ActionCap } from "./ActionCap";
 import { FORK_PARTS, ForkSentence } from "./ForkSentence";
+import { ForkSummary } from "./ForkSummary";
+import { heldWords } from "./fork-words";
 import { useApply } from "./useApply";
 
 /** What the picker shows for a fork's key or output: one action, Same as layer
@@ -53,11 +57,13 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
   const ownName = slot === null ? "" : (labelAt(state.notes.labels, "forks", slot)?.name ?? "");
   const [draft, setDraft] = useState<Fork>(() => structuredClone(original));
   const [name, setName] = useState(ownName);
+  const ownDescription = slot === null ? "" : (labelAt(state.notes.labels, "forks", slot)?.description ?? "");
+  const [description, setDescription] = useState(ownDescription);
+  const os = useOs();
   const [selected, setSelected] = useState<string>("trigger");
   const apply = useApply("forks", slot);
   const one = termFor(LIBRARY_KINDS.forks.one, wording);
-  const held = heldGroups(draft.match_any).map(({ group }) => modifierLook(group, keyText.os).word).join(" or ");
-  const kept = Object.values(draft.kept_modifiers).some(Boolean);
+  const held = heldWords(draft, os).join(" or ");
 
   const cards: EditorCard[] = [
     ...FORK_PARTS.map(({ id, term: label }) => ({
@@ -68,12 +74,8 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
         <span className="flex items-center gap-2.5">
           <ActionCap binding={draft[id]} size="lg" />
           <span className="flex min-w-0 flex-col">
-            <span>{term(label)}</span>
-            <span className="truncate text-small font-normal text-mute">
-              {id === "positive_output"
-                ? `${keyText.glyph(draft[id]).text || term("action.none")}${held ? ` · ${held} · ${term(kept ? "fork.passedOn" : "fork.usedUp")}` : ""}`
-                : keyText.glyph(draft[id]).text || term("action.none")}
-            </span>
+            <span>{id === "positive_output" && held ? term("fork.withHeldCard", { held }) : term(label)}</span>
+            <span className="truncate text-small font-normal text-mute">{keyText.glyph(draft[id]).text || term("action.none")}</span>
           </span>
         </span>
       ),
@@ -94,13 +96,15 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
       cards={cards}
       selected={selected}
       onSelect={setSelected}
-      dirty={slot === null || name.trim() !== ownName || !same(draft, original)}
+      dirty={slot === null || name.trim() !== ownName || description !== ownDescription || !same(draft, original)}
       problem={forkProblem(draft)}
-      onApply={() => apply(draft, name)}
+      onApply={() => apply(draft, name, { description })}
       onClose={onClose}
       onSwap={() => edit(withOutputsSwapped(draft))}
     >
+      <ForkSummary fork={draft} uses={keysUsingFork(state.want.layers, draft)} description={description} onDescription={setDescription} />
       <ForkSentence fork={draft} selected={part} onSelect={setSelected} onChange={edit} />
+      <PassedOn fork={draft} onChange={edit} />
       <p className="text-small leading-relaxed text-mute">{term("fork.intro")}</p>
       {part ? (
         <>
@@ -133,5 +137,34 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
         </div>
       )}
     </EditorShell>
+  );
+}
+
+/** Used up or passed on, one chip per held modifier: passed on, the computer gets the modifier too, like Shift+A. */
+function PassedOn({ fork, onChange }: { fork: Fork; onChange: (next: Fork) => void }) {
+  const term = useTerms();
+  const os = useOs();
+  const groups = heldGroups(fork.match_any);
+  if (groups.length === 0) return null;
+  return (
+    <div role="group" aria-label={term("fork.heldGroup")} className="flex flex-wrap items-center gap-1.5">
+      {groups.map(({ group }) => {
+        const kept = groupKept(fork, group);
+        return (
+          <button
+            key={group}
+            type="button"
+            aria-pressed={kept}
+            onClick={() => onChange(withGroupKept(fork, group, !kept))}
+            className={cx(
+              "h-7 cursor-pointer rounded-full border px-3 text-small font-semibold transition-colors",
+              kept ? "border-accent bg-accent-dim/40 text-accent" : "border-line-strong text-mute hover:text-ink",
+            )}
+          >
+            {modifierLook(group, os).word} · {term(kept ? "fork.passedOn" : "fork.usedUp")}
+          </button>
+        );
+      })}
+    </div>
   );
 }

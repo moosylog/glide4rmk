@@ -8,10 +8,10 @@ Both are "a key that sends one thing normally and another while a modifier is he
 
 | | GLIDE's Mod-Morph editor | GLIDE4RMK's Fork editor |
 |---|---|---|
-| Layout | Two panes in one window. Left: cards (the behavior, "Normally", "With Shift held"), a grip to swap the two. Right: the selected card's editor. | The same window and cards (`EditorShell`): "Key", "Normally", "Becomes", "More conditions". Above the right pane, one sentence. |
-| First thing you see | A summary card: "Normally Esc, with Shift ~" and "Used on 3 keys"; a description field; one paragraph saying what a mod-morph is. | The sentence: "When you press [key] with [Shift] held, it sends [this], otherwise [that]"; one paragraph saying what a conditional key is. No description field and no use count in the window. |
-| Modifiers | Four big buttons (Shift, Ctrl, Alt, Cmd/Win/Super as the OS names it), either side; "Left or right only" shows eight. "It switches when any of these is held." | Four chips in the sentence, either side only. A one-sided match shows as "Right Shift" but the screen cannot set it; the eight toggles are in "More conditions" under "While any of these". |
-| What happens to the modifier | "Keep the modifier held?" as one chip per held modifier, red "used up" or blue "passed on", and a line: used up (usual): the computer gets only the new key; passed on: it gets the modifier too, like Shift+A. | "Keep held" is an eight-button grid. The card now says "used up" or "passed on" and the grid has the same line (this change); the chips per held modifier are still missing. |
+| Layout | Two panes in one window. Left: cards (the behavior, "Normally", "With Shift held"), a grip to swap the two. Right: the selected card's editor. | The same window and cards (`EditorShell`): "Key", "Normally", "With Shift held" (the "Becomes" card once a modifier is chosen), "More conditions". Above the right pane, a summary and one sentence. |
+| First thing you see | A summary card: "Normally Esc, with Shift ~" and "Used on 3 keys"; a description field; one paragraph saying what a mod-morph is. | A summary line ("Normally Esc, with Shift ~"), "Used on 3 keys" (the keys that send the fork's trigger) and a description field; the sentence "When you press [key] with [Shift] held, it sends [this], otherwise [that]"; one paragraph saying what a conditional key is. |
+| Modifiers | Four big buttons (Shift, Ctrl, Alt, Cmd/Win/Super as the OS names it), either side; "Left or right only" shows eight. "It switches when any of these is held." | Four chips in the sentence; a click goes round off, either side, left only, right only ("Left Shift"). The toggles are also in "More conditions" under "While any of these". |
+| What happens to the modifier | "Keep the modifier held?" as one chip per held modifier, red "used up" or blue "passed on", and a line: used up (usual): the computer gets only the new key; passed on: it gets the modifier too, like Shift+A. | One chip per held modifier under the sentence, "Shift · used up" or "Shift · passed on", with the same line in "More conditions" above the "Keep held" grid. |
 | Pictures | Cards show what a key sends in words. | Cards and the sentence also show it as a key face (`ActionCap`). |
 | Mistake | A red line in the footer: "Pick at least one modifier." Apply is disabled. | The same place: "Pick the key it changes", "Pick what it becomes", "Pick what makes it change". |
 | Empty | A new mod-morph is two `&none` cases and Shift; it can be applied once a modifier is set. | A new fork needs three picks first. |
@@ -29,13 +29,6 @@ The words:
 | The key it acts on | none: the behavior is put on a key | Key / Trigger |
 
 What RMK really does differently, and so stays: a fork has its own trigger key (a mod-morph is put on a key, so it has none), and its condition is "match any" and "match none" over modifiers, LED states and mouse buttons, not only modifiers. So "While any of these" and "Unless any of these" stay (GLIDE's "Which modifiers switch it" would be wrong for an LED). Everything else in GLIDE's editor can be taken.
-
-## Left to do in the Fork editor
-
-- Left or right only, in the sentence (an "either side / left / right" choice on a held chip). `withHeldGroup` takes a side.
-- The summary GLIDE shows first: what it does in one line, and on how many keys it is used (the usage report has it), plus a description field (`state.notes.labels`).
-- "With Shift held" as the card's name once a modifier is chosen (the card is now "Becomes").
-- Used up / passed on as one chip per held modifier, not an eight-button grid.
 
 ## The other screens
 
