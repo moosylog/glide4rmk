@@ -93,5 +93,4 @@ A baseline may only shrink: a fixed entry must be removed from it, and a new vio
 Each is a todo item; the evidence is in [architecture-evaluation.md](architecture-evaluation.md).
 
 - The simulated board is the only keyboard the tests know (todo 22, 78); a real keyboard is checked against the session contract by hand (`src/session/contract.ts`).
-- A board is defined three times: its profile, its simulated board and its offline board; `session/mock/glove80.ts` is the one file over the size limit (todo 73).
 - A caller without the screens reads through the queries (`workbench/queries.ts`) and calls through `catalog()` (`workbench/calls.ts`), file imports included, but nothing offers them to an assistant yet (todo 48).

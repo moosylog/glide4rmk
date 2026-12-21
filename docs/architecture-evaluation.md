@@ -4,22 +4,21 @@ What is still open in GLIDE4RMK's architecture, and why it matters. What holds i
 
 ## Verdict
 
-The architecture holds where it matters most: every bulk change is a pure operation judged once by Guard and committed as one Undo step; every write to the keyboard reads fresh, writes only the difference and reads it back; every kind of stored item is one record; the layer rules are tests with empty baselines; and the workbench runs without the screens, so the screens, Flows and a future assistant are callers of one thing. What is left is to define each board once, to check the simulation against a real keyboard, and to offer the workbench to an assistant.
+The architecture holds where it matters most: every bulk change is a pure operation judged once by Guard and committed as one Undo step; every write to the keyboard reads fresh, writes only the difference and reads it back; every kind of stored item is one record; the layer rules are tests with empty baselines; and the workbench runs without the screens, so the screens, Flows and a future assistant are callers of one thing. What is left is to check the simulation against a real keyboard, and to offer the workbench to an assistant.
 
 ## What a critical reviewer would still raise
 
 1. **The simulated board is a second firmware (todo 22, 78).** One contract suite (`session/contract.ts`) runs on every simulated board and, by hand with a flag, on a real keyboard. Nothing in CI has seen a real keyboard's answers, and the browser smoke (`tests/e2e/smoke.spec.ts`) runs on the same simulation.
-2. **A board is defined three times (todo 73).** Its profile (`model/boards/`), its simulated board (`session/mock/glove80.ts`, tables of its own, the one file the size rule still exempts) and its offline board (`session/offline/go60.ts` borrows the Glove80's simulated board). More RMK keyboards (todo 49) would each add three.
 3. **An assistant cannot reach the workbench yet (todo 48).** Inputs are JSON Schema (ADR 0078), and `workbench/queries.ts` and `workbench/calls.ts` list what a caller reads and calls; nothing offers them to an assistant. Flows change only what you want (ADR 0025): they never Send or switch Draft and Live, and should not start to.
 
 ## Measurements (14 December 2026, `master` at `f20a099`; 2 cores, Node 22)
 
-Re-measured on 21 December: `model/` imports (12 files without tests import `session/`, 2 import `sync/`), the state's action kinds (20), `session/mock/glove80.ts` (623 lines). The rest are of 14 December.
+Re-measured on 21 December: `model/` imports (12 files without tests import `session/`, 2 import `sync/`), the state's action kinds (20). The rest are of 14 December.
 
 | | |
 |---|---|
 | Lines (non-test, without `src/test/` and the vendor) | `ui/` 28,537 (238 files); `model/` 9,855; `session/` 7,530; `workbench/` 5,643; `operations/` 3,067; `config/` 1,930; `sync/` 1,346; `domain/` 782; `capabilities/` 414; `layers/` 252; `firmware/` 225; total 59,581 |
-| Biggest files | `session/mock/glove80.ts` 623; `session/link-lighting.ts` 486; `ui/icons.tsx` 479; `session/link-lighting-reads.ts` 476 |
+| Biggest files | `session/link-lighting.ts` 486; `ui/icons.tsx` 479; `session/link-lighting-reads.ts` 476 |
 | State | 8 top-level fields (28 on 7 December, 48 before ADR 0058); 20 action kinds |
 | Baselines | wire-package imports in `ui/` 0; screens dispatching more than `view` 0; raw firmware field reads 0 |
 | Direct session calls | `workbench/io-*.ts` without tests 23 (reads, the try-out overlay 2, device settings); `ui/` 4 files, reads only |

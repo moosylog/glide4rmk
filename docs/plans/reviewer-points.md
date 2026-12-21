@@ -10,17 +10,10 @@ One PR per step, each from `master`.
 
 | # | Step | Todo | Size | Why here |
 |---|---|---|---|---|
-| 1 | Each board once | 73 | M | Before todo 49 |
-| 2 | WebMCP behind a flag | 48 | M | A thin layer over the host, the catalog and the queries |
+| 1 | WebMCP behind a flag | 48 | M | A thin layer over the host, the catalog and the queries |
 | — | A real keyboard replayed | 78, with 22 | M | Independent of the rest; needs a Glove80 |
 
-**The next PR:** todo 73.
-
-## Each board once (todo 73)
-
-**Where it stands.** A board is its profile (`model/boards/`), its simulated board (`session/mock/glove80.ts`, with tables of its own; the one file the size rule still exempts) and its offline board (`session/offline/go60.ts` borrows the Glove80's simulated board).
-
-**What fixing it means.** The profile is the one source; the simulated and offline boards are built from it and from what its RMK build keeps (already in the profile), `session/mock/glove80.ts` leaves the size list, and a test opens a profile alone as a simulated board, as a new layout and on every screen. More RMK keyboards (todo 49) then start with a profile.
+**The next PR:** todo 48.
 
 ## WebMCP behind a flag (todo 48)
 

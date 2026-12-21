@@ -20,6 +20,8 @@ export interface LitPlace {
 }
 
 export interface MagicLayerTable {
+  /** The layer's index: the lights wake while it is held. */
+  layer: number;
   /** The key on the default layer that MoErgo's layout holds the Magic layer down with. */
   reach: { row: number; col: number };
   /** Every key of the board: each one the layer does not bind is left unbound there. */
@@ -75,6 +77,7 @@ function glove80(): MagicLayerTable {
   const places = glove80Places();
   const z = { row: 4, col: 1 };
   return {
+    layer: 2,
     reach: { row: 5, col: 0 },
     places,
     keys: [
@@ -105,6 +108,7 @@ function go60(): MagicLayerTable {
   const places = GO60_KEYS.map(({ row, col, led }) => ({ row, col, led }));
   const z = { row: 3, col: 1 };
   return {
+    layer: 3,
     reach: { row: 3, col: 0 },
     places,
     keys: [

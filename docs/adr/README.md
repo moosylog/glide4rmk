@@ -104,4 +104,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0086](0086-production-deploys-by-hand.md) | A production deploy is started by hand | Accepted |
 | [0087](0087-the-view-group.md) | The view: what the screen shows, the only state a screen dispatches | Accepted |
 | [0088](0088-model-is-the-bottom-layer.md) | `model/` is the bottom layer | Accepted |
+| [0089](0089-a-board-is-its-profile.md) | A board is its profile: the simulated and offline boards are built from it | Accepted |
 <!-- /adr-index -->

@@ -6,7 +6,6 @@ How to use it: take one item per PR and remove it in that PR, with its progress 
 
 ## Architecture
 
-73. **Each board defined once.** Why: a board is its profile, a simulated board with tables of its own and an offline board (the Go60's borrows the Glove80's). Where: `model/boards/`, `session/mock/`, `session/offline/`. Done when: the simulated and offline boards are built from the profile, and a test opens a profile alone as a simulated board, a new layout and on every screen. M, before item 49.
 
 ## Tests and speed
 

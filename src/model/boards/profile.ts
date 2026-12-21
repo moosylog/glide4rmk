@@ -50,6 +50,19 @@ export interface FirmwareUpdateProfile {
   targets: readonly FirmwareTarget[];
 }
 
+/** A board's lights: which LED sits under each key, and the zones they form.
+ *  The simulated and offline boards take their lighting topology from it. */
+export interface BoardLeds {
+  /** Chain entries on each half; the left half is chain 0.., the right half starts here. */
+  perHalf: number;
+  /** The LED-chain index under each key, by matrix "row,col". */
+  byKey: Readonly<Record<string, number>>;
+  /** The keys ("row,col") of the thumb clusters. */
+  thumbKeys: readonly string[];
+  /** The zones the firmware names, by id; `covers` says which LEDs are in each. */
+  zones: readonly { id: number; name: string; covers: "left" | "right" | "thumbs" | "all" }[];
+}
+
 /** Optional product knowledge; protocol capabilities remain authoritative. */
 export interface BoardProfile {
   id: string;
@@ -67,6 +80,11 @@ export interface BoardProfile {
     /** The key picture it shows (a name in ui/keyface/keyIconData.ts). */
     icon?: string;
   }[];
+  /** Where each key sits, by matrix "row,col", for the simulated and offline boards: its centre in
+   *  key units and its clockwise rotation about it. A connected board reports its own. */
+  keyCenters?: Readonly<Record<string, { x: number; y: number; r: number }>>;
+  /** Its LEDs, one per key (ADR 0089). */
+  leds?: BoardLeds;
   /** MoErgo's Magic layer: its keys and status lights (ADR 0035). */
   magicLayer?: MagicLayerTable;
   /** What GLIDE4RMK's RMK build for this board keeps, for the simulated and
@@ -74,8 +92,9 @@ export interface BoardProfile {
    *  `layers`: the layer slots it has, used or not.
    *  `sceneCells`: the per-key lights it stores, all layers together.
    *  `sceneEffects`: the different lights (colour and effect) those cells may
-   *  use at once, which the firmware does not report. */
-  build?: { layers: number; bleProfiles: number; sceneCells: number; sceneEffects: number };
+   *  use at once, which the firmware does not report.
+   *  `morses`: the tap-hold slots. */
+  build?: { layers: number; bleProfiles: number; sceneCells: number; sceneEffects: number; morses: number };
   /** Where its letter block, home row, thumbs and number row sit (ADR 0027). */
   keyGroups?: KeyGroups;
   /** The places it has for add-ons, built in or a module a layout turns on (ADR 0028). */

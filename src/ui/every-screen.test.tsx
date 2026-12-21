@@ -13,6 +13,8 @@ import type { ConnectedBundle } from "../session/bundle";
 import { memorySession, mockProvider, type BoardSpec } from "../session/mock/board";
 import { glove80Board } from "../session/mock/glove80";
 import { mockProviders } from "../session/mock";
+import { profileBoard } from "../session/mock/from-profile";
+import { BOARD_PROFILES } from "../model/boards/profiles";
 import { ortho60Board } from "../session/mock/ortho60";
 import { plain36Board } from "../session/mock/plain36";
 import { stub48Board } from "../session/mock/stub48";
@@ -53,6 +55,12 @@ const BOARDS: Array<[string, BoardSpec]> = [
   ["Plain 36", plain36Board],
 ];
 
+// Each profile alone, as the simulated board it describes (ADR 0089): the
+// proof that a board is its profile and nothing else.
+const PROFILE_BOARDS: Array<[string, BoardSpec]> = BOARD_PROFILES
+  .filter((profile) => profile.build && profile.leds && profile.keyCenters)
+  .map((profile) => [`${profile.name} from its profile`, profileBoard(profile)]);
+
 const KINDS: Array<[string, SessionKind]> = [
   ["a keyboard", "mock"],
   ["a file", "offline"],
@@ -86,7 +94,7 @@ function selectedSection(html: string): string | null {
   return /aria-selected="true"[^>]*>([^<]*)</.exec(html.slice(tabs))?.[1] ?? null;
 }
 
-describe.each(BOARDS)("%s", (_board, spec) => {
+describe.each([...BOARDS, ...PROFILE_BOARDS])("%s", (_board, spec) => {
   describe.each(KINDS)("as %s", (_kind, kind) => {
     let session: RynkSession;
     let bundle: ConnectedBundle;
