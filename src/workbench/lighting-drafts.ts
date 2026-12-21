@@ -5,7 +5,7 @@
 import type { LightingOverlayCell, LightingSceneCell } from "../model/wire";
 import type { WorkbenchState } from "../model/workbench-state";
 import { sceneTableWithLayer } from "../model/lighting/preview";
-import { withWant } from "./draft/base";
+import type { SyncItem } from "../sync";
 
 /** The effects whose parameters are in play, base first and deduplicated —
  *  both slots may point at the same effect, which has one parameter set. */
@@ -38,13 +38,22 @@ export function lightingDraftFor(state: Pick<WorkbenchState, "want">, layer: num
   return layerSceneCells(state.want.scenes, layer);
 }
 
-/** The workbench with a layer's lights as you want them (`want.scenes`). */
-export function withLayerDraft(
-  state: WorkbenchState,
+/** The edit that sets a layer's lights to `draft`: the layer's item (sync/kinds/layer-lights.ts) and its cells. */
+export function layerLightsEdit(layer: number, draft: Record<number, LightingOverlayCell>): { item: SyncItem; value: LightingSceneCell[] } {
+  return { item: { kind: "lighting", layer }, value: sceneTableWithLayer([], layer, draft) };
+}
+
+/** The edit that paints `paint` on a layer and erases `erase` from it, on top of what you want. */
+export function paintEdit(
+  state: Pick<WorkbenchState, "want">,
   layer: number,
-  draft: Record<number, LightingOverlayCell>,
-): WorkbenchState {
-  return withWant(state, { ...state.want, scenes: sceneTableWithLayer(state.want.scenes, layer, draft) });
+  paint: readonly LightingOverlayCell[],
+  erase: readonly number[],
+): { item: SyncItem; value: LightingSceneCell[] } {
+  const draft = { ...lightingDraftFor(state, layer) };
+  for (const cell of paint) draft[cell.led_id] = cell;
+  for (const id of erase) delete draft[id];
+  return layerLightsEdit(layer, draft);
 }
 
 /** What a layer's draft is staged against: its stored scene cells. */

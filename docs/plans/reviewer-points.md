@@ -10,16 +10,15 @@ One PR per step, each from `master`.
 
 | # | Step | Todo | Size | Why here |
 |---|---|---|---|---|
-| 1 | The one-kind draft edits into `wantSet`; a Paint stroke through the io; one `read` action | 74 S6 | M | The item records now say what an item is |
-| 2 | `view`; screens dispatch only it | 74 S7 | M | Strikes 74; after S6 |
-| 3 | `model/` the bottom layer | 83 | M | After S6 and S7, which reshape `model/workbench-state.ts` |
-| 4 | Each board once | 73 | M | Before todo 49 |
-| 5 | WebMCP behind a flag | 48 | M | A thin layer over the host, the catalog and the queries |
+| 1 | `view`; screens dispatch only it | 74 S7 | M | Strikes 74 |
+| 2 | `model/` the bottom layer | 83 | M | After S7, which reshape `model/workbench-state.ts` |
+| 3 | Each board once | 73 | M | Before todo 49 |
+| 4 | WebMCP behind a flag | 48 | M | A thin layer over the host, the catalog and the queries |
 | — | A real keyboard replayed | 78, with 22 | M | Independent of the rest; needs a Glove80 |
 
-**The next PR:** todo 74 S6 (deferred on 15 December 2026 until WebMCP's readiness; that readiness is done, so it can go first).
+**The next PR:** todo 74 S7.
 
-## State shape: S6 and S7 (todo 74)
+## State shape: S7 (todo 74)
 
 **Where it stands.** The state is the layout (`base`, `want`, `basedOn`, `history`), `notes`, `reports`, `link` and, still flat, the screen's `mode`, `uiLayer`, `selection` and `hoverLeds` (`model/workbench-state.ts`). The target:
 
@@ -37,7 +36,6 @@ interface WorkbenchState {
 
 | Step | Moves |
 |---|---|
-| S6 | The lighting and pointing draft edits (`paint`, `erase`, `draftReset`, `conditionalDraft`, `conditionalDraftReset`, `pointingDraftSet`, `pointingDraftReset`, `lightingStateSet`) become `wantSet`, the io computing the items as `workbench/io-drafts.ts` does for most, through the item records; the three reads left (`draftStored`, `realtimeStored`, `pointingReloaded`) become `read` (ADR 0085). |
 | S7 | `mode`, `uiLayer`, `selection`, `hoverLeds` become `view`, `mode` and `uiLayer` one `show`; the side panel's busy message (`ui/sidepanel/SidePanel.tsx`) and the Bluetooth card's report (`ui/device/BleCard.tsx`) go through `io`, so the dispatching test says in one line that a screen dispatches only `view`. |
 
 `testState` (`src/test/state.ts`) takes each in one edit. Done when about 20 action kinds are left.

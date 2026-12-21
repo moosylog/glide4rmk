@@ -5,10 +5,12 @@
 // bundle (`openBundle`) can be given whole. Screens: `testWorkbench`
 // (workbench.tsx); a running workbench: `withTestWorkbench` (harness.ts).
 
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { LightingOverlayCell } from "../model/lighting-types";
+import type { ConnectedBundle, WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import type { KeyboardImage } from "../sync";
 import { initialWorkbenchState, reportedParts } from "../workbench/initial-state";
 import { keptWant } from "../workbench/draft/base";
+import { paintEdit } from "../workbench/lighting-drafts";
 
 /** Every field optional, all the way down; field names and types still checked. */
 export type DeepPartial<T> = T extends (...args: never[]) => unknown
@@ -160,4 +162,14 @@ export function testState(parts: TestStateParts = {}): WorkbenchState {
   const want: KeyboardImage = { ...initial.want, ...reportedParts(opened.reports.lighting), ...overrides?.want };
   const base: KeyboardImage = { ...want, ...overrides?.base };
   return { ...opened, base, want: keptWant(base, want) };
+}
+
+/** The action that paints `paint` on a layer's lights and erases `erase`, as an edit of what you want. */
+export function paintAction(
+  state: Pick<WorkbenchState, "want">,
+  layer: number,
+  paint: readonly LightingOverlayCell[],
+  erase: readonly number[] = [],
+): WorkbenchAction {
+  return { type: "wantSet", values: [paintEdit(state, layer, paint, erase)] };
 }

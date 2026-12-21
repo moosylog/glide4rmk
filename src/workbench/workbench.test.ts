@@ -19,8 +19,8 @@ import { lightingBaseFor, lightingDraftFor } from "./lighting-drafts";
 import { canTravel, draftEditCount, pointingDraftDirty } from "./draft/selectors";
 import { normalizePointingConfig } from "../model/pointing";
 import { draftOf, keptWant } from "./draft/base";
-import { testState, type DeepPartial } from "../test/state";
-import { writePlan } from "../sync";
+import { paintAction, testState, type DeepPartial } from "../test/state";
+import { valueAt, writePlan } from "../sync";
 import { makeIo } from "./io";
 import { makeWorkbenchReducer } from "./reducer";
 import { type WorkbenchAction, type WorkbenchState } from "../model/workbench-state";
@@ -80,26 +80,26 @@ describe("layer lighting drafts", () => {
       { layer: 1, led_id: 5, effect: solid(9) },
       { layer: 0, led_id: 2, effect: solid(3) },
     ];
-    const s = reducer(baseState({ want: { scenes } }), { type: "paint", cells: [cell(7, 7)], layer: 1 });
+    const s = (() => { const s0 = baseState({ want: { scenes } }); return reducer(s0, paintAction(s0, 1, [cell(7, 7)])); })();
     expect(lightingDraftFor(s, 1)).toEqual({ 5: cell(5, 9), 7: cell(7, 7) });
     expect(stagedBetween(lightingDraftFor(s, 1), lightingBaseFor(s, 1))).toEqual(new Set([7]));
     expect(lightingDraftFor(s, 0)).toEqual(lightingBaseFor(s, 0));
   });
 
-  it("go back to what the layer stores on draftReset", () => {
+  it("go back to what the layer stores when set to its stored cells", () => {
     let s = baseState({ want: { scenes: [{ layer: 0, led_id: 2, effect: solid(3) }] } });
-    s = reducer(s, { type: "erase", ledIds: [2], layer: 0 });
+    s = reducer(s, paintAction(s, 0, [], [2]));
     expect(stagedBetween(lightingDraftFor(s, 0), lightingBaseFor(s, 0))).toEqual(new Set([2]));
-    s = reducer(s, { type: "draftReset", layer: 0 });
+    s = reducer(s, { type: "wantSet", values: [{ item: { kind: "lighting", layer: 0 }, value: valueAt(s.base, { kind: "lighting", layer: 0 }) }] });
     expect(lightingDraftFor(s, 0)).toEqual({ 2: cell(2, 3) });
   });
 
   it("follow a new stored table where unchanged and keep their changes elsewhere", () => {
     let s = baseState({ want: { scenes: [{ layer: 0, led_id: 2, effect: solid(3) }] } });
     // Layer 0 touched but unchanged; layer 1 changed.
-    s = reducer(s, { type: "paint", cells: [cell(9, 9)], layer: 0 });
-    s = reducer(s, { type: "erase", ledIds: [9], layer: 0 });
-    s = reducer(s, { type: "paint", cells: [cell(8, 8)], layer: 1 });
+    s = reducer(s, paintAction(s, 0, [cell(9, 9)]));
+    s = reducer(s, paintAction(s, 0, [], [9]));
+    s = reducer(s, paintAction(s, 1, [cell(8, 8)]));
 
     s = reducer(s, { type: "reported", part: { kind: "lighting", state: LIGHTING, overlay: [], scenes: [{ layer: 0, led_id: 4, effect: solid(4) }] } });
 
@@ -309,11 +309,11 @@ describe("pointing configuration state", () => {
     const applied = pointing(4);
     const staged = pointing(4, 3);
     let state = baseState({ want: { pointing: applied } });
-    state = reducer(state, { type: "pointingDraftSet", config: staged });
+    state = reducer(state, { type: "wantSet", values: [{ item: { kind: "pointing" }, value: normalizePointingConfig(staged) }] });
     expect(pointingDraftDirty(state)).toBe(true);
     expect(state.base.pointing?.devices[0].mode).toEqual(pointing(4).devices[0].mode);
 
-    state = reducer(state, { type: "pointingDraftReset" });
+    state = reducer(state, { type: "wantSet", values: [{ item: { kind: "pointing" }, value: structuredClone(state.base.pointing) }] });
     expect(pointingDraftDirty(state)).toBe(false);
     expect(busyOf(state).pointingError).toBeNull();
   });

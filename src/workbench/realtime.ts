@@ -15,6 +15,7 @@ import { differences, planSync, readSettings, valueAt, withValues, writePlan, ty
 import { errorMessage } from "../session/errors";
 import type { IoContext } from "./io";
 import { SENDING, type IoWriteResult } from "./io-result";
+import { readValues } from "./draft/base";
 import { busyOf, finished } from "../model/busy-state";
 import { inDraft } from "../model/link-state";
 
@@ -80,7 +81,11 @@ export function realtimeWriter(
         }),
         kinds.has("lightingState") ? session.lighting.state() : Promise.resolve(undefined),
       ]);
-      dispatch({ type: "realtimeStored", parts, lighting });
+      const { base } = getState();
+      const effectParams = parts.effectParams ? { effectParams: { ...base.effectParams, ...parts.effectParams } } : {};
+      dispatch({ type: "read", values: readValues(base, { ...base, ...parts, ...effectParams }) });
+      if (lighting) dispatch({ type: "reported", part: { kind: "state", state: lighting } });
+      dispatch({ type: "busy", busy: { lightingError: null } });
     } catch (error) {
       const message = errorMessage(error);
       dispatch({ type: "busy", busy: finished("lighting", message) });

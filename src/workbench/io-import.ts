@@ -9,6 +9,7 @@ import { isUnsupportedError } from "../session/unsupported";
 import { commitImage } from "./apply";
 import type { IoContext, IoWriteResult } from "./io";
 import { labelsFor } from "./labels";
+import { pointingReloaded } from "./pointing-reload";
 
 export interface LayoutImported {
   layout: ImportedLayout;
@@ -29,7 +30,7 @@ export async function importLayout(
   // the keyboard has none: ask once more.
   if (file.reads.pointing && getState().base.pointing === null) {
     try {
-      dispatch({ type: "pointingReloaded", config: await session.pointing.get() });
+      for (const action of pointingReloaded(getState(), await session.pointing.get())) dispatch(action);
     } catch (error) {
       pointingUnread = isUnsupportedError(error) ? "unsupported by this keyboard" : errorMessage(error);
     }

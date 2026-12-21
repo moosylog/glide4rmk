@@ -8,10 +8,14 @@
 // An edit for a surface the keyboard lacks (lighting, rules, pointing) is
 // refused, so a screen on a board without it cannot put one in the draft.
 
-import { discardValues, keptPatch, layerLightingActions } from "./draft/changes";
+import { discardValues, keptPatch } from "./draft/changes";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
 import { refused } from "./io-result";
 import { judgedEdit } from "./guard-io";
+import { layerLightsEdit, paintEdit } from "./lighting-drafts";
+import { normalizePointingConfig } from "../model/pointing";
+import { valueAt, type SyncItem } from "../sync";
+import type { WorkbenchAction } from "../model/workbench-state";
 
 type DraftIo = Pick<
   WorkbenchIo,
@@ -23,6 +27,8 @@ const lacks = (what: string): Promise<IoWriteResult> => Promise.resolve(refused(
 export function draftIo(context: IoContext): DraftIo {
   const { getState, dispatch, cols, features } = context;
   const edit = (...actions: Parameters<typeof judgedEdit>[1]) => judgedEdit(context, actions);
+  const set = (...values: Array<{ item: SyncItem; value: unknown }>): ReturnType<typeof edit> => edit({ type: "wantSet", values } satisfies WorkbenchAction);
+  const base = (item: SyncItem) => ({ item, value: structuredClone(valueAt(getState().base, item)) });
   return {
     beginStroke() {
       dispatch({ type: "historyStroke", open: true });
@@ -32,31 +38,29 @@ export function draftIo(context: IoContext): DraftIo {
     },
     paintLights(layer, paint, erase = []) {
       if (!features.scenesSupported) return lacks("layer lighting");
-      return edit(
-        ...(paint.length ? [{ type: "paint" as const, cells: [...paint], layer }] : []),
-        ...(erase.length ? [{ type: "erase" as const, ledIds: [...erase], layer }] : []),
-      );
+      if (paint.length === 0 && erase.length === 0) return edit();
+      return set(paintEdit(getState(), layer, paint, erase));
     },
     setLayerLights(layer, cells) {
       if (!features.scenesSupported) return lacks("layer lighting");
-      return edit(...layerLightingActions(getState(), layer, cells));
+      return set(layerLightsEdit(layer, Object.fromEntries(cells.map((cell) => [cell.led_id, cell]))));
     },
     setRules(cells) {
       if (!features.conditionalScenesSupported) return lacks("lighting rules");
-      return edit({ type: "conditionalDraft", cells: [...cells] });
+      return set({ item: { kind: "rules" }, value: [...cells] });
     },
     resetRules() {
-      return edit({ type: "conditionalDraftReset" });
+      return set(base({ kind: "rules" }));
     },
     setPointing(config) {
       if (!features.pointingSupported) return lacks("pointing device");
-      return edit({ type: "pointingDraftSet", config });
+      return set({ item: { kind: "pointing" }, value: normalizePointingConfig(config) });
     },
     resetPointing() {
-      return edit({ type: "pointingDraftReset" });
+      return set(base({ kind: "pointing" }));
     },
     discard(group) {
-      if (group) return edit({ type: "wantSet", values: discardValues(getState(), group) });
+      if (group) return set(...discardValues(getState(), group));
       // All of it: back to what the keyboard holds, which no edit made here can
       // break. Judging it would stop the way out of a draft that fixed a broken keyboard.
       return judgedEdit(context, [{ type: "batchDiscard" }], { judged: false });

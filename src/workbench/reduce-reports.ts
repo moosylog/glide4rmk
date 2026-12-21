@@ -27,6 +27,8 @@ export function reduceReported(state: WorkbenchState, part: ReportedPart): Workb
       });
     case "lighting":
       return withLightingReadOf(state, part);
+    case "state":
+      return withLightingRead(state, part.state);
     case "params":
       return withParams(state, part.effect, part.items);
   }

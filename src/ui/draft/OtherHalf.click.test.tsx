@@ -12,12 +12,13 @@ import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
 import { termFor } from "../terms";
 import { ConnectionChip } from "./ConnectionChip";
+import { paintAction } from "../../test/state";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };
 const pill = (page: Mounted) => page.page.querySelector("[data-other-half]");
 
 async function sendALight(page: Mounted, led: number) {
-  await page.dispatch({ type: "paint", cells: [{ led_id: led, effect: red, ttl_ms: undefined }], layer: 0 });
+  await page.dispatch(paintAction(page.state(), 0, [{ led_id: led, effect: red, ttl_ms: undefined }]));
   await page.click(page.button("Review & send"));
   await page.click(page.button("Send 1 change"));
   await page.until(() => page.shows("Up to date"), "the send");

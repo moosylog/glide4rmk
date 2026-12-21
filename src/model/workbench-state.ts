@@ -32,13 +32,11 @@ import type {
   Morse,
   BuildInfo,
   ProtocolVersion,
-  PointingConfig,
   PointingCapabilities,
   SplitTransportState,
 } from "./wire";
 import type {
   LightingTopology,
-  RuntimeLightingRule,
   RynkSession,
 } from "../session/types";
 import type { BoardProfile } from "./boards";
@@ -228,31 +226,20 @@ export type WorkbenchAction =
   | { type: "notesLoaded"; notes: Partial<LayoutNotes> }
   /** Layout notes changed alone (an add-on turned on or off): one step. */
   | { type: "notesSet"; notes: Partial<LayoutNotes> }
-  /** The keyboard was read (Send's read-back): the base is this image. `wrote`:
-   *  the items the send wrote before it, now based on what was read. */
-  | { type: "draftStored"; image: KeyboardImage; wrote?: SyncItem[] }
   /** A kept draft put back: each item based on `before`, wanted as `after`. */
   | { type: "draftRestore"; patch: PatchEntry[] }
-  /** Items read from the keyboard: the base holds these values now; no step. */
-  | { type: "read"; values: Array<{ item: SyncItem; value: unknown }> }
-  /** A layer's lighting draft: cells painted, LEDs erased, or back to what it stores. */
-  | { type: "paint"; cells: LightingOverlayCell[]; layer: number }
-  | { type: "erase"; ledIds: number[]; layer: number }
-  | { type: "draftReset"; layer: number }
+  /** Items read from the keyboard: the base holds these values now, and what
+   *  you want follows where you had not changed it; no step. `wrote`: the items
+   *  a send wrote before this read, now based on it (ADR 0012). `replaces`: the
+   *  items whose drafted value the read takes too (a pointing reload, which
+   *  drops its draft). */
+  | { type: "read"; values: Array<{ item: SyncItem; value: unknown }>; wrote?: SyncItem[]; replaces?: SyncItem[] }
   /** Try-out lights: changed here, sent (the overlay now holds `cells`), cleared, or not sent. */
   | { type: "tryOutSet"; cells: LightingOverlayCell[]; erase: number[] }
   | { type: "tryOutSent"; state: LightingState; cells: LightingOverlayCell[] }
   | { type: "tryOutCleared"; state: LightingState }
   | { type: "tryOutFailed"; error: string }
-  | { type: "conditionalDraft"; cells: RuntimeLightingRule[] }
-  | { type: "conditionalDraftReset" }
   | { type: "hoverLeds"; leds: number[] | null }
-  | { type: "lightingStateSet"; state: LightingState }
-  /** A realtime lighting write read back (ADR 0019): the keyboard holds these parts now; no step. */
-  | { type: "realtimeStored"; parts: Partial<KeyboardImage>; lighting?: LightingState }
-  | { type: "pointingDraftSet"; config: PointingConfig }
-  | { type: "pointingDraftReset" }
-  | { type: "pointingReloaded"; config: PointingConfig }
   /** What is being written, how far it has got, and why a write failed
    *  (model/busy-state.ts, `started`/`finished`): the flags that changed; no step. */
   | { type: "busy"; busy: Partial<BusyFlags> }

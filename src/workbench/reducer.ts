@@ -11,13 +11,12 @@ import { withLink } from "../model/link-state";
 import { draftEditCount } from "./draft/selectors";
 import { sameValue } from "../model/deep-equal";
 import { reduceReported } from "./reduce-reports";
-import { applyPatch, itemKey, patchBetween, valueAt, withValues, type SyncItem } from "../sync";
+import { applyPatch, itemKey, patchBetween, withValues, type SyncItem } from "../sync";
 import { recordStep, travel } from "./draft/history";
-import { atBase, withBase, withBasisInUse, withStored, withWant } from "./draft/base";
+import { atBase, withBasisInUse, withStored, withWant } from "./draft/base";
 import { labelsFor } from "./labels";
 import { notesOf, withNotes } from "./notes";
 import { isLightingAction, reduceLighting } from "./reduce-lighting";
-import { isSettingsAction, reduceSettings } from "./reduce-settings";
 
 /** Where the layer on show went in a rewrite (`order`: destination → source slot). */
 function movedLayer(layer: number, order: readonly number[]): number {
@@ -25,21 +24,21 @@ function movedLayer(layer: number, order: readonly number[]): number {
   return moved >= 0 ? moved : Math.min(layer, order.length - 1);
 }
 
-/** Pointing read back after its write: the keyboard holds it, so the base
- *  takes it from what you want (ADR 0018); anything else drafted stays in the draft. */
-function withLiveBase(state: WorkbenchState, items: readonly SyncItem[]): WorkbenchState {
-  const want = state.want;
-  const held = items.filter((item) => valueAt(state.base, item) !== undefined);
-  return { ...state, base: withValues(state.base, held.map((item) => ({ item, value: valueAt(want, item) }))) };
+/** The error a drafted item of this kind clears: a new edit is a new try. */
+const ERROR_OF_KIND: Partial<Record<SyncItem["kind"], "lightingError" | "pointingError">> = {
+  lighting: "lightingError",
+  rules: "lightingError",
+  pointing: "pointingError",
+};
+
+function withErrorsCleared(state: WorkbenchState, items: readonly SyncItem[]): WorkbenchState {
+  const errors = new Set(items.flatMap(({ kind }) => ERROR_OF_KIND[kind] ?? []));
+  return errors.size === 0 ? state : withBusy(state, Object.fromEntries([...errors].map((error) => [error, null])));
 }
 
 /** Edits: each changes what you want and is one step of the history (ADR 0018).
  *  Reads change it too, by following the keyboard, and are no step. */
-const COMMITS = new Set<WorkbenchAction["type"]>([
-  "wantSet", "commit", "notesSet", "paint", "erase", "draftReset",
-  "conditionalDraft", "conditionalDraftReset", "pointingDraftSet", "pointingDraftReset", "batchDiscard",
-  "lightingStateSet",
-]);
+const COMMITS = new Set<WorkbenchAction["type"]>(["wantSet", "commit", "notesSet", "batchDiscard"]);
 
 function withStep(before: WorkbenchState, after: WorkbenchState, join: boolean): WorkbenchState {
   const changes = patchBetween(before.want, after.want);
@@ -55,13 +54,11 @@ function withStep(before: WorkbenchState, after: WorkbenchState, join: boolean):
 export function makeWorkbenchReducer() {
   const reduce = (state: WorkbenchState, act: WorkbenchAction): WorkbenchState => {
     if (isLightingAction(act)) return reduceLighting(state, act);
-    if (isSettingsAction(act)) return reduceSettings(state, act);
     return reduceRest(state, act);
   };
   return function reducer(state: WorkbenchState, act: WorkbenchAction): WorkbenchState {
     let next = reduce(state, act);
     if (next === state) return state;
-    if (act.type === "pointingReloaded") next = withLiveBase(next, [{ kind: "pointing" }]);
     const join = act.type === "commit" && act.join === true;
     if (COMMITS.has(act.type) || join) next = withStep(state, next, join);
     return withBasisInUse(next);
@@ -94,7 +91,7 @@ export function makeWorkbenchReducer() {
       case "batchDiscard":
         return withBusy(atBase(state), { batchError: null });
       case "wantSet":
-        return withWant(state, withValues(state.want, act.values));
+        return withErrorsCleared(withWant(state, withValues(state.want, act.values)), act.values.map(({ item }) => item));
       case "notesLoaded": {
         const { labels } = act.notes;
         return withNotes(state, labels ? { ...act.notes, labels: labelsFor(labels, state.want) } : act.notes);
@@ -105,8 +102,6 @@ export function makeWorkbenchReducer() {
         const next = withNotes(withWant(state, act.image), act.notes ?? {});
         return act.layerOrder ? { ...next, uiLayer: movedLayer(state.uiLayer, act.layerOrder), selection: null } : next;
       }
-      case "draftStored":
-        return withBase(state, act.image, act.wrote);
       case "draftRestore": {
         const restored = new Set(act.patch.map(({ item }) => itemKey(item)));
         const basedOn = [
@@ -118,7 +113,7 @@ export function makeWorkbenchReducer() {
       case "busy":
         return withBusy(state, act.busy);
       case "read":
-        return withStored(state, act.values);
+        return withStored(state, act.values, act.wrote, act.replaces);
       case "reported":
         return reduceReported(state, act.part);
       default:
