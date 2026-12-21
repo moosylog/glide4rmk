@@ -10,26 +10,26 @@ The architecture holds where it matters most: every bulk change is a pure operat
 
 Ranked by cost of delay; "do now" and "do next" points are in `docs/todo.md`.
 
-1. **A check costs 123 s, and `t:related` does not shorten it for core files (todo 101; do now, M).** The whole suite is 348 files and 3,448 tests; of the summed time, importing, setup and the environment take about 107 s and the tests 92 s. The first half is done (every core, the threads pool, the module cache on disk); `t:related` on a core file still runs 159 of 348 files in 105 s, because every screen test imports the whole app. Every session and every push pays this.
+1. **A check costs 91 s, and `t:related` still keeps most of it for core files (todo 101; do now, M).** The first half (every core, the threads pool, the module cache on disk) and the second half so far (React's production element factory in tests: the development one captures a stack per element) took the whole suite from 239 s to 91 s; `t:related` on a core file runs 159 of 349 files in 73 s, 80% of the whole suite, because every screen test imports the whole app and renders with the development React DOM. Every session and every push pays this.
 2. **The simulated board is a second firmware (todo 22, 78; do next, M).** One contract suite (`session/contract.ts`) runs on every simulated board and, by hand with a flag, on a real keyboard. A contract run can be recorded and replayed in CI (`session/record-session.ts`, ADR 0091), but nothing in CI has yet seen a real keyboard's answers; the browser smoke (`tests/e2e/smoke.spec.ts`) runs on the same simulation.
 3. **Left alone (evidence says not worth it now).** The 33 import cycles `madge` lists are all type-only (29 through `workbench/io.ts` or `workbench/apply.ts`, 5 between `ui/terms.ts` and its parts, a few in `model/boards/`); with type imports skipped there are none, and TypeScript erases them: leave. Three source files are close to the size limit (`session/link-lighting.ts`, `ui/icons.tsx`, `session/link-lighting-reads.ts`); the size guard will force the split when one grows: leave. `tsc -b` is 17.9 s on a second measurement (17.3 s before; 12 s a week ago), still above 12 s, and oxlint's `only-export-components` warnings are 16: re-measure with `npm run measure` once a week and act on a third run above 12 s.
 
 Dropped: that `ui/` is too large (no cost shown: it is 406 of 1,002 files, and a change to it touches the same files as before) and that the docs are duplicated (the three pages each hold one view of an item and are edited together by rule).
 
-## Measurements (2026-12-21, `master` at `607531df544733e02a9f50d086e1bae2a750c44d`; 2 cores, Node 22.23.5)
+## Measurements (2026-12-21, `master` at `fcf2d6c7e725086dac8805dd099ac40b5220bdad`; 2 cores, Node 22.23.5)
 
 | | |
 |---|---|
 | Lines (non-test, without `src/test/`, `src/architecture/` and the vendor; `.ts` and `.tsx`) | `ui/` 30,004; `model/` 10,707; `session/` 7,604; `workbench/` 6,710; `operations/` 3,043; `sync/` 2,278; `config/` 2,083; `domain/` 786; `capabilities/` 414; `firmware/` 225; `layers/` 130; total 63,984 |
-| Files under `src/` (without the vendor) | 1,002 (`ui/` 406, `model/` 149, `workbench/` 123, `session/` 89, `operations/` 51, `test/` 50, `config/` 39, `sync/` 38) |
+| Files under `src/` (without the vendor) | 1,004 (`ui/` 406, `model/` 149, `workbench/` 123, `session/` 89, `operations/` 51, `test/` 51, `config/` 39, `sync/` 39) |
 | Biggest source files | `session/link-lighting.ts` 486; `ui/icons.tsx` 479; `session/link-lighting-reads.ts` 476; the file-size budget list has 0 entries |
 | Boundaries | baseline entries: boundaries 0, dispatching 0, probing 0; `model/` files importing `session/` 0, `sync/` 0; import cycles 33 with type imports, 0 without; write calls outside `session/` and `sync/` 6 (`io-device.ts` 4, `io-try-out.ts` 2) |
-| Tests | whole run: 3,449 tests in 348 files (1 skipped), 123 s wall (transform 4.09s, setup 17.66s, import 67.11s, tests 92.13s, environment 18.24s; summed over files); 59 `*.click.test.tsx` |
-| `t:related` | `workbench/reducer.ts`: 1,284 tests in 159 files (1 skipped), 105 s wall (transform 2.70s, setup 7.46s, import 57.48s, tests 93.09s, environment 17.39s; summed over files); `model/key-slots.ts`: 802 tests in 104 files, 88 s wall (transform 2.60s, setup 4.76s, import 43.05s, tests 80.13s, environment 19.19s; summed over files) |
-| `tsc -b` / `oxlint` | 17.9 s / 0.5 s (16 warnings) |
-| CI on `master` (latest 6 commits, successful runs) | check 106 to 156 s; e2e 43 to 76 s; WASM clients 6 to 17 s; production deploy by hand 139 to 199 s |
-| Churn, last 30 commits | `docs/todo.md` in 20, `docs/adr/README.md` in 11, `docs/architecture-evaluation.md` in 9, `docs/plans/reviewer-points.md` in 9; most changed code: `ui/keymap/KeymapCenter.tsx` 4, `workbench/reducer.ts` 4; 119 commits in 14 days; files per commit in the last 12: median 8, from 2 to 36 |
-| Docs | 95 ADRs, 129 pages (`docs/**/*.md`, ADRs included), 20 todo items (1 parked); pages naming a layer's folder: `ui/` 91, `workbench/` 76, `model/` 68, `config/` 33, `operations/` 26, `session/` 26, `sync/` 26, `domain/` 15, `capabilities/` 12, `layers/` 10, `firmware/` 1 |
+| Tests | whole run: 3,452 tests in 349 files (1 skipped), 91 s wall (transform 2.95s, setup 13.65s, import 51.82s, tests 63.70s, environment 12.74s; summed over files); 59 `*.click.test.tsx` |
+| `t:related` | `workbench/reducer.ts`: 1,284 tests in 159 files (1 skipped), 73 s wall (transform 2.44s, setup 5.51s, import 43.05s, tests 58.38s, environment 12.69s; summed over files); `model/key-slots.ts`: 802 tests in 104 files, 55 s wall (transform 1.89s, setup 3.34s, import 31.13s, tests 42.51s, environment 13.01s; summed over files) |
+| `tsc -b` / `oxlint` | 12.5 s / 0.3 s (16 warnings) |
+| CI on `master` (latest 6 commits, successful runs) | check 101 to 136 s; e2e 43 to 78 s; WASM clients 10 to 16 s; production deploy by hand 139 to 199 s |
+| Churn, last 30 commits | `docs/todo.md` in 22, `docs/plans/reviewer-points.md` in 11, `docs/architecture-evaluation.md` in 10, `docs/adr/README.md` in 10; most changed code: `ui/keymap/KeymapCenter.tsx` 4, `ui/Workbench.tsx` 4; 112 commits in 14 days; files per commit in the last 12: median 5, from 1 to 12 |
+| Docs | 95 ADRs, 129 pages (`docs/**/*.md`, ADRs included), 17 todo items (1 parked); pages naming a layer's folder: `ui/` 91, `workbench/` 76, `model/` 68, `config/` 33, `operations/` 26, `session/` 26, `sync/` 26, `domain/` 15, `capabilities/` 12, `layers/` 10, `firmware/` 1 |
 
 Before todo 101 (21 December, `0233eec70c1be17517bf1c3ce6c39db7ab7b901f`, 2 cores, this workspace): the whole suite 239 s (203 s on the machine of the first table that day, where `t:related` on `workbench/reducer.ts` took 179 s); 14 December: 318 files, 3,153 tests, 127 s.
 

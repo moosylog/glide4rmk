@@ -63,6 +63,7 @@ export default defineConfig({
     },
   },
   test: {
+    alias: [{ find: /^react\/jsx-dev-runtime$/, replacement: fileURLToPath(new URL("./src/test/jsx-dev-runtime.ts", import.meta.url)) }],
     // tests/e2e is Playwright's (npm run e2e).
     exclude: [...configDefaults.exclude, "**/.worktrees/**", "tests/e2e/**"],
     // Both wasm modules loaded once per test file, as openBundle loads them
