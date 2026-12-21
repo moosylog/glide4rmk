@@ -169,13 +169,10 @@ export interface WorkbenchState {
   /** For each drafted item the keyboard changed after you did: the value your
    *  change was based on, which Send's three-way check starts from (ADR 0012). */
   basedOn: readonly { item: SyncItem; value: unknown }[];
-  mode: Mode;
-  uiLayer: number;
   /** What the keyboard reported (model/reports.ts): its lighting reports and
    *  device reports, never drafted or sent; read through `lightingReportsOf`,
    *  `deviceOf` and the selectors in model/wanted.ts. */
   reports: Reports;
-  selection: Selection | null;
   /** Every commit, for Undo and Redo, in Draft, Live and a file alike (ADR 0018). */
   history: History;
   /** What the layout keeps beside the keys, never sent (`LayoutNotes`, model/history.ts):
@@ -186,6 +183,18 @@ export interface WorkbenchState {
    *  Live (ADR 0010), set only by `io.setLive`; what is busy (`busyOf`); the
    *  try-out lights (`tryOutOf`). Never drafted or sent. */
   link: Link;
+  /** What the screen shows (`View`): the only part a screen dispatches. */
+  view: View;
+}
+
+/** What the screen shows: never drafted, sent or undone. */
+export interface View {
+  /** The section on show. */
+  mode: Mode;
+  /** The layer on show. */
+  uiLayer: number;
+  /** The keys, encoder, pad or combo selected. */
+  selection: Selection | null;
   /** LED ids to highlight (zone hover). */
   hoverLeds: number[] | null;
 }
@@ -200,8 +209,8 @@ export interface ExtensionParamWrite {
 }
 
 export type WorkbenchAction =
-  | { type: "mode"; mode: Mode }
-  | { type: "uiLayer"; layer: number }
+  /** The section and/or the layer on show; a new section clears the selection and the hover. */
+  | { type: "show"; mode?: Mode; layer?: number }
   | { type: "select"; selection: Selection | null }
   /** Keys join or leave the keys selected on the keymap. */
   | { type: "selectKeys"; keys: ReadonlyArray<{ row: number; col: number }>; how: "add" | "remove" }

@@ -148,19 +148,19 @@ export function CheckLayoutWindow() {
 
   const jumpTo = (target: CheckTarget) => {
     if (target.kind === "layer") {
-      dispatch({ type: "mode", mode: "keymap" });
-      dispatch({ type: "uiLayer", layer: target.layer });
+      dispatch({ type: "show", mode: "keymap" });
+      dispatch({ type: "show", layer: target.layer });
       dispatch({ type: "select", selection: null });
     } else if (target.kind === "key") {
-      dispatch({ type: "mode", mode: "keymap" });
-      dispatch({ type: "uiLayer", layer: target.layer });
+      dispatch({ type: "show", mode: "keymap" });
+      dispatch({ type: "show", layer: target.layer });
       dispatch({ type: "select", selection: { type: "key", row: target.row, col: target.col } });
     } else if (target.kind === "encoder") {
-      dispatch({ type: "mode", mode: "keymap" });
-      dispatch({ type: "uiLayer", layer: target.layer });
+      dispatch({ type: "show", mode: "keymap" });
+      dispatch({ type: "show", layer: target.layer });
       dispatch({ type: "select", selection: { type: "encoder", id: target.id } });
     } else if (target.kind === "combo") {
-      dispatch({ type: "mode", mode: "keymap" });
+      dispatch({ type: "show", mode: "keymap" });
       dispatch({ type: "select", selection: { type: "combo", index: target.index } });
     } else {
       openBehaviorEditor(target.behavior, target.slot);

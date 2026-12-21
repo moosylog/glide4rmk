@@ -28,7 +28,7 @@ const Keymap = () => (
 const withDefaultKey = () => fixtureText("plain").replace("KC_F1 ", "DF(1) ");
 
 async function onKey(page: Mounted, row: number, col: number) {
-  await page.dispatch({ type: "uiLayer", layer: 0 });
+  await page.dispatch({ type: "show", layer: 0 });
   await page.click(page.canvasKey(row, col));
 }
 

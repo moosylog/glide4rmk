@@ -24,7 +24,7 @@ const keys = (count: number) => `${count} key${count === 1 ? "" : "s"}`;
 export function KeyGroupsSection({ label }: { label: string }) {
   const { bundle, state, io } = useWorkbench();
   if (bundle.boardProfile?.keyGroups) return null;
-  const chosen = selectedKeys(state.selection);
+  const chosen = selectedKeys(state.view.selection);
 
   return (
     <>

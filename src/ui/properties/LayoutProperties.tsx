@@ -132,7 +132,7 @@ export function LayoutProperties() {
                   type="button"
                   onClick={() => {
                     closeProperties();
-                    dispatch({ type: "mode", mode: "keymap" });
+                    dispatch({ type: "show", mode: "keymap" });
                   }}
                   className="mt-1 cursor-pointer text-body font-semibold text-accent hover:underline"
                 >

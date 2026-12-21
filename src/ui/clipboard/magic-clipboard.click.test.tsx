@@ -110,7 +110,7 @@ describe("copying and pasting layers", () => {
     await page.until(() => names(page).length === before.length + 2, "the pasted layers");
     expect(names(page).slice(-2)).toEqual([`${before[0]} 2`, `${before[1]} 2`]);
     // The canvas did not take the keys: no keys were copied or pasted.
-    expect(page.state().selection?.type === "key").toBe(false);
+    expect(page.state().view.selection?.type === "key").toBe(false);
   });
 
   it("says where layers go when Ctrl V is pressed on a key, and the key menu greys its Paste", async () => {
@@ -147,7 +147,7 @@ describe("copying and pasting combos", () => {
 
     await page.click(page.button(termFor("clip.pasteComboOne", "technical"), 1));
     await page.until(() => usedCombos(page) === before + 1, "the pasted combo");
-    const selection = page.state().selection;
+    const selection = page.state().view.selection;
     expect(selection?.type).toBe("combo");
     // A copy with the same keys and action, for other keys to be picked in the editor.
     const pasted = page.state().want.combos[selection?.type === "combo" ? selection.index : -1];

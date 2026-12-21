@@ -17,7 +17,7 @@ function Menu({ led }: { led: number }) {
 const draw = (led: number) =>
   renderInWorkbench(<Menu led={led} />, {
     bundle: { sceneStatus: { capacity: 100 } },
-    state: { uiLayer: 0, want: { scenes: [{ layer: 0, led_id: 0, effect: OWN }, { layer: 0, led_id: 1, effect: PRESET }] }, base: { scenes: [] } },
+    state: { view: { uiLayer: 0 }, want: { scenes: [{ layer: 0, led_id: 0, effect: OWN }, { layer: 0, led_id: 1, effect: PRESET }] }, base: { scenes: [] } },
   });
 
 /** The titles of the pressed swatches. */

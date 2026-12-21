@@ -25,7 +25,7 @@ describe("Layers, with a combo open in Focus Mode", () => {
       await page.click(listButton(page, /combo/i));
       await page.dispatch({ type: "select", selection: { type: "combo", index: 0 } });
       await page.click(listButton(page, /^Layers$/));
-      expect(page.state().selection).toBeNull();
+      expect(page.state().view.selection).toBeNull();
       expect(page.state().want.combos[0]).toEqual(combo);
       expect(listButton(page, /^Layers$/).getAttribute("aria-pressed")).toBe("true");
     });
@@ -36,7 +36,7 @@ describe("Layers, with a combo open in Focus Mode", () => {
     const page = await mountWorkbench(<SidePanel />, { board: { ...glove80Board, seedCombos: [empty] }, mode: "draft" });
     await page.dispatch({ type: "select", selection: { type: "combo", index: 0 } });
     await page.click(listButton(page, /^Layers$/));
-    expect(page.state().selection).toBeNull();
+    expect(page.state().view.selection).toBeNull();
     expect(page.state().want.combos[0]).toEqual(emptyCombo());
   });
 
@@ -44,6 +44,6 @@ describe("Layers, with a combo open in Focus Mode", () => {
     const page = await mountWorkbench(<SidePanel />, { board: glove80Board, mode: "draft" });
     await page.dispatch({ type: "select", selection: { type: "key", row: 1, col: 1 } });
     await page.click(listButton(page, /^Layers$/));
-    expect(page.state().selection).toEqual({ type: "key", row: 1, col: 1 });
+    expect(page.state().view.selection).toEqual({ type: "key", row: 1, col: 1 });
   });
 });

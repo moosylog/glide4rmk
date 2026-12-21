@@ -48,7 +48,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0029](0029-opening-a-keyboard-and-the-test-harness.md) | Opening a keyboard is the workbench's; one harness for core tests | Accepted |
 | [0030](0030-screen-tests-that-click.md) | Screen tests that click: happy-dom, per test file, on the core harness | Accepted; amended by 0059 |
 | [0031](0031-operation-names-as-glides.md) | Operation names as GLIDE's; a layer's name is an operation | Accepted |
-| [0032](0032-workbench-state-groups.md) | The workbench state in groups: the keyboard's reports and the busy flags | Accepted; replaced in part by 0058; amended by 0069, 0070 |
+| [0032](0032-workbench-state-groups.md) | The workbench state in groups: the keyboard's reports and the busy flags | Accepted; replaced in part by 0058; amended by 0069, 0070, 0087 |
 | [0033](0033-converter-patches-in-the-flake.md) | Changes to the MoErgo converter travel as patches in the flake | Accepted |
 | [0034](0034-a-file-opens-on-its-own-board.md) | A layout file opens on the board it is for | Accepted; amended by 0067 |
 | [0035](0035-lighting-setups-as-flows.md) | MoErgo lighting setups become Flows; the rest is done on the key | Accepted; amended by 0038 |
@@ -102,4 +102,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0084](0084-a-layout-file-has-the-keyboards-layer-slots.md) | A layout file opens with the keyboard's layer slots | Accepted |
 | [0085](0085-one-edit-action-and-one-read-action.md) | One action for an edit of stored items, one for a read | Accepted |
 | [0086](0086-production-deploys-by-hand.md) | A production deploy is started by hand | Accepted |
+| [0087](0087-the-view-group.md) | The view: what the screen shows, the only state a screen dispatches | Accepted |
 <!-- /adr-index -->

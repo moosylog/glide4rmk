@@ -29,7 +29,7 @@ import { useCapability } from "../use-capabilities";
 export function useComboFocus() {
   const { bundle, state, dispatch, io } = useWorkbench();
   const maxKeys = useCapability("combos")?.perSlot ?? 0;
-  const index = state.selection?.type === "combo" ? state.selection.index : null;
+  const index = state.view.selection?.type === "combo" ? state.view.selection.index : null;
   if (index === null) return null;
 
   const numLayers = bundle.caps.num_layers;
@@ -47,7 +47,7 @@ export function useComboFocus() {
   };
   const close = () => dispatch({ type: "select", selection: null });
   /** The layer the combo's keys are shown on: its own, else the one in view. */
-  const layer = comboLayer(combo) ?? state.uiLayer;
+  const layer = comboLayer(combo) ?? state.view.uiLayer;
 
   return {
     index,
@@ -75,9 +75,9 @@ export function useComboFocus() {
     },
     setOutput: (output: KeyAction) => write(comboWithOutput(combo, output)),
     /** Turn one layer on or off; ticking every layer is every layer. */
-    toggleLayer: (one: number) => write(toggleComboLayer(combo, one, numLayers, state.uiLayer)),
+    toggleLayer: (one: number) => write(toggleComboLayer(combo, one, numLayers, state.view.uiLayer)),
     /** Every layer, or only the layer in view. */
-    setEveryLayer: (on: boolean) => write(comboWithLayer(combo, on ? undefined : state.uiLayer)),
+    setEveryLayer: (on: boolean) => write(comboWithLayer(combo, on ? undefined : state.view.uiLayer)),
 
     /** Close Focus Mode. A combo left without keys is removed, so it does not hold a slot unseen. */
     done() {

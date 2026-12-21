@@ -8,6 +8,7 @@ import { withLightingReports } from "../model/reports";
 import { cellsToRecord } from "./lighting-drafts";
 import { withBusy } from "../model/busy-state";
 import { tryOutOf, withLink } from "../model/link-state";
+import { withView } from "../model/view-state";
 
 const LIGHTING_ACTION_TYPES = ["tryOutSet", "tryOutSent", "tryOutCleared", "tryOutFailed", "hoverLeds"] as const;
 
@@ -34,6 +35,6 @@ export function reduceLighting(state: WorkbenchState, act: LightingAction): Work
     case "tryOutFailed":
       return withBusy(state, { lightingError: act.error });
     case "hoverLeds":
-      return { ...state, hoverLeds: act.leds };
+      return withView(state, { hoverLeds: act.leds });
   }
 }

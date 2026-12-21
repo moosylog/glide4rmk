@@ -60,7 +60,7 @@ export function KeymapCenter() {
   const shiftedEverywhere = usePreference(PREFERENCES.shiftedCharacters) === "all";
   const capabilities = useCapabilities();
   const cols = bundle.caps.num_cols;
-  const layer = state.want.layers[state.uiLayer];
+  const layer = state.want.layers[state.view.uiLayer];
   const layerLightingAvailable = capabilities.has("lighting.scenes") || capabilities.has("lighting.compiled");
   const [showLighting, setShowLighting] = useState(true);
   const moves = useKeyMoves();
@@ -83,7 +83,7 @@ export function KeymapCenter() {
   const pasteTargets = useMemo(
     () => new Set(pastePreview ? clipboard.pasteTargets().map(({ row, col }) => `${row},${col}`) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pastePreview, clipboard.held, state.selection, state.uiLayer],
+    [pastePreview, clipboard.held, state.view.selection, state.view.uiLayer],
   );
 
   // The layer's staged scene, previewed under the legends so bindings and
@@ -109,33 +109,33 @@ export function KeymapCenter() {
   const sceneEffects = lit ? lights.shown : null;
   const sceneStaged = useMemo(
     () =>
-      lit ? stagedBetween(lightingDraftFor(state, state.uiLayer), lightingBaseFor(state, state.uiLayer)) : null,
+      lit ? stagedBetween(lightingDraftFor(state, state.view.uiLayer), lightingBaseFor(state, state.view.uiLayer)) : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lit, state.want.scenes, state.base.scenes, state.uiLayer],
+    [lit, state.want.scenes, state.base.scenes, state.view.uiLayer],
   );
 
   const hoveredRow = useHoveredBehavior();
-  const usedKeys = useMemo(() => (hoveredRow ? keysOnLayer(hoveredRow.places, state.uiLayer) : null), [hoveredRow, state.uiLayer]);
+  const usedKeys = useMemo(() => (hoveredRow ? keysOnLayer(hoveredRow.places, state.view.uiLayer) : null), [hoveredRow, state.view.uiLayer]);
 
   const decorFor = (key: KeyView): KeyDecor => {
     const action = layer?.[key.row * cols + key.col];
-    const stagedBinding = isDrafted(state, { kind: "key", layer: state.uiLayer, offset: key.row * cols + key.col });
+    const stagedBinding = isDrafted(state, { kind: "key", layer: state.view.uiLayer, offset: key.row * cols + key.col });
     const scene =
       sceneEffects && key.ledId !== undefined ? sceneEffects.get(key.ledId) : undefined;
     // A light that is off (black) leaves the key as it is: its own face and special colour.
     const sceneEffect = scene && !isDark(scene) ? scene : undefined;
     const glyph = action !== undefined ? keyFace(action, state.want.morse, face) : { text: "" };
     // As in GLIDE: what Shift types shows on the base layer, or on every layer.
-    if (!shiftedEverywhere && state.uiLayer !== 0) glyph.top = undefined;
+    if (!shiftedEverywhere && state.view.uiLayer !== 0) glyph.top = undefined;
     // A key with no binding at all shows the board's label.
     if (action === undefined && key.label) {
       glyph.text = key.label;
       glyph.dim = true;
     }
     const selected =
-      state.selection?.type === "key" &&
-      state.selection.row === key.row &&
-      state.selection.col === key.col;
+      state.view.selection?.type === "key" &&
+      state.view.selection.row === key.row &&
+      state.view.selection.col === key.col;
     const moveDestination = drag?.destination ?? keyboardMove?.destination;
     const dropTarget =
       moveDestination?.row === key.row && moveDestination.col === key.col;
@@ -149,7 +149,7 @@ export function KeymapCenter() {
     const among = chosen.count > 1 && chosen.has(key);
     return {
       glyph,
-      ariaLabel: `${keyText.layer(state.uiLayer)}, row ${key.row}, column ${key.col}: ${
+      ariaLabel: `${keyText.layer(state.view.uiLayer)}, row ${key.row}, column ${key.col}: ${
         action === undefined ? "unavailable" : keyText.describe(action)
       }.${among ? ` Selected with ${chosen.count - 1} more.` : ""}${keyboardMoveHint}`,
       ariaKeyShortcuts: `Enter Space Escape Control+Enter Meta+Enter Shift+Enter${selected ? " Control+C Meta+C Control+V Meta+V" : ""}`,
@@ -188,7 +188,7 @@ export function KeymapCenter() {
 
   // The keys Copy in a key's menu takes: the selection when the key is in it, else the key.
   const copiedWith = (key: KeyView) => {
-    const chosen = selectedKeys(state.selection);
+    const chosen = selectedKeys(state.view.selection);
     return chosen.some((each) => each.row === key.row && each.col === key.col) ? chosen : [key];
   };
 
@@ -237,12 +237,12 @@ export function KeymapCenter() {
             {clipboard.held && (
               <ClipboardBar
                 held={clipboard.held}
-                selected={selectedKeys(state.selection).length}
+                selected={selectedKeys(state.view.selection).length}
                 copied={clipboard.selectionCopied}
-                onCopy={() => clipboard.run("copy", state.selection)}
+                onCopy={() => clipboard.run("copy", state.view.selection)}
                 onPaste={() => {
                   const held = clipboard.held;
-                  if (held?.kind === "keys") clipboard.run("paste", state.selection);
+                  if (held?.kind === "keys") clipboard.run("paste", state.view.selection);
                   else if (held) void magic.paste(held.kind);
                 }}
                 onPreview={setPastePreview}
@@ -264,14 +264,14 @@ export function KeymapCenter() {
           decorFor={decorFor}
           encoderDecorFor={(enc) => ({
             selected:
-              state.selection?.type === "encoder" &&
-              state.selection.id === enc.id,
-            staged: isDrafted(state, { kind: "encoder", layer: state.uiLayer, id: enc.id }),
+              state.view.selection?.type === "encoder" &&
+              state.view.selection.id === enc.id,
+            staged: isDrafted(state, { kind: "encoder", layer: state.view.uiLayer, id: enc.id }),
           })}
           pointingDevices={pads.devices}
           pointingDeviceDecorFor={pads.decorFor}
           onKeyContextMenu={(key, event) => {
-            dispatch({ type: "select", selection: selectionShowing(state.selection, key) });
+            dispatch({ type: "select", selection: selectionShowing(state.view.selection, key) });
             // From the keyboard (the menu key, Shift+F10) there is no pointer: open by the key.
             const fromKeyboard = event.clientX === 0 && event.clientY === 0;
             const box = (event.currentTarget as Element).getBoundingClientRect();
@@ -331,11 +331,11 @@ export function KeymapCenter() {
           onAction={(id) => {
             const target = keyMenu.key;
             const selection = { type: "key" as const, row: target.row, col: target.col };
-            if (id === "copy") clipboard.run(id, copiedWith(target).length > 1 ? selectionShowing(state.selection, target) : selection);
+            if (id === "copy") clipboard.run(id, copiedWith(target).length > 1 ? selectionShowing(state.view.selection, target) : selection);
             else if (id === "paste" || id === "pasteStyle") clipboard.run(id, selection);
-            else if (id === "details") setDetails({ key: target, layer: state.uiLayer });
-            else if (id === "transparent") void io.setKey(state.uiLayer, target.row, target.col, "Transparent");
-            else if (id === "clear") void io.setKey(state.uiLayer, target.row, target.col, "No");
+            else if (id === "details") setDetails({ key: target, layer: state.view.uiLayer });
+            else if (id === "transparent") void io.setKey(state.view.uiLayer, target.row, target.col, "Transparent");
+            else if (id === "clear") void io.setKey(state.view.uiLayer, target.row, target.col, "No");
           }}
         />
       )}

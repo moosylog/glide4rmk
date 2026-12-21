@@ -49,7 +49,7 @@ export type ClipboardStep = "copy" | "paste" | "pasteStyle";
 
 export interface KeyClipboard {
   /** Copies or pastes for a selection; returns whether it acted. */
-  run: (step: ClipboardStep, selection: WorkbenchState["selection"]) => boolean;
+  run: (step: ClipboardStep, selection: WorkbenchState["view"]["selection"]) => boolean;
   /** The key menu's Paste style, on a board that stores lights; else null. */
   styleEntry: MenuItem | null;
   /** What this workbench last copied or pasted. */
@@ -75,10 +75,10 @@ export function useKeyClipboard(
   // The keys with an LED: a copy carries their lights, Paste style lands on them.
   const leds: KeyLed[] = lit ? bundle.model.keys.flatMap(({ row, col, ledId }) => (ledId === undefined ? [] : [{ row, col, led: ledId }])) : [];
 
-  const run = (step: ClipboardStep, selection: WorkbenchState["selection"]): boolean => {
+  const run = (step: ClipboardStep, selection: WorkbenchState["view"]["selection"]): boolean => {
     const snapshot = latestStateRef.current;
     const style = step === "pasteStyle";
-    const plan = planClipboardAction(style ? "paste" : step, selection, snapshot.uiLayer, clipboardBoard(snapshot, cols));
+    const plan = planClipboardAction(style ? "paste" : step, selection, snapshot.view.uiLayer, clipboardBoard(snapshot, cols));
     if (plan.kind === "ignore") return false;
     report(null);
     const target = plan.target;
@@ -146,17 +146,17 @@ export function useKeyClipboard(
     const onKeyDown = (event: KeyboardEvent) => {
       const shortcut = keyClipboardShortcut(event);
       if (shortcut === null || window.getSelection()?.isCollapsed === false || inClipList(event.target)) return;
-      if (runRef.current(shortcut, latestStateRef.current.selection)) event.preventDefault();
+      if (runRef.current(shortcut, latestStateRef.current.view.selection)) event.preventDefault();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [latestStateRef]);
 
-  const selection = state.selection?.type === "key" ? state.selection : null;
+  const selection = state.view.selection?.type === "key" ? state.view.selection : null;
   const selectionCopied =
     held?.kind === "keys" &&
     selection !== null &&
-    sameClip(copyKeys(state.want, { board, cols, labels: state.notes.labels }, state.uiLayer, selectedKeys(selection), leds), held.clip);
+    sameClip(copyKeys(state.want, { board, cols, labels: state.notes.labels }, state.view.uiLayer, selectedKeys(selection), leds), held.clip);
   const pasteTargets = (): MatrixPlace[] => {
     if (held?.kind !== "keys" || !selection || !clipFits(held.clip, board)) return [];
     const landed = clipLanding(held.clip, boardGrid(board, state.want, cols), selection, board);

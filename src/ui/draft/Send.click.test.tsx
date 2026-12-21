@@ -26,7 +26,7 @@ describe("Review & send", () => {
       </>,
       { board: glove80Board, mode: "draft" },
     );
-    await page.dispatch({ type: "uiLayer", layer: 0 });
+    await page.dispatch({ type: "show", layer: 0 });
     expect(page.shows("Up to date")).toBe(true);
 
     await page.drag(page.canvasKey(0, 0), page.canvasKey(0, 1));
@@ -56,7 +56,7 @@ describe("Review & send", () => {
       </>,
       { board: glove80Board, mode: "draft" },
     );
-    await page.dispatch({ type: "uiLayer", layer: 0 });
+    await page.dispatch({ type: "show", layer: 0 });
     await page.drag(page.canvasKey(0, 0), page.canvasKey(0, 1));
     await page.until(() => draftSize(draftGroups(page.state())) === 2, "the swap in the draft");
     await page.click(page.button("Review & send"));

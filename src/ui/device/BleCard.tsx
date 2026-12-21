@@ -6,7 +6,6 @@ import { errorMessage } from "../../session/errors";
 import { useDevice, useWorkbench } from "../state";
 import { Button, Chip, Panel, SectionLabel, cx } from "../kit";
 import { BatteryGlyph, BleIcon } from "../icons";
-import { readBleStatus } from "../../workbench";
 import { ask } from "../../workbench/queries";
 import { bleProfilesOf } from "../../capabilities";
 import { useCapabilities, useOffer } from "../use-capabilities";
@@ -19,7 +18,7 @@ const BLE_STATE_LABEL: Record<string, string> = {
 };
 
 export function BleCard() {
-  const { bundle, dispatch, io } = useWorkbench();
+  const { bundle, io } = useWorkbench();
   const term = useTerms();
   const device = useDevice();
   const { session } = bundle;
@@ -42,14 +41,9 @@ export function BleCard() {
   useEffect(() => {
     if (device.connection !== null) return;
     let cancelled = false;
-    readBleStatus(session).then(
-      (result) => {
-        if (!cancelled) dispatch({ type: "reported", part: { kind: "device", device: { connection: result.connection } } });
-      },
-      (error) => { if (!cancelled) setError(errorMessage(error)); },
-    );
+    io.loadBleStatus().catch((error) => { if (!cancelled) setError(errorMessage(error)); });
     return () => { cancelled = true; };
-  }, [session, device.connection, dispatch]);
+  }, [io, device.connection]);
 
   useEffect(() => {
     if (halves === 0) return;

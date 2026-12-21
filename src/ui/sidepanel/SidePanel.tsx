@@ -29,7 +29,6 @@ import { ListPaste, PickBar } from "../clipboard/ListClipboard";
 import { onClipKeys, PICKED } from "../clipboard/listKeys";
 import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
 import { layerMetadataOf } from "../../model/wanted";
-import { finished } from "../../model/busy-state";
 import { LayerDetails } from "../details/RowDetails";
 import { inDraft } from "../../model/link-state";
 import { analyzeUsage, layerReach, usageInputOf, type LayerReach, type SiteTarget } from "../../workbench/usage";
@@ -151,7 +150,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
       layer,
     );
     if (blockers.length > 0) {
-      dispatch({ type: "busy", busy: finished("layer", deletionBlockedMessage(label, blockers)) });
+      io.blockLayerDelete(deletionBlockedMessage(label, blockers));
       return;
     }
     void askConfirm({
@@ -227,12 +226,12 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
   };
 
   return (
-    <div data-clip-list className="flex flex-col gap-1.5" onKeyDown={onClipKeys(() => copy(pick.picked.size > 0 ? [...pick.picked] : [state.uiLayer]), paste)}>
+    <div data-clip-list className="flex flex-col gap-1.5" onKeyDown={onClipKeys(() => copy(pick.picked.size > 0 ? [...pick.picked] : [state.view.uiLayer]), paste)}>
       <PickBar kind="layers" count={pick.picked.size} copied={pick.copied} onCopy={() => copy([...pick.picked])} onClear={pick.clear} />
       {layers.map((layer) => {
         const picked = pick.isPicked(layer);
         // While rows are picked the active layer drops its own highlight.
-        const active = layer === state.uiLayer && pick.picked.size === 0;
+        const active = layer === state.view.uiLayer && pick.picked.size === 0;
         const label = layerName(layerMetadataOf(state), layer);
         if (renaming === layer) {
           return (
@@ -296,7 +295,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
               aria-pressed={pick.picked.size > 0 ? picked : undefined}
               onClick={(event) =>
                 pick.click(event, layer, () => {
-                  dispatch({ type: "uiLayer", layer });
+                  dispatch({ type: "show", layer });
                   onPicked?.();
                 })
               }
@@ -306,7 +305,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
               <span className={cx("min-w-0 flex-1 truncate text-body font-semibold", active ? "text-accent" : "text-ink")}>
                 {label}
               </span>
-              {layer === device.currentLayer && layer !== state.uiLayer && (
+              {layer === device.currentLayer && layer !== state.view.uiLayer && (
                 <span title="Active on the keyboard now" className="size-1.5 shrink-0 rounded-full bg-ok" />
               )}
             </button>

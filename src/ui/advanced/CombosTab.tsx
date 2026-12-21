@@ -333,8 +333,8 @@ export function CombosTab({
               layers={comboLayers(draft)}
               numLayers={caps.num_layers}
               nameOf={(layer) => layerName(layerMetadataOf(state), layer)}
-              onToggle={(layer) => setDraft(toggleComboLayer(draft, layer, caps.num_layers, state.uiLayer))}
-              onEveryLayer={(on) => setDraft(comboWithLayer(draft, on ? undefined : state.uiLayer))}
+              onToggle={(layer) => setDraft(toggleComboLayer(draft, layer, caps.num_layers, state.view.uiLayer))}
+              onEveryLayer={(on) => setDraft(comboWithLayer(draft, on ? undefined : state.view.uiLayer))}
             />
 
             <div className="text-small text-faint">

@@ -84,7 +84,7 @@ export function useMagicClipboard() {
     }
     magicClipboard.pasted(heldOf(clip, text as string));
     if (opens !== null && opens >= 0) {
-      dispatch({ type: "mode", mode: "keymap" });
+      dispatch({ type: "show", mode: "keymap" });
       dispatch({ type: "select", selection: { type: "combo", index: opens } });
     }
     showToast(done.notes?.join(" ") || term("clip.pastedWhat", { what: clipWhat(clip.kind, clipCount(clip), term) }), { tone: "ok" });

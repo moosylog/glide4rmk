@@ -60,10 +60,10 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   const [tab, setTab] = useState<EditorTab>("pick");
   const [slot, setSlot] = useState<Slot>("tap");
   const [timingOpen, setTimingOpen] = useState(false);
-  const selection = state.selection?.type === "key" ? state.selection : null;
-  const selectionId = selection ? `${state.uiLayer}:${selection.row}:${selection.col}` : null;
+  const selection = state.view.selection?.type === "key" ? state.view.selection : null;
+  const selectionId = selection ? `${state.view.uiLayer}:${selection.row}:${selection.col}` : null;
   const cols = bundle.caps.num_cols;
-  const action: KeyAction | null = selection ? (state.want.layers[state.uiLayer]?.[selection.row * cols + selection.col] ?? "No") : null;
+  const action: KeyAction | null = selection ? (state.want.layers[state.view.uiLayer]?.[selection.row * cols + selection.col] ?? "No") : null;
   const slots = action === null ? null : slotsOf(action, state.want.morse);
   const value = slots === null ? null : slotValue(slots, slot);
   // Another key starts on its tap, with its timing closed.
@@ -84,7 +84,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   if (!selection || action === null || slots === null) return <IdleKeyEditor size={size} tabs={tabs} tab={tab} onTab={setTab} />;
 
   const { row, col } = selection;
-  const layer = state.uiLayer;
+  const layer = state.view.uiLayer;
   const staged = isDrafted(state, { kind: "key", layer, offset: row * cols + col });
   const key = bundle.model.keys.find((candidate) => candidate.row === row && candidate.col === col);
   const addressable = key ?? { row, col };

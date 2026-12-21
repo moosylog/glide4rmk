@@ -52,7 +52,7 @@ describe("a combo's layers", () => {
 
   it("goes back to the layer in view when Every layer is turned off", async () => {
     const page = await open([on(undefined)], 0);
-    await page.dispatch({ type: "uiLayer", layer: 1 });
+    await page.dispatch({ type: "show", layer: 1 });
     await page.click(page.page.querySelector('[data-testid="combo-layers"] input')!);
     expect(page.state().want.combos[0]).toMatchObject({ Positions: { layers: layerMask(1) } });
     await page.click(page.page.querySelector('[data-testid="combo-layers"] input')!);

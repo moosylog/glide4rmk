@@ -41,7 +41,7 @@ vi.mock("../workbench/initial-state", async (importOriginal) => {
     ...actual,
     initialWorkbenchState: (bundle: ConnectedBundle) => ({
       ...actual.initialWorkbenchState(bundle),
-      mode: opened.section,
+      view: { ...actual.initialWorkbenchState(bundle).view, mode: opened.section },
     }),
   };
 });

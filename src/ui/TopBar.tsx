@@ -146,7 +146,7 @@ export function TopBar({
             className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-raised px-2 py-1.5 text-body font-semibold text-ink sm:hidden"
           >
             <MenuIcon size={14} />
-            <span className="max-w-[72px] truncate">{layerName(layerMetadataOf(state), state.uiLayer)}</span>
+            <span className="max-w-[72px] truncate">{layerName(layerMetadataOf(state), state.view.uiLayer)}</span>
           </button>
         )}
         <div className="h-5 w-px shrink-0 bg-line max-sm:hidden" />

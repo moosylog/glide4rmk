@@ -33,7 +33,7 @@ export function useKeyMoves() {
   const keyText = useKeyText();
   const { bundle, state, dispatch, io } = useWorkbench();
   const cols = bundle.caps.num_cols;
-  const layer = state.uiLayer;
+  const layer = state.view.uiLayer;
   const [drag, setDrag] = useState<DragState | null>(null);
   const [carry, setCarry] = useState<Carry | null>(null);
   const [keyboardMove, setKeyboardMove] = useState<(DragState & { layer: number }) | null>(null);

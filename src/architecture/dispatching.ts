@@ -1,23 +1,15 @@
-// Screens change the layout through `io` (ADR 0017), which decides what Guard,
-// the draft and the write path say; a screen that dispatches an edit itself
-// skips all of that. This guard finds edits dispatched in src/ui so they can
-// only shrink while they move onto `io` (docs/architecture-evaluation.md, idea 4),
-// the same ratchet as the import boundaries.
-//
-// An edit is an action that changes what you want: the ones the reducer makes
-// a step of the history (`COMMITS` in workbench/reducer.ts, ADR 0018), plus
-// Undo/Redo and putting a kept draft back. Draft or Live (`linkMode`) is no
-// edit but is the io's alone: `io.setLive` refuses leaving Draft while it holds
-// edits (model/link-state.ts), so a screen never dispatches it either. A
-// screen's own state (`select`, `mode`, `uiLayer`, `hoverLeds`, a stroke
-// opening) and status (reads, progress, errors and their dismissal, live
-// topics, try-out) are not edits and stay allowed.
+// A screen dispatches only `view`: what it shows (the section and layer on show,
+// the selection, the zone hover). Everything else (an edit, Undo, Draft or Live,
+// a read, progress, an error, try-out lights, what the keyboard reported) goes
+// through `io` (ADR 0017), which decides what Guard, the draft and the write path
+// say; a screen that dispatches it itself skips all of that. This guard finds
+// those dispatches in src/ui, and the baseline is empty.
 //
 // Counted in a screen:
-//  - an action literal of an edit type (`{ type: "wantSet", … }`), wherever it
-//    is built; the edit names are not used for anything else in src/ui; and
+//  - an action literal of any type but a view one (`{ type: "wantSet", … }`),
+//    wherever it is built; and
 //  - `dispatch(x)` with an action the screen did not spell out, which may be
-//    an edit built elsewhere.
+//    one built elsewhere.
 //
 // Pure: it works on file text, so the rule can be tested without a file system.
 
@@ -25,23 +17,30 @@ import type { WorkbenchAction } from "../model/workbench-state";
 import type { Violation } from "./boundaries";
 import { isProbeChecked } from "./probing";
 
-/** The action types that change what you want. */
-export const EDIT_ACTIONS: ReadonlyArray<WorkbenchAction["type"]> = [
-  // Draft edits and operations.
-  "wantSet", "commit", "notesSet",
-  // What you want set back, or put back.
-  "batchDiscard", "draftRestore", "historyTravel",
-];
+/** Which part of the state an action changes: the screen's `view`, or the rest, which only `io` dispatches. */
+const OWNER: Record<WorkbenchAction["type"], "view" | "io"> = {
+  show: "view", select: "view", selectKeys: "view", hoverLeds: "view",
+  // Edits: what you want, set back, or put back.
+  wantSet: "io", commit: "io", notesSet: "io", notesLoaded: "io", batchDiscard: "io", draftRestore: "io", historyTravel: "io", historyStroke: "io",
+  // The link and what the keyboard said.
+  linkMode: "io", read: "io", reported: "io", busy: "io",
+  tryOutSet: "io", tryOutSent: "io", tryOutCleared: "io", tryOutFailed: "io",
+};
 
-/** Actions only `io` dispatches, though they change no layout: Draft or Live. */
-export const IO_ONLY_ACTIONS: ReadonlyArray<WorkbenchAction["type"]> = ["linkMode", "historyStroke"];
+const typesOf = (owner: "view" | "io") => (Object.keys(OWNER) as Array<WorkbenchAction["type"]>).filter((type) => OWNER[type] === owner);
+
+/** The action types a screen may dispatch. */
+export const VIEW_ACTIONS = typesOf("view");
+
+/** The action types only `io` dispatches. */
+export const IO_ACTIONS = typesOf("io");
 
 export const DISPATCH_RULE = "ui-never-dispatches-edits";
 
 export const DISPATCH_WHY =
-  "Change the layout, or switch Draft and Live, through io (useWorkbench().io), which asks Guard and keeps Draft and Live; a screen dispatches only its own state.";
+  "A screen dispatches only `view` (show, select, selectKeys, hoverLeds); change the layout, Draft or Live, or what a keyboard reported through io (useWorkbench().io).";
 
-const EDIT_LITERAL = new RegExp(`\\btype\\s*:\\s*["'](${[...EDIT_ACTIONS, ...IO_ONLY_ACTIONS].join("|")})["']`, "g");
+const EDIT_LITERAL = new RegExp(`\\btype\\s*:\\s*["'](${[...IO_ACTIONS].join("|")})["']`, "g");
 // `dispatch(` followed by anything but an object literal.
 const OPAQUE_DISPATCH = /\bdispatch\s*\(\s*(?!\{)([\w$.]+)/g;
 
@@ -63,7 +62,7 @@ function occurrences(source: string): string[] {
   });
 }
 
-/** Every edit dispatched in the given files (path to source text), sorted.
+/** Every dispatch of more than `view` in the given files (path to source text), sorted.
  *  Repeats in one file are numbered, so another one is a new entry. */
 export function findEditDispatches(files: Record<string, string>): Violation[] {
   const found: Violation[] = [];

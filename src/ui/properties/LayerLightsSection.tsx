@@ -69,8 +69,8 @@ export function LayerLightsSection() {
 
   const editOnKeys = (layer: number) => {
     closeProperties();
-    dispatch({ type: "mode", mode: "keymap" });
-    dispatch({ type: "uiLayer", layer });
+    dispatch({ type: "show", mode: "keymap" });
+    dispatch({ type: "show", layer });
   };
 
   const from = menu.at?.id;

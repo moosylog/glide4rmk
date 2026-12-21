@@ -40,8 +40,8 @@ describe("a layer nothing reaches", () => {
     const note = noteOf(page, 2)!;
     expect(note.textContent).toContain("Turned on only from");
     await page.click(note);
-    expect(page.state().uiLayer).toBe(1);
-    expect(page.state().selection).toEqual({ type: "key", row: 0, col: 0 });
+    expect(page.state().view.uiLayer).toBe(1);
+    expect(page.state().view.selection).toEqual({ type: "key", row: 0, col: 0 });
   });
 
   it("is not said once a key on a reached layer turns it on again", async () => {

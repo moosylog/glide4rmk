@@ -369,10 +369,10 @@ describe("layer management state", () => {
         { occupied: true, name: "Nav" },
       ],
       },
-      uiLayer: 1,
+      view: { uiLayer: 1 },
     });
     const next = reducer(state, { type: "commit", image: state.want, layerOrder: [1, 0] });
-    expect(next.uiLayer).toBe(0);
+    expect(next.view.uiLayer).toBe(0);
   });
 });
 

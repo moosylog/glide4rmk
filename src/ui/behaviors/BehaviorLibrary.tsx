@@ -55,7 +55,7 @@ export function BehaviorLibrary({ kinds }: { kinds: LibraryKind[] }) {
       <p className="px-1 text-small leading-relaxed text-faint">
         Most people don't need this: select a key and give it a hold or a double tap.
       </p>
-      <Button onClick={() => dispatch({ type: "mode", mode: "usage" })} className="w-full justify-between py-2 font-semibold">
+      <Button onClick={() => dispatch({ type: "show", mode: "usage" })} className="w-full justify-between py-2 font-semibold">
         <span>{term("section.usage")}</span>
         {unused > 0 && <span className="text-small text-warn">{term("usage.countNotUsed", { count: unused })}</span>}
       </Button>

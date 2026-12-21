@@ -37,7 +37,7 @@ export interface WorkbenchHost {
   bundle: ConnectedBundle;
   io: WorkbenchIo;
   state(): WorkbenchState;
-  /** Changes the state; screens dispatch only their own (selection, mode, hover). */
+  /** Changes the state; screens dispatch only `view`: show, select, hover. */
   dispatch(action: WorkbenchAction): void;
   /** Hears every dispatch, after the state changed. */
   subscribe(listener: () => void): () => void;

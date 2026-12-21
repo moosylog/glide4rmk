@@ -28,7 +28,7 @@ function markup(ledId: number, writable = true): string {
       want: {
         scenes: [],
       },
-      uiLayer: 0,
+      view: { uiLayer: 0 },
       reports: { lighting: { compiledScenes } },
       link: { busy: { lightingBusy: false, lightingError: null } },
     },
@@ -50,7 +50,7 @@ describe("several keys selected", () => {
         sceneStatus: { capacity: 100 },
         model: { keys: [{ row: 0, col: 0, ledId: 4 }, { row: 0, col: 1, ledId: 5 }, { row: 0, col: 2 }] },
       },
-      state: { want: { scenes: [] }, uiLayer: 0, reports: { lighting: { compiledScenes } }, selection },
+      state: { want: { scenes: [] }, reports: { lighting: { compiledScenes } }, view: { uiLayer: 0, selection } },
     });
 
   it("says how many, how many cannot be lit, that their lights differ, and offers to go back to the one key the editor shows", () => {
@@ -74,7 +74,7 @@ describe("several keys selected", () => {
       const bundle = await openBundle(session);
       const [a, b, c] = bundle.model.keys;
       const selection: Selection = { type: "key", row: c.row, col: c.col, more: [a, b].map(({ row, col }) => ({ row, col })) };
-      const html = renderInWorkbench(<KeymapCenter />, { bundle, state: { ...initialWorkbenchState(bundle), selection } });
+      const html = renderInWorkbench(<KeymapCenter />, { bundle, state: { ...initialWorkbenchState(bundle), view: { ...initialWorkbenchState(bundle).view, selection } } });
       // The thin ring of a key selected with others; the editor's key keeps the one ring it always had.
       expect(html.match(/stroke-opacity="0.9"/g)).toHaveLength(2);
       expect(html.match(/Selected with 2 more\./g)).toHaveLength(3);
@@ -88,7 +88,7 @@ describe("clearing the layer's lights", () => {
   const draw = (state: TestWorkbenchParts["state"]) =>
     renderInWorkbench(<LayerLighting ledId={4} />, {
       bundle: { sceneStatus: { capacity: 100 }, runtimeConditionalStatus: { capacity: 32 } },
-      state: { uiLayer: 0, reports: { lighting: { compiledScenes } }, ...state, want: { metadata: [{ occupied: true, name: "Base" }], scenes: [], ...state?.want } },
+      state: { view: { uiLayer: 0 }, reports: { lighting: { compiledScenes } }, ...state, want: { metadata: [{ occupied: true, name: "Base" }], scenes: [], ...state?.want } },
     });
   const button = (html: string) => /<button[^>]*>Clear Base&#x27;s lights…<\/button>/.exec(html)?.[0];
 
@@ -152,7 +152,7 @@ describe("try out (not saved)", () => {
   const draw = (bundle: TestWorkbenchParts["bundle"]) =>
     renderInWorkbench(<LayerLighting ledId={4} />, {
       bundle: { sceneStatus: { capacity: 100 }, runtimeConditionalStatus: { capacity: 32 }, lightingState: lighting, ...bundle },
-      state: { want: { metadata: [{ occupied: true, name: "Base" }], scenes: [] }, uiLayer: 0, reports: { lighting: { compiledScenes, state: lighting } } },
+      state: { want: { metadata: [{ occupied: true, name: "Base" }], scenes: [] }, view: { uiLayer: 0 }, reports: { lighting: { compiledScenes, state: lighting } } },
     });
   const keyboard = { session: { kind: "webhid" as const }, overlayReadSupported: true };
   const choice = (html: string, title: string) => new RegExp(`<button[^>]*role="radio"[^>]*>(?:(?!</button>).)*${title}`).exec(html)?.[0] ?? "";

@@ -73,7 +73,7 @@ describe("RGB Studio's Put on a layer", () => {
 
   /** Puts the effect on the layer on show once it is drawn: that layer's name, how many cells it lit, and what it said of those it replaced. */
   async function put(page: Awaited<ReturnType<typeof open>>): Promise<{ layer: string; count: number; replaced: string }> {
-    const shown = page.state().uiLayer;
+    const shown = page.state().view.uiLayer;
     const had = page.state().want.scenes.filter((cell) => cell.layer === shown).length;
     const replaced = had > 0 ? termFor("studio.putReplaced", "technical", { count: had }) : "";
     // Where the keyboard runs programs too, Studio starts on Run: pick Breathe cells.
@@ -109,7 +109,7 @@ describe("RGB Studio's Put on a layer", () => {
       await page.click(line.querySelector("button")!);
       expect(tab).toBe("layers");
       const stored = await page.bench.session.lighting.scenes.readScenes();
-      expect(stored.filter((cell) => cell.layer === page.state().uiLayer)).toHaveLength(count);
+      expect(stored.filter((cell) => cell.layer === page.state().view.uiLayer)).toHaveLength(count);
     });
   }
 

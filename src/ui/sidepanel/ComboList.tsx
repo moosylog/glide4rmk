@@ -65,7 +65,7 @@ export function ComboList() {
   const [details, setDetails] = useState<number | null>(null);
   const title = (index: number) => comboTitle(state.notes.labels, index);
   const capacity = useCapability("combos")?.slots ?? 0;
-  const editing = state.selection?.type === "combo" ? state.selection.index : null;
+  const editing = state.view.selection?.type === "combo" ? state.view.selection.index : null;
   const used = state.want.combos.filter((combo) => !comboIsEmpty(combo)).length;
   const free = state.want.combos.findIndex(comboIsEmpty);
   const needle = query.trim().toLowerCase();
