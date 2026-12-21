@@ -19,7 +19,7 @@ The result of the spike that ran GLIDE's Flows unchanged. `src/test/glide-flows.
 
 | GLIDE Flow | Verdict | Why |
 | --- | --- | --- |
-| `macos-windows-swap` | survives | |
+| `macos-windows-swap` | already a GLIDE4RMK Flow | `macos_windows_swap`: the `apply_transform` operation, and the Redo option on keys |
 | `macro-wizard` | survives | the text is kept once the macro is on a key; on no key, as the Flow leaves it, it is dropped |
 | `number-row-symbols` | already a GLIDE4RMK Flow | `number_row_symbols`; the mod-morphs are forks on the base layer, the tap dances tap patterns, the hold-tap a tap-hold on one profile |
 | `programmer-punctuation` | already a GLIDE4RMK Flow | `programmer_punctuation`; the mod-morphs are forks on the base layer, the F4 tap dance a tap pattern |

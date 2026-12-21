@@ -96,6 +96,7 @@ const ALREADY: Record<string, string[]> = {
   "symbol-layer": ["glove80/symbol-layer", "go60/symbol-layer"],
   "number-row-symbols": ["shared/number-row-symbols"],
   "programmer-punctuation": ["shared/programmer-punctuation"],
+  "macos-windows-swap": ["shared/macos-windows-swap"],
 };
 
 // What happens on [Go60, Glove80].
