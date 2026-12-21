@@ -101,4 +101,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0083](0083-add-ons-only-where-driven.md) | An add-on is offered only where the firmware drives it | Accepted |
 | [0084](0084-a-layout-file-has-the-keyboards-layer-slots.md) | A layout file opens with the keyboard's layer slots | Accepted |
 | [0085](0085-one-edit-action-and-one-read-action.md) | One action for an edit of stored items, one for a read | Accepted |
+| [0086](0086-production-deploys-by-hand.md) | A production deploy is started by hand | Accepted |
 <!-- /adr-index -->
