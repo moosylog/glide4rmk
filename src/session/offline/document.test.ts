@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { exportDocument } from "../../config/transfer";
+import { loadCatalog } from "../../config/document";
+import { exportChecked, exportDocument } from "../../config/transfer";
 import { GO60_KEYS } from "../../model/boards/go60";
 import { fixtureText, withTestWorkbench } from "../../test/harness";
 import { newLayoutText, offlineCatalog } from "./board";
@@ -66,6 +67,29 @@ describe("opening a layout file", () => {
     expect(board).toBe("go60");
     // Row 2 column 0 is LED 28 on a Go60; on a Glove80 that key is another LED.
     expect(parsed?.snapshot.lighting?.conditional_scenes).toMatchObject([{ led_id: 28 }]);
+  });
+
+  it("keeps saved effect settings even when their controls were never opened", async () => {
+    const { session } = openOfflineDocument(`${GO60_KEY_RULE}
+[lighting.effects]
+effect = "Keyfall"
+palette = "Dracula"
+value = 255
+speed = 73
+
+[lighting.effects.params.Keyfall]
+Gravity = 1
+
+[lighting.effects.params.Rain]
+Drops = 12
+`);
+    await withTestWorkbench(session, { mode: "draft" }, async ({ bundle, state }) => {
+      const catalog = await loadCatalog(session, state(), bundle.extensionEffectNames, bundle.extensionPaletteNames);
+      const saved = exportChecked(state(), catalog, "toml", undefined, [], bundle.topology);
+      expect(saved.text).toContain("Gravity = 1");
+      expect(saved.text).toContain("Drops = 12");
+      expect(saved.check).toEqual({ ok: true });
+    });
   });
 
   it("keeps a Go60 file's trackpad settings", async () => {

@@ -17,6 +17,11 @@ The promises every session keeps are listed once, as checks, in `src/session/con
 - **What is missing says so:** a keyboard without lighting fails its lighting reads as unsupported (`isUnsupportedError`), never with made-up values; so does a keyboard without a scene table, a rule table or pointing, for that surface.
 - **Writes read back as written** (checked only when asked, and put back afterwards): a row, without touching the other rows; a combo, morse or fork slot, without touching the others; the behavior timing; the macro region; another Bluetooth profile selected (and one past the last refused; any refused without Bluetooth), never over a Bluetooth link, which it would drop; the pointing configuration written back as read, its revision moved on, only where the keyboard has pointing (a promise may ask the keyboard whether it applies: `appliesTo(caps, session)`).
 
+In a file workspace the simulated board keeps each effect's saved value
+separate from its firmware default. For example, Keyfall's Gravity ranges
+from 0 to 3 and defaults to 0. Opening a layout with Gravity set to 1 keeps
+that value on the next save.
+
 ## Checking a keyboard
 
 - **In the tests:** `src/session/contract.test.ts` runs every promise on each simulated board (Glove80, ortho 60, stub 48, plain 36 without RGB, Bluetooth or pointing) and on the Glove80 and Go60 layout files and a Glove80 file without lighting or pointing, then the whole list with writes, and checks that the writes left the keyboard as it was.

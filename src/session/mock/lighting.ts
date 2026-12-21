@@ -78,7 +78,7 @@ export class MockLighting {
   private overlay = new Map<LightingLedId, OverlayEntry>();
   private extensionState: LightingExtensionState | null = null;
   private extensionOverlay: number | undefined;
-  /** Live parameter values keyed `${effect}:${index}`, seeded from defaults. */
+  /** Live parameter values keyed `${effect}:${index}`. */
   private readonly extensionParamValues = new Map<string, number>();
   /** Durable scene table keyed `${layer}:${led_id}`, insertion-ordered. */
   private readonly sceneTable = new Map<string, LightingSceneCell>();
@@ -114,7 +114,7 @@ export class MockLighting {
     this.extensionOverlay = this.spec.extensionEffects?.overlay ?? undefined;
     this.extensionParamValues.clear();
     for (const [effect, params] of Object.entries(this.spec.extensionEffects?.params ?? {})) {
-      params.forEach((param, index) => this.extensionParamValues.set(`${effect}:${index}`, param.default));
+      params.forEach((param, index) => this.extensionParamValues.set(`${effect}:${index}`, param.initial ?? param.default));
     }
     this.sceneTable.clear();
     for (const cell of this.spec.seedScenes ?? []) this.sceneTable.set(sceneKey(cell), cloneScene(cell));

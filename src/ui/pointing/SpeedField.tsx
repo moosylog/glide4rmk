@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 import type { PointingMode } from "../../model/action-types";
+import { pointingMotion } from "../../model/pointing-settings";
 import {
   POINTING_SPEED_STEPS,
   pointingSpeed,
@@ -76,6 +77,9 @@ export function SpeedField({ mode, onChange }: { mode: PointingMode; onChange: (
             />
           ))}
         </div>
+      )}
+      {speed !== null && pointingMotion(mode) === "pointer" && (
+        <p className="text-small leading-relaxed text-mute">{term("pad.speedKeys")}</p>
       )}
     </div>
   );

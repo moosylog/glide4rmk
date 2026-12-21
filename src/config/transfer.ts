@@ -203,7 +203,10 @@ function rendered(
       `Cannot export an incomplete device snapshot. Reconnect and try again.\n\nFailed reads:\n- ${incompleteReads.join("\n- ")}`,
     );
   }
-  const snapshot = layersInUse(snapshotFromState(state, bluetoothNameOf(previous, catalog, topology)));
+  // The catalog also covers effects the person never opened in the editor.
+  const params = Object.fromEntries(catalog.params.map((set) => [set.effect, set.params]));
+  const reports = { ...state.reports, lighting: { ...state.reports.lighting, params } };
+  const snapshot = layersInUse(snapshotFromState({ want: state.want, reports }, bluetoothNameOf(previous, catalog, topology)));
   const text = renderDocument(snapshot, catalog, format, previous);
   // What the keyboard does not store: the behaviors' names and descriptions
   // (ADR 0020), the add-on modules the layout turns on (ADR 0028) and the key

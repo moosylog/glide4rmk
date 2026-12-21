@@ -108,7 +108,15 @@ function comparableBehaviors(behaviors: Behaviors, format: ConfigFormat): Behavi
 }
 
 function comparableLighting(lighting: Lighting): Lighting {
-  return { ...lighting, scenes: [...(lighting.scenes ?? [])].sort((a, b) => a.layer - b.layer || a.led_id - b.led_id) };
+  const ordered: Record<string, unknown> = {};
+  for (const { file } of ITEM_RECORDS) {
+    if (file?.section !== "lighting" || !file.order) continue;
+    for (const key of file.keys) {
+      const values = lighting[key as keyof Lighting];
+      ordered[key] = file.order(Array.isArray(values) ? values : []);
+    }
+  }
+  return { ...lighting, ...ordered };
 }
 
 /** What a part of a file is called, for a person. */

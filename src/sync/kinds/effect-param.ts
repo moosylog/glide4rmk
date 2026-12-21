@@ -8,6 +8,7 @@ import { about, integer } from "../../model/schema";
 
 export type EffectParamItem = { kind: "effectParam"; effect: number; index: number };
 export type EffectParamStep = { kind: "effectParam"; effect: number; index: number; value: number };
+type ParamWrite = Pick<EffectParamStep, "effect" | "index" | "value">;
 
 /** The parameters of the effects both images hold, by effect, as `to` holds them. */
 const shared = (from: KeyboardImage, to: KeyboardImage) =>
@@ -43,17 +44,23 @@ export const effectParam = {
     keys: ["effect_params"],
     at: 8,
     name: "the effect settings",
-    // A snapshot taken from the keyboard asserts no parameter writes: the
-    // values are already whatever it holds, and the renderer reads them back
-    // out of the catalog.
-    out: () => ({ effect_params: [] }),
+    order: (writes: readonly ParamWrite[]) => [...writes].sort((a, b) => a.effect - b.effect || a.index - b.index),
+    out: (image, { lighting: { params } }) => ({
+      effect_params: Object.entries(params).flatMap(([key, items]) => {
+        const effect = Number(key);
+        return items.flatMap((param, index) => {
+          const value = image.effectParams?.[effect]?.[index] ?? param.value;
+          return value === param.default ? [] : [{ effect, index, value }];
+        });
+      }),
+    }),
     // Only with the effect the file sets, on a keyboard that runs effects.
     into(image, { effects, effect_params: writes }) {
       if (!effects || image.extension === undefined) return { image };
       const skipped: string[] = [];
       let next = image;
       let params = 0;
-      for (const { effect, index, value } of (writes as { effect: number; index: number; value: number }[] | undefined) ?? []) {
+      for (const { effect, index, value } of (writes as ParamWrite[] | undefined) ?? []) {
         const values = next.effectParams?.[effect];
         if (values?.[index] === undefined) {
           skipped.push(`effect ${effect} parameter ${index} (this keyboard has no such parameter)`);
