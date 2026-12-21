@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ioFeaturesFor } from "./io";
-import { type ConnectedBundle } from "../model/workbench-state";
+import { type ConnectedBundle } from "../session/bundle";
 
 /** The gating `ioFeaturesFor` had before it read the capability set. Kept here
  *  so the migration is proven to change nothing, for every combination. */

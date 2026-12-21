@@ -28,7 +28,7 @@ import { usePick } from "../clipboard/usePick";
 import { ListPaste, PickBar } from "../clipboard/ListClipboard";
 import { onClipKeys, PICKED } from "../clipboard/listKeys";
 import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 import { LayerDetails } from "../details/RowDetails";
 import { inDraft } from "../../model/link-state";
 import { analyzeUsage, layerReach, usageInputOf, type LayerReach, type SiteTarget } from "../../workbench/usage";

@@ -13,7 +13,7 @@ import type { BoardSpec } from "../../../session/mock/board";
 import { mountWorkbench, type Mounted } from "../../../test/mount";
 import { VOICES, speak } from "../../../test/voices";
 import { ProfileEditor } from "./ProfileEditor";
-import { holdTriggerPositionsOf } from "../../../model/wanted";
+import { holdTriggerPositionsOf } from "../../../workbench/wanted";
 
 const fast: MorseProfileEntry = { index: 2, name: "Fast", profile: { ...emptyMorseProfile(), hold_timeout_ms: 180 } };
 const board: BoardSpec = { ...glove80Board, seedMorseProfiles: [fast], seedHoldTriggerPositions: [] };

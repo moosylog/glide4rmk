@@ -6,7 +6,7 @@ import type { KeyAction } from "../model/wire";
 import { readFlowFile, type Flow, type JqRunner } from "../operations/flows";
 import { nodeJq } from "../test/jq";
 import { type IoOptions, type WorkbenchIo } from "./io";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { draftOf } from "./draft/base";
 import type { FlowEnvironment } from "./flows";
 

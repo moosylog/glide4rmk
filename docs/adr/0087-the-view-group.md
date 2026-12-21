@@ -10,7 +10,7 @@ Four top-level state fields were the screen's own: `mode`, `uiLayer`, `selection
 
 ## Decision
 
-- **One group, `state.view`** (`model/workbench-state.ts`, `View`; changed through `withView`, `model/view-state.ts`): `mode`, `uiLayer`, `selection` and `hoverLeds`. Never drafted, never sent, outside the history.
+- **One group, `state.view`** (`workbench/state.ts`, `View`; changed through `withView`, `workbench/view-state.ts`): `mode`, `uiLayer`, `selection` and `hoverLeds`. Never drafted, never sent, outside the history.
 - **`mode` and `uiLayer` become one action, `show`,** with the section and/or the layer on show. A new section clears the selection and the hover, as `mode` did.
 - **The side panel's busy message and the Bluetooth card's report go through `io`:** `io.blockLayerDelete(message)` (`workbench/io-layers.ts`) and `io.loadBleStatus()` (`workbench/io-device.ts`).
 - **The guard says it in one line:** a screen dispatches only `view` (`show`, `select`, `selectKeys`, `hoverLeds`). Every other action type is `io`'s (`IO_ACTIONS`, `src/architecture/dispatching.ts`; the table is typed over every action, so a new one must say which it is), and the baseline stays empty.

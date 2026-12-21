@@ -4,7 +4,8 @@
 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { openWorkbench, type ConnectedBundle } from "../workbench";
+import { openWorkbench } from "../workbench";
+import { type ConnectedBundle } from "../session/bundle";
 import { firmwareFactsOf, resolveCapabilities } from "../capabilities";
 import { WorkbenchContext, useWorkbench } from "./state";
 import { TopBar } from "./TopBar";

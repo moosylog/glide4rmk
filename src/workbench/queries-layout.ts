@@ -10,7 +10,7 @@ import { comboIsEmpty } from "../model/combos";
 import { COMBO, MACRO_OP, MORSE_PROFILE, RULE, SCENE_CELL } from "../model/item-schemas";
 import { hasEveryWord, layersFound } from "../model/find";
 import { about, choice, exactly, flag, integer, list, nullable, object, optional, text } from "../model/schema";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { describe, describedLayers, describedProfiles, type Board, type DescribedLayer, type Description } from "../operations/describe";
 import { slotsOf } from "../operations/behavior-slots";
 import { LAYER, NOTHING, type Query } from "./query";

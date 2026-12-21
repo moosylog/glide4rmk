@@ -12,7 +12,7 @@ import { useCapabilities, useCapability } from "../use-capabilities";
 import { Button, Segmented, cx } from "../kit";
 import { maskHasLayer, setLayerInMask } from "../../model/lighting/wake-layers";
 import type { LightingOverlayCell } from "../../model/lighting-types";
-import { layerMetadataOf, lightingControlsOf, outputModeOf, scenePolicyOf } from "../../model/wanted";
+import { layerMetadataOf, lightingControlsOf, outputModeOf, scenePolicyOf } from "../../workbench/wanted";
 import { useTerms, type TermId } from "../terms";
 
 const POLICIES: Array<{ id: LightingLayerPolicy; label: TermId; hint: TermId }> = [

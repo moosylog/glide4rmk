@@ -19,7 +19,7 @@ A new layer, `src/workbench/`: the open workbench without a screen. It sits betw
 - **`domain/` unchanged.** It imports only `model/`, and the files above use the wire types, so none of them fit.
 - **`ui/` keeps what shows or asks.** The React context (`ui/state.tsx`: `WorkbenchContext`, `useWorkbench`), hooks (`useDraft`, `useDraftHistory`, `oneHistory`), Guard's questions to the person (`ui/guard/`, which needs the message store), the Keymap's clipboard and shortcuts (`keymap/keyManipulation.ts`), words, labels, themes, key pictures, the canvas, the Behavior Library's lists (they are words), the live view's compositor, the connect snapshot (`bundle.ts`).
 
-**How.** Files move with `git mv`, so their history follows; a file over 500 lines is split by job while it moves (the reducer and `makeIo`), its function bodies unchanged. Nothing behaves differently: tests change only in their imports. The workbench uses its own `WorkbenchDispatch` type, not React's (they are the same function type). `model/workbench-state.ts` keeps the state's types for now: `config/` describes a workbench with them, and splitting domain from application state is a later step.
+**How.** Files move with `git mv`, so their history follows; a file over 500 lines is split by job while it moves (the reducer and `makeIo`), its function bodies unchanged. Nothing behaves differently: tests change only in their imports. The workbench uses its own `WorkbenchDispatch` type, not React's (they are the same function type). `workbench/state.ts` keeps the state's types for now: `config/` describes a workbench with them, and splitting domain from application state is a later step.
 
 ## Alternatives
 

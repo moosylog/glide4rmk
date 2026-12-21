@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { KeyAction } from "../../model/wire";
 import { testState } from "../../test/state";
-import type { WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchState } from "../state";
 import { withStatusLight } from "../../model/lighting/status-light";
 import { makeWorkbenchReducer } from "../reducer";
 import { discardValues, draftGroups, draftSize, draftSnapshot, keptPatch, parseStoredDraft } from "./changes";

@@ -4,12 +4,12 @@
 
 import { beforeAll, describe, expect, it } from "vitest";
 import type { KeyAction } from "../model/wire";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { flowProgram, readFlowOutput, type Flow } from "../operations/flows";
 import { nodeJq } from "../test/jq";
 import { withTailorKey } from "../test/tailorkey";
 import { shippedFlows } from "./flow-catalog";
-import { morseProfilesOf } from "../model/wanted";
+import { morseProfilesOf } from "./wanted";
 
 const flows: Record<string, Flow> = {};
 beforeAll(async () => {

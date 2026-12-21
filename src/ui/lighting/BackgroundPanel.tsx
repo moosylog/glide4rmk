@@ -12,7 +12,7 @@ import { useDeviceDraft } from "../device-draft";
 import { wireHsvCss } from "./decor";
 import { ApplyBar, Segmented, cx } from "../kit";
 import { useTerms } from "../terms";
-import { lightingStateOf } from "../../model/wanted";
+import { lightingStateOf } from "../../workbench/wanted";
 
 const MODES: LightingBackgroundMode[] = ["Solid", "Breathe"];
 

@@ -5,9 +5,10 @@
 // off, brightness, background, wake layers, the effect, its parameters) are
 // `want`'s. Pure.
 
-import type { ExtensionParamSet, WorkbenchState } from "./workbench-state";
-import type { TimingInput } from "./key-behavior";
-import type { LayerMetadata } from "../session/types";
+import type { ExtensionParamSet } from "../model/reports";
+import type { WorkbenchState } from "./state";
+import type { TimingInput } from "../model/key-behavior";
+import { layersInUse, type LayerMetadata } from "../model/layer-metadata";
 import type {
   BehaviorConfig,
   LightingControls,
@@ -19,7 +20,7 @@ import type {
   MacroOp,
   MorseHoldTriggerPosition,
   MorseProfileEntry,
-} from "./wire";
+} from "../model/wire";
 
 type State = Pick<WorkbenchState, "want">;
 
@@ -39,10 +40,6 @@ function remembered<A extends unknown[], R>(make: (...args: A) => R): (...args: 
 
 /** The layer names you want; null when the keyboard keeps none. */
 export const layerMetadataOf = ({ want }: State): LayerMetadata[] | null => (want.metadata.length > 0 ? want.metadata : null);
-
-/** How many layers are in use: the slots up to the last occupied one (all of them when the keyboard keeps no names). */
-export const layersInUse = (layers: readonly unknown[], metadata: readonly { occupied: boolean }[] | null | undefined): number =>
-  metadata && metadata.length > 0 ? metadata.reduce((count, slot, index) => (slot.occupied ? index + 1 : count), 0) : layers.length;
 
 /** How many layers you want in use (`layersInUse` of the image you want). */
 export const layerCountOf = ({ want }: State): number => layersInUse(want.layers, want.metadata);

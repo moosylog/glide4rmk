@@ -29,7 +29,7 @@ import { useTerms } from "../terms";
 import { RuleList } from "./rules/RuleList";
 import { MoveLayerRules } from "./rules/MoveLayerRules";
 import { RuleEditor } from "./rules/RuleEditor";
-import { extensionOf, layerMetadataOf, outputModeOf } from "../../model/wanted";
+import { extensionOf, layerMetadataOf, outputModeOf } from "../../workbench/wanted";
 import { inDraft } from "../../model/link-state";
 
 const DEFAULT_EFFECT = { Solid: { color: { r: 40, g: 160, b: 255 } } } as const;

@@ -14,7 +14,7 @@ import { useCapability } from "../../use-capabilities";
 import { EditorShell } from "./EditorShell";
 import { HoldTriggerKeys } from "./HoldTriggerKeys";
 import { useHoldKeysSummary } from "./holdKeysSummary";
-import { holdTriggerPositionsOf } from "../../../model/wanted";
+import { holdTriggerPositionsOf } from "../../../workbench/wanted";
 
 export function BoardDefaultEditor({ onClose }: { onClose: () => void }) {
   const { state, io } = useWorkbench();

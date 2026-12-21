@@ -6,7 +6,8 @@
 // (workbench.tsx); a running workbench: `withTestWorkbench` (harness.ts).
 
 import type { LightingOverlayCell } from "../model/lighting-types";
-import type { ConnectedBundle, WorkbenchAction, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchAction, WorkbenchState } from "../workbench/state";
+import type { ConnectedBundle } from "../session/bundle";
 import type { KeyboardImage } from "../sync";
 import { initialWorkbenchState, reportedParts } from "../workbench/initial-state";
 import { keptWant } from "../workbench/draft/base";

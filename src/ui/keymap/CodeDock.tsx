@@ -4,7 +4,7 @@
 // layout; Copy writes to the system clipboard only.
 
 import { useMemo, type CSSProperties } from "react";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 import { layerAsRynk, layerFromFile } from "../../workbench/key-report-file";
 import { CloseIcon } from "../icons";
 import { Button } from "../kit";

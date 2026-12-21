@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Flow } from "../operations/flows";
 import { flowNotFor } from "../operations/flows";
 import { withTestWorkbench } from "../test/harness";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { maskHasLayer } from "../model/lighting/wake-layers";
 import { draftOf } from "./draft/base";
 import { shippedFlows } from "./flow-catalog";

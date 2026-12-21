@@ -5,7 +5,7 @@
 // parameters), the base takes it and what you want follows it where you had
 // not changed it (ADR 0018, 0058).
 
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import type { DeviceReports } from "../model/device-state";
 import { withLightingReports, type LightingRead, type ReportedPart } from "../model/reports";
 import { sameValue } from "../model/deep-equal";

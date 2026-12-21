@@ -5,7 +5,7 @@
 import { withTestWorkbench } from "../test/harness";
 import { describe, expect, it, vi } from "vitest";
 import { glove80Board } from "../session/mock/glove80";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import type { RynkSession } from "../session/types";
 import { statusLightOf } from "../model/lighting/status-light";
 import { DEFAULT_TIMING } from "../model/lighting/effect";

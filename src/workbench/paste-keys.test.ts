@@ -8,7 +8,7 @@ import { serializeKeyClip } from "../model/clip";
 import { copyKeys } from "../operations";
 import { withTestWorkbench } from "../test/harness";
 import { withTailorKey } from "../test/tailorkey";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 
 const COLS = 14;
 const at = (state: WorkbenchState, layer: number, row: number, col: number) => state.want.layers[layer][row * COLS + col];

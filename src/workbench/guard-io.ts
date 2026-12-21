@@ -11,7 +11,7 @@
 // sent at all (ADR 0012).
 
 import { patchBetween, withValues, type SyncItem } from "../sync";
-import type { WorkbenchAction } from "../model/workbench-state";
+import type { WorkbenchAction } from "./state";
 import { busyOf } from "../model/busy-state";
 import { inDraft } from "../model/link-state";
 import type { IoContext, IoResult, IoWriteResult } from "./io";

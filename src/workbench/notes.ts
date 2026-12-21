@@ -4,7 +4,7 @@
 // field of `LayoutNotes` and a line in `withNotes`.
 
 import type { LayoutNotes } from "../model/history";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
 import { sameValue } from "../model/deep-equal";
 
 export const notesOf = (state: WorkbenchState): LayoutNotes => state.notes;

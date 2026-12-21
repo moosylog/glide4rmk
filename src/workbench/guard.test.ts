@@ -3,7 +3,7 @@ import type { ComboDefinition, Fork, KeyAction } from "../model/action-types";
 import { withTestWorkbench, type TestBoard } from "../test/harness";
 import { plain36Board } from "../session/mock/plain36";
 import { glove80Board } from "../session/mock/glove80";
-import { layerMetadataOf } from "../model/wanted";
+import { layerMetadataOf } from "./wanted";
 import { passEverything } from "./apply";
 
 const layerOn = (layer: number): KeyAction => ({ Single: { LayerOn: layer } }) as KeyAction;

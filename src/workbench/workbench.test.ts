@@ -23,10 +23,10 @@ import { paintAction, testState, type DeepPartial } from "../test/state";
 import { valueAt, writePlan } from "../sync";
 import { makeIo } from "./io";
 import { makeWorkbenchReducer } from "./reducer";
-import { type WorkbenchAction, type WorkbenchState } from "../model/workbench-state";
+import { type WorkbenchAction, type WorkbenchState } from "./state";
 import { busyOf, finished, started } from "../model/busy-state";
 import { deviceOf } from "../model/device-state";
-import { extensionParamsOf } from "../model/wanted";
+import { extensionParamsOf } from "./wanted";
 
 const reducer = makeWorkbenchReducer();
 

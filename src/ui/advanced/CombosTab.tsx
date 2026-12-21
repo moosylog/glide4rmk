@@ -39,7 +39,7 @@ import { ComboLayerPicker } from "../keymap/ComboLayerPicker";
 import { layerName } from "../layer-names";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
-import { behaviorOf, layerMetadataOf } from "../../model/wanted";
+import { behaviorOf, layerMetadataOf } from "../../workbench/wanted";
 
 function TriggerChip({ action, onRemove }: { action: KeyAction; onRemove: () => void }) {
   const keyText = useKeyText();

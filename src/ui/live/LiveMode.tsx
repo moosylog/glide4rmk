@@ -23,7 +23,7 @@ import { effectAnim, effectColor } from "../lighting/decor";
 import { useTextContext } from "../useKeyText";
 import { layerRef } from "../labels";
 import { useTerms } from "../terms";
-import { extensionOf, lightingStateOf, outputModeOf, scenePolicyOf } from "../../model/wanted";
+import { extensionOf, lightingStateOf, outputModeOf, scenePolicyOf } from "../../workbench/wanted";
 
 /** Wire HSV (0–255 each) → CSS color. */
 function wireHsvCss(hue: number, saturation: number, value: number): string {

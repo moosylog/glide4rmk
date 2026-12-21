@@ -5,7 +5,7 @@
 // is one screen. Which areas and sections exist comes from what the keyboard
 // and the session offer, never from a fixed list on screen.
 
-import type { Mode } from "../model/workbench-state";
+import type { Mode } from "../model/view-types";
 import type { TermId } from "./terms";
 
 export type AreaId = "layout" | "behaviors" | "device";

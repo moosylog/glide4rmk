@@ -4,7 +4,7 @@
 // it (TailorKey's 9 layers over the plain 3-layer Glove80). With a keyboard, the
 // keyboard's limit stands and the report names the layers that do not fit.
 
-import { layerCountOf } from "../model/wanted";
+import { layerCountOf } from "../workbench/wanted";
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fixtureText, withTestWorkbench } from "../test/harness";

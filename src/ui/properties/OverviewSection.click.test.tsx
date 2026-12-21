@@ -12,7 +12,7 @@ import { offlineBoard } from "../../session/offline/board";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { MessageHost } from "../messages/MessageHost";
 import { getMessages } from "../messages/store";
-import { extensionOf, lightingStateOf } from "../../model/wanted";
+import { extensionOf, lightingStateOf } from "../../workbench/wanted";
 import { termFor } from "../terms";
 import { OverviewSection } from "./OverviewSection";
 import { usePropertiesTab } from "./store";

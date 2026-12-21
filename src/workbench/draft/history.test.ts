@@ -4,13 +4,13 @@ import { describe, expect, it } from "vitest";
 import type { KeyAction } from "../../model/action-types";
 import { glove80Board } from "../../session/mock/glove80";
 import type { RynkSession } from "../../session/types";
-import type { WorkbenchAction, WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchAction, WorkbenchState } from "../state";
 import type { PatchEntry } from "../../sync";
 import { type WorkbenchIo } from "../io";
 import { emptyHistory, HISTORY_LIMIT, recordStep, travel, type History } from "./history";
 import { draftOf } from "./base";
 import { noLabels, withLabel, type BehaviorLabels } from "../../model/behavior-labels";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../wanted";
 import { paintAction } from "../../test/state";
 
 const key = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;

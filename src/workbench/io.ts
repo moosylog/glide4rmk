@@ -24,14 +24,8 @@ import type { SyncItem } from "../sync";
 import type { BootloaderTarget } from "../model/boards";
 import { draftGroups, draftSize, type DraftGroup, type KeptDraft } from "./draft/changes";
 import { draftIo } from "./io-drafts";
-import type {
-  ConnectedBundle,
-  ExtensionParamWrite,
-  SlotKind,
-  SlotValueOf,
-  WorkbenchAction,
-  WorkbenchState,
-} from "../model/workbench-state";
+import type { ExtensionParamWrite, SlotKind, SlotValueOf, WorkbenchAction, WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import { bleProfilesOf, firmwareFactsOf, resolveCapabilities } from "../capabilities";
 import type { SendOptions } from "./draft/send";
 import type { InputOf, OperationName } from "../operations";

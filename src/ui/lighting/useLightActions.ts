@@ -8,7 +8,7 @@ import { useTerms } from "../terms";
 import { showToast } from "../messages/store";
 import type { IoWriteResult } from "../../workbench";
 import { rememberEffectsOn } from "../properties/useEffectsDraft";
-import { extensionLayersOf, extensionOf, lightingStateOf } from "../../model/wanted";
+import { extensionLayersOf, extensionOf, lightingStateOf } from "../../workbench/wanted";
 import { whereItWent } from "./whereItGoes";
 
 export function useLightActions() {

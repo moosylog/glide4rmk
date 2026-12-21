@@ -14,7 +14,7 @@ import { layersInMask } from "../../model/lighting/wake-layers";
 import { lightingKeyLegend } from "./keyLegend";
 import { useTextContext } from "../useKeyText";
 import { useTerms } from "../terms";
-import { layerMetadataOf, lightingControlsOf, outputModeOf } from "../../model/wanted";
+import { layerMetadataOf, lightingControlsOf, outputModeOf } from "../../workbench/wanted";
 
 export function FirmwareRulesPanel() {
   const { bundle, state } = useWorkbench();

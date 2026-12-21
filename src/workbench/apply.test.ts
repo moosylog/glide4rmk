@@ -10,7 +10,7 @@ import { openBundle } from "./open";
 import { initialWorkbenchState } from "./initial-state";
 import { ioFeaturesFor, keepingCurrent, makeIo, type IoOptions, type WorkbenchIo } from "./io";
 import { makeWorkbenchReducer } from "./reducer";
-import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchAction, WorkbenchState } from "./state";
 import { draftOf } from "./draft/base";
 import { withLink } from "../model/link-state";
 

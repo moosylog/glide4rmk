@@ -15,7 +15,7 @@ import { getMessages } from "../messages/store";
 import { openProperties, usePropertiesTab } from "./store";
 import { LayerLightsSection } from "./LayerLightsSection";
 import { layerName } from "../../model/layer-names";
-import { layerMetadataOf } from "../../model/wanted";
+import { layerMetadataOf } from "../../workbench/wanted";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };
 const go60 = offlineBoard("go60");

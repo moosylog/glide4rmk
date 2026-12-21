@@ -3,7 +3,7 @@
 // the keyboard since, write only what differs, read back once. What does not
 // reach the keyboard stays in the draft; sending again plans what is left.
 
-import type { WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchState } from "../state";
 import type { RynkSession } from "../../session/types";
 import {
   applyPatch,

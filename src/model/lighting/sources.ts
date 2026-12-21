@@ -4,7 +4,7 @@
 // its own (`build.sceneEffects`). Pure.
 
 import type { LightingEffect, LightingSceneCell } from "../lighting-types";
-import type { RuntimeLightingRule } from "../../session/types";
+import type { RuntimeLightingRule } from "./runtime-rule";
 
 /** How many different LEDs the rules light. */
 export function ruleKeys(rules: readonly RuntimeLightingRule[]): number {

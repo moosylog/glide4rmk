@@ -7,7 +7,7 @@
 
 import type { KeyAction } from "../../model/action-types";
 import type { LightingOverlayCell } from "../../model/lighting-types";
-import type { WorkbenchState } from "../../model/workbench-state";
+import type { WorkbenchState } from "../state";
 import type { Rules } from "../../model/lighting/rules";
 import { itemKey, valueAt, type KeyboardImage, type PatchEntry, type ReviewArea, type SyncItem } from "../../sync";
 import { sameValue } from "../../model/deep-equal";

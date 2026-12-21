@@ -2,7 +2,8 @@
 // input and output as JSON Schema (ADR 0078), and what it reads. The list is in
 // `queries.ts`; the queries in `queries-layout.ts` and `queries-reports.ts`.
 
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import { about, integer, object, type Schema } from "../model/schema";
 
 /** What a query reads: the open workbench's state and the keyboard it is open on. */

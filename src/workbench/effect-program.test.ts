@@ -8,7 +8,7 @@ import { glove80Board } from "../session/mock/glove80";
 import { compileStudioProgram } from "../model/lighting/program-compile";
 import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../model/lighting/studio";
 import { draftOf } from "./draft/base";
-import { effectProgramOf } from "../model/wanted";
+import { effectProgramOf } from "./wanted";
 
 const CUSTOM = glove80Board.extensionEffects!.effects.indexOf("Custom");
 

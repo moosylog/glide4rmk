@@ -6,7 +6,8 @@
 // same line (Device → Session diagnostics shows it).
 
 import { firmwareFactsOf, resolveCapabilities } from "../capabilities";
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "./state";
+import type { ConnectedBundle } from "../session/bundle";
 import { PROGRAM_EFFECT } from "../model/lighting/program-format";
 import { differentLights } from "../model/lighting/sources";
 import { ledNodesOf } from "./apply";

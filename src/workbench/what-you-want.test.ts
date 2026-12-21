@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Flow } from "../operations/flows";
-import type { Mode } from "../model/workbench-state";
+import type { Mode } from "../model/view-types";
 import { shippedFlows } from "./flow-catalog";
 import { findWhatYouWant, placesOffered, type WantAnswer, type WantFacts } from "./what-you-want";
 

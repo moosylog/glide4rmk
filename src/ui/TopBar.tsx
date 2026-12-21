@@ -41,7 +41,7 @@ import { ConnectionChip } from "./draft/ConnectionChip";
 import { SettingsPanel } from "./SettingsPanel";
 import { appShortcut } from "./keyface/modifiers";
 import { detectOs } from "./preferences";
-import { layerMetadataOf } from "../model/wanted";
+import { layerMetadataOf } from "../workbench/wanted";
 
 function BatteryReadout({ battery, split }: { battery: BatteryStatus; split: boolean }) {
   const available = battery !== "Unavailable" ? battery.Available : null;

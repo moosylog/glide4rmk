@@ -24,7 +24,7 @@ import {
 import { patchBetween } from "../sync";
 import { commitImage, factsOf } from "./apply";
 import type { IoContext } from "./io";
-import type { ConnectedBundle } from "../model/workbench-state";
+import type { ConnectedBundle } from "../session/bundle";
 import type { LayoutNotes } from "../model/history";
 import { resolveBoardProfile } from "../model/boards/profiles";
 import { addOnKinds } from "../model/boards/add-ons";

@@ -7,7 +7,8 @@ import { glove80Board } from "../session/mock/glove80";
 import type { RynkSession } from "../session/types";
 import { unsupported } from "../session/unsupported";
 import { openBundle } from "./open";
-import { initialWorkbenchState, type ConnectedBundle } from ".";
+import { initialWorkbenchState } from ".";
+import { type ConnectedBundle } from "../session/bundle";
 import { ioFeaturesFor } from "./io";
 import { partsOf, planSync, readImage } from "../sync";
 

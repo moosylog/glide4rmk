@@ -7,7 +7,8 @@
 
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { WorkbenchState } from "../workbench/state";
+import type { ConnectedBundle } from "../session/bundle";
 import { WorkbenchContext, type WorkbenchContextValue } from "../ui/state";
 import { initialWorkbenchState } from "../workbench/initial-state";
 import { testBundle, testState, type DeepPartial } from "./state";
