@@ -84,15 +84,16 @@ const run = (name: string, board: (typeof BOARDS)[number]) => {
 };
 
 /** GLIDE's Flow → the GLIDE4RMK Flow that does its job. */
-const ALREADY: Record<string, string> = {
-  "alternative-layouts": "alternative-layouts",
-  autoshift: "autoshift",
-  "home-row-mods": "hrm-create",
-  "home-row-mods-remove": "hrm-remove",
-  "hrm-timing": "hrm-timing",
-  "mirror-halves": "mirror-halves",
-  "auto-decorate": "auto-decorate",
-  "magic-key-style": "magic-key-style",
+const ALREADY: Record<string, string[]> = {
+  "alternative-layouts": ["shared/alternative-layouts"],
+  autoshift: ["shared/autoshift"],
+  "home-row-mods": ["shared/hrm-create"],
+  "home-row-mods-remove": ["shared/hrm-remove"],
+  "hrm-timing": ["shared/hrm-timing"],
+  "mirror-halves": ["shared/mirror-halves"],
+  "auto-decorate": ["shared/auto-decorate"],
+  "magic-key-style": ["shared/magic-key-style"],
+  "symbol-layer": ["glove80/symbol-layer", "go60/symbol-layer"],
 };
 
 // What happens on [Go60, Glove80].
@@ -140,13 +141,13 @@ describe("GLIDE's Flows as they are", () => {
     expect([go60.outcome, glove80.outcome], `${go60.why ?? ""}\n${glove80.why ?? ""}`).toEqual(OUTCOMES[name]);
   });
 
-  it("are not GLIDE4RMK Flows as written, and eight have one already", () => {
+  it("are not GLIDE4RMK Flows as written, and the ported ones have one already", () => {
     for (const name of names) {
       const read = readFlowFile(readFileSync(`${FOLDER}/${name}.flows`, "utf8"), `shared/${name}.flows`);
       expect(read.ok ? "" : read.message).toContain("is missing");
     }
-    for (const file of Object.values(ALREADY)) {
-      expect(readFlowFile(readFileSync(`flows/shared/${file}.flows`, "utf8"), `shared/${file}.flows`).ok).toBe(true);
+    for (const file of Object.values(ALREADY).flat()) {
+      expect(readFlowFile(readFileSync(`flows/${file}.flows`, "utf8"), `${file}.flows`).ok).toBe(true);
     }
   });
 

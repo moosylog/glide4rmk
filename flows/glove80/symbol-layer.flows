@@ -1,0 +1,136 @@
+uid = "symbol_layer_glove80"
+
+runs_on = "glide4rmk"
+
+title = "Symbol layer"
+
+subtitle = "All your punctuation in one place"
+
+description = '''
+Adds a **Symbol** layer with your punctuation and brackets in one place, plus a key that types `..` in one press.
+
+- The layer goes after your last layer, with GLIDE's colours (and its labels on the Glove80).
+- If the base layer's right thumb key is a plain key press, it becomes a layer-tap: tap it for the same key, hold it for Symbol. Any other key there is left alone, so assign a key that switches to the layer yourself.
+- Run again, it refuses: a layer called Symbol is already there.'''
+
+category = "Symbols"
+
+script = '''
+# ==============================================================================
+# Symbol layer
+#
+# Adds a layer called "Symbol" with punctuation and brackets, and one macro,
+# symb_dotdot_v1_TKZ, that types ".." in one press. Then, if the base layer's
+# right thumb key is a plain key press, it becomes a layer-tap: tap it for the
+# same key, hold it for the Symbol layer (on the profile symbol_lt_v1_TKZ).
+# Nothing else is touched.
+#
+# The two layers are GLIDE's, key by key, in the order of its keys; each board's
+# list of places gives the row and column of every one of those keys.
+# ==============================================================================
+
+"Symbol" as $layerName
+| "symb_dotdot_v1_TKZ" as $macroName
+| "symbol_lt_v1_TKZ" as $profileName
+
+| "#fbe6fe" as $pink      # quotes, backtick, tilde
+| "#fffec9" as $yellow    # shifted number-row symbols
+| "#e0ebf6" as $blue      # brackets
+| "#d9f9c9" as $green     # other punctuation
+| "#f8e6d7" as $brown     # editing keys
+| "#e5feff" as $cyan      # underscore, plus, &, ..
+| "#f2f2f2" as $grey      # sticky modifiers
+
+| ($view.macros | map(select(.name == $macroName)) | first // null) as $macro
+| ([$view.macros[].slot]) as $used
+| (if $macro != null then $macro.slot else first(range(0; 100000) | select(. as $s | $used | index($s) | not)) end) as $macroSlot
+
+# GLIDE's names for keys, as the keyboard's.
+| def hid: {GRAVE: "Grave", COMMA: "Comma", SEMI: "Semicolon", DOT: "Dot", LBKT: "LeftBracket", RBKT: "RightBracket",
+            FSLH: "Slash", BSLH: "Backslash", DEL: "Delete", TAB: "Tab", INS: "Insert", ESC: "Escape", EQUAL: "Equal",
+            MINUS: "Minus", BSPC: "Backspace", SPACE: "Space", RET: "Enter", SQT: "Quote", SINGLE_QUOTE: "Quote",
+            N1: "Kc1", N2: "Kc2", N3: "Kc3", N4: "Kc4", N5: "Kc5", N6: "Kc6", N7: "Kc7", N8: "Kc8", N9: "Kc9", N0: "Kc0"}[.]
+            // error("The Symbol layer has a key this Flow does not know: \(.)");
+  def sticky_mod: {LSHFT: "left_shift", LCTRL: "left_ctrl", LALT: "left_alt", LGUI: "left_gui",
+                   RSHFT: "right_shift", RCTRL: "right_ctrl", RALT: "right_alt", RGUI: "right_gui"}[.];
+
+# One key on the layer, as GLIDE writes it: the action, and what the key is given to look at.
+  def shift($code): {shift: $code};
+  def act: if type == "object" then {Single: shifted(.shift | hid)} else tap(hid) end;
+  def key($k; $bg): {action: ($k | act), background: $bg};
+  def key($k; $bg; $caption): {action: ($k | act), background: $bg, label: $caption};
+  def sticky($k; $bg): {action: {Single: {OneShotModifier: mods([$k | sticky_mod])}}, background: $bg};
+  def none: {action: "No"};
+  def nones($n): [range($n) | none][];
+  def dotdot($bg): {action: {Single: {TriggerMacro: $macroSlot}}, background: $bg};
+  def dotdot($bg; $caption): dotdot($bg) + {label: $caption};
+  def fingerprint($bg): {action: "No", icon: "io-finger-print", background: $bg[0:7], thumb: true};
+
+def symbolLayer: [
+    nones(10), key("GRAVE"; $pink), key(shift("N6"); $yellow; "^"), key(shift("N9"); $blue; "("),
+    key(shift("N0"); $blue; ")"), key("SEMI"; $green), key("COMMA"; $green), nones(6),
+    key(shift("N1"); $pink; "!"), key("LBKT"; $blue), key(shift("LBKT"); $blue; "{"), key(shift("RBKT"); $blue; "}"),
+    key("RBKT"; $blue), key(shift("FSLH"); $yellow; "?"), key("DOT"; $green; "."), key("DEL"; $brown),
+    key(shift("TAB"); $brown; "Shift Tab"), key("INS"; $brown), key("ESC"; $brown), none,
+    key(shift("N3"); $yellow; "#"), key(shift("N6"); $yellow; "^"), key("EQUAL"; $green), key(shift("MINUS"); $cyan; "_"),
+    key(shift("N4"); $yellow; "$"), key(shift("N8"); $yellow; "*"), key("COMMA"; $green; ","), key("BSPC"; $brown),
+    key("TAB"; $brown), key("SPACE"; $brown), key("RET"; $brown), none,
+    key(shift("GRAVE"); $pink; "~"), key(shift("COMMA"); $green; "<"), key(shift("BSLH"); $green; "|"), key("MINUS"; $green),
+    key(shift("DOT"); $green; ">"), key("FSLH"; $yellow), key("BSLH"; $pink), key("DOT"; $green; "."),
+    key(shift("N8"); $yellow; "*"), nones(3), key("SEMI"; $green; ";"), key(shift("SINGLE_QUOTE"); $pink; "\""),
+    key("SQT"; $pink; "'"), key("GRAVE"; $pink; "`"), key("BSLH"; $pink), none,
+    dotdot($cyan; ".."), key(shift("N7"); $cyan; "&"), key("SQT"; $pink), key(shift("SINGLE_QUOTE"); $pink; "\""),
+    key(shift("EQUAL"); $cyan; "+"), key(shift("N5"); $yellow; "%"), key(shift("SEMI"); $yellow; ":"), key(shift("N2"); $yellow; "@"),
+    nones(2), fingerprint("#000000fc"), sticky("RSHFT"; $grey), sticky("RCTRL"; $grey),
+    sticky("RALT"; $grey), sticky("RGUI"; $grey), none
+];
+
+
+
+# The places of the keys, in the order of GLIDE's list: row and column of each.
+def places: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,9],[0,10],[0,11],[0,12],[0,13],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5],[2,8],[2,9],[2,10],[2,11],[2,12],[2,13],[3,0],[3,1],[3,2],[3,3],[3,4],[3,5],[3,8],[3,9],[3,10],[3,11],[3,12],[3,13],[4,0],[4,1],[4,2],[4,3],[4,4],[4,5],[0,6],[1,6],[2,6],[2,7],[1,7],[0,7],[4,8],[4,9],[4,10],[4,11],[4,12],[4,13],[5,0],[5,1],[5,2],[5,3],[5,4],[3,6],[4,6],[5,6],[5,7],[4,7],[3,7],[5,9],[5,10],[5,11],[5,12],[5,13]];
+
+(base_layer // error("Your base layer is not in use, so nothing was changed.")) as $base
+| (if layer_named($layerName) != null
+   then error("A layer named \"\($layerName)\" already exists, so nothing was added. Rename or remove it first.")
+   elif ($view.layers | length) >= $view.max_layers
+   then error("Every one of your \($view.max_layers) layers is in use, so there is no room for the Symbol layer. Delete a layer you do not use, then run this again.")
+   else . end)
+| ($view.layers | map(.index) | max) as $last
+| ($last + 1) as $new
+
+# Every key of the layer with its place.
+| (symbolLayer) as $keys | (places) as $spots
+| [range($keys | length) as $i | $keys[$i] + {row: $spots[$i][0], col: $spots[$i][1]}] as $cells
+
+# The base layer's thumb key becomes a layer-tap when it is a plain key press.
+| ($cells | map(select(.thumb))[0]) as $thumbCell
+| $base.keys[$thumbCell.row][$thumbCell.col] as $thumb
+| (($thumb | type) == "object" and (($thumb.Single | plain_hid) // null) != null) as $upgrade
+| (has_profile($profileName) | not) as $needsProfile
+
+| {operations:
+    ((if $macro == null then [{name: "add_behavior", input: {kind: "macros", value: [{Tap: key("Dot")}, {Tap: key("Dot")}], name: $macroName, description: "Symbol layer dot dot"}}] else [] end)
+     + [add_layer($layerName; $last)]
+     + (if $upgrade and $needsProfile then [set_timing_profile($profileName; {hold_timeout_ms: 200, quick_tap_timeout_ms: 200, mode: "PermissiveHold"})] else [] end)
+     + [set_keys([$cells[] | {layer: $new, row, col, action}]
+                 + (if $upgrade then [{layer: $base.index, row: $thumbCell.row, col: $thumbCell.col, action: tap_hold($thumb.Single; {LayerOn: $new}; $profileName)}] else [] end))]
+     + [set_key_decorations([$cells[] | select(.background != null or .label != null or .icon != null)
+                             | {layer: $new, row: .row, col: .col, background: .background, label: .label, icon: .icon} | with_entries(select(.value != null))])]),
+   report: {
+     message: "Added the Symbol layer, with a key that types ..",
+     lines: ([{ok: true, text: "Added the Symbol layer (layer \($new + 1))"},
+              {ok: true, text: (if $macro != null then "Kept your existing macro \($macroName)" else "Added the macro \($macroName), which types .." end)}]
+             + [if $upgrade
+                then {ok: true, text: "The base layer's right thumb key is now a layer-tap: hold it for Symbol"}
+                else {ok: false, text: "The base layer's right thumb key is not a plain key, so it was left alone. Assign a key that switches to Symbol yourself."} end]),
+     log: ["\($view.board.name), \($cells | length) keys on the new layer", "macro \($macroName) \(if $macro != null then "already existed" else "added" end)",
+           "thumb key \(if $upgrade then "became a layer-tap" else "left alone" end)"]
+   }}
+'''
+
+[manifest]
+author = "moosyresearch"
+requires = ["behaviors.macros", "behaviors.profiles"]
+icon = "🔣"
+keywords = ["punctuation", "brackets", "special characters"]

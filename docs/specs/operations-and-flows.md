@@ -23,7 +23,7 @@ The result of the spike that ran GLIDE's Flows unchanged. `src/test/glide-flows.
 | `macro-wizard` | survives | the text is kept once the macro is on a key; on no key, as the Flow leaves it, it is dropped |
 | `number-row-symbols` | survives | mod-morphs become forks |
 | `programmer-punctuation` | survives | mod-morphs become forks, the F4 tap dance a tap pattern |
-| `symbol-layer` | survives | |
+| `symbol-layer` | already a GLIDE4RMK Flow | `symbol_layer_glove80` and `symbol_layer_go60`, one per board: GLIDE's key lists, each with its places; its colours and labels are the layout's decorations |
 | `mouse-emulation` | survives with losses | layers and mouse keys are kept; the MouseSlow and MouseFast pointer speeds are lost (compile-time firmware config) |
 | `swap-trackpads` | survives with losses | nothing of it is kept: trackpad settings are not read (Go60; the Glove80 layout has none) |
 | `app-switcher-key` | does not parse here | its macro has no Rynk equivalent |
