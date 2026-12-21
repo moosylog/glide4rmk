@@ -28,7 +28,7 @@ import { busyOf, finished, started } from "../model/busy-state";
 import { deviceOf } from "../model/device-state";
 import { extensionParamsOf } from "../model/wanted";
 
-const reducer = makeWorkbenchReducer(2);
+const reducer = makeWorkbenchReducer();
 
 function solid(r: number): LightingEffect {
   return { Solid: { color: { r, g: 0, b: 0 } } };
@@ -56,7 +56,7 @@ function baseState({ want, ...over }: DeepPartial<WorkbenchState> = {}): Workben
 describe("what you want is stored (ADR 0058)", () => {
   it("an edit sets state.want, and the draft is its difference from the base", () => {
     const state = baseState({ want: { layers: [["No"], ["No"]] } });
-    const next = reducer(state, { type: "keyStage", layer: 1, row: 0, col: 0, action: "Transparent" });
+    const next = reducer(state, { type: "wantSet", values: [{ item: { kind: "key", layer: 1, offset: 0 }, value: "Transparent" }] });
     expect(next.want.layers[1][0]).toBe("Transparent");
     expect(next.base.layers[1][0]).toBe("No");
     expect(next.want).toBe(next.want);
@@ -385,8 +385,8 @@ describe("batch mode", () => {
 
   it("stages key edits locally with last-write-wins over one device baseline", () => {
     let s = baseState({ want: { layers: [["No", "No"], []] }, link: { mode: "draft" } });
-    s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("A") });
-    s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("B") });
+    s = reducer(s, { type: "wantSet", values: [{ item: { kind: "key", layer: 0, offset: 0 }, value: key("A") }] });
+    s = reducer(s, { type: "wantSet", values: [{ item: { kind: "key", layer: 0, offset: 0 }, value: key("B") }] });
 
     expect(s.want.layers[0][0]).toEqual(key("B"));
     expect(draftOf(s).changes).toEqual([{ item: { kind: "key", layer: 0, offset: 0 }, before: "No", after: key("B") }]);
@@ -395,8 +395,8 @@ describe("batch mode", () => {
 
   it("unstages a key edited back to what the device holds", () => {
     let s = baseState({ want: { layers: [[key("A"), "No"], []] }, link: { mode: "draft" } });
-    s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("B") });
-    s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("A") });
+    s = reducer(s, { type: "wantSet", values: [{ item: { kind: "key", layer: 0, offset: 0 }, value: key("B") }] });
+    s = reducer(s, { type: "wantSet", values: [{ item: { kind: "key", layer: 0, offset: 0 }, value: key("A") }] });
 
     expect(draftEditCount(s)).toBe(0);
     expect(s.want.layers[0][0]).toEqual(key("A"));
@@ -406,10 +406,10 @@ describe("batch mode", () => {
     const read: EncoderAction[] = [];
     read[1] = enc("A");
     let s = baseState({ want: { layers: [[key("A"), "No"], []], encoders: [read, []] }, link: { mode: "draft" } });
-    s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("B") });
-    s = reducer(s, { type: "encoderStage", layer: 0, id: 1, action: enc("B") });
+    s = reducer(s, { type: "wantSet", values: [{ item: { kind: "key", layer: 0, offset: 0 }, value: key("B") }] });
+    s = reducer(s, { type: "wantSet", values: [{ item: { kind: "encoder", layer: 0, id: 1 }, value: enc("B") }] });
     // An encoder never read before staging has no baseline to restore.
-    s = reducer(s, { type: "encoderStage", layer: 0, id: 2, action: enc("B") });
+    s = reducer(s, { type: "wantSet", values: [{ item: { kind: "encoder", layer: 0, id: 2 }, value: enc("B") }] });
     expect(draftEditCount(s)).toBe(3);
 
     s = reducer(s, { type: "batchDiscard" });
@@ -422,7 +422,7 @@ describe("batch mode", () => {
 
   it("refuses to leave Draft while edits are staged", () => {
     let s = baseState({ want: { layers: [["No", "No"], []] }, link: { mode: "draft" } });
-    s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("A") });
+    s = reducer(s, { type: "wantSet", values: [{ item: { kind: "key", layer: 0, offset: 0 }, value: key("A") }] });
 
     expect(reducer(s, { type: "linkMode", mode: "live" }).link.mode).toBe("draft");
 
@@ -432,14 +432,14 @@ describe("batch mode", () => {
 
   it("lets undo travel through drafted edits, but not while the draft is being sent", () => {
     let s = baseState({ want: { layers: [["No", "No"], []] }, link: { mode: "draft" } });
-    s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 1, action: key("B") });
+    s = reducer(s, { type: "wantSet", values: [{ item: { kind: "key", layer: 0, offset: 1 }, value: key("B") }] });
     expect(canTravel(s, "undo")).toBe(true);
     expect(canTravel(reducer(s, { type: "busy", busy: started("batch") }), "undo")).toBe(false);
   });
 
   it("does not let undo travel while a layer operation runs", () => {
     let s = baseState({ want: { layers: [["No", "No"], []] }, link: { mode: "draft" } });
-    s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 1, action: key("B") });
+    s = reducer(s, { type: "wantSet", values: [{ item: { kind: "key", layer: 0, offset: 1 }, value: key("B") }] });
     const running = reducer(s, { type: "busy", busy: started("layer") });
     expect(canTravel(running, "undo")).toBe(false);
     expect(canTravel(reducer(running, { type: "busy", busy: finished("layer", null) }), "undo")).toBe(true);

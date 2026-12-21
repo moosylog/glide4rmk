@@ -25,7 +25,7 @@ function state(want: Partial<KeyboardImage> = {}): WorkbenchState {
 /** A light of layer `layer` on LED `led_id`, as a scene table holds it. */
 const scene = (layer: number, led_id: number) => ({ layer, led_id, effect: { Solid: { color: RED } } });
 const keys = { layers: [[A, B], [A, "No"]] as KeyAction[][] };
-const reduce = makeWorkbenchReducer(2);
+const reduce = makeWorkbenchReducer();
 
 describe("the draft", () => {
   it("is empty when nothing waits for the keyboard", () => {

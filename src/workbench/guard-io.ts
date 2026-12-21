@@ -41,7 +41,7 @@ export async function judgedEdit(
   const { getState, dispatch } = context;
   if (busyOf(getState()).batchBusy) return SENDING;
   const before = getState();
-  const after = judged ? actions.reduce(makeWorkbenchReducer(context.cols), before) : before;
+  const after = judged ? actions.reduce(makeWorkbenchReducer(), before) : before;
   if (patchBetween(before.want, after.want).length > 0) {
     const pass = await context.judge(before.want, after.want);
     if (!pass.ok) return pass;

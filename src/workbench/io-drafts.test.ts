@@ -40,10 +40,9 @@ const layerOn = (layer: number) => ({ Single: { LayerOn: layer } }) as unknown a
 const NO = "No" as unknown as KeyAction;
 
 /** A file that holds no way to layer 1, and a draft whose one group adds one. */
-async function onlyTheDraftReaches1({ io, state, dispatch, bundle }: TestWorkbench) {
-  const cols = bundle.caps.num_cols;
+async function onlyTheDraftReaches1({ io, state, dispatch }: TestWorkbench) {
   for (const [index, action] of (state().want.layers[0] ?? []).entries()) {
-    if (JSON.stringify(action).includes('"LayerOn":1}')) dispatch({ type: "keyStage", layer: 0, row: Math.floor(index / cols), col: index % cols, action: NO });
+    if (JSON.stringify(action).includes('"LayerOn":1}')) dispatch({ type: "wantSet", values: [{ item: { kind: "key", layer: 0, offset: index }, value: NO }] });
   }
   expect(await io.applyBatch()).toMatchObject({ ok: true });
   expect(await io.setKey(0, 0, 0, layerOn(1))).toMatchObject({ ok: true });

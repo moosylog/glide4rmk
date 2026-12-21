@@ -128,6 +128,9 @@ export interface WorkbenchIo {
   keepTryOut(layer: number): Promise<IoWriteResult>;
   /* Edits of what you want that are not operations (io-drafts): each is judged by
    * Guard as a key is, and refused while Send runs. */
+  /** A Paint stroke opens (pointer down) and closes (pointer up): its edits are one Undo step. */
+  beginStroke(): void;
+  endStroke(): void;
   /** Paint and erase on a layer's lights, in what you want; refused without layer lighting. */
   paintLights(layer: number, paint: readonly LightingOverlayCell[], erase?: readonly number[]): Promise<IoWriteResult>;
   /** A layer's lights made exactly `cells`, in what you want; refused without layer lighting. */

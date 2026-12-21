@@ -41,13 +41,13 @@ export function stepLabel(step: HistoryStep, state: WorkbenchState, os: Os): str
 }
 
 /** A Paint stroke starts: until the pointer is let go or the window loses it, its changes are one step. */
-export function beginStroke(dispatch: (action: WorkbenchAction) => void) {
-  dispatch({ type: "historyStroke", open: true });
+export function beginStroke(io: Pick<WorkbenchIo, "beginStroke" | "endStroke">) {
+  io.beginStroke();
   const ends = ["pointerup", "pointercancel", "blur"] as const;
   const end = () => {
     for (const event of ends) window.removeEventListener(event, end);
     // A moment after, so the last key's change still joins the stroke.
-    setTimeout(() => dispatch({ type: "historyStroke", open: false }), 0);
+    setTimeout(() => io.endStroke(), 0);
   };
   for (const event of ends) window.addEventListener(event, end);
 }

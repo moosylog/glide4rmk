@@ -169,7 +169,7 @@ describe("behavior operations (ADR 0020)", () => {
       const free = state().want.morse.findIndex((morse) => morse.actions.length === 0);
       expect(await io.apply("create_behavior", { kind: "morse", value: tapA })).toMatchObject({ ok: true });
       const labels = withLabel(withLabel(noLabels(), "morse", free, { name: "Kept", description: "" }), "morse", free + 1, { name: "Gone", description: "" });
-      const reducer = makeWorkbenchReducer(2);
+      const reducer = makeWorkbenchReducer();
       expect(reducer(state(), { type: "notesLoaded", notes: { labels } }).notes.labels.morse).toEqual({ [free]: { name: "Kept", description: "" } });
     });
   });
@@ -189,7 +189,7 @@ describe("behavior operations (ADR 0020)", () => {
     const session = await mockProvider(glove80Board).connect();
     try {
       const bundle = await openBundle(session);
-      const reducer = makeWorkbenchReducer(bundle.caps.num_cols);
+      const reducer = makeWorkbenchReducer();
       const screen = { current: withLink(initialWorkbenchState(bundle), { mode: "live" }) };
       // Like React: what is dispatched reaches the screen's state only later.
       const queued: WorkbenchAction[] = [];

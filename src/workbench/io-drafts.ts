@@ -1,4 +1,5 @@
-// The io's edits to what you want that are not operations: Paint and erase,
+// The io's edits to what you want that are not operations: Paint and erase
+// (a stroke of them is one Undo step, `beginStroke` to `endStroke`),
 // the condition rules and pointing being edited, and putting the draft back or
 // dropping it. They change what you want only; in Draft, Send writes them, in
 // Live the draft's own send does (ADR 0010, 0022). Each goes the one way every
@@ -14,15 +15,21 @@ import { judgedEdit } from "./guard-io";
 
 type DraftIo = Pick<
   WorkbenchIo,
-  "paintLights" | "setLayerLights" | "setRules" | "resetRules" | "setPointing" | "resetPointing" | "discard" | "restoreDraft"
+  "beginStroke" | "endStroke" | "paintLights" | "setLayerLights" | "setRules" | "resetRules" | "setPointing" | "resetPointing" | "discard" | "restoreDraft"
 >;
 
 const lacks = (what: string): Promise<IoWriteResult> => Promise.resolve(refused("unsupported", `This keyboard has no ${what}`));
 
 export function draftIo(context: IoContext): DraftIo {
-  const { getState, cols, features } = context;
+  const { getState, dispatch, cols, features } = context;
   const edit = (...actions: Parameters<typeof judgedEdit>[1]) => judgedEdit(context, actions);
   return {
+    beginStroke() {
+      dispatch({ type: "historyStroke", open: true });
+    },
+    endStroke() {
+      dispatch({ type: "historyStroke", open: false });
+    },
     paintLights(layer, paint, erase = []) {
       if (!features.scenesSupported) return lacks("layer lighting");
       return edit(

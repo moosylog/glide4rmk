@@ -31,7 +31,7 @@ export function keyIo(context: IoContext): KeyIo {
     const pass = await judgeValues(context, values);
     if (!pass.ok) return pass;
     if (busyOf(getState()).batchBusy) return SENDING;
-    dispatch({ type: "keyStage", layer, row, col, action });
+    dispatch({ type: "wantSet", values });
     return went(true);
   };
 
@@ -68,7 +68,7 @@ export function keyIo(context: IoContext): KeyIo {
     },
     loadEncoder(layer, id) {
       session.keymap.getEncoder(id, layer).then(
-        (action) => dispatch({ type: "encoderLoaded", layer, id, action }),
+        (action) => dispatch({ type: "read", values: [{ item: { kind: "encoder", layer, id }, value: action }] }),
         () => {},
       );
     },
@@ -79,7 +79,7 @@ export function keyIo(context: IoContext): KeyIo {
       const pass = await judgeValues(context, values);
       if (!pass.ok) return pass;
       if (busyOf(getState()).batchBusy) return SENDING;
-      dispatch({ type: "encoderStage", layer, id, action });
+      dispatch({ type: "wantSet", values });
       return went(true);
     },
   };

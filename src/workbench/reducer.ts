@@ -4,7 +4,6 @@
 // what the keyboard reports have their own parts (reduce-lighting.ts,
 // reduce-settings.ts, reduce-reports.ts).
 
-import type { KeyAction } from "../model/wire";
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { selectionWith } from "../model/key-selection";
 import { busyOf, withBusy } from "../model/busy-state";
@@ -19,21 +18,6 @@ import { labelsFor } from "./labels";
 import { notesOf, withNotes } from "./notes";
 import { isLightingAction, reduceLighting } from "./reduce-lighting";
 import { isSettingsAction, reduceSettings } from "./reduce-settings";
-
-function setLayerKey(
-  layers: KeyAction[][],
-  cols: number,
-  layer: number,
-  row: number,
-  col: number,
-  action: KeyAction,
-): KeyAction[][] {
-  const next = layers.slice();
-  const arr = next[layer].slice();
-  arr[row * cols + col] = action;
-  next[layer] = arr;
-  return next;
-}
 
 /** Where the layer on show went in a rewrite (`order`: destination → source slot). */
 function movedLayer(layer: number, order: readonly number[]): number {
@@ -52,7 +36,7 @@ function withLiveBase(state: WorkbenchState, items: readonly SyncItem[]): Workbe
 /** Edits: each changes what you want and is one step of the history (ADR 0018).
  *  Reads change it too, by following the keyboard, and are no step. */
 const COMMITS = new Set<WorkbenchAction["type"]>([
-  "keyStage", "encoderStage", "slotStage", "wantSet", "commit", "notesSet", "paint", "erase", "draftReset",
+  "wantSet", "commit", "notesSet", "paint", "erase", "draftReset",
   "conditionalDraft", "conditionalDraftReset", "pointingDraftSet", "pointingDraftReset", "batchDiscard",
   "lightingStateSet",
 ]);
@@ -68,7 +52,7 @@ function withStep(before: WorkbenchState, after: WorkbenchState, join: boolean):
   return withBusy({ ...after, history }, { batchError });
 }
 
-export function makeWorkbenchReducer(cols: number) {
+export function makeWorkbenchReducer() {
   const reduce = (state: WorkbenchState, act: WorkbenchAction): WorkbenchState => {
     if (isLightingAction(act)) return reduceLighting(state, act);
     if (isSettingsAction(act)) return reduceSettings(state, act);
@@ -107,12 +91,6 @@ export function makeWorkbenchReducer(cols: number) {
         if (act.mode === "live" && draftEditCount(state) > 0) return state;
         return withBusy(withLink(state, { mode: act.mode }), { batchError: null });
       }
-      case "keyStage":
-        return withWant(state, { ...state.want, layers: setLayerKey(state.want.layers, cols, act.layer, act.row, act.col, act.action) });
-      case "encoderStage":
-        return withWant(state, withValues(state.want, [{ item: { kind: "encoder", layer: act.layer, id: act.id }, value: act.action }]));
-      case "slotStage":
-        return withWant(state, withValues(state.want, [{ item: { kind: "slot", table: act.kind, index: act.index }, value: act.value }]));
       case "batchDiscard":
         return withBusy(atBase(state), { batchError: null });
       case "wantSet":
@@ -139,8 +117,8 @@ export function makeWorkbenchReducer(cols: number) {
       }
       case "busy":
         return withBusy(state, act.busy);
-      case "encoderLoaded":
-        return withStored(state, [{ item: { kind: "encoder", layer: act.layer, id: act.id }, value: act.action }]);
+      case "read":
+        return withStored(state, act.values);
       case "reported":
         return reduceReported(state, act.part);
       default:

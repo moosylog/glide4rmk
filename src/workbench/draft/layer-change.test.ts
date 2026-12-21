@@ -118,7 +118,7 @@ describe("discarding an added or a deleted layer", () => {
   const stateOf = (want: KeyboardImage) => testState({ bundle: { caps: { num_layers: 4, num_cols: 2 } }, state: { base: keyboard(), want } });
   const discarded = (state: ReturnType<typeof stateOf>) => {
     const group = draftGroups(state).find((g) => g.area === "layers" && g.structure)!;
-    return makeWorkbenchReducer(2)(state, { type: "wantSet", values: discardValues(state, group) });
+    return makeWorkbenchReducer()(state, { type: "wantSet", values: discardValues(state, group) });
   };
 
   it("brings a deleted layer back, with the key, the combo and the macro the delete rewrote", () => {

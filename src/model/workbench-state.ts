@@ -12,9 +12,7 @@ import type {
   ConnectionStatus,
   DeviceCapabilities,
   DeviceInfo,
-  EncoderAction,
   Fork,
-  KeyAction,
   LedIndicator,
   LightingCapabilities,
   LightingCompiledSceneStatus,
@@ -211,19 +209,15 @@ export type WorkbenchAction =
   | { type: "selectKeys"; keys: ReadonlyArray<{ row: number; col: number }>; how: "add" | "remove" }
   /** Undo or Redo: what you want takes the step back or again. */
   | { type: "historyTravel"; direction: "undo" | "redo" }
-  /** A Paint stroke opens (pointer down) or closes: its changes are one step. */
+  /** A Paint stroke opens (pointer down) or closes: its changes are one step.
+   *  Dispatched only by `io.beginStroke` and `io.endStroke`. */
   | { type: "historyStroke"; open: boolean }
   /** Draft or Live; dispatched only by `io.setLive`, which asks nothing and refuses
    *  leaving Draft while it holds edits. */
   | { type: "linkMode"; mode: LinkMode }
-  /** Draft edits: what you want changes; the keyboard is not written. */
-  | { type: "keyStage"; layer: number; row: number; col: number; action: KeyAction }
-  | { type: "encoderStage"; layer: number; id: number; action: EncoderAction }
-  | { type: "slotStage"; kind: SlotKind; index: number; value: ComboDefinition | Morse | Fork }
   /** Everything you want set back to what the keyboard holds. */
   | { type: "batchDiscard" }
-  /** These items of what you want set back to what the keyboard holds. */
-  /** Draft edits of any stored item: these items as you want them. */
+  /** Draft edits of any stored item: these items as you want them; the keyboard is not written. */
   | { type: "wantSet"; values: Array<{ item: SyncItem; value: unknown }> }
   /** An operation's result (ADR 0019): what you want, whole, as one step; `join`
    *  puts it in the last step (Live putting back a send that failed); a layer
@@ -239,7 +233,8 @@ export type WorkbenchAction =
   | { type: "draftStored"; image: KeyboardImage; wrote?: SyncItem[] }
   /** A kept draft put back: each item based on `before`, wanted as `after`. */
   | { type: "draftRestore"; patch: PatchEntry[] }
-  | { type: "encoderLoaded"; layer: number; id: number; action: EncoderAction }
+  /** Items read from the keyboard: the base holds these values now; no step. */
+  | { type: "read"; values: Array<{ item: SyncItem; value: unknown }> }
   /** A layer's lighting draft: cells painted, LEDs erased, or back to what it stores. */
   | { type: "paint"; cells: LightingOverlayCell[]; layer: number }
   | { type: "erase"; ledIds: number[]; layer: number }

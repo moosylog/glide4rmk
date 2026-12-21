@@ -37,7 +37,7 @@ interface WorkbenchState {
 
 | Step | Moves |
 |---|---|
-| S6 | The draft edits of one item kind each (`keyStage`, `encoderStage`, `slotStage`, `paint`, `erase`, `draftReset`, `conditionalDraft`, `conditionalDraftReset`, `pointingDraftSet`, `pointingDraftReset`, `lightingStateSet`) become `wantSet`, the io computing the items as `workbench/io-drafts.ts` does for most, through the item records; a Paint stroke is opened and closed by the io (`io.beginStroke`, `endStroke`) instead of `historyStroke` from `ui/draft/useHistory.ts`; the four reads (`draftStored`, `realtimeStored`, `pointingReloaded`, `encoderLoaded`) become one `read`. |
+| S6 | The lighting and pointing draft edits (`paint`, `erase`, `draftReset`, `conditionalDraft`, `conditionalDraftReset`, `pointingDraftSet`, `pointingDraftReset`, `lightingStateSet`) become `wantSet`, the io computing the items as `workbench/io-drafts.ts` does for most, through the item records; the three reads left (`draftStored`, `realtimeStored`, `pointingReloaded`) become `read` (ADR 0085). |
 | S7 | `mode`, `uiLayer`, `selection`, `hoverLeds` become `view`, `mode` and `uiLayer` one `show`; the side panel's busy message (`ui/sidepanel/SidePanel.tsx`) and the Bluetooth card's report (`ui/device/BleCard.tsx`) go through `io`, so the dispatching test says in one line that a screen dispatches only `view`. |
 
 `testState` (`src/test/state.ts`) takes each in one edit. Done when about 20 action kinds are left.
