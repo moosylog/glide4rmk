@@ -18,6 +18,8 @@ import type { EdgeKind, Ref } from "./refs";
 /** What the graph is built from: the keymap and every slot table. */
 export interface GraphSource {
   layers: KeyAction[][];
+  /** How many of `layers` are in use (the slots up to the last occupied one); a key at a slot past it is a broken reference. Absent: all of them. */
+  layersInUse?: number;
   cols: number;
   combos: ComboDefinition[];
   morse: Morse[];

@@ -10,7 +10,7 @@ A layout file lists the layers in use. The offline board took that count as the 
 
 - The offline board has the layer slots of the board's RMK build (`build.layers` in its profile), or the file's count if that is higher. The slots the file does not list are unused and are transparent.
 - Saving leaves unused slots after the last used one out, as an export from a keyboard does (`config/transfer.ts`), so an untouched file saves as before.
-- What asks which layers exist asks the layers in use (`layersInUse`, `layerCountOf` in `model/wanted.ts`), not the slot count: the Usage report's "does not exist" warning and the Magic layer search. A key that points at a free slot is flagged: Usage says the layer does not exist, and the layout check's vacant-layer rule (and a combo limited only to free slots) still judge against the slots the file has. `describe` gives `max_layers` as the slot count and `layers` as the layers in use.
+- What asks which layers exist asks the layers in use (`layersInUse`, `layerCountOf` in `model/wanted.ts`), not the slot count: the Usage report's "does not exist" warning and the Magic layer search. A key that points at a free slot is a broken reference: the reference graph takes the layers in use as the layers that exist (`GraphSource.layersInUse`), so Guard stops a change that adds one and Usage and the key reports say the layer does not exist. The layout check's vacant-layer rule (and a combo limited only to free slots) still judge against the slots the file has. `describe` gives `max_layers` as the slot count and `layers` as the layers in use.
 
 ## Consequences
 

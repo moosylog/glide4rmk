@@ -238,6 +238,7 @@ export function analyzeUsage(input: UsageInput, decode: typeof decodeMacros = de
   const decodedMacros = decode(input.macroOps);
   const graph = buildGraph({
     layers: input.layers,
+    layersInUse: layersInUse(input.layers, input.layerMetadata),
     cols: input.cols,
     combos: input.combos,
     morse: input.morse,

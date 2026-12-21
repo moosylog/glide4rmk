@@ -37,6 +37,7 @@ export interface Graph {
   from(ref: Ref): readonly Edge[];
   /** The layer a node is scoped to, or null when it applies everywhere. */
   scopeOf(ref: Ref): number | null;
+  /** The layers in use. */
   readonly layerCount: number;
 }
 
@@ -58,11 +59,12 @@ export function buildGraph(source: GraphSource): Graph {
     }
   }
 
+  const layersInUse = source.layersInUse ?? source.layers.length;
   const profiles = new Set(source.profileSlots);
   const exists = (ref: Ref): boolean => {
     switch (ref.kind) {
       case "layer":
-        return ref.index >= 0 && ref.index < source.layers.length;
+        return ref.index >= 0 && ref.index < layersInUse;
       case "morse":
         return ref.index >= 0 && ref.index < source.morse.length;
       case "macro":
@@ -92,7 +94,7 @@ export function buildGraph(source: GraphSource): Graph {
     owners,
     indirect,
     behaviorSlots,
-    layerCount: source.layers.length,
+    layerCount: layersInUse,
     has: exists,
     from: (ref) => outgoing.get(refKey(ref)) ?? [],
     scopeOf: (ref) => scopes.get(refKey(ref)) ?? null,

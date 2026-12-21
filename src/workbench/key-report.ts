@@ -13,7 +13,7 @@ import { labelAt } from "../model/behavior-labels";
 import { layerName } from "../model/layer-names";
 import type { WorkbenchState } from "../model/workbench-state";
 import { lightingDraftFor } from "./lighting-drafts";
-import { layerMetadataOf, macroOpsOf, morseProfilesOf, timingInputOf } from "../model/wanted";
+import { layerCountOf, layerMetadataOf, macroOpsOf, morseProfilesOf, timingInputOf } from "../model/wanted";
 
 /** Which key: a layer, a matrix cell, and the board's names for it. */
 export interface KeyPlace {
@@ -65,6 +65,7 @@ export function buildKeyReport(state: ReportState, cols: number, place: KeyPlace
   const action = keys[place.layer]?.[offset] ?? "No";
   const graph = buildGraph({
     layers: keys,
+    layersInUse: layerCountOf(state),
     cols,
     combos: comboTable,
     morse: morse,

@@ -219,3 +219,22 @@ describe("how a behavior is used", () => {
     expect(activators(attributedEdges(graph)).get(1)?.map((entry) => refKey(entry.owner))).toEqual(["cell:0:0"]);
   });
 });
+
+describe("layers in use", () => {
+  const layers = [[mo(2), key("A")], [key("B"), key("C")], [key("D"), key("E")]];
+
+  it("counts a key at a free slot as a broken reference", () => {
+    const graph = buildGraph(source({ layers, layersInUse: 2 }));
+    expect(graph.layerCount).toBe(2);
+    expect(graph.has(layerRef(1))).toBe(true);
+    expect(graph.has(layerRef(2))).toBe(false);
+    expect(dangling(graph).map((edge) => edge.to)).toEqual([layerRef(2)]);
+  });
+
+  it("takes every layer as in use when the count is not given", () => {
+    const graph = buildGraph(source({ layers }));
+    expect(graph.layerCount).toBe(3);
+    expect(graph.has(layerRef(2))).toBe(true);
+    expect(dangling(graph)).toEqual([]);
+  });
+});
