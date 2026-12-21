@@ -134,6 +134,7 @@ Reads cost no flash, but take time over Bluetooth: every send through the write 
 - `src/sync/plan.test.ts`: only differences, whole rows and their segments, write order, missing parts, the three-way check.
 - `src/sync/items.test.ts`: items named as the planner writes them, patches, `rebase`, lighting clashing per layer.
 - `src/sync/write.test.ts` (simulated Glove80): stores only the changed rows, nothing when nothing differs, resumes after a failure without storing anything twice.
+- `src/sync/round-trip.test.ts`: read, plan, write, read back and put back (`round-trip.ts`) on a kept transcript of the simulated Glove80 (ADR 0093): fails when the board answers differently, the write path asks for other rows, or a read-back does not hold the write.
 - `src/workbench/draft/send-progress.test.ts`: the layer lights counted down to the keyboard storing them (Glove80, the Go60 file), steps only on the plain 36 and a file without lighting; a keyboard that stops answering while storing them, in Draft and Live, keeps the draft and says so. `src/session/link-lighting-reads.test.ts`: the chunks counted.
 - `src/workbench/draft/send.test.ts`: Send stores only the drafted rows, asks before overwriting and keeps the draft on no, keeps the unsent part, keeps what a draft was based on across reads, and Live's own send holds back a clash and waits after a failure.
 - `src/workbench/io-layers.test.ts`: a layer move stores only the rows that change; a failed layer write is put back.

@@ -108,4 +108,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0090](0090-webmcp-offers-the-catalog-and-the-queries.md) | WebMCP offers the catalog and the queries | Accepted |
 | [0091](0091-a-contract-run-is-a-transcript.md) | A contract run is a transcript | Accepted |
 | [0092](0092-combos-are-edited-on-the-keyboard.md) | Combos are edited on the keyboard | Accepted |
+| [0093](0093-the-round-trip-runs-on-a-transcript.md) | The round trip runs on a transcript | Accepted |
 <!-- /adr-index -->

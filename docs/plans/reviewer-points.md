@@ -10,10 +10,10 @@ One PR per step, each from `master`.
 
 | # | Step | Todo | Size | Why here |
 |---|---|---|---|---|
-| — | A real keyboard replayed (the recording and the replay are done; left: a Glove80's transcript, the round trip on a replay) | 78, with 22 | M | Independent of the rest; needs a Glove80 |
+| — | A real keyboard replayed (the recording, the replay and the round trip on a replay are done; left: a Glove80's own transcripts) | 78, with 22 | M | Independent of the rest; needs a Glove80 |
 
 **The next PR:** todo 78's "Left" line.
 
 ## A real keyboard's answers, replayed (todo 78, with 22)
 
-`session/contract.ts` runs on every simulated board in CI and on a real keyboard only by hand (`rynk:contract`); the browser smoke runs on the same simulation. A session wrapper (`session/record-session.ts`) records every request and answer of a contract run to a transcript, kept per board and firmware build in `src/session/transcripts/`; a session replays it (`session/replay-session.ts`), and the contract runs on it in CI (ADR 0091), so a simulation that answers differently fails. What is left is a Glove80's own transcript and the round-trip tests on a replay (todo 78). Todo 22 stays the hand check on a Glove80; its findings become transcripts and todo items.
+`session/contract.ts` runs on every simulated board in CI and on a real keyboard only by hand (`rynk:contract`); the browser smoke runs on the same simulation. A session wrapper (`session/record-session.ts`) records every request and answer of a contract run to a transcript, kept per board and firmware build in `src/session/transcripts/`; a session replays it (`session/replay-session.ts`), and the contract runs on it in CI (ADR 0091), so a simulation that answers differently fails. The round trip (`sync/round-trip.ts`, ADR 0093) runs on a kept transcript the same way. What is left is a Glove80's own transcripts of both (todo 78). Todo 22 stays the hand check on a Glove80; its findings become transcripts and todo items.

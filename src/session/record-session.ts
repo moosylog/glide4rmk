@@ -55,10 +55,14 @@ export interface RecordedRun {
   transcript: Transcript;
 }
 
-/** Runs the contract on `session` and keeps every request and answer. */
-export async function recordContract(session: RynkSession, options: { writes?: boolean; source: Transcript["source"] }): Promise<RecordedRun> {
+/** Runs `run` on `session` and keeps every request and answer it made. */
+export async function recordRun<T>(
+  session: RynkSession,
+  run: (recorded: RynkSession) => Promise<T>,
+  options: { writes?: boolean; source: Transcript["source"] },
+): Promise<{ value: T; transcript: Transcript }> {
   const calls: TranscriptCall[] = [];
-  const results = await runContract(recordSession(session, calls), { writes: options.writes });
+  const value = await run(recordSession(session, calls));
   const build = await session.device.buildInfo().catch(() => ({ label: "" }));
   const transcript: Transcript = {
     format: 1,
@@ -69,5 +73,11 @@ export async function recordContract(session: RynkSession, options: { writes?: b
     writes: options.writes === true,
     calls,
   };
-  return { results, transcript };
+  return { value, transcript };
+}
+
+/** Runs the contract on `session` and keeps every request and answer. */
+export async function recordContract(session: RynkSession, options: { writes?: boolean; source: Transcript["source"] }): Promise<RecordedRun> {
+  const { value, transcript } = await recordRun(session, (recorded) => runContract(recorded, { writes: options.writes }), options);
+  return { results: value, transcript };
 }
