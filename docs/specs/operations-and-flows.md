@@ -22,7 +22,7 @@ The result of the spike that ran GLIDE's Flows unchanged. `src/test/glide-flows.
 | `macos-windows-swap` | survives | |
 | `macro-wizard` | survives | the text is kept once the macro is on a key; on no key, as the Flow leaves it, it is dropped |
 | `number-row-symbols` | already a GLIDE4RMK Flow | `number_row_symbols`; the mod-morphs are forks on the base layer, the tap dances tap patterns, the hold-tap a tap-hold on one profile |
-| `programmer-punctuation` | survives | mod-morphs become forks, the F4 tap dance a tap pattern |
+| `programmer-punctuation` | already a GLIDE4RMK Flow | `programmer_punctuation`; the mod-morphs are forks on the base layer, the F4 tap dance a tap pattern |
 | `symbol-layer` | already a GLIDE4RMK Flow | `symbol_layer_glove80` and `symbol_layer_go60`, one per board: GLIDE's key lists, each with its places; its colours and labels are the layout's decorations |
 | `mouse-emulation` | survives with losses | layers and mouse keys are kept; the MouseSlow and MouseFast pointer speeds are lost (compile-time firmware config) |
 | `swap-trackpads` | survives with losses | nothing of it is kept: trackpad settings are not read (Go60; the Glove80 layout has none) |

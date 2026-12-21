@@ -95,6 +95,7 @@ const ALREADY: Record<string, string[]> = {
   "magic-key-style": ["shared/magic-key-style"],
   "symbol-layer": ["glove80/symbol-layer", "go60/symbol-layer"],
   "number-row-symbols": ["shared/number-row-symbols"],
+  "programmer-punctuation": ["shared/programmer-punctuation"],
 };
 
 // What happens on [Go60, Glove80].

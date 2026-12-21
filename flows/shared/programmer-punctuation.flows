@@ -1,0 +1,117 @@
+uid = "programmer_punctuation"
+
+runs_on = "glide4rmk"
+
+title = "Programmer punctuation"
+
+subtitle = "Easier : and \" for coding"
+
+description = '''
+Makes `:` and `"` easier to type when coding: swaps the shifted and unshifted `;` and `'`, plus an optional double-tap on F4 to close windows.
+
+- **`;` and `:`**: a fork on the base layer, so the key types `:` and Shift gives `;`.
+- **`'` and `"`**: the same, the key types `"` and Shift gives `'`.
+- **F4**: tap for F4, double-tap for Alt+F4.
+- Each part is optional, and only the base layer changes. Turning a part off later does not take it away: delete its behavior in Behaviors.'''
+
+category = "Symbols"
+
+script = '''
+# ==============================================================================
+# Programmer punctuation
+#
+# Three independent options, each acting on the base layer only:
+#   swap_semi   a fork on the plain ; key: ":" by itself, ";" with Shift held
+#   swap_sqt    a fork on the plain ' key: "\"" by itself, "'" with Shift held
+#   td_f4       each plain F4 key becomes a tap pattern: tap F4, double-tap Alt+F4
+# The behaviors are named (punct_swap_semi, punct_swap_quote, punct_f4_close), so
+# a second run updates them. Not changed: other layers, combos, other behaviors.
+# ==============================================================================
+
+def no_state: {modifiers: mods([]),
+               leds: {num_lock: false, caps_lock: false, scroll_lock: false, compose: false, kana: false},
+               mouse: ([range(1; 9)] | map({key: "button\(.)", value: false}) | from_entries)};
+def named($list; $name): first($list[] | select(.name == $name)) // null;
+def next_free($taken): first(range(0; 100000) | select(. as $s | $taken | index($s) | not));
+
+(base_layer // error("Your base layer is not in use, so nothing was changed.")) as $base |
+($view.forks // []) as $forks |
+($view.tap_patterns // []) as $dances |
+
+# The keys of the base layer that are the plain key.
+def count_of($hid): [$base.keys[][] | select(. == tap($hid))] | length;
+
+# A fork that types the shifted key on its own and the plain key with Shift held.
+def swap_fork($hid): {
+  trigger: tap($hid), negative_output: {Single: shifted($hid)}, positive_output: tap($hid),
+  match_any: (no_state | .modifiers = mods(["left_shift", "right_shift"])), match_none: no_state,
+  kept_modifiers: mods([]), bindable: true, layers: pow(2; $base.index)};
+def f4_pattern: {profile: {hold_timeout_ms: 200, gap_timeout_ms: 200},
+                 actions: [[2, key("F4")], [4, {KeyWithModifier: ["F4", mods(["left_alt"])]}]]};
+
+[
+  {on: ($swap_semi == "yes"), name: "punct_swap_semi",  what: "semicolon", hid: "Semicolon", description: "Colon / semicolon: Shift swaps them", value: swap_fork("Semicolon"), kind: "forks", have: named($forks; "punct_swap_semi"), line: "Semicolon key: colon by itself, semicolon with Shift"},
+  {on: ($swap_sqt == "yes"),  name: "punct_swap_quote", what: "quote",     hid: "Quote",     description: "Double quote / single quote: Shift swaps them", value: swap_fork("Quote"), kind: "forks", have: named($forks; "punct_swap_quote"), line: "Quote key: double quote by itself, single quote with Shift"},
+  {on: ($td_f4 == "yes"),     name: "punct_f4_close",   what: "F4",        hid: "F4",        description: "F4 / Alt+F4 on a double tap", value: f4_pattern, kind: "morse", have: named($dances; "punct_f4_close"), line: "F4 key: tap for F4, double-tap for Alt+F4"}
+] as $options |
+
+([$options[] | select(.on)]) as $chosen |
+if ($chosen | length) == 0 then
+  {operations: [], report: {changed: false, message: "Nothing was changed: all three options are set to No.", log: ["all options off"]}}
+else
+  # An option whose key is not on the base layer would make a behavior nothing uses: it is left out and said.
+  ([$chosen[] | select(count_of(.hid) > 0)]) as $usable |
+  ([$chosen[] | select(count_of(.hid) == 0)]) as $missing |
+  ([$dances[].slot]) as $taken |
+  ($usable | map(select(.kind == "morse") | (.have.slot // next_free($taken)))[0]) as $f4_slot |
+
+  ([$usable[] | select(.have == null) | {name: "add_behavior", input: {kind: .kind, value: .value, name: .name, description: .description}}]
+   + [$usable[] | select(.have != null and .have.value != .value) | {name: "update_behavior", input: {kind: .kind, slot: .have.slot, value: .value}}]) as $made |
+  ([$usable[] | select(.kind == "morse") | . as $o | $base.keys | to_entries[] | .key as $r | .value | to_entries[]
+      | select(.value == tap($o.hid)) | {layer: $base.index, row: $r, col: .key, action: {Morse: $f4_slot}}]) as $keys |
+
+  if ($made | length) == 0 and ($keys | length) == 0 then
+    {operations: [], report: {changed: false,
+      message: (if ($missing | length) > 0 then "Nothing was changed: there is no \($missing | map(.what) | join(" or ")) key on your base layer to give it to." else "Nothing was changed: these behaviors are already in your layout and on your base layer." end),
+      log: ["\($usable | length) options usable, none differs"]}}
+  else
+    {operations: ($made + (if ($keys | length) > 0 then [set_keys($keys)] else [] end)),
+     report: {
+       message: "Your punctuation is set up as you chose.",
+       lines: ([$usable[] | {ok: true, text: .line}]
+               + [$missing[] | {ok: false, text: "There is no \(.what) key on your base layer, so nothing was added for it."}]),
+       log: ["options: \($usable | map(.what) | join(", "))", "\($made | length) behaviors set, \($keys | length) keys changed"]
+     }}
+  end
+end
+'''
+
+[manifest]
+author = "moosyresearch"
+icon = "🔀"
+keywords = ["semicolon", "colon", "quotes", "coding", "programming"]
+requires = ["behaviors.forks", "behaviors.morse"]
+
+[[param]]
+id = "swap_semi"
+label = "Swap semicolon / colon"
+type = "select"
+options = ["yes", "no"]
+labels = ["Yes (tap: colon, Shift: semicolon)", "No (keep default)"]
+default = "yes"
+
+[[param]]
+id = "swap_sqt"
+label = "Swap single / double quotes"
+type = "select"
+options = ["yes", "no"]
+labels = ["Yes (tap: double quote, Shift: single quote)", "No (keep default)"]
+default = "yes"
+
+[[param]]
+id = "td_f4"
+label = "F4 double-tap to close"
+type = "select"
+options = ["yes", "no"]
+labels = ["Yes (tap: F4, double-tap: Alt+F4)", "No (keep default)"]
+default = "yes"
