@@ -14,7 +14,7 @@ import { keyForks } from "../model/key-behavior";
 import { layerName } from "../model/layer-names";
 import { decodeMacros, macroActions, macroPreview, type MacroStep } from "../model/macros";
 import { emptyCombo, emptyFork, emptyMorse, emptyMorseProfile } from "../model/slots";
-import { behaviorOf, holdTriggerPositionsOf, layerMetadataOf, macroOpsOf, morseProfilesOf } from "../model/wanted";
+import { behaviorOf, holdTriggerPositionsOf, layerCountOf, layerMetadataOf, macroOpsOf, morseProfilesOf } from "../model/wanted";
 import type { WorkbenchState } from "../model/workbench-state";
 import { behaviorRows, ownBehaviorName } from "./behavior-rows";
 import type { UsedBehavior } from "./key-report";
@@ -143,6 +143,7 @@ function buildStateGraph(state: RowReportState, cols: number) {
   const decoded = decodeMacros(macroOps);
   return buildGraph({
     layers: state.want.layers,
+    layersInUse: layerCountOf(state),
     cols,
     combos: state.want.combos,
     morse: state.want.morse,

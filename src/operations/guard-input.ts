@@ -3,6 +3,7 @@
 
 import type { GuardInput } from "../domain";
 import { decodeMacros, macroActions } from "../model/macros";
+import { layersInUse } from "../model/wanted";
 import type { KeyboardImage } from "../sync/image";
 
 export function guardInputOf(image: KeyboardImage, cols: number): GuardInput {
@@ -12,6 +13,7 @@ export function guardInputOf(image: KeyboardImage, cols: number): GuardInput {
     metadata: image.metadata,
     source: {
       layers: image.layers,
+      layersInUse: layersInUse(image.layers, image.metadata),
       cols,
       combos: image.combos,
       morse: image.morse,

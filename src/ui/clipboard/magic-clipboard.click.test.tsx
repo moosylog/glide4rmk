@@ -16,6 +16,8 @@ import { SidePanel } from "../sidepanel/SidePanel";
 import { glove80Board } from "../../session/mock/glove80";
 import { termFor, type Wording } from "../terms";
 import { layerMetadataOf } from "../../model/wanted";
+import { keyActionReferences } from "../../domain";
+import type { KeyAction } from "../../model/wire";
 
 let clipboard = "";
 beforeEach(() => {
@@ -36,7 +38,11 @@ const usedCombos = (page: Mounted) => page.state().want.combos.filter((combo) =>
 const toasts = () => getMessages().toasts.map((toast) => toast.text);
 const menuItem = (label: string) => [...document.querySelectorAll<HTMLElement>("[role=menu] button, [role=menuitem]")].find((one) => one.textContent?.trim() === label);
 
-/** TailorKey uses all nine of its layers: layers are pasted on the simulated Glove80 with its fourth slot left vacant. */
+/** A key that turns on a layer in a vacant slot is a broken reference, and pasting it adds one more: the simulated Glove80's keys keep to its two layers in use. */
+const inUseOnly = (cells: KeyAction[]): KeyAction[] =>
+  cells.map((action) => (keyActionReferences(action).some(({ to }) => to.kind === "layer" && to.index >= 2) ? "No" : action));
+
+/** TailorKey uses all nine of its layers: layers are pasted on the simulated Glove80 with its last two slots left vacant. */
 async function mounted(voice: Wording = "technical", on: "tailorkey" | "simulated" = "tailorkey") {
   speak(voice);
   const screens = (
@@ -46,7 +52,7 @@ async function mounted(voice: Wording = "technical", on: "tailorkey" | "simulate
     </>
   );
   if (on === "tailorkey") return mountWorkbench(screens, { fixture: "tailorkey", mode: "draft" });
-  return mountWorkbench(screens, { board: { ...glove80Board, layerNames: glove80Board.layerNames?.slice(0, 2) }, mode: "draft" });
+  return mountWorkbench(screens, { board: { ...glove80Board, layerNames: glove80Board.layerNames?.slice(0, 2), defaultLayers: glove80Board.defaultLayers.map(inUseOnly) }, mode: "draft" });
 }
 
 async function openMenu(page: Mounted, label: string) {
