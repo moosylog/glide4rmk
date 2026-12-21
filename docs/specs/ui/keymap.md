@@ -35,6 +35,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 | Key, layer and combo details windows (Friendly, RMK, JSON) | `src/ui/keymap/KeyDetails.tsx`, `src/ui/details/DetailsDialog.tsx`, `src/ui/details/RowDetails.tsx`, `key-details`, `layer-details`, `combo-details` |
 | Read-only code dock beside the canvas (open layer's TOML entry, or Rynk notation on boards without layout files; Copy and resizable pane) | `src/ui/keymap/CodeDock.tsx`, `src/ui/keymap/codeDockStore.ts`, `src/workbench/key-report-file.ts`, `src/config/toml-fragment.ts` |
 | Touchpads on the canvas and their window ([touchpads.md](touchpads.md)) | `src/ui/pointing/` |
+| Pick Key → Mouse → Speed while held. Searching for touchpad, trackpad or trackball speed finds the same three MouseAccel keys. Keycaps show ¼×, ½× and 2×. | `src/ui/keymap/pickKey.ts`, `src/ui/labels.ts` |
 | Combo focus (a combo edited on the board) | `src/ui/keymap/ComboFocusCanvas.tsx`, `ComboEditor.tsx`, `combo-focus` |
 
 ## States

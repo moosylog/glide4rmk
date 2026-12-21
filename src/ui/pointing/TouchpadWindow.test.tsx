@@ -4,7 +4,7 @@
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { addPointingDevice } from "../../model/pointing";
+import { addPointingDevice, defaultPointingMode, updatePointingDeviceMode } from "../../model/pointing";
 import { speak, VOICES } from "../../test/voices";
 import { testWorkbench, type DeepPartial } from "../../test/workbench";
 import type { WorkbenchState } from "../../workbench";
@@ -49,8 +49,19 @@ describe.each(VOICES)("the touchpad window in the %s voice", (voice) => {
     speak(voice);
     const pointing = addPointingDevice({ revision: 1, device_count: 0, devices: [], override_count: 0, overrides: [] }, 0);
     const html = markup({ want: { pointing } });
-    for (const id of ["pad.default", "pad.does", "pad.explain.Cursor", "pad.flip.pointer.x", "pad.flip.pointer.y", "pad.exact", "pad.reset"] as const) {
+    for (const id of ["pad.default", "pad.does", "pad.explain.Cursor", "pad.flip.pointer.x", "pad.flip.pointer.y", "pad.exact", "pad.speedKeys", "pad.reset"] as const) {
       expect(html).toContain(termFor(id, voice).replace(/'/g, "&#x27;"));
+    }
+  });
+
+  it("keeps pointer speed keys out of scroll and key modes", () => {
+    speak(voice);
+    const config = addPointingDevice({ revision: 1, device_count: 0, devices: [], override_count: 0, overrides: [] }, 0);
+    for (const kind of ["Scroll", "Caret", "Keypad"] as const) {
+      const pointing = updatePointingDeviceMode(config, 0, defaultPointingMode(kind));
+      const html = markup({ want: { pointing } });
+      expect(html).toContain(termFor("pad.exact", voice));
+      expect(html).not.toContain(termFor("pad.speedKeys", voice));
     }
   });
 });

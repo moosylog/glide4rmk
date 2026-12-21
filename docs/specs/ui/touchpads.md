@@ -45,6 +45,7 @@ canvas                        window
 - **Every override in use** (16 for all pads): no "+ Add a layer…"; a line says why.
 - **A mode the firmware lacks:** Keypad is in the row only where the firmware has it, and Cursor's tap button can be chosen only where it has CursorRemap; either is offered anyway where the file already uses it, so nothing in a file is lost. CursorRemap is shown as Cursor with its tap's button.
 - **Speed between steps or uneven axes:** the step nearest is named "About …" and the exact numbers open by themselves.
+- **Held speed keys** apply to pointer movement on firmware built with `follow_mouse_accel`. The speed field explains the three factors only when the pad moves the pointer. Scrolling and keys keep their configured rates. The firmware setting has no Rynk field.
 - **A button the window cannot name** (several, or beyond Back and Forward): none is selected and a line says it is kept as it is.
 - **Settings it does not show** (Drag's gesture button, an unnamed button): "This setup also has 1 advanced setting not shown here; it is kept exactly as it is."
 - **Settings not read:** the read's error and "Retry read"; **firmware without pointing settings:** says so. **A pad not in the configuration:** offers to set it up.
