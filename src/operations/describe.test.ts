@@ -58,3 +58,12 @@ group("describe", () => {
     expect(JSON.parse(JSON.stringify(described))).toEqual(described);
   });
 });
+
+group("describe layer slots", () => {
+  it("gives the slot count as max_layers and only the layers in use as layers", () => {
+    const file = layout().layer("Base", row("A B C D")).layer("Nav", row("E F G H")).vacant().vacant().build();
+    const described = describe(file, { id: "glove80", cols: 2 });
+    expect(described.layers.map((one) => one.index)).toEqual([0, 1]);
+    expect(described.max_layers).toBe(4);
+  });
+});

@@ -41,8 +41,11 @@ function remembered<A extends unknown[], R>(make: (...args: A) => R): (...args: 
 export const layerMetadataOf = ({ want }: State): LayerMetadata[] | null => (want.metadata.length > 0 ? want.metadata : null);
 
 /** How many layers are in use: the slots up to the last occupied one (all of them when the keyboard keeps no names). */
-export const layerCountOf = ({ want }: State): number =>
-  want.metadata.length > 0 ? want.metadata.reduce((count, slot, index) => (slot.occupied ? index + 1 : count), 0) : want.layers.length;
+export const layersInUse = (layers: readonly unknown[], metadata: readonly { occupied: boolean }[] | null | undefined): number =>
+  metadata && metadata.length > 0 ? metadata.reduce((count, slot, index) => (slot.occupied ? index + 1 : count), 0) : layers.length;
+
+/** How many layers you want in use (`layersInUse` of the image you want). */
+export const layerCountOf = ({ want }: State): number => layersInUse(want.layers, want.metadata);
 
 /** The morse (tap-hold) profiles you want, used slots only. */
 export const morseProfilesOf = ({ want }: State): MorseProfileEntry[] => usedProfiles(want.morseProfiles);
