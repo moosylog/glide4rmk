@@ -14,6 +14,29 @@ export const TIMING_SWITCHES = ["unilateral_tap", "opposite_hand_hold", "enable_
 export type TimingMillis = (typeof TIMING_MILLIS)[number];
 export type TimingSwitch = (typeof TIMING_SWITCHES)[number];
 
+/** What a field in milliseconds may hold: a whole number in this range (the keyboard keeps no more). */
+export const TIMING_RANGE = { min: 0, max: 5000 } as const;
+
+/** A field in milliseconds whose value the keyboard would not take. */
+export interface TimingIssue {
+  key: TimingMillis;
+  value: number;
+  /** Out of the range, or in it but not a whole number. */
+  kind: "range" | "whole";
+}
+
+/** The fields that hold a value the keyboard would not take, in field order; a field left empty is fine. */
+export function timingIssues(timing: MorseProfile): TimingIssue[] {
+  const issues: TimingIssue[] = [];
+  for (const key of TIMING_MILLIS) {
+    const value = timing[key];
+    if (value === undefined) continue;
+    if (!(value >= TIMING_RANGE.min && value <= TIMING_RANGE.max)) issues.push({ key, value, kind: "range" });
+    else if (!Number.isInteger(value)) issues.push({ key, value, kind: "whole" });
+  }
+  return issues;
+}
+
 /** How a tap-hold decides, in the order the editors list them. */
 export const MORSE_MODE_IDS: readonly MorseMode[] = ["Normal", "PermissiveHold", "HoldOnOtherPress", "TapUnlessInterrupted"];
 

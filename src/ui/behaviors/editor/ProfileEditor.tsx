@@ -14,7 +14,7 @@ import { profileNameProblem } from "../../../operations";
 import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useCapability } from "../../use-capabilities";
-import { morseProfileSummary } from "../../morse-profile";
+import { morseProfileSummary, timingProblem } from "../../morse-profile";
 import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
 import { EditorShell } from "./EditorShell";
@@ -48,7 +48,7 @@ export function ProfileEditor({ focus, onClose }: { focus: BehaviorFocus; onClos
   const boardDefault = holdTriggersOf(table, DEFAULT_TAP_HOLD_PROFILE).length;
   const othersKeys = slot === null ? table.length : table.filter((position) => position.profile !== slot).length;
   const keysChanged = !sameKeys(keys, originalKeys);
-  const problem = profileNameProblem(name, others) ?? (keysChanged ? holdTriggerProblem(table, slot ?? -1, keys, keysTable?.slots ?? null) : null);
+  const problem = timingProblem(draft, term) ?? profileNameProblem(name, others) ?? (keysChanged ? holdTriggerProblem(table, slot ?? -1, keys, keysTable?.slots ?? null) : null);
 
   return (
     <EditorShell

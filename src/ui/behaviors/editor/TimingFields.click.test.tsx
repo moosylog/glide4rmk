@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { Morse, MorseProfileEntry } from "../../../model/action-types";
 import { emptyMorse, emptyMorseProfile } from "../../../model/slots";
 import { glove80Board } from "../../../session/mock/glove80";
-import { mountWorkbench, type Mounted } from "../../../test/mount";
+import { isDisabled, mountWorkbench, type Mounted } from "../../../test/mount";
 import { VOICES, speak } from "../../../test/voices";
 import { TERMS, termFor, type TermId } from "../../terms";
 import { MorseEditor } from "./MorseEditor";
@@ -57,5 +57,25 @@ describe("the tap timing fields' help lines", () => {
     const set: MorseProfileEntry = { index: 2, name: "Idle", profile: { ...emptyMorseProfile(), prior_idle_time_ms: 120 } };
     const page = await mountWorkbench(<ProfileEditor focus={2} onClose={() => {}} />, { board: { ...glove80Board, seedMorseProfiles: [set] }, mode: "draft" });
     expect(page.page.querySelector<HTMLDetailsElement>("details")!.open).toBe(true);
+  });
+
+  it("say what a number may be, and block Apply with a reason when it is not", async () => {
+    const page = await profileEditor();
+    expect(page.page.textContent).toContain(`${termFor("timing.allowed", "technical")} 0–5000 ms.`);
+    const apply = () => page.button(/^(Apply|Add) to /);
+    const hold = page.page.querySelector<HTMLInputElement>("input[type=number]")!;
+    const type = (text: string) =>
+      page.run(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(hold, text);
+        hold.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    await type("6000");
+    expect(page.page.querySelector("[role=alert]")!.textContent).toBe("Apply is blocked until this is 0–5000 ms (now 6000 ms)");
+    expect(isDisabled(apply())).toBe(true);
+    await type("1.5");
+    expect(page.page.querySelector("[role=alert]")!.textContent).toContain("whole number");
+    await type("250");
+    expect(page.page.querySelector("[role=alert]")).toBeNull();
+    expect(isDisabled(apply())).toBe(false);
   });
 });

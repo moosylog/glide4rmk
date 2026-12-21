@@ -16,6 +16,7 @@ import { useWorkbench } from "../state";
 import { termFor, useTerms, useWording } from "../terms";
 import { showToast } from "../messages/store";
 import { Button } from "../kit";
+import { timingProblem } from "../morse-profile";
 import { ProfileSelect } from "./ProfileSelect";
 import { TimingFields } from "../behaviors/editor/TimingFields";
 import { LIBRARY_KINDS } from "../behaviors/library";
@@ -57,6 +58,7 @@ export function TimingPanel({
   const taken = source.kind === "morse" ? namesOf(state.notes.labels, "morse") : morseProfilesOf(state).map((entry) => entry.name);
   const copied = copyName(name, keyName, taken);
   const changed = !same(draft, timing.profile);
+  const problem = timingProblem(draft, term);
 
   const apply = async () => {
     const done = await io.apply("set_key_timing", { layer, row, col, timing: draft, only_this_key: copies, key_name: keyName });
@@ -93,7 +95,7 @@ export function TimingPanel({
       )}
       {source.kind === "default" && <p className="text-small text-mute">Saved as a new {kind.toLowerCase()}: <span className="font-mono">{copied}</span></p>}
       <div className="flex gap-2">
-        <Button variant="primary" className="flex-1" disabled={!changed} reason="Change a field first" onClick={() => void apply()}>
+        <Button variant="primary" className="flex-1" disabled={!changed || problem !== null} reason={problem ?? "Change a field first"} onClick={() => void apply()}>
           {applyLabel}
         </Button>
         <Button variant="ghost" onClick={onClose}>

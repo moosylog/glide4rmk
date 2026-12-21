@@ -17,7 +17,7 @@ import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
 import { Button, SectionLabel } from "../../kit";
 import { BehaviorPicker } from "./BehaviorPicker";
-import { morseProfileSummary } from "../../morse-profile";
+import { morseProfileSummary, timingProblem } from "../../morse-profile";
 import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
 import { EditorShell, type EditorCard } from "./EditorShell";
@@ -121,7 +121,7 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
         },
       }}
       dirty={slot === null || name.trim() !== ownName || !same(draft, original)}
-      problem={morseProblem(draft, max)}
+      problem={timingProblem(draft.profile, term) ?? morseProblem(draft, max)}
       onApply={() => apply(draft, name)}
       onClose={onClose}
       onSwap={(from, to) => setDraft(withPatternActionsSwapped(draft, Number(from.slice(1)), Number(to.slice(1))))}

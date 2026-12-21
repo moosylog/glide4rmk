@@ -5,12 +5,14 @@
 import { useState } from "react";
 import type { MorseMode, MorseProfile } from "../../../model/action-types";
 import {
+  TIMING_RANGE,
+  timingIssues,
   withSwitch,
   type TimingMillis,
   type TimingSwitch,
 } from "../../../model/morse-timing";
 import { Segmented, TextInput, type SegmentedItem } from "../../kit";
-import { MORSE_MODES } from "../../morse-profile";
+import { MORSE_MODES, TIMING_RANGE_TEXT, timingLine } from "../../morse-profile";
 import { useTerms, type TermId } from "../../terms";
 
 const SELECT =
@@ -67,15 +69,19 @@ export function TimingFields({
   onChange: (next: MorseProfile) => void;
 }) {
   const term = useTerms();
-  const millis = ({ term: label, help }: Words, key: TimingMillis) => (
+  const issues = timingIssues(value);
+  const millis = ({ term: label, help }: Words, key: TimingMillis) => {
+    const issue = issues.find((one) => one.key === key);
+    return (
     <div key={key} className="flex flex-col gap-0.5">
       <label className={ROW}>
         {term(label)}
         <span className="flex items-center gap-1.5">
           <TextInput
             type="number"
-            min={0}
-            max={5000}
+            min={TIMING_RANGE.min}
+            max={TIMING_RANGE.max}
+            aria-invalid={issue !== undefined}
             placeholder="default"
             value={value[key] ?? ""}
             onChange={(event) =>
@@ -92,9 +98,17 @@ export function TimingFields({
           <span className="text-faint">ms</span>
         </span>
       </label>
-      <p className={HELP}>{term(help)}</p>
+      <p className={HELP}>
+        {term(help)} {term("timing.allowed")} {TIMING_RANGE_TEXT}.
+      </p>
+      {issue && (
+        <p role="alert" className="text-small text-danger">
+          {timingLine(issue)}
+        </p>
+      )}
     </div>
-  );
+    );
+  };
   const choice = ({ term: label, help }: Words, key: TimingSwitch) => (
     <div key={key} className="flex flex-col gap-0.5">
       <label className={ROW}>

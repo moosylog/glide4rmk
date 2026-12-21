@@ -6,6 +6,7 @@
 import type { Term } from "./terms";
 
 export const TIMING_TERMS = {
+  "timing.allowed": { technical: "Allowed:", friendly: "Anywhere from" },
   "timing.help.hold": {
     technical: "How long a key stays down before the press counts as a hold.",
     friendly: "Hold a key this long and it stops being a tap.",

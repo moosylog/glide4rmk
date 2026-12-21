@@ -1,7 +1,32 @@
 // A timing profile in a few words, and the decision modes with the words the editors show.
 
 import type { MorseMode, MorseProfile } from "../model/action-types";
-import { MORSE_MODE_IDS } from "../model/morse-timing";
+import { MORSE_MODE_IDS, TIMING_RANGE, timingIssues, type TimingIssue, type TimingMillis } from "../model/morse-timing";
+import type { TermId } from "./terms";
+
+/** The words each field in milliseconds goes by. */
+export const TIMING_LABELS: Record<TimingMillis, TermId> = {
+  hold_timeout_ms: "timing.hold",
+  gap_timeout_ms: "timing.gap",
+  quick_tap_timeout_ms: "timing.quickTap",
+  prior_idle_time_ms: "timing.idle",
+};
+
+/** The range a field may hold, as the editors show it: `0–5000 ms`. */
+export const TIMING_RANGE_TEXT = `${TIMING_RANGE.min}–${TIMING_RANGE.max} ms`;
+
+/** The red line under a field the keyboard would not take; says what is blocked first. */
+export function timingLine({ kind, value }: TimingIssue): string {
+  return kind === "range" ? `Apply is blocked until this is ${TIMING_RANGE_TEXT} (now ${value} ms)` : `Apply is blocked until this is a whole number of ms (now ${value})`;
+}
+
+/** Why Apply is blocked, naming the first field at fault; null when every field is fine. */
+export function timingProblem(profile: MorseProfile, term: (id: TermId) => string): string | null {
+  const [issue] = timingIssues(profile);
+  if (!issue) return null;
+  const label = term(TIMING_LABELS[issue.key]);
+  return issue.kind === "range" ? `${label} must be ${TIMING_RANGE_TEXT}` : `${label} must be a whole number of ms`;
+}
 
 export function morseProfileSummary(profile: MorseProfile): string {
   const parts: string[] = [];
