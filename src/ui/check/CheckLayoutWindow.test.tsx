@@ -75,6 +75,14 @@ describe("CheckLayoutWindow (render)", () => {
       );
 
       const plain = html.replace(/&amp;/g, "&").replace(/&#x27;/g, "'");
+      expect(plain).toContain(termFor("check.lead", voice));
+      for (const id of ["check.urgency.error", "check.urgency.errorLead", "check.urgency.warning", "check.urgency.warningLead"] as const) {
+        expect(plain).toContain(termFor(id, voice));
+      }
+      // The urgency headings come in order: first what must be fixed, then what is worth a look.
+      expect(plain.indexOf(termFor("check.urgency.error", voice))).toBeLessThan(
+        plain.indexOf(termFor("check.urgency.warning", voice)),
+      );
       expect(plain).toContain(termFor("check.cat.broken", voice));
       expect(plain).toContain(termFor("check.cat.layers", voice));
       expect(plain).toContain(termFor("check.cat.keys", voice));

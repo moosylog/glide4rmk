@@ -5,10 +5,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { layerMetadataOf, morseProfilesOf } from "../../workbench/wanted";
 import {
-  CHECK_CATEGORIES,
   checkLayout,
   layoutCheckInputOf,
-  type CheckCategory,
   type CheckSeverity,
   type CheckTarget,
   type LayoutFinding,
@@ -24,6 +22,7 @@ import { useSharedDocumentTransfer } from "../transfer-actions";
 import { WordingPill } from "../WordingPill";
 import { categoryTitle, formatFinding, type FormatContext } from "./format";
 import { closeCheckLayout } from "./store";
+import { groupByUrgency } from "./urgency";
 
 type SeverityFilter = "all" | CheckSeverity;
 
@@ -137,14 +136,7 @@ export function CheckLayoutWindow() {
     [report.findings, filter],
   );
 
-  const groups = useMemo(() => {
-    const out: Array<{ category: CheckCategory; items: LayoutFinding[] }> = [];
-    for (const category of CHECK_CATEGORIES) {
-      const items = visible.filter((finding) => finding.category === category);
-      if (items.length > 0) out.push({ category, items });
-    }
-    return out;
-  }, [visible]);
+  const groups = useMemo(() => groupByUrgency(visible), [visible]);
 
   const jumpTo = (target: CheckTarget) => {
     if (target.kind === "layer") {
@@ -268,18 +260,30 @@ export function CheckLayoutWindow() {
           ) : groups.length === 0 ? (
             <p className="py-8 text-center text-body text-mute">{term("check.noMatchFilter")}</p>
           ) : (
-            <div className="flex flex-col gap-5">
-              {groups.map(({ category, items }) => (
-                <section key={category} aria-label={categoryTitle(category, wording)}>
-                  <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
-                    <SectionLabel>{categoryTitle(category, wording)}</SectionLabel>
-                    <span className="tnum text-small text-faint">{items.length}</span>
+            <div className="flex flex-col gap-6">
+              <p className="text-body text-mute">{term("check.lead")}</p>
+              {groups.map((group) => (
+                <section key={group.severity} data-urgency={group.severity} aria-label={term(group.heading)}>
+                  <div className="flex items-center justify-between gap-2 px-0.5">
+                    <h3 className="text-ui font-bold text-ink">{term(group.heading)}</h3>
+                    <span className="tnum text-small text-faint">{group.count}</span>
                   </div>
-                  <ul className="flex flex-col gap-2">
-                    {items.map((finding) => (
-                      <FindingRow key={finding.id} finding={finding} ctx={formatCtx} onJump={jumpTo} />
+                  <p className="mb-3 mt-0.5 px-0.5 text-body text-mute">{term(group.lead)}</p>
+                  <div className="flex flex-col gap-4">
+                    {group.categories.map(({ category, items }) => (
+                      <section key={category} aria-label={categoryTitle(category, wording)}>
+                        <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
+                          <SectionLabel>{categoryTitle(category, wording)}</SectionLabel>
+                          <span className="tnum text-small text-faint">{items.length}</span>
+                        </div>
+                        <ul className="flex flex-col gap-2">
+                          {items.map((finding) => (
+                            <FindingRow key={finding.id} finding={finding} ctx={formatCtx} onJump={jumpTo} />
+                          ))}
+                        </ul>
+                      </section>
                     ))}
-                  </ul>
+                  </div>
                 </section>
               ))}
             </div>

@@ -18,6 +18,25 @@ export const CHECK_TERMS = {
   "check.cat.combos": { technical: "Combo issues", friendly: "Combo problems" },
   "check.cat.behaviors": { technical: "Unused & inactive behaviors", friendly: "Unused & inactive behaviors" },
   "check.cat.file": { technical: "Saved-file check", friendly: "File check" },
+  "check.lead": {
+    technical: "Nothing here changes your layout. Each button takes you to the place.",
+    friendly: "Nothing here changes your layout. Each button takes you to the spot.",
+  },
+  "check.urgency.error": { technical: "Fix these first", friendly: "Fix these first" },
+  "check.urgency.errorLead": {
+    technical: "A key, layer or behavior here cannot work as set.",
+    friendly: "Something here will not work the way you set it up.",
+  },
+  "check.urgency.warning": { technical: "Worth a look", friendly: "Worth a look" },
+  "check.urgency.warningLead": {
+    technical: "These work, but probably not as you meant.",
+    friendly: "These work, but maybe not the way you meant.",
+  },
+  "check.urgency.info": { technical: "Tidy up", friendly: "Tidy up" },
+  "check.urgency.infoLead": {
+    technical: "Safe to leave; clear them to keep the layout lean.",
+    friendly: "Safe to leave; clear them out to keep things neat.",
+  },
   "check.filterAll": { technical: "All ({count})", friendly: "All ({count})" },
   "check.filterErrors": { technical: "Errors ({count})", friendly: "Broken ({count})" },
   "check.filterWarnings": { technical: "Warnings ({count})", friendly: "Warnings ({count})" },
