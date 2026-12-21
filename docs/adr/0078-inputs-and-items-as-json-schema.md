@@ -6,7 +6,7 @@
 
 ## Context
 
-A caller that is not TypeScript (a Flow, later an assistant through WebMCP, todo 48) has to know what an operation takes and be told which part of its input is wrong. Eighteen operation inputs were of kind `value`, which says nothing of their shape, `checkInput` looked only at the top level, and some operations checked their own input again in their own words (`set_keys`, `set_combos`, `set_timing_profile`, `set_connection_key`). The shapes a pasted clip is checked against were a second description of the same things (`model/key-action-shape.ts`, ADR 0044). The io's own calls (a key, Undo, Send, Draft or Live, Discard, a Flow) had no description at all.
+A caller that is not TypeScript (a Flow, an assistant through WebMCP, ADR 0090) has to know what an operation takes and be told which part of its input is wrong. Eighteen operation inputs were of kind `value`, which says nothing of their shape, `checkInput` looked only at the top level, and some operations checked their own input again in their own words (`set_keys`, `set_combos`, `set_timing_profile`, `set_connection_key`). The shapes a pasted clip is checked against were a second description of the same things (`model/key-action-shape.ts`, ADR 0044). The io's own calls (a key, Undo, Send, Draft or Live, Discard, a Flow) had no description at all.
 
 ## Decision
 

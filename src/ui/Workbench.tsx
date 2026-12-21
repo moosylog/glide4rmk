@@ -23,6 +23,7 @@ import { useComboFocus } from "./keymap/useComboFocus";
 import { KeyEditor } from "./keymap/KeyEditor";
 import { useEditorBeside } from "./keymap/EditorPanel";
 import { PREFERENCES, usePreference } from "./preferences";
+import { useAssistant } from "./webmcp";
 import { CheckLayoutWindow } from "./check/CheckLayoutWindow";
 import { useCheckLayoutOpen } from "./check/store";
 import { useFlowsOpen } from "./flows/store";
@@ -280,6 +281,8 @@ export function Workbench({
   useEffect(() => {
     historyRef.current = history;
   });
+
+  useAssistant(host);
 
   useEffect(() => endWorkbench, []);
 

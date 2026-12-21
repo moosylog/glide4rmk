@@ -24,6 +24,8 @@ export const SETTING_KEYS = {
   keyEditorSide: "rynk:key-editor-side",
   sidePanelSide: "rynk:side-panel-side",
   realtimeLighting: "rynk:realtime-lighting",
+  /** Offer the workbench to the page's assistant (WebMCP, ADR 0090). */
+  assistant: "rynk:assistant",
   /** The RGB Studio effect last pasted into Layout properties. */
   studioEffect: "rynk:studio-effect",
   /** Changes not yet sent to a keyboard, kept per device (ADR 0010). */

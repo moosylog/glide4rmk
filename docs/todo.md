@@ -33,7 +33,6 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 ## Product
 
 45. **The older combo editor.** Why: Behaviors → Combos is the only place to choose action or position matching and see every combo. Where: `ui/advanced/CombosTab.tsx`, the keymap's combo focus. Done when: what it does moves to the keymap and the tab is gone. M.
-48. **WebMCP behind a flag.** Why: an assistant calls what a click calls. Left: only the WebMCP adapter and its flag, offering `catalog()` and `queries()` (`workbench/calls.ts`, `workbench/queries.ts`). M.
 
 ## Parked
 

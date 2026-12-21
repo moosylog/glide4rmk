@@ -240,6 +240,18 @@ export function SettingsBody() {
           />
         </Setting>
       </Section>
+      <Section title="Assistant">
+        <Setting label="WebMCP" info="Offers this layout's calls and queries to an assistant in your browser, through the same path a click takes: Guard judges every change, and Draft or Live decides where it goes. Off by default.">
+          <PreferenceChoices
+            label="WebMCP"
+            setting={PREFERENCES.assistant}
+            options={[
+              { value: false, label: term("state.off") },
+              { value: true, label: "On" },
+            ]}
+          />
+        </Setting>
+      </Section>
       <Section title="Screen">
         <Setting label="Key editor">
           <PreferenceChoices

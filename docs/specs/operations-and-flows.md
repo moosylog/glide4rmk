@@ -52,6 +52,10 @@ The result of the spike that ran GLIDE's Flows unchanged. `src/test/glide-flows.
 
 `src/operations/operations.test.ts`, `flow-operations.test.ts`, `src/model/schema.test.ts`, `src/model/item-schemas.test.ts`, `src/model/find.test.ts`, `src/test/headless.test.ts`, `src/test/tool-caller.test.ts`, `src/test/glide-flows.test.ts`, `describe.test.ts`, `behaviors.test.ts`, `lighting.test.ts`, `magic-layer.test.ts`, the `paste-*.test.ts`; `src/operations/flows/flows.test.ts`, `library.test.ts`, `browse.test.ts`; `src/workbench/apply.test.ts`, `io-layers.test.ts`, `flows.test.ts` and one `flows-*.test.ts` per shipped Flow.
 
+## WebMCP
+
+`offeredTools(context)` (`workbench/offer.ts`, ADR 0090) lists `catalog()` and `queries()` as tools for an assistant; `run_flow` only where the caller gives a Flow environment. A call goes through `callByName` and so through the io, a query through `runQuery`. `ui/webmcp.ts` registers them while the Assistant setting (`PREFERENCES.assistant`, off by default) is on.
+
 ## Known limits
 
 - A file import is a commit, not an operation, by decision (ADR 0023); a caller imports with the `import_layout` call (ADR 0079).

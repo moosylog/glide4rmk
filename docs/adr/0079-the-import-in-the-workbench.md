@@ -6,7 +6,7 @@
 
 ## Context
 
-ADR 0023 made an import one commit (`io.importLayout`), but reading the file into a `LayoutImport` stayed on the screen, in `useDocumentTransfer` (`ui/transfer-actions.ts`): the board's file tools, the names the keyboard gives its effects, the format, the conversion from the other MoErgo board, and what the file keeps beside the keys (behavior names, add-on modules, marked key groups). A caller without the screens (a test, later an assistant through WebMCP, todo 48) could only commit a file it had parsed itself, with the config package's own functions, and would have to repeat the screen's choices about which notes come with the file.
+ADR 0023 made an import one commit (`io.importLayout`), but reading the file into a `LayoutImport` stayed on the screen, in `useDocumentTransfer` (`ui/transfer-actions.ts`): the board's file tools, the names the keyboard gives its effects, the format, the conversion from the other MoErgo board, and what the file keeps beside the keys (behavior names, add-on modules, marked key groups). A caller without the screens (a test, an assistant through WebMCP, ADR 0090) could only commit a file it had parsed itself, with the config package's own functions, and would have to repeat the screen's choices about which notes come with the file.
 
 ## Decision
 

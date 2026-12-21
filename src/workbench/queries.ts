@@ -5,7 +5,7 @@
 // policy, the split link's latency), as the Device screen does through them.
 // It never writes, never dispatches and never touches the draft or the
 // history. Flows read the layout's queries in `$view` (`flowView`); WebMCP
-// (todo 48) offers this list beside `catalog()` (`calls.ts`).
+// (ADR 0090, `offer.ts`) offers this list beside `catalog()` (`calls.ts`).
 
 import { present, problemWith, type JsonSchema } from "../model/schema";
 import { refused, type Refusal } from "./io-result";

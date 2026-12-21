@@ -4,7 +4,7 @@
 // JSON Schema. `call` checks the input through its nesting, then makes the
 // call through the io, the path a click takes: judged by Guard, in the draft
 // or on the keyboard as the mode says. Flows reach the operations this way
-// already (`io.runFlow`); WebMCP (todo 48) offers this list.
+// already (`io.runFlow`); WebMCP (ADR 0090, `offer.ts`) offers this list.
 
 import type { WorkbenchState } from "./state";
 import type { ConnectedBundle } from "../session/bundle";

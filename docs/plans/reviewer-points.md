@@ -10,14 +10,9 @@ One PR per step, each from `master`.
 
 | # | Step | Todo | Size | Why here |
 |---|---|---|---|---|
-| 1 | WebMCP behind a flag | 48 | M | A thin layer over the host, the catalog and the queries |
 | — | A real keyboard replayed | 78, with 22 | M | Independent of the rest; needs a Glove80 |
 
-**The next PR:** todo 48.
-
-## WebMCP behind a flag (todo 48)
-
-A thin layer over the host, `catalog()` (`workbench/calls.ts`) and the queries (`workbench/queries.ts`), behind a flag. Flows change only what you want (ADR 0025): they never Send or switch Draft and Live, and should not start to.
+**The next PR:** todo 78.
 
 ## A real keyboard's answers, replayed (todo 78, with 22)
 
