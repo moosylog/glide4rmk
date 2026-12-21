@@ -125,7 +125,7 @@ function KeyShapeImpl({
   const hoverTitle = keyHoverTitle({ ...view, label: decor.glyph?.text ?? view.label });
 
   const special = decor.special ? `var(--color-special-${decor.special})` : undefined;
-  const capFill = decor.lit ? "var(--color-pom)" : (decor.fill ?? decor.backgroundFill ?? special ?? `url(#${CAP_GRADIENT})`);
+  const capFill = decor.lit ? "var(--color-pom)" : (decor.fill ?? decor.backgroundFill ?? decor.appearance?.background ?? special ?? `url(#${CAP_GRADIENT})`);
 
   const anim = decor.lit ? decor.lit.anim : decor.fillAnim;
   const fillStyle = anim
@@ -366,10 +366,11 @@ function KeyLabelImpl({ view, decor }: { view: KeyView; decor: KeyDecor }) {
   const mainY = above
     ? cy + shape.rect.h * 0.14
     : cy - block / 2 - (glyph.sub ? legend.subSize * 0.7 : 0);
-  const specialInk = decor.special && !decor.fill ? `var(--color-special-${decor.special}-ink)` : undefined;
+  const own = decor.appearance && !decor.fill && !decor.backgroundFill ? `var(--color-ink-on-${decor.appearance.ink === "dark" ? "light" : "dark"})` : undefined;
+  const specialInk = decor.special && !decor.fill && !decor.appearance ? `var(--color-special-${decor.special}-ink)` : undefined;
   const plainInk = glyph.layer ? "var(--color-accent)" : glyph.dim ? "var(--color-cap-ink-dim)" : "var(--color-cap-ink)";
-  const ink = decor.lit ? "var(--color-pom-ink)" : (specialInk ?? plainInk);
-  const quiet = decor.lit ? "var(--color-pom-ink)" : (specialInk ?? "var(--color-mute)");
+  const ink = decor.lit ? "var(--color-pom-ink)" : (own ?? specialInk ?? plainInk);
+  const quiet = decor.lit ? "var(--color-pom-ink)" : (own ?? specialInk ?? "var(--color-mute)");
   const halo = decor.fill && !decor.lit
     ? { stroke: "var(--color-legend-halo)", strokeWidth: 0.04, paintOrder: "stroke fill" as const, strokeLinejoin: "round" as const }
     : {};

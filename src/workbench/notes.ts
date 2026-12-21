@@ -18,6 +18,7 @@ export function withNotes(state: WorkbenchState, notes: Partial<LayoutNotes>): W
       labels: notes.labels ?? now.labels,
       modules: notes.modules ? [...notes.modules] : now.modules,
       keyGroups: notes.keyGroups ?? now.keyGroups,
+      decorations: notes.decorations ?? now.decorations,
     },
   };
 }

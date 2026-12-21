@@ -19,7 +19,7 @@ const RED = { Solid: { color: { r: 255, g: 0, b: 0 } } };
 
 describe("the history (pure)", () => {
   it("keeps the layout notes a commit changed, and joins them with the rest of a step", () => {
-    const notes = (labels: BehaviorLabels, modules: string[] = []) => ({ labels, modules, keyGroups: {} });
+    const notes = (labels: BehaviorLabels, modules: string[] = []) => ({ labels, modules, keyGroups: {}, decorations: {} });
     const named = withLabel(noLabels(), "morse", 0, { name: "Home", description: "" });
     const renamed = withLabel(noLabels(), "morse", 0, { name: "Away", description: "" });
     let history = recordStep(emptyHistory(), [], false, { before: notes(noLabels()), after: notes(named) });

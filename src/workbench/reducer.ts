@@ -6,6 +6,7 @@
 
 import type { WorkbenchAction, WorkbenchState } from "./state";
 import { selectionWith } from "../model/key-selection";
+import { followLayers } from "../model/decorations";
 import { busyOf, withBusy } from "../model/busy-state";
 import { withLink } from "../model/link-state";
 import { withView } from "./view-state";
@@ -101,7 +102,9 @@ export function makeWorkbenchReducer() {
       case "notesSet":
         return withNotes(state, act.notes);
       case "commit": {
-        const next = withNotes(withWant(state, act.image), act.notes ?? {});
+        // A layer rewrite takes the keys' decorations with their layers (ADR 0094).
+        const followed = act.layerOrder ? { decorations: followLayers(state.notes.decorations, act.layerOrder), ...act.notes } : act.notes;
+        const next = withNotes(withWant(state, act.image), followed ?? {});
         return act.layerOrder ? withView(next, { uiLayer: movedLayer(state.view.uiLayer, act.layerOrder), selection: null }) : next;
       }
       case "draftRestore": {

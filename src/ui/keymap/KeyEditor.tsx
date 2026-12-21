@@ -45,6 +45,7 @@ import { isTapPattern, type Pick } from "./pickKey";
 import { SlotList } from "./SlotList";
 import { KeyBehavior } from "./KeyBehavior";
 import { TimingPanel } from "./TimingPanel";
+import { KeyAppearance } from "./KeyAppearance";
 import { forkDoubleTap, keyTiming, withForkDoubleTap } from "../../model/key-behavior";
 import { labelAt } from "../../model/behavior-labels";
 import { SwitchLayer, type LayerKind } from "./SwitchLayer";
@@ -198,6 +199,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
       {tab === "pick" && <PickKey onPick={fill} disabled={false} current={value} follow={follow} />}
       {tab === "layer" && <SwitchLayer key={follow} onPick={pickLayer} disabled={false} current={layerChoice(value, slot)} />}
       {tab === "behaviors" && <OtherBehaviors onPick={fill} current={action} />}
+      {tab === "appearance" && <KeyAppearance />}
       {tab === "lighting" && (
         <LayerLighting ledId={key?.ledId} />
       )}

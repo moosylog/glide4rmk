@@ -31,6 +31,7 @@ What GLIDE4RMK took from GLIDE, feature by feature: GLIDE's files (in `moosylog/
 | `crash-screen` | Crash screen: the error to copy, the layout to download | `dev/ui/crashScreen.jsx` | `src/ui/CrashScreen.tsx` `src/ui/crash-kept.ts` `src/workbench/save-file.ts` | 7b34297 | #128 |
 | `code-dock` | Read-only code dock beside the canvas: the open layer's layout file text, with Rynk fallback and Copy | `dev/ui/codeDock.jsx` | `src/ui/keymap/CodeDock.tsx` `src/ui/keymap/codeDockStore.ts` `src/workbench/key-report-file.ts` `src/config/toml-fragment.ts` | unknown | #159 |
 | `github-import` | GitHub and URL import: open or import a public TOML or MoErgo JSON layout from a GitHub, Gist, or direct link | `dev/ui/githubImport.jsx` | `src/config/url-import.ts` `src/ui/UrlImportDialog.tsx` `src/ui/FileMenus.tsx` `src/ui/ConnectScreen.tsx` `src/ui/transfer-actions.ts` | unknown | #161 |
+| `key-decorations` | Key colours, labels and pictures: the Appearance tab, kept in the layout file (the keyboard stores none) | `dev/ui/appearanceTab.jsx` `dev/ui/iconPicker.jsx` | `src/model/decorations.ts` `src/config/decorations.ts` `src/model/boards/binding-order.ts` `src/ui/keymap/KeyAppearance.tsx` | unknown | — |
 | `what-do-you-want` | "What do you want to do?": Flows and screens found by intent, one click away (not the layout's behaviors, special characters, custom code or videos) | `dev/ui/quickTips.js` `dev/ui/tipSearch.js` `dev/ui/flowModals.jsx` | `src/ui/want` `src/workbench/what-you-want.ts` `src/model/intent-search.ts` `src/ui/terms-want.ts` | 00d5cde | #207 |
 | `check-layout` | Check my layout: unreachable layers, broken references, keys that send nothing, unused behaviors, saved-file check | `dev/core/checks/` | `src/workbench/layout-check.ts` `src/workbench/layout-check-keys.ts` `src/workbench/layout-check-types.ts` `src/workbench/layout-check-saved.ts` `src/ui/check` `src/ui/terms-check.ts` | unknown | #166 |
 
@@ -42,7 +43,6 @@ What RMK allows for each; the order to build them is `docs/todo.md`, "GLIDE pari
 | --- | --- | --- | --- |
 | How-to videos | `dev/ui/quickTips.js` | GLIDE's own videos; a GLIDE4RMK set would be new | — |
 | GLIDE Flows | `dev/flows/shared/` | Most, as operations. Not: what needs a compiled setting (mouse layer scaling), Unicode that needs the host's input method. Flow by Flow: `docs/specs/operations-and-flows.md` | 27 |
-| Key colours, labels, icons | `dev/ui/appearanceTab.jsx` `dev/ui/iconPicker.jsx` | Only beside the keys: the keyboard and its layout file keep none of it | 30 |
 | Printing and pictures | `dev/ui/printSheet.jsx` `dev/core/print/` | All of it: the canvas is drawn from data | 32 |
 | Board conversion with your own mapping | `dev/ui/convertBoard.jsx` `dev/ui/boardMapping.jsx` | Partly there: Convert to Go60 | 33 |
 | Theme editor | `dev/ui/themeEditor.jsx` | All of it: themes are data (ADR 0014) | 34 |

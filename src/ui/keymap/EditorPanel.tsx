@@ -9,7 +9,7 @@ import { cx } from "../kit";
 import { KeyPreview } from "../canvas/KeyPreview";
 import type { KeyGlyph } from "../labels";
 import { PREFERENCES, usePreference } from "../preferences";
-import { CloseIcon, KeymapIcon, LightingIcon, MenuIcon, SlidersIcon } from "../icons";
+import { BrushIcon, CloseIcon, KeymapIcon, LightingIcon, MenuIcon, SlidersIcon } from "../icons";
 import type { EditorTab } from "./editorTabs";
 import { TERMS, useTerms, type TermId } from "../terms";
 
@@ -18,6 +18,7 @@ const TABS: Record<EditorTab, { label: string | TermId; Icon: (props: { size?: n
   layer: { label: "Switch Layer", Icon: MenuIcon },
   behaviors: { label: "Other Behaviors", Icon: SlidersIcon },
   lighting: { label: "rgb.keyLight", Icon: LightingIcon },
+  appearance: { label: "Appearance", Icon: BrushIcon },
 };
 
 /** The editor's parts stacked, as on a narrow screen and beside the keyboard. */

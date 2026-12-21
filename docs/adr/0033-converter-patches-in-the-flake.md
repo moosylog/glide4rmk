@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted. First used for MoErgo JSON export of tap patterns (todo 30).
+**History:** Accepted. First used for MoErgo JSON export of tap patterns.
 
 ## Context
 

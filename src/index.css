@@ -59,6 +59,9 @@
   --color-pom: oklch(81% 0.008 110);
   --color-pom-edge: oklch(66% 0.008 110);
   --color-pom-ink: oklch(42% 0.006 110);
+  /* A key GLIDE gave its own colour (ADR 0094): legends dark or light, whichever reads on it. */
+  --color-ink-on-light: oklch(22% 0.01 110);
+  --color-ink-on-dark: oklch(97% 0.005 110);
   /* "Highlight special keys": custom, Bluetooth, and layer and other actions. */
   --color-special-custom: oklch(82.4% 0.087 63);
   --color-special-bluetooth: oklch(52.1% 0 0);

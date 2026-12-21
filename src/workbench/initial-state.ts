@@ -6,6 +6,7 @@ import type { ConnectedBundle } from "../session/bundle";
 import { cellsToRecord } from "./lighting-drafts";
 import { emptyHistory } from "./draft/history";
 import { noLabels } from "../model/behavior-labels";
+import { noDecorations } from "../model/decorations";
 import type { LightingReports } from "../model/reports";
 import { mutableLighting, type KeyboardImage } from "../sync";
 
@@ -65,7 +66,7 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
       },
     },
     history: emptyHistory(),
-    notes: { labels: noLabels(), modules: [], keyGroups: {} },
+    notes: { labels: noLabels(), modules: [], keyGroups: {}, decorations: noDecorations },
     link: {
       mode: bundle.session.kind === "offline" ? "live" : "draft", // a keyboard starts in Draft (ADR 0010)
       busy: {

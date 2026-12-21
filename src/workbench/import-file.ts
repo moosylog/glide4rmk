@@ -10,6 +10,7 @@ import { modulesFromFile } from "../config/add-ons";
 import { loadDocumentAdapter, NO_FILE_TOOLS } from "../config/adapters";
 import { labelsFromToml } from "../config/behavior-labels";
 import { keyGroupsFromFile } from "../config/key-groups";
+import { decorationsFromFile } from "../config/decorations";
 import type { ImportedLayout, LayoutImport } from "../config/transfer";
 import type { WorkbenchState } from "./state";
 import type { ConnectedBundle } from "../session/bundle";
@@ -44,13 +45,14 @@ export async function importLayoutFile({ bundle, state, io }: ImportContext, tex
     return refused("invalid", said(error));
   }
   // The file's names for its behaviors come with them (ADR 0020), and so do
-  // its add-on modules (ADR 0028) and the key groups it marks (ADR 0057); a
+  // its add-on modules (ADR 0028) and the key groups it marks (ADR 0057) and its keys' decorations (ADR 0094); a
   // file for the other board keeps its own.
   const own = !file.converted;
   const notes = {
     labels: own && file.format === "toml" ? labelsFromToml(text) : undefined,
     modules: own ? modulesFromFile(text, file.format) : undefined,
     keyGroups: own ? keyGroupsFromFile(text, file.format) : undefined,
+    decorations: own ? decorationsFromFile(text, file.format) : undefined,
   };
   try {
     const { layout, written } = await io.importLayout(file, notes);

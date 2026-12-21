@@ -8,7 +8,7 @@ const state = testState({ state: { notes: { labels, modules: ["lh-cirque"] } } }
 
 describe("layout notes", () => {
   it("reads the notes off the state", () => {
-    expect(notesOf(state)).toEqual({ labels, modules: ["lh-cirque"], keyGroups: {} });
+    expect(notesOf(state)).toEqual({ labels, modules: ["lh-cirque"], keyGroups: {}, decorations: {} });
   });
 
   it("sets the notes given and keeps the rest", () => {

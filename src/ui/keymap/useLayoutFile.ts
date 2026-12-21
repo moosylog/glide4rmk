@@ -35,6 +35,6 @@ export function useLayoutFile(): string | null | undefined {
     return () => {
       live = false;
     };
-  }, [toml, bundle, state.want, state.notes.labels, state.notes.modules, state.notes.keyGroups]);
+  }, [toml, bundle, state.want, state.notes.labels, state.notes.modules, state.notes.keyGroups, state.notes.decorations]);
   return text;
 }

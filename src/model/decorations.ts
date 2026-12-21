@@ -1,0 +1,95 @@
+// Key decorations (ADR 0094): the colour, label and picture GLIDE gives a key,
+// kept in the layout beside the keys (a layout note, ADR 0028) and never sent to
+// the keyboard. A key is named by its layer and matrix offset (`row * cols + col`),
+// the way the image names it. Pure.
+
+export interface KeyDecoration {
+  /** The cap's colour, as CSS (GLIDE writes `#rrggbb`). */
+  background?: string;
+  /** Text drawn on the cap in place of what the key does. */
+  label?: string;
+  /** A picture's name, as GLIDE writes it (`fa-angle-double-up`); kept whether or not this app has it. */
+  icon?: string;
+}
+
+/** The decorated keys, by `"<layer>.<offset>"`. */
+export type Decorations = Readonly<Record<string, KeyDecoration>>;
+
+export const noDecorations: Decorations = {};
+
+/** The colours the key editor offers first, light enough for dark legends (GLIDE's pastels). */
+export const DECORATION_COLOURS: readonly string[] = ["#ffecb3", "#f8e6d7", "#ffd6d6", "#d9f2d9", "#d6ecff", "#e6dcff", "#ffe0f0", "#e0e0e0"];
+
+/** What the key editor's colour picker opens on while the key has no colour. */
+export const DECORATION_PICKER_START = "#e0e0e0";
+
+const FIELDS = ["background", "label", "icon"] as const;
+
+const place = (layer: number, offset: number) => `${layer}.${offset}`;
+
+/** The decoration with its empty fields left out; undefined when nothing is left. */
+export function cleanDecoration(raw: unknown): KeyDecoration | undefined {
+  if (typeof raw !== "object" || raw === null) return undefined;
+  const kept: KeyDecoration = {};
+  for (const field of FIELDS) {
+    const value = (raw as Record<string, unknown>)[field];
+    if (typeof value === "string" && value.trim() !== "") kept[field] = value;
+  }
+  return Object.keys(kept).length > 0 ? kept : undefined;
+}
+
+export function decorationAt(decorations: Decorations, layer: number, offset: number): KeyDecoration | undefined {
+  return decorations[place(layer, offset)];
+}
+
+/** The decorations with this key's replaced; none (or an empty one) takes its decoration off. */
+export function withDecoration(decorations: Decorations, layer: number, offset: number, decoration: KeyDecoration | undefined): Decorations {
+  const { [place(layer, offset)]: _old, ...rest } = decorations;
+  const kept = cleanDecoration(decoration);
+  return kept ? { ...rest, [place(layer, offset)]: kept } : rest;
+}
+
+/** The decorations after a layer rewrite: `order` is each destination slot's source slot (a layer
+ *  operation's `layerOrder`), so a layer takes its keys' decorations where it goes and a deleted one's go. */
+export function followLayers(decorations: Decorations, order: readonly number[]): Decorations {
+  const moved: Record<string, KeyDecoration> = {};
+  for (const [at, decoration] of Object.entries(decorations)) {
+    const [layer, offset] = at.split(".").map(Number);
+    order.forEach((source, destination) => {
+      if (source === layer) moved[place(destination, offset)] = decoration;
+    });
+  }
+  return moved;
+}
+
+/** The decorations as text for the browser's storage; empty when there are none. */
+export function writeDecorations(decorations: Decorations): string {
+  return Object.keys(decorations).length === 0 ? "" : JSON.stringify(decorations);
+}
+
+/** The decorations in text from `writeDecorations`; none when it is empty or not theirs. */
+export function readDecorations(text: string | null | undefined): Decorations {
+  if (!text) return noDecorations;
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return noDecorations;
+    const kept: Record<string, KeyDecoration> = {};
+    for (const [at, raw] of Object.entries(parsed)) {
+      const decoration = cleanDecoration(raw);
+      if (/^\d+\.\d+$/.test(at) && decoration) kept[at] = decoration;
+    }
+    return kept;
+  } catch {
+    return noDecorations;
+  }
+}
+
+/** Which ink reads on a colour: `dark` ink on a light colour, `light` on a dark one. Anything but `#rgb` or `#rrggbb` gets dark ink. */
+export function inkOn(background: string): "dark" | "light" {
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(background.trim())?.[1];
+  if (!hex) return "dark";
+  const full = hex.length === 3 ? [...hex].map((digit) => digit + digit).join("") : hex;
+  const [red, green, blue] = [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  return luminance > 0.18 ? "dark" : "light";
+}

@@ -23,6 +23,8 @@ import { stagedBetween } from "../../model/lighting/compare";
 
 import { effectAnim, effectColor } from "../lighting/decor";
 import { isDark } from "../../model/lighting/effect";
+import { decorationAt, inkOn } from "../../model/decorations";
+import { isKeyIcon } from "../keyface/keyFace";
 import { RowMenu, type MenuEntry } from "../RowMenu";
 import { KeyHoverCard } from "./KeyHoverCard";
 import { KeyMenuLight } from "./KeyMenuLight";
@@ -132,6 +134,10 @@ export function KeymapCenter() {
       glyph.text = key.label;
       glyph.dim = true;
     }
+    // What GLIDE gave the key (ADR 0094): its own words and picture over what the key does, its colour on the cap.
+    const given = decorationAt(state.notes.decorations, state.view.uiLayer, key.row * cols + key.col);
+    if (given?.label) glyph.text = given.label;
+    if (given?.icon && isKeyIcon(given.icon)) glyph.face = [{ icon: given.icon }];
     const selected =
       state.view.selection?.type === "key" &&
       state.view.selection.row === key.row &&
@@ -160,6 +166,7 @@ export function KeymapCenter() {
       pasteTarget: pasteTargets.has(`${key.row},${key.col}`),
       lifted,
       special: highlightSpecial && action !== undefined ? specialKind(action, face) : undefined,
+      appearance: given?.background ? { background: given.background, ink: inkOn(given.background) } : undefined,
       ...(light.open
         ? {
             lit: litKey(key),

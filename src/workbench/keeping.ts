@@ -2,7 +2,7 @@
 // draft, so closing the page or losing the link loses nothing and it is
 // offered back next time (ADR 0010), and the layout notes the keyboard does
 // not store: the behaviors' names (ADR 0020), the add-on modules (ADR 0028)
-// and the marked key groups (ADR 0057). The caller gives the storage (the
+// the marked key groups (ADR 0057) and the keys' decorations (ADR 0094). The caller gives the storage (the
 // screens' is ui/settings.ts, `browserStorage`), by keyboard serial; without
 // one nothing is kept. A layout file opened without a keyboard brings its own
 // notes, whoever opens it.
@@ -13,14 +13,16 @@ import type { LayoutNotes } from "../model/history";
 import { labelsFromText, labelsToText } from "../model/behavior-labels";
 import { readModules, writeModules } from "../model/boards/add-ons";
 import { readMarkedGroups, writeMarkedGroups } from "../model/boards/marked-groups";
+import { readDecorations, writeDecorations } from "../model/decorations";
 import { labelsFromToml } from "../config/behavior-labels";
 import { modulesFromFile } from "../config/add-ons";
 import { keyGroupsFromFile } from "../config/key-groups";
+import { decorationsFromFile } from "../config/decorations";
 import { draftSnapshot, parseStoredDraft, type KeptDraft } from "./draft/changes";
 import { later } from "./later";
 
 /** What is kept per keyboard. */
-export type KeptKind = "draft" | "behaviorLabels" | "layoutModules" | "layoutKeyGroups";
+export type KeptKind = "draft" | "behaviorLabels" | "layoutModules" | "layoutKeyGroups" | "layoutDecorations";
 
 /** Where a workbench keeps things for a keyboard, by its serial; never throws. */
 export interface WorkbenchStorage {
@@ -46,6 +48,7 @@ const NOTES = {
   labels: { kind: "behaviorLabels", fromFile: (text: string, format: string) => (format === "toml" ? labelsFromToml(text) : undefined), read: labelsFromText, write: labelsToText },
   modules: { kind: "layoutModules", fromFile: modulesFromFile, read: readModules, write: writeModules },
   keyGroups: { kind: "layoutKeyGroups", fromFile: keyGroupsFromFile, read: readMarkedGroups, write: writeMarkedGroups },
+  decorations: { kind: "layoutDecorations", fromFile: decorationsFromFile, read: readDecorations, write: writeDecorations },
 } as const satisfies { [K in keyof LayoutNotes]: unknown };
 
 type NoteName = keyof typeof NOTES;

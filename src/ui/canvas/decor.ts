@@ -13,6 +13,8 @@ export interface KeyDecor {
   ariaKeyShortcuts?: string;
   /** Per-key lighting color (CSS), rendered as a flat cap fill. */
   fill?: string;
+  /** The colour GLIDE gave the key (ADR 0094), and the ink that reads on it. */
+  appearance?: { background: string; ink: "dark" | "light" };
   /** "Highlight special keys": the cap takes that theme colour (keyface/keyFace.ts specialKind). */
   special?: SpecialKey;
   /** Device-wide base lighting, rendered across the full cap below labels. */

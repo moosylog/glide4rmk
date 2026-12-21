@@ -205,6 +205,9 @@ export type ThemeTokens = Record<string, string>;
 /** MoErgo's POM keycaps as they really are under their lights (the lit view): the same in every theme. */
 const POM = { pom: "oklch(81% 0.008 110)", "pom-edge": "oklch(66% 0.008 110)", "pom-ink": "oklch(42% 0.006 110)" };
 
+/** The ink on a key the layout gave its own colour (ADR 0094): dark on a light colour, light on a dark one, in every theme. */
+const DECORATION_INK = { "ink-on-light": "oklch(22% 0.01 110)", "ink-on-dark": "oklch(97% 0.005 110)" };
+
 export function themeTokens(id: ThemeId): ThemeTokens {
   const { scheme, main, pins = {} } = THEMES[id] ?? THEMES[DEFAULT_THEME];
   const dark = scheme === "dark";
@@ -257,6 +260,7 @@ export function themeTokens(id: ThemeId): ThemeTokens {
     "special-bluetooth": main["special-bluetooth"],
     "special-action": main["special-action"],
     ...POM,
+    ...DECORATION_INK,
   };
   for (const kind of SPECIAL_KEYS) tokens[`special-${kind}-ink`] = keyTextOn(tokens[`special-${kind}`], tokens);
   return tokens;

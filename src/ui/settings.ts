@@ -36,6 +36,8 @@ export const SETTING_KEYS = {
   layoutModules: (serial: string) => `rynk:layout-modules:${serial || "unknown"}`,
   /** The key groups the person marked on a connected keyboard the registry does not know (ADR 0057). */
   layoutKeyGroups: (serial: string) => `rynk:layout-key-groups:${serial || "unknown"}`,
+  /** The colours, labels and pictures a connected keyboard's keys carry in the layout (ADR 0094). */
+  layoutDecorations: (serial: string) => `rynk:layout-decorations:${serial || "unknown"}`,
   /** Layer lighting presets on boards without scene storage, per device. */
   layerLighting: (serial: string) => `rynkbench:layer-lighting:${serial || "unknown"}`,
   /** The effects' brightness to turn them back on at, per device: off is brightness 0 on the keyboard. */

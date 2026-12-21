@@ -40,8 +40,8 @@ The result of the spike that ran GLIDE's Flows unchanged. `src/test/glide-flows.
 | `home-row-mods-remove` | already a GLIDE4RMK Flow | `hrm-remove` |
 | `hrm-timing` | already a GLIDE4RMK Flow | `hrm-timing` |
 | `mirror-halves` | already a GLIDE4RMK Flow | `mirror-halves` |
-| `auto-decorate` | not applicable | key colours and labels only, which GLIDE4RMK does not keep yet (todo 30) |
-| `magic-key-style` | not applicable | key colours only (todo 30) |
+| `auto-decorate` | not applicable | key colours and labels only; GLIDE4RMK keeps them as the layout's decorations (ADR 0094), but a Flow does not set them yet (todo 88) |
+| `magic-key-style` | not applicable | key colours only (todo 88) |
 | `underglow-from-key-colors` | not applicable | PR36 lighting in Custom Devicetree; GLIDE4RMK has its own lighting |
 
 ## Files

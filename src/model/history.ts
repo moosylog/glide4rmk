@@ -3,14 +3,16 @@
 
 import type { BehaviorLabels } from "./behavior-labels";
 import type { MarkedKeyGroups } from "./boards/marked-groups";
+import type { Decorations } from "./decorations";
 
 /** What a layout keeps that the keyboard does not: its behavior labels
- *  (ADR 0020), the add-on modules it turns on (ADR 0028) and the key groups
- *  the person marked (ADR 0057). */
+ *  (ADR 0020), the add-on modules it turns on (ADR 0028), the key groups
+ *  the person marked (ADR 0057) and the keys' decorations (ADR 0094). */
 export interface LayoutNotes {
   labels: BehaviorLabels;
   modules: readonly string[];
   keyGroups: MarkedKeyGroups;
+  decorations: Decorations;
 }
 
 export type HistoryShortcut = "undo" | "redo";

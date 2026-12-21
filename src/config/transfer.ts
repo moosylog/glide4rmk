@@ -27,7 +27,7 @@ import { withTomlLabels } from "./behavior-labels";
 import { withModules } from "./add-ons";
 import { withKeyGroups } from "./key-groups";
 import { layoutOnto, type ImportedLayout } from "./import-layout";
-import { decorationNotes } from "./decorations";
+import { decorationNotes, withDecorations } from "./decorations";
 import { checkSaved, type SavedCheck } from "./saved-check";
 import { bleProfilesOf, firmwareFactsOf, resolveCapabilities } from "../capabilities";
 
@@ -75,7 +75,7 @@ export function readImport({ text, bundle, state, catalog }: ImportArgs): Layout
     sourceBoard: converted.source,
     targetBoard: converted.target,
     converted: converted.converted,
-    notes: [...parseNotes, ...decorationNotes(text), ...converted.notes],
+    notes: [...parseNotes, ...decorationNotes(text, format, converted.converted), ...converted.notes],
     reads: {
       pointing: snapshot.pointing !== undefined,
       paramEffects: [...new Set((snapshot.lighting?.effects ? snapshot.lighting.effect_params : []).map(({ effect }) => effect))],
@@ -207,9 +207,10 @@ function rendered(
   const text = renderDocument(snapshot, catalog, format, previous);
   // What the keyboard does not store: the behaviors' names and descriptions
   // (ADR 0020), the add-on modules the layout turns on (ADR 0028) and the key
-  // groups the person marked (ADR 0057).
+  // groups the person marked (ADR 0057) and the keys' decorations (ADR 0094).
   const labelled = format === "toml" ? withTomlLabels(text, state.notes.labels) : text;
-  return { text: withKeyGroups(withModules(labelled, format, state.notes.modules), format, state.notes.keyGroups), snapshot };
+  const noted = withKeyGroups(withModules(labelled, format, state.notes.modules), format, state.notes.keyGroups);
+  return { text: withDecorations(noted, format, state.notes.decorations), snapshot };
 }
 
 /** A file lists the layers in use: vacant slots after the last one are left out,
