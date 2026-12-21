@@ -37,6 +37,11 @@ const golden = JSON.parse(
 // unreachable" one. A trigger naming a layer that does not exist is still
 // warned of; every other field is as it was.
 //
+// A third (ADR 0084): a layout file has the keyboard's layer slots, so the slots
+// past the last used layer are free, not layers. In the 9 cases where a key
+// named such a slot the report gained "Layer N does not exist but is referenced
+// by …"; every other field and warning is as it was.
+//
 // The cases hold each macro as its decoded steps, in the shape steps had then
 // (a key step as `{ kind, code }`); the decoder is replaced by one that reads
 // them in today's shape. Macro previews are compared as empty.

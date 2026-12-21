@@ -289,3 +289,18 @@ describe("checkLayout", () => {
     expect(morseSendsNothing(holdMorse)).toBe(false);
   });
 });
+
+describe("checkLayout with free layer slots", () => {
+  it("flags a key that turns on a free slot of the file", () => {
+    const image = layout().layer("Base", row("A MO(3) -- --")).layer("Nav", row("B -- -- --")).vacant().vacant().vacant().build();
+    const report = checkLayout({ image, cols: 4 });
+    expect(report.findings.some((f) => f.rule === "key-vacant-layer" && f.meta.rule === "key-vacant-layer" && f.meta.targetLayer === 3)).toBe(true);
+  });
+
+  it("flags a combo limited to a free slot of the file as unreachable", () => {
+    const combo: ComboDefinition = { Positions: { positions: [{ row: 0, col: 0 }, { row: 0, col: 1 }], output: key("D"), layers: 1 << 3 } };
+    const image = layout().layer("Base", row("A B -- --")).layer("Nav", row("B -- -- --")).vacant().vacant().vacant().combo(combo).build();
+    const report = checkLayout({ image, cols: 4 });
+    expect(report.findings.map((f) => f.rule)).toContain("combo-unreachable-layer");
+  });
+});

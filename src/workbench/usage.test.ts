@@ -173,3 +173,14 @@ describe("layerReach", () => {
     expect(reach(4)).toBeNull();
   });
 });
+
+describe("layers in use", () => {
+  const slots = (used: number) => Array.from({ length: 16 }, (_, i) => ({ occupied: i < used, name: "" }));
+
+  it("calls a layer that points at a free slot missing, though the file has the slot", () => {
+    const layers = Array.from({ length: 16 }, (_, i) => (i === 0 ? [mo(1), mo(5)] : [key("A"), key("B")]));
+    const report = analyzeUsage(baseInput({ layers, layerMetadata: slots(2) }));
+    expect(report.warnings.some((w) => w.includes("Layer 5 does not exist"))).toBe(true);
+    expect(report.warnings.some((w) => w.includes("Layer 1 does not exist"))).toBe(false);
+  });
+});

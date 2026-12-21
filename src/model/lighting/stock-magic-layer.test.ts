@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { GLOVE80_MAGIC_LAYER, GO60_MAGIC_LAYER } from "../boards/magic-layer";
+import type { KeyAction } from "../wire";
 import { batteryBarRules } from "./status-presets";
 import {
   connectionLights,
+  findMagicLayer,
   magicLayerKeys,
   magicLayerLeds,
   magicLayerRules,
@@ -89,5 +91,27 @@ describe("the Magic layer's rules", () => {
     expect(scene[0]).toEqual(other);
     expect(scene).not.toContain(mine);
     expect(scene.filter((cell) => cell.layer === 3).map((cell) => cell.led_id)).toEqual(Array.from({ length: 30 }, (_, led) => led));
+  });
+});
+
+describe("findMagicLayer", () => {
+  const cols = 10;
+  const layout = (held: number, used: number) => {
+    const reach = GLOVE80_MAGIC_LAYER.reach;
+    const base = Array.from({ length: cols * 8 }, (): KeyAction => "No");
+    base[reach.row * cols + reach.col] = { Single: { LayerOn: held } } as KeyAction;
+    return {
+      layers: Array.from({ length: 16 }, (_, i) => (i === 0 ? base : base.map((): KeyAction => "No"))),
+      metadata: Array.from({ length: 16 }, (_, i) => ({ occupied: i < used, name: "" })),
+      defaultLayer: 0,
+    };
+  };
+
+  it("takes the layer the Magic key holds when it is in use", () => {
+    expect(findMagicLayer(layout(1, 2), GLOVE80_MAGIC_LAYER, cols)).toBe(1);
+  });
+
+  it("finds none when the key holds a free slot of the file", () => {
+    expect(findMagicLayer(layout(5, 2), GLOVE80_MAGIC_LAYER, cols)).toBeNull();
   });
 });

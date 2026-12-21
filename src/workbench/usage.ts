@@ -18,6 +18,7 @@ import type { KeyboardImage } from "../sync/image";
 import { layerName as nameOfLayer } from "../model/layer-names";
 import { activators, attributedEdges, buildGraph, keyActionIsBound, keyActionReferences, layerRef, reachableLayers, referencedBy, refKey, slotRef, slotUses } from "../domain";
 import type { Attributed, BehaviorUse, Ref } from "../domain";
+import { layersInUse } from "../model/wanted";
 import { comboIsEmpty, comboLayer, comboLayers } from "../model/combos";
 import { forkIsEmpty, morseIsEmpty } from "../model/slots";
 import { decodeMacros, macroActions, macroPreview } from "../model/macros";
@@ -281,10 +282,11 @@ export function analyzeUsage(input: UsageInput, decode: typeof decodeMacros = de
   });
   // A layer that does not exist, named by anything that would turn it on: a
   // trigger turns no layer on, but naming a missing one is still broken.
+  const inUse = layersInUse(input.layers, input.layerMetadata);
   const missingLayers = new Map<number, Attributed>();
   for (const entry of attributed) {
     const to = entry.edge.to;
-    if (entry.edge.kind !== "activates" || to.kind !== "layer" || to.index < input.layers.length) continue;
+    if (entry.edge.kind !== "activates" || to.kind !== "layer" || to.index < inUse) continue;
     if (!missingLayers.has(to.index)) missingLayers.set(to.index, entry);
   }
   for (const [target, entry] of missingLayers) {

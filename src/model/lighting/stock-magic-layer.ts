@@ -8,6 +8,7 @@
 import type { KeyAction, LightingConnectionCondition, LightingEffect, LightingSceneCell } from "../wire";
 import type { MagicLayerTable } from "../boards/magic-layer";
 import { same } from "../deep-equal";
+import { layersInUse } from "../wanted";
 import type { Lock } from "./status-light";
 import type { StatusRule } from "./status-presets";
 
@@ -205,7 +206,7 @@ export function findMagicLayer(layout: MagicLayerLayout, table: MagicLayerTable,
   if (named >= 0) return named;
   const key = layout.layers[layout.defaultLayer]?.[table.reach.row * cols + table.reach.col];
   const held = typeof key === "object" && "Single" in key && typeof key.Single === "object" && "LayerOn" in key.Single ? key.Single.LayerOn : null;
-  return held !== null && held !== layout.defaultLayer && held < layout.layers.length ? held : null;
+  return held !== null && held !== layout.defaultLayer && held < layersInUse(layout.layers, layout.metadata) ? held : null;
 }
 
 /** Only the keys the layer itself binds, for a Magic layer you already have:
