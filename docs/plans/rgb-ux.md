@@ -72,6 +72,23 @@ The board composes every source in the firmware's order: background, effect and 
 - **Try-out lights:** the Glove80 and Go60 firmware holds 64 of them at once, fewer than a Glove80's 80 keys. The app does not check this and the simulated boards allow one per LED, so the panel must show the limit.
 - **Version:** the preview's effect code must match the firmware's. When the keyboard's effect list is not the one built in, the board says the effect is approximate.
 
+### A file with no keyboard
+
+Everything under Lights works on an opened file, with no keyboard or firmware attached. That is a requirement of every step.
+
+Checked today on an offline Glove80: the file lists all thirteen effects, both slots can be set, and the two picks survive saving and opening again.
+
+| Part | With a file |
+|---|---|
+| Effect frames | the effect code ships inside the app; nothing is read from a keyboard |
+| Key positions | the app's offline board, which is within 4% of the firmware's layout map on every key |
+| Picker, groups, warning | as with a keyboard; nothing is greyed for want of one |
+| Custom | can still be picked; a file keeps no effect program, so the board says it stays dark until one is uploaded |
+| Firmware version | unknown, so the board says it shows the effects built into the app |
+| Status lights | no real state, so "Pretend" is the only way to show a condition |
+| "On keyboard", Try-out lights | not offered, as Try out is not today |
+| Saving | the bar says the change is in the file |
+
 ### Saving
 
 One bar at the foot of the panel says what is not on the keyboard and offers the step: "Effect Flow: Apply to keyboard", "3 key colours wait for Send". Writing stays as ADR 0019 has it (nothing while you drag, flash wear); only the scattered Apply bars go.
@@ -215,7 +232,7 @@ Reported by the owner. Not reproduced: picking, Apply and reading back keep the 
 
 ## 5. Steps
 
-One commit each; the old places stay until the step that replaces them. Each updates its page in `docs/specs/ui/`; a new ADR comes with step 4.
+One commit each; the old places stay until the step that replaces them. Each is tested on an opened file with no keyboard as well as on a simulated one. Each updates its page in `docs/specs/ui/`; a new ADR comes with step 4.
 
 | # | Step | Files | Tests |
 |---|---|---|---|
