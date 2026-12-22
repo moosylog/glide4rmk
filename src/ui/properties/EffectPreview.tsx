@@ -20,15 +20,23 @@ const PRESS_EVERY = 7;
 /** A step through the LEDs that lands far from the last one. */
 const PRESS_STEP = 29;
 
-/** `off`: the effects are off, so the card shows only where the keys are. */
-export function EffectPreview({ name, off }: { name: string; off?: boolean }) {
+/** How the cards play: the palette and speed picked, stored yet or not; `off`: the
+ *  effects are off, so a card shows only where the keys are. */
+export interface CardPlay {
+  palette: number;
+  speed: number;
+  off: boolean;
+}
+
+export function EffectPreview({ name, play }: { name: string; play?: CardPlay }) {
   const { bundle, state } = useWorkbench();
   const { engine } = useEffectEngine();
   const canvas = useRef<HTMLCanvasElement>(null);
   const leds = useMemo(() => ledPositions(bundle.topology), [bundle.topology]);
   const running = extensionOf(state)?.state;
-  const paletteName = bundle.extensionPaletteNames[running?.palette ?? 0] ?? "";
-  const speed = running?.speed ?? 128;
+  const paletteName = bundle.extensionPaletteNames[play?.palette ?? running?.palette ?? 0] ?? "";
+  const speed = play?.speed ?? running?.speed ?? 128;
+  const off = play?.off ?? false;
   const program = effectProgramOf(state);
 
   useEffect(() => {
@@ -67,5 +75,5 @@ export function EffectPreview({ name, off }: { name: string; off?: boolean }) {
     };
   }, [engine, name, leds, paletteName, speed, program, off]);
 
-  return <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden className="h-9 w-full rounded-md bg-well object-contain text-line-strong" data-effect-preview={name} data-effect-off={off || undefined} />;
+  return <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden className="h-9 w-full rounded-md bg-well object-contain text-line-strong" data-effect-preview={name} data-effect-off={off || undefined} data-palette={paletteName} data-speed={speed} />;
 }
