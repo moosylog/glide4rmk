@@ -51,7 +51,8 @@ function ViewSwitch({ value }: { value: View }) {
   );
 }
 
-export function ComboList() {
+/** `onPicked`: Create combo was clicked (a phone's drawer closes on it). */
+export function ComboList({ onPicked }: { onPicked?: () => void }) {
   const keyText = useKeyText();
   const { bundle, state, dispatch, io } = useWorkbench();
   const term = useTerms();
@@ -120,7 +121,10 @@ export function ComboList() {
   return (
     <div data-clip-list className="flex flex-col gap-2" onKeyDown={onClipKeys(() => copy(pick.picked.size > 0 ? [...pick.picked] : editing !== null ? [editing] : []), paste)}>
       <Button
-        onClick={() => focus(free)}
+        onClick={() => {
+          focus(free);
+          onPicked?.();
+        }}
         disabled={free === -1}
         reason={`All ${capacity} combos are in use: delete one first`}
         className="w-full border-dashed border-line-strong py-2.5 font-semibold text-mute hover:text-ink"

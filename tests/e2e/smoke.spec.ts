@@ -105,6 +105,20 @@ test("Keys on a phone: the editor sits under the board, with the key's heading",
   await done.click({ trial: true });
 });
 
+// The side panel on a phone is a drawer over the board: Create combo closes it,
+// so the board is there to take the combo's keys.
+test("Side panel on a phone: Create combo closes the drawer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Demo: Glove80" }).click();
+  await page.getByTitle("Layers and combos").click();
+
+  const drawer = page.locator("aside:visible");
+  await drawer.getByRole("button", { name: "Combos", exact: true }).click();
+  await drawer.getByRole("button", { name: "Create combo" }).click();
+  await expect(drawer).toHaveCount(0);
+});
+
 // The top bar wraps rather than running off the window: the page is never wider
 // than it, on a simulated keyboard and on an opened file, and from the `sm`
 // width up every button of the bar is on screen.
