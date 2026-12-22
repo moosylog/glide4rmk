@@ -63,7 +63,7 @@ export function MoveLayerRules({
       </div>
       <Button
         variant="outline"
-        className="mt-2 w-full py-1"
+        className="mt-2 py-1"
         disabled={moveTo === source || count === 0}
         onClick={() => onRules(retargetLayer(rules, source, moveTo))}
       >

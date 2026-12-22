@@ -89,7 +89,7 @@ export function LightsEditor({ size }: { size: number }) {
       />
     ) : null;
   const side = (
-    <>
+    <div className="flex w-full max-w-sm flex-col gap-4">
       <LightsPanel onDraft={showLights} />
       {(otherHalf === "behind" || otherHalf === "unlinked") && (
         <p className="text-small text-warn" data-other-half-line={otherHalf}>
@@ -102,16 +102,19 @@ export function LightsEditor({ size }: { size: number }) {
           ← {term("lights.back")}
         </Button>
       )}
-    </>
+    </div>
   );
 
   return (
     <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={setTab}>
+      {/* One compact column, however wide the window: no switch or row runs across it. */}
+      <div className="flex w-full max-w-3xl flex-col">
       {tab === "all" && <LightsAllTab fx={fx} />}
       {tab === "key" && <LightsKeyTab ledId={key?.ledId} />}
       {tab === "status" && <LightsStatusTab ledId={key?.ledId} />}
       {tab === "advanced" && <LightsAdvancedTab fx={fx} />}
       <EffectsApply fx={fx} />
+      </div>
     </EditorPanel>
   );
 }

@@ -127,7 +127,7 @@ export function ConditionalRulesPanel() {
 
       <Button
         variant="outline"
-        className="mt-2 w-full py-1"
+        className="mt-2 self-start py-1"
         disabled={full || ledOptions.length === 0}
         title={full ? `The table is full at ${ruleTable.slots} rules` : "Append an unconditional rule, then narrow it below"}
         onClick={add}

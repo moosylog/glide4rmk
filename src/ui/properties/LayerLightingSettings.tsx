@@ -58,7 +58,8 @@ export function LayerLightingSettings() {
       <div>
         <div className="text-small text-faint">{term("rgb.layerPolicy")}</div>
         <Segmented
-          className="mt-1"
+          layout="fit"
+          className="mt-1 w-fit max-w-full"
           items={POLICIES.map((policy) => ({ value: policy.id, label: term(policy.label), title: term(policy.hint), disabled: busy.lightingBusy }))}
           value={scenePolicyOf(state)}
           onChange={(policy) => io.setScenePolicy(policy)}
@@ -90,7 +91,7 @@ export function LayerLightingSettings() {
         </div>
       )}
       {keptLayers.length > 0 && (
-        <Button variant="outline" className="py-1" disabled={busy.lightingBusy} onClick={copyKept}>
+        <Button variant="outline" className="self-start py-1" disabled={busy.lightingBusy} onClick={copyKept}>
           Add the lights kept in this browser for {keptLayers.length} layer{keptLayers.length === 1 ? "" : "s"}
         </Button>
       )}

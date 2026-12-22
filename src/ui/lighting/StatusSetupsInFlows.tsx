@@ -20,7 +20,7 @@ export function StatusSetupsInFlows() {
   return (
     <div>
       <SectionLabel>{term("lighting.statusSetups")}</SectionLabel>
-      <Button className="mt-2 w-full" onClick={() => openFlows(LIGHTING_FLOWS)}>
+      <Button className="mt-2" onClick={() => openFlows(LIGHTING_FLOWS)}>
         <MarqueeIcon size={12} /> {term("lighting.setupsInFlows", { board })}
       </Button>
     </div>

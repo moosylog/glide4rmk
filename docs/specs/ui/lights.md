@@ -35,6 +35,10 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 - Under Lights the board shows no key hover card: it is about what keys do.
 - "Click a key to press it" shows on All only.
 
+## Widths
+
+Buttons take the width of their content. The open tab is one column of at most 48rem, and the Lights switch and brightness one of 24rem, so no switch or list row runs across a wide window.
+
 ## Narrow screens
 
 - Below the `lg` width the panel goes under the board and the page scrolls (`src/ui/Workbench.tsx`), so the panel never covers the board; Keys and combos do the same ([keymap.md](keymap.md)).
