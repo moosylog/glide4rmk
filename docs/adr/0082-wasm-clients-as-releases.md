@@ -10,7 +10,7 @@ A session without Nix took the WASM clients from one branch, `ci/vendor-wasm-out
 
 ## Decision
 
-- **Master's WASM workflow (`.github/workflows/wasm.yml`, run by every merge; ADR 0086) publishes the clients as a release whose tag is `wasm-` and the WASM key** (`scripts/wasm-key.mjs`, the hash of `flake.nix`, `flake.lock` and `nix/`), with one asset, `wasm-clients.tar.gz` (both clients and `WASM_KEY`). It publishes only when that release is missing; it is a prerelease, never "latest", so the repository's releases page is not about it.
+- **Master's WASM workflow (`.github/workflows/wasm.yml`, run by every merge; ADR 0086) publishes the clients as a release whose tag is `wasm-` and the WASM key** (`scripts/wasm-key.mjs`, the hash of `flake.nix`, `flake.lock` and `nix/`), with one asset, `wasm-clients.tar.gz` (the clients and `WASM_KEY`). It publishes only when that release is missing; it is a prerelease, never "latest", so the repository's releases page is not about it.
 - **The newest five are kept**; older ones are deleted with their tags. A checkout of an older flake falls back to the branch.
 - **`scripts/setup-session.sh` takes the release that matches the checkout's key**, checks the `WASM_KEY` inside it, and otherwise uses the branch as before, warning when the branch's clients come from another flake.
 

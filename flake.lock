@@ -88,13 +88,30 @@
         "type": "github"
       }
     },
+    "rmk-palettefx": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797930059,
+        "narHash": "sha256-fWzVxhYeU7MUOJkIRDcALSTXXCIKW903vfsq49Llp/w=",
+        "owner": "colonelpanic8",
+        "repo": "rmk-palettefx",
+        "rev": "d2ecc3ea44063a38982c98f0df9cfb8f76c3ec18",
+        "type": "github"
+      },
+      "original": {
+        "owner": "colonelpanic8",
+        "repo": "rmk-palettefx",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "fenix": "fenix",
         "flake-utils": "flake-utils",
         "moergo-rmk": "moergo-rmk",
         "nixpkgs": "nixpkgs",
-        "rmk": "rmk"
+        "rmk": "rmk",
+        "rmk-palettefx": "rmk-palettefx"
       }
     },
     "rust-analyzer-src": {

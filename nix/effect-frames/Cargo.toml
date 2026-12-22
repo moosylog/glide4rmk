@@ -1,0 +1,19 @@
+# The firmware's effects for the browser: a thin wrapper over rmk-palettefx,
+# built to WebAssembly by the flake, which puts that crate (the revision the
+# pinned firmware builds with) beside this one as ../rmk-palettefx (ADR 0089).
+[package]
+name = "effect-frames"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+rmk-palettefx = { path = "../rmk-palettefx", features = ["program"] }
+wasm-bindgen = "=0.2.126"
+
+[profile.release]
+opt-level = "s"
+lto = true

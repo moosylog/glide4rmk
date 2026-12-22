@@ -16,7 +16,7 @@ ms() { node -e 'process.stdout.write(String(Date.now()))'; }
 started=$(ms)
 repo="${WASM_REPO:-moosylog/glide4rmk}"
 branch="${WASM_BRANCH:-ci/vendor-wasm-out}"
-clients="rynk-wasm moergo-config-wasm"
+clients="rynk-wasm moergo-config-wasm effects-wasm"
 
 key=$(node scripts/wasm-key.mjs)
 stamp=$(cat src/vendor/WASM_KEY 2>/dev/null || true)

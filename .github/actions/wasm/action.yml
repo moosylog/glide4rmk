@@ -51,9 +51,11 @@ runs:
       run: |
         nix build .#rynk-wasm --out-link result-rynk-wasm
         nix build .#moergo-config-wasm --out-link result-moergo-config-wasm
+        nix build .#effects-wasm --out-link result-effects-wasm
         mkdir -p wasm-out
         cp -rL result-rynk-wasm wasm-out/rynk-wasm
         cp -rL result-moergo-config-wasm wasm-out/moergo-config-wasm
+        cp -rL result-effects-wasm wasm-out/effects-wasm
 
     - name: Put WASM clients in place
       shell: bash
@@ -61,8 +63,8 @@ runs:
         WASM_KEY: ${{ steps.key.outputs.key }}
       run: |
         mkdir -p src/vendor
-        rm -rf src/vendor/rynk-wasm src/vendor/moergo-config-wasm
-        cp -r wasm-out/rynk-wasm wasm-out/moergo-config-wasm src/vendor/
+        rm -rf src/vendor/rynk-wasm src/vendor/moergo-config-wasm src/vendor/effects-wasm
+        cp -r wasm-out/rynk-wasm wasm-out/moergo-config-wasm wasm-out/effects-wasm src/vendor/
         echo "$WASM_KEY" > src/vendor/WASM_KEY
 
     - name: Publish WASM clients to ${{ inputs.publish-branch }}
@@ -83,7 +85,7 @@ runs:
           exit 0
         fi
         out=$(mktemp -d)
-        cp -r wasm-out/rynk-wasm wasm-out/moergo-config-wasm "$out/"
+        cp -r wasm-out/rynk-wasm wasm-out/moergo-config-wasm wasm-out/effects-wasm "$out/"
         chmod -R u+w "$out"
         # wasm-pack's .gitignore ("*") would keep every file out of the commit.
         find "$out" -name .gitignore -delete
@@ -118,14 +120,14 @@ runs:
           echo "The release $tag already holds these clients."
         else
           out=$(mktemp -d)
-          cp -r wasm-out/rynk-wasm wasm-out/moergo-config-wasm "$out/"
+          cp -r wasm-out/rynk-wasm wasm-out/moergo-config-wasm wasm-out/effects-wasm "$out/"
           chmod -R u+w "$out"
           find "$out" -name .gitignore -delete
           echo "$WASM_KEY" > "$out/WASM_KEY"
-          tar -czf wasm-clients.tar.gz -C "$out" rynk-wasm moergo-config-wasm WASM_KEY
+          tar -czf wasm-clients.tar.gz -C "$out" rynk-wasm moergo-config-wasm effects-wasm WASM_KEY
           gh release create "$tag" wasm-clients.tar.gz -R "$repo" --target "$GITHUB_SHA" \
             --prerelease --latest=false --title "WASM clients ${WASM_KEY:0:12}" \
-            --notes "The Rynk and MoErgo config WASM clients, built with Nix from ${GITHUB_SHA}. The tag is wasm- and the WASM key: \`node scripts/wasm-key.mjs\`, the hash of flake.nix, flake.lock and nix/. \`scripts/setup-session.sh\` takes the release whose key matches the checkout (ADR 0082)."
+            --notes "The Rynk, MoErgo config and effects WASM clients, built with Nix from ${GITHUB_SHA}. The tag is wasm- and the WASM key: \`node scripts/wasm-key.mjs\`, the hash of flake.nix, flake.lock and nix/. \`scripts/setup-session.sh\` takes the release whose key matches the checkout (ADR 0082)."
           echo "Published the clients for ${WASM_KEY:0:12} as $tag."
         fi
         # Keep the newest releases only; an older flake falls back to the branch.

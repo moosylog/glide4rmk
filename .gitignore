@@ -16,6 +16,7 @@ dist-ssr
 # copied from CI's build by scripts/setup-session.sh, with the flake's WASM_KEY.
 src/vendor/rynk-wasm
 src/vendor/moergo-config-wasm
+src/vendor/effects-wasm
 src/vendor/WASM_KEY
 
 # Playwright's results (npm run e2e)

@@ -219,7 +219,7 @@ How much of the lower effect the top one hides, from running the newest effect c
      [Keyfall ] [Shockwave] [Comet ]     Not in this keyboard's firmware.
 ```
 
-The names, groups, warning and greyed Custom are on today's RGB Effects tab, both slots on that tab; the cards play from step 2 on, and the move under Advanced comes with step 6.
+The names, groups, warning and greyed Custom are on today's RGB Effects tab, both slots on that tab; the cards play from step 4 on, and the move under Advanced comes with step 6.
 
 Custom on firmware without it is greyed with that line and "Open RGB Studio"; the Studio says where the effect goes instead (on one layer's key lights, over both effects). With no program uploaded, Custom says "Nothing uploaded yet".
 
@@ -249,7 +249,6 @@ One commit each; the old places stay until the step that replaces them. Each is 
 
 | # | Step | Files | Tests |
 |---|---|---|---|
-| 2 | Effect frames: the firmware's effect crate as WebAssembly, pinned to the firmware's revision, with its `program` feature for Custom. The flake pins a firmware without Custom, so move that pin first | `flake.nix`, `scripts/setup-session.sh`, CI's WASM release | golden frames against the crate |
 | 3 | One pure function from state and time to each LED's colour | `src/model/lighting/compositor.ts` | `src/model/lighting/compositor.test.ts` |
 | 4 | Keys \| Lights on the board, the true board, read-only, the previews and "On the keyboard now" | `src/ui/keymap/KeymapCenter.tsx`, `src/ui/canvas/keys.tsx` | `src/ui/keymap/KeymapCenter.click.test.tsx` |
 | 5 | The panel under the board; a selected key, with Paint and Select | `src/ui/keymap/LayerLighting.tsx`, `src/ui/keymap/lightView.ts`, `src/ui/keymap/WhyLit.tsx` | `src/ui/keymap/LayerLighting.click.test.tsx`, `src/ui/keymap/WhyLit.click.test.tsx` |

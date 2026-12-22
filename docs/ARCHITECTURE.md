@@ -63,7 +63,7 @@ The full description, with what goes through this path and what does not yet: [s
 | `model/` | Plain data and pure rules: key slots, selection, combos, macros, morse, lighting, board profiles (`boards/`), what a screen shows (`view-types.ts`) and the domain types the session speaks (layer metadata, lighting topology, runtime rules) | the bottom: imports only itself and the wire seam (ADR 0088) |
 | `capabilities/` | Capability ids and their resolution from the connect-time facts | nothing outside itself |
 | `session/` | The interface (`types.ts`), what an open produces (`bundle.ts`), the protocol core (`link-session.ts`, with its watchdog, keymap and lighting parts in `link-*.ts`), transports, simulated boards (`mock/`), files (`offline/`) | below `operations/` |
-| `vendor/` | The generated WASM clients (`rynk-wasm`, `moergo-config-wasm`), never committed | — |
+| `vendor/` | The generated WASM clients (`rynk-wasm`, `moergo-config-wasm`, `effects-wasm`), never committed | — |
 
 Below `sync/` the layers are a set, not a stack, but `model/` is the bottom of it: it imports nothing else but the wire seam, and the session takes its domain types from it (ADR 0088). The offline boards in `session/` parse files with `config/`. Where a new piece of code goes is one question: what does it need? Only data: `model/`. The workbench, the graph or the write path: `workbench/`. React, words or the person's attention: `ui/` (ADR 0017).
 

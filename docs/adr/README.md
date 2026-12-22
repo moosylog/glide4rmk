@@ -113,4 +113,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0095](0095-glide-key-pictures-are-drawn.md) | GLIDE's key pictures are drawn | Accepted |
 | [0096](0096-a-layer-prints-and-saves-as-a-picture.md) | A layer prints and saves as a picture | Accepted |
 | [0097](0097-your-own-themes.md) | Your own themes | Accepted |
+| [0098](0098-effect-frames-from-the-firmwares-crate.md) | Effect frames come from the firmware's effect crate | Accepted |
 <!-- /adr-index -->

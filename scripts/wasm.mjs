@@ -13,7 +13,7 @@ import { wasmKey } from "./wasm-key.mjs";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const VENDOR = path.join(ROOT, "src/vendor");
 const STAMP = path.join(VENDOR, "WASM_KEY");
-const CLIENTS = ["rynk-wasm", "moergo-config-wasm"];
+const CLIENTS = ["rynk-wasm", "moergo-config-wasm", "effects-wasm"];
 
 const key = wasmKey();
 const present = CLIENTS.every((name) => existsSync(path.join(VENDOR, name)));

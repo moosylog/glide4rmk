@@ -22,13 +22,21 @@
       url = "github:colonelpanic8/moergo-rmk";
       flake = false;
     };
+    # The firmware's effects (ADR 0089). Keep it at the revision the pinned
+    # moergo-rmk builds with (its dependencies/rmk-palettefx submodule), so the
+    # browser draws what the keyboard shows.
+    rmk-palettefx = {
+      url = "github:colonelpanic8/rmk-palettefx";
+      flake = false;
+    };
   };
 
-  outputs = { self, nixpkgs, flake-utils, fenix, rmk, moergo-rmk }:
+  outputs = { self, nixpkgs, flake-utils, fenix, rmk, moergo-rmk, rmk-palettefx }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
         rmkRev = rmk.rev or "unknown";
+        palettefxRev = rmk-palettefx.rev or "unknown";
         moergoRmkRev = moergo-rmk.rev or "unknown";
         rustToolchain = fenix.packages.${system}.combine [
           fenix.packages.${system}.stable.rustc
@@ -219,6 +227,47 @@
           doCheck = false;
         };
 
+        # The firmware's effect crate behind a thin wrapper (nix/effect-frames),
+        # for the lights the board shows (ADR 0089).
+        effects-wasm = rustPlatform.buildRustPackage {
+          pname = "effects-wasm";
+          version = "0.0.0-${builtins.substring 0 8 palettefxRev}";
+
+          src = pkgs.runCommand "effect-frames-with-palettefx" { } ''
+            mkdir -p "$out"
+            cp -r ${./nix/effect-frames} "$out/effect-frames"
+            cp -r ${rmk-palettefx} "$out/rmk-palettefx"
+          '';
+          cargoRoot = "effect-frames";
+          buildAndTestSubdir = "effect-frames";
+
+          cargoLock.lockFile = ./nix/effect-frames/Cargo.lock;
+          nativeBuildInputs = [
+            pkgs.binaryen
+            pkgs.wasm-bindgen-cli_0_2_126
+            pkgs.wasm-pack
+          ];
+
+          buildPhase = ''
+            runHook preBuild
+            export HOME="$TMPDIR/home"
+            mkdir -p "$HOME"
+            wasm-pack build --release --target web --mode no-install \
+              --out-dir pkg effect-frames
+            runHook postBuild
+          '';
+
+          installPhase = ''
+            runHook preInstall
+            mkdir -p "$out"
+            cp -r effect-frames/pkg/. "$out/"
+            echo '{"input":"rmk-palettefx","rev":"${palettefxRev}"}' > "$out/build-rev.json"
+            runHook postInstall
+          '';
+
+          doCheck = false;
+        };
+
         rynkbench = pkgs.buildNpmPackage {
           pname = "rynkbench";
           version = "0.0.0";
@@ -226,10 +275,11 @@
           npmDepsHash = "sha256-9iccpr1j5ApTwyuOgd65d6mkk9DwqQphuGQEslLKzxo=";
 
           preBuild = ''
-            rm -rf src/vendor/rynk-wasm src/vendor/moergo-config-wasm
-            mkdir -p src/vendor/rynk-wasm src/vendor/moergo-config-wasm
+            rm -rf src/vendor/rynk-wasm src/vendor/moergo-config-wasm src/vendor/effects-wasm
+            mkdir -p src/vendor/rynk-wasm src/vendor/moergo-config-wasm src/vendor/effects-wasm
             cp -r ${rynk-wasm}/. src/vendor/rynk-wasm/
             cp -r ${moergo-config-wasm}/. src/vendor/moergo-config-wasm/
+            cp -r ${effects-wasm}/. src/vendor/effects-wasm/
           '';
 
           buildPhase = ''
@@ -379,6 +429,7 @@
         packages.rynkbench-tauri = rynkbench-tauri;
         packages.rynk-wasm = rynk-wasm;
         packages.moergo-config-wasm = moergo-config-wasm;
+        packages.effects-wasm = effects-wasm;
 
         checks.default = rynkbench;
         checks.tauri = rynkbench-tauri;
