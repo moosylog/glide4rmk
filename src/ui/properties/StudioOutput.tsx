@@ -8,10 +8,11 @@
 import { useState } from "react";
 import { layerName } from "../layer-names";
 import { Button, Segmented } from "../kit";
-import { showToast } from "../messages/store";
+import { askConfirm, showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import type { Studio } from "./useStudio";
+import { RemoveEffect } from "./RemoveEffect";
 import { extensionLayersOf, extensionOf, layerMetadataOf } from "../../workbench/wanted";
 import { openLights } from "../lighting/openLights";
 import { rememberEffectsOn } from "./useEffectsDraft";
@@ -56,12 +57,13 @@ function RunOnKeyboard({ studio }: { studio: Studio }) {
         )}
       </div>
       <p className="text-small leading-relaxed text-faint">{term("studio.runs")}</p>
+      <RemoveEffect />
     </div>
   );
 }
 
 function PutOnLayer({ studio }: { studio: Studio }) {
-  const { dispatch, state } = useWorkbench();
+  const { dispatch, state, io } = useWorkbench();
   const term = useTerms();
   const [busy, setBusy] = useState(false);
   /** What the last Put changed, said under the button until another Put. */
@@ -70,6 +72,20 @@ function PutOnLayer({ studio }: { studio: Studio }) {
   const target = layerName(metadata, studio.layer);
   const lit = studio.lights?.cells.length ?? 0;
   const tooMany = studio.noRoom;
+
+  async function clear() {
+    const count = state.want.scenes.filter((cell) => cell.layer === studio.layer).length;
+    const yes = await askConfirm({
+      title: term("rgb.clearLayerAsk", { layer: target }),
+      body: term("rgb.clearLayerBody", { count }),
+      confirmLabel: term("rgb.clearLightsConfirm"),
+      danger: true,
+    });
+    if (!yes) return;
+    const result = await io.apply("clear_scene_cells", { layers: [studio.layer] });
+    if (result.ok) setDone(null);
+    else if (!result.guarded) showToast(`Nothing changed: ${result.message}`, { tone: "danger" });
+  }
 
   async function put() {
     const had = state.want.scenes.filter((cell) => cell.layer === studio.layer).length;
@@ -136,6 +152,11 @@ function PutOnLayer({ studio }: { studio: Studio }) {
         >
           Put on {target}
         </Button>
+        {state.want.scenes.some((cell) => cell.layer === studio.layer) && (
+          <Button variant="outline" className="px-2.5 py-1 text-small" data-clear-layer onClick={() => void clear()}>
+            {term("studio.clearLayer", { layer: target })}
+          </Button>
+        )}
         {studio.lights && (
           <span className="text-small text-faint">
             {term("studio.lit", { count: lit })} · {percent(studio.lights.fidelity)}

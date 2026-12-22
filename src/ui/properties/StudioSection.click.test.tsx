@@ -7,7 +7,7 @@
 // neither. Firmware without the Custom effect is said to lack it, with a way to
 // turn the running effect off that keeps the effect on top.
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { BoardSpec } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";
 import { plain36Board } from "../../session/mock/plain36";
@@ -191,5 +191,45 @@ describe("RGB Studio on firmware without the Custom effect", () => {
   it("says nothing of it where the keyboard has Custom", async () => {
     const page = await open({ board: glove80Board, mode: "draft" });
     expect(page.page.querySelector("[data-no-custom-effect]")).toBeNull();
+  });
+});
+
+describe("taking an RGB Studio effect off the keyboard again", () => {
+  const remove = termFor("studio.remove", "technical");
+
+  it("erases a run effect on the keyboard in Live and runs another; Undo brings it back", async () => {
+    const page = await open({ board: glove80Board, mode: "live" });
+    await page.click(page.button(termFor("studio.run", "technical")));
+    await page.until(() => (page.state().base.program?.length ?? 0) > 0, "the program loaded");
+    await page.click(page.button(remove));
+    await page.until(() => page.state().base.program?.length === 0, "the program removed");
+    const { session } = page.bench;
+    expect(await session.lighting.readProgram()).toEqual([]);
+    expect((await session.lighting.extension()).state.effect).not.toBe(CUSTOM);
+    expect(page.shows(remove)).toBe(false);
+  });
+
+  it("in Draft: takes it out of the draft and leaves the keyboard alone", async () => {
+    const page = await open({ board: glove80Board, mode: "draft" });
+    await page.click(page.button(termFor("studio.run", "technical")));
+    await page.until(() => (effectProgramOf(page.state())?.length ?? 0) > 0, "the program drafted");
+    await page.click(page.button(remove));
+    await page.until(() => effectProgramOf(page.state())?.length === 0, "the program removed from the draft");
+    expect(extensionOf(page.state())?.state.effect).not.toBe(CUSTOM);
+  });
+
+  it("takes an effect put on a layer off it again, after asking", async () => {
+    // The preview's clock would redraw on every animation frame.
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    onTestFinished(() => void vi.unstubAllGlobals());
+    const page = await open({ board: withoutPrograms, mode: "draft" });
+    await page.until(() => !isDisabled(page.button(/^Put on /)), "the effect drawn");
+    await page.click(page.button(/^Put on /));
+    await page.until(() => page.page.querySelector("[data-put-done]") !== null, "the lights on the layer");
+    const total = page.state().want.scenes.length;
+    await page.click(page.button(/^Remove from /));
+    await page.click(page.button(termFor("rgb.clearLightsConfirm", "technical")));
+    await page.until(() => page.state().want.scenes.length < total, "the layer cleared");
+    await page.until(() => page.page.querySelector("[data-clear-layer]") === null, "nothing left to remove");
   });
 });

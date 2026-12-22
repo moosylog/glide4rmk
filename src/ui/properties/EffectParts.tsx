@@ -8,6 +8,7 @@ import { Button } from "../kit";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import { useCapabilities } from "../use-capabilities";
+import { RemoveEffect } from "./RemoveEffect";
 import { openProperties } from "./store";
 import type { EffectsDraft } from "./useEffectsDraft";
 
@@ -42,8 +43,9 @@ export function StudioLine({ picked }: { picked: ReadonlyArray<number | undefine
   const term = useTerms();
   const runsPrograms = useCapabilities().has("lighting.program");
   const custom = picked.some((effect) => effect !== undefined && bundle.extensionEffectNames[effect] === PROGRAM_EFFECT);
-  if (!custom || !runsPrograms) return null;
   const program = state.want.program ?? [];
+  // Shown while Custom is picked, and while a program is stored at all, so it can always be removed.
+  if (!runsPrograms || (!custom && program.length === 0)) return null;
   const waits = !same(program, state.base.program ?? []);
   const line = program.length === 0 ? term("rgb.studioEmpty") : term(waits ? "rgb.studioWaits" : "rgb.studioRuns", { bytes: program.length });
   return (
@@ -52,6 +54,7 @@ export function StudioLine({ picked }: { picked: ReadonlyArray<number | undefine
       <button type="button" onClick={() => openProperties("studio")} className="cursor-pointer font-semibold text-accent hover:underline">
         {term("rgb.openStudio")} →
       </button>
+      <RemoveEffect />
     </div>
   );
 }

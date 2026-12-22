@@ -85,7 +85,7 @@ export const program = {
   capability: "lighting.program",
   read: { label: "effect program", optional: false, run: async (session) => ({ value: await session.lighting.readProgram() }), empty: undefined, asked: true },
   write: (session, value) => session.lighting.writeProgram(value).then(() => undefined),
-  words: (value) => `The effect program (${value.length} bytes)`,
+  words: (value) => (value.length ? `The effect program (${value.length} bytes)` : "The effect program, removed"),
   phase: "change",
   review: "lightingControls",
 } satisfies WholeItem<"program">;

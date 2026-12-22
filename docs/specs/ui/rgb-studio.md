@@ -40,7 +40,7 @@ Custom RGB from RGB Studio does not work very well yet and is marked **Experimen
 |---|---|
 | The tab: code, settings, preview | `src/ui/properties/StudioSection.tsx`, `src/ui/lighting/StudioBoard.tsx` |
 | Its working state: drawing, the loop, the lights a layer would get, the program | `src/ui/properties/useStudio.ts`, `src/ui/lighting/studioRunner.ts`, `studio.worker.ts` |
-| Run on the keyboard, Put on a layer | `src/ui/properties/StudioOutput.tsx`; operations `run_effect_program`, `set_layer_lights` |
+| Run on the keyboard, Put on a layer, and taking them off | `src/ui/properties/StudioOutput.tsx`, `RemoveEffect.tsx`; operations `run_effect_program`, `set_layer_lights`, `remove_effect_program`, `clear_scene_cells` |
 | The scene-cell budget line (also with the layers' lights) | `src/ui/lighting/SceneBudgetLine.tsx`, `src/model/lighting/scene-budget.ts` |
 | Reading, fitting, compiling (pure) | `src/model/lighting/studio.ts`, `program-*.ts` |
 
@@ -51,6 +51,9 @@ Custom RGB from RGB Studio does not work very well yet and is marked **Experimen
 - **Not offered** on a keyboard without layer lights or programs (the tab is not listed).
 
 ## Actions and messages
+
+- **Remove my effect** (RMK voice "Remove effect program"), under Run and with the Lights panel's line on Custom, while a program is stored: the operation `remove_effect_program` writes an empty program, which the firmware unloads on both halves (moergo-rmk `custom_effects.rs`); where Custom is running, the keyboard's first other effect takes its place. One Undo step; Draft waits for Send.
+- **Remove from {layer}…**, beside Put, while the layer has stored lights: asks, then `clear_scene_cells` on that layer (every stored colour of it: Put's cells are not marked apart).
 
 - Run: Live "{effect} runs as the Custom effect"; Draft "{effect} waits in the draft: Send loads it and selects Custom". The Lights panel then says the effect from RGB Studio runs, or waits for Send, with a link back here.
 - Put on {layer}: Draft "Put {count} scene cells on {layer}, in place of its {N} in the draft: press Send"; Live "Put {count} scene cells on {layer}, in place of its {N}: {effect} is on the keyboard" (", in place of its {N}" only where the layer had lights). Friendly voice: "lights" for "scene cells". The same line stays under Put until the next Put, with "Layer scenes →" (Friendly "Layer colours →") opening that tab.
