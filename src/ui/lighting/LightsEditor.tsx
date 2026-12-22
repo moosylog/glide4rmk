@@ -87,8 +87,11 @@ export function LightsEditor({ size }: { size: number }) {
   const away = selection !== null || view.brush !== null || view.selecting;
   useEscape(away ? back : null);
 
+  // Effects is about the whole keyboard: the chosen key's card, and the way back
+  // from it, would only push the effects down, off a phone's screen.
+  const whole = tab === "all";
   const chosen =
-    selection && key ? (
+    !whole && selection && key ? (
       <EditorHeading
         glyph={keyFace(state.want.layers[layer]?.[key.row * bundle.caps.num_cols + key.col] ?? "No", state.want.morse, face)}
         title={several > 1 ? term("lights.several", { count: several }) : keyPlaceName(key)}
@@ -106,7 +109,7 @@ export function LightsEditor({ size }: { size: number }) {
         </p>
       )}
       {chosen}
-      {away && (
+      {away && (!whole || view.brush !== null || view.selecting) && (
         <Button variant="outline" className="self-start px-2.5 py-1 text-small" data-lights-back onClick={back}>
           ← {term("lights.back")}
         </Button>

@@ -87,6 +87,19 @@ describe("the way back to the whole keyboard", () => {
     expect(onAll(page)).toBe("Effects");
     expect(page.page.querySelector("[data-lights-back]")).toBeNull();
   });
+
+  it("shows the chosen key's card on Key colors and Status, not on Effects", async () => {
+    const page = await lit({ board: glove80Board, mode: "draft" });
+    await page.click(page.canvasKey(0, 0));
+    const card = () => page.page.querySelector('[aria-label="Done with this key"]');
+    expect(card()).not.toBeNull();
+    await page.click(page.button(/Status $/));
+    expect(card()).not.toBeNull();
+    await page.click(page.button(/Effects $/));
+    expect(card()).toBeNull();
+    expect(page.page.querySelector("[data-lights-back]")).toBeNull();
+    expect(page.state().view.selection).not.toBeNull();
+  });
 });
 
 describe("the Lights panel's Effects tab", () => {
