@@ -1,8 +1,8 @@
 # One place for lights, showing what the keyboard shows
 
-**State: proposal, second version. Nothing here is built; the project owner decides first.**
+**State: proposal, third version. Nothing here is built; the project owner decides first.**
 
-Mockups (private to the owner until shared): [GLIDE4RMK lights, future state](https://claude.ai/artifact/8Q3YNMpfT37cRHoLXZVLxJ): the Lights view, a selected key, choosing an effect, the Keys view and a phone. It builds on ADR 0035 and 0050, and would amend 0016, 0024 and 0068.
+Mockups (private to the owner until shared): [GLIDE4RMK lights, future state](https://claude.ai/artifact/8Q3YNMpfT37cRHoLXZVLxJ): the Lights view, a selected key, choosing an effect, the Keys view and a phone. They show the second version: a panel on the right and a simplified top bar, which §3 no longer proposes. It builds on ADR 0035 and 0050, and would amend 0016, 0024 and 0068.
 
 The goal, from the owner: one place where what you see is what you get.
 
@@ -44,29 +44,59 @@ What is confusing:
 
 ## 3. Proposal
 
-> **The top bar switches the board between Keys and Lights. Everything about light is under Lights, and there the board shows what the keyboard shows.**
+> **A Keys | Lights switch on the board. Under Lights the board shows what the keyboard shows, and the panel under it holds everything about light.**
+
+Two rules come first:
+
+- **For someone who has never seen a firmware word.** Pictures and the board explain; text does not. A screen has at most one line of help.
+- **Only lighting changes.** The top bar, the layer list, the canvas and the key editor stay where they are and work as they do.
 
 ```
- GLIDE4RMK   Glove80              [ Keys | Lights ]                 Draft
-+---------+--------------------------------------------+--------------------+
-| Layer   | Showing [With your changes] [On keyboard]  | Lights on    (o)   |
-| Base    |                                            | Brightness ---o--  |
-| Lower   |      the board, as the keyboard            | Your colours       |
-| Magic   |      lights it, effect moving              | Effect      Change |
-| Games   |                                            | Status lights      |
-|         | Pretend: [Battery low] [Charging] [USB]    |--------------------|
-|         |                                            | what is not saved  |
-+---------+--------------------------------------------+--------------------+
+ top bar, unchanged (Import, Save, Device, Draft, Check layout, Flows …)
++-----------+----------------------------------------------------------+
+| LAYERS    |                                                          |
+| Base      |        the board, as the keyboard lights it              |
+| Lower     |                                                          |
+| Magic     |                                     [Keys|Lights] [sun] [zoom]
+| Games     +------------------+--------+------------------------------+
+| (as now)  | Lights      (on) | All    | Effect    [ Flow        > ]  |
+|           | Brightness ---o- | Key    | Colours   [ Amber       v ]  |
+|           |                  | Status | Speed     -----o----         |
+|           |                  | ...    |                              |
+|           |                  | Advanced                              |
++-----------+------------------+--------+------------------------------+
 ```
 
-Nothing selected: the panel holds the whole keyboard. A key selected: it holds that key (colour, steady, blink or breathe, dark, same as below, status light, why it looks like this). Choosing an effect: the board plays it before anything is written. A phone has the board on top and the panel under it.
+The panel is the key editor's own shape: what is chosen on the left, the same kind of icon tabs, the choices on the right.
+
+| Tab | Holds |
+|---|---|
+| All | effect, its colours and speed |
+| Key | the clicked key: a few colours and "…" for any other, Steady / Blink / Breathe, Off, No colour; Paint and Select |
+| Status | the status lights that are set, ready-made setups first, Add |
+| Advanced | second effect, each effect's own settings, Custom and RGB Studio, Try out, copy and clear layers, built-in lights, limits, background where it can be seen |
+
+Lights and Brightness sit at the left on every tab. A phone stacks the same parts under the board.
+
+### Saying it without text
+
+| Instead of | Show |
+|---|---|
+| Lines explaining an effect | a card that plays it; a typing effect plays made-up key presses, so it never looks switched off |
+| "Effects that react" | two headings over the cards: **Moves on its own**, **Answers typing** |
+| "Clicking previews only" | the board plays the pick; the button appears, worded as the app words it today |
+| A paragraph on what covers what | "Why it looks like this" on the clicked key, one line |
+| An empty status list | one button, "Ready-made setups" |
+| "Pretend" | "Preview: Battery low · Charging · USB", only for conditions your lights use |
+
+"With your changes / On the keyboard now" appears only while the two differ. The note on screen colours against LEDs is a tooltip.
 
 ### What "what you see is what you get" means here
 
 The board composes every source in the firmware's order: background, effect and second effect, layer colours with the built-in cells, try-out lights, status lights, the output indicator; then lights on or off and brightness. On the Glove80 and Go60 the effect layer is solid on every LED, so the background never shows (§4).
 
 - **Effects** can be exact in motion. They come from [rmk-palettefx](https://github.com/colonelpanic8/rmk-palettefx) (Apache-2.0, `no_std`, apart from any LED driver), the crate the firmware runs. Tried: it builds natively and renders all twelve built-in effects for 80 keys; the mockups use those frames. The newest revision adds Custom as a thirteenth and leaves the twelve as they were. Not tried: the WebAssembly build (the target could not be installed in that workspace). RGB Studio's Custom effect already has an interpreter (`src/model/lighting/program-vm.ts`), with the newest firmware's program version and limits; their frames were not compared.
-- **Status lights** follow the keyboard's real state; "Pretend" shows the others. Only conditions your lights use get a button.
+- **Status lights** follow the keyboard's real state; "Preview" shows the others. Only conditions your lights use get a button.
 - **Reactive effects** need key presses: a click on a key plays as a press.
 - **Not the same:** a screen's colours and dim levels against LEDs, and the animation's timing against the keyboard's.
 - **Try-out lights:** the Glove80 and Go60 firmware holds 64 of them at once, fewer than a Glove80's 80 keys. The app does not check this and the simulated boards allow one per LED, so the panel must show the limit.
@@ -85,54 +115,53 @@ Checked today on an offline Glove80: the file lists all thirteen effects, both s
 | Picker, groups, warning | as with a keyboard; nothing is greyed for want of one |
 | Custom | can still be picked; a file keeps no effect program, so the board says it stays dark until one is uploaded |
 | Firmware version | unknown, so the board says it shows the effects built into the app |
-| Status lights | no real state, so "Pretend" is the only way to show a condition |
+| Status lights | no real state, so "Preview" is the only way to show a condition |
 | "On keyboard", Try-out lights | not offered, as Try out is not today |
-| Saving | the bar says the change is in the file |
+| Saving | as today: the change is in the file |
 
 ### Saving
 
-One bar at the foot of the panel says what is not on the keyboard and offers the step: "Effect Flow: Apply to keyboard", "3 key colours wait for Send". Writing stays as ADR 0019 has it (nothing while you drag, flash wear); only the scattered Apply bars go.
+Nothing new to learn. Draft, Live, Undo and Review & send work as now, and the button that puts an effect on the keyboard keeps today's words ("Apply to the keyboard", "Add to the draft", "Apply to the layout"). It shows only when something changed. No second save bar.
 
 ### What moves
 
 | Now | Becomes |
 |---|---|
-| RGB Overview tab | the panel; its stack order is "why it looks like this" |
-| RGB Effects tab | Effect (cards in the panel), Background, More settings |
-| Layer scenes tab | Your colours; layer settings and limits under More settings |
-| Lighting rules tab | Status lights in the panel, built-in ones under More settings |
-| Key lighting tab, Paint, Select, Try out, Why is this key lit? | the panel under Lights |
-| Key menu's colour swatches | a "Light…" entry that opens Lights with the key selected (one click more) |
-| Sun button | gone: the switch replaces it |
-| Live mode's lighting drawing | "On the keyboard now"; the rest of Live mode stays |
-| RGB Studio tab | stays, Experimental; also reached from the effect cards |
-| Appearance | stays under Keys: "Colour in this app (not a light)" |
+| RGB Overview tab | Lights and Brightness in the panel; its stack order is "Why it looks like this" |
+| RGB Effects tab | All (effect, colours, speed); the rest under Advanced |
+| Layer scenes tab | Key; copy, clear and limits under Advanced |
+| Lighting rules tab | Status; built-in ones under Advanced |
+| RGB Studio tab | stays, Experimental; also reached from Advanced |
+| Key lighting tab in the key editor | stays; it opens Lights with that key |
+| Key menu's colour swatches | stay |
+| Sun button | stays for showing and hiding lights on Keys; its two RGB entries go |
+| Live mode | unchanged |
+| Layout properties: Details, Firmware options, Insights | unchanged |
 
-The other-half warning and the wake-layer note stay visible in the panel. Nothing people can do today goes away.
+The four RGB tabs go only in the last step, when all they do is under Lights. The other-half warning and the wake-layer note stay visible in the panel.
 
 ### Names
 
-Layer scenes → Layer colours; Lighting rules → Status lights; Overlay → Try-out lights; Overlay effect → Second effect on top; Layer below → Same as below; scene cells → key lights.
+In the Friendly voice: Layer scenes → Layer colours; Lighting rules → Status lights; Overlay → Try-out lights; Overlay effect → Second effect on top; Layer below → No colour; scene cells → key lights. The RMK voice keeps its words.
 
 ### Rejected
 
+- **Keys | Lights in the top bar, a panel on the right** (the second version): it rearranges an app that otherwise stays as it is.
 - **Merged tab in Layout properties** (the first version): the window hides the board.
 - **A live preview inside that window:** a second board beside the Keymap's, with its own selection and painting.
-- **Keep both looks and add a "Preview" button:** still two answers to "what does my keyboard show".
 
-ADR 0016 removed a Lighting screen because people did not know the Overlay from the layers. Here there is one board and no Overlay.
+ADR 0016 removed a Lighting screen because people did not know the Overlay from the layers. Here there is one board, and try-out lights are under Advanced.
 
 ### To decide
 
-1. Keys | Lights as above (proposed)?
-2. The key menu: "Light…" (proposed), or keep swatches under Keys as a shortcut?
-3. Plain lighting words in the default voice too (proposed)?
+1. The switch on the board and the panel under it (proposed)?
+2. The second effect under Advanced, its name shown beside the effect when set (proposed)?
+3. Plain lighting words in the Friendly voice only (proposed)?
 4. RGB Studio: keep its tab while Experimental (proposed)?
-
 5. The effect picker (§4) first, on today's RGB Effects tab (proposed)?
-6. Background on Glove80 and Go60: hide it, or say it cannot be seen (proposed: hide, after a check on a keyboard)?
+6. Background on Glove80 and Go60: hide it (proposed, after a check on a keyboard)?
 
-Not drawn yet: Paint, the status light editor, More settings, keyboards without LEDs or effects.
+Before building, try it on someone who does not know the app: colour a key, pick an effect, make a battery light. Not drawn yet: Paint, the status light editor, Advanced, keyboards without LEDs or effects.
 
 ## 4. Effect and second effect
 
@@ -162,53 +191,25 @@ How much of the lower effect the top one hides, from running the newest effect c
 
 ### The picker
 
-- Names: **Effect** and **Second effect on top**, in both voices.
-- Cards under **Moves on its own** and **Answers typing**; a name the app does not know goes under "Other". The rule is a pure function in `src/model/lighting/`.
-- A warning when the top effect moves on its own, Rain excepted: with the default palette each of those hides most of what is below. How much depends on the palette, so it says "can cover". It never blocks.
-- Custom with no program uploaded says so: black as the effect, nothing on top.
-- Custom is always listed. Without the firmware feature it is greyed, with the reason and where the effect goes instead.
-- One line says how the two combine, so None has a visible meaning.
+- Names: **Effect** and **Second effect on top**.
+- Cards that play, under **Moves on its own** and **Answers typing**; a name the app does not know goes under "Other". The rule is a pure function in `src/model/lighting/`.
+- The effect is picked on All. The second effect and Custom are under Advanced. When a second effect is set, All reads "Flow + Reactive", so nothing is hidden.
+- A warning when the second effect moves on its own, Rain excepted: with the default palette each of those hides most of what is below. How much depends on the palette, so it says "can". It never blocks.
 
 ```
- Effect                                        Flow
-   Moves on its own
-     [ Gradient ] [(•) Flow ] [ Vortex ]
-     [ Sparkle  ] [ Ripple   ] [ Rain  ]
+ All                                 Advanced
+   Effect          Flow + Reactive     Second effect on top
+   Moves on its own                      [ None ] [ Flow ] [(•) Reactive ] …
+     [Gradient] [(•)Flow] [Vortex]
+     [Sparkle ] [Ripple ] [Rain  ]     ! Vortex can hide most of Flow.
    Answers typing
-     [ Reactive ] [ Crosshair ] [ Tracer ]
-     [ Keyfall  ] [ Shockwave ] [ Comet  ]
-   Your own
-     [ Custom (experimental) ]
-
- Second effect on top                          Reactive
-   Drawn over Flow. Where it is dark, Flow shows.
-     [ None ]
-   Moves on its own
-     [ Gradient ] [ Flow ] [ Vortex ] …
-   Answers typing
-     [(•) Reactive ] [ Crosshair ] …
-   Press a key to see it.
+     [Reactive] [Crosshair] [Tracer]   Custom  (greyed)
+     [Keyfall ] [Shockwave] [Comet ]     Not in this keyboard's firmware.
 ```
 
-The top effect hides the one below:
+Done first, on today's RGB Effects tab, both slots stay on that tab; the move under Advanced comes with step 6.
 
-```
- Second effect on top                          Vortex
-   ! Vortex can cover most of Flow. For both to show,
-     pick an effect under "Answers typing", or Rain.
-```
-
-Firmware without Custom:
-
-```
-   Your own
-     [ Custom  (greyed) ]
-       This keyboard's firmware has no Custom effect.
-       An RGB Studio effect goes on a layer's key lights
-       instead: over both effects, on that layer only,
-       as solid, blinking or breathing keys.
-       [ Open RGB Studio ]
-```
+Custom on firmware without it is greyed with that line and "Open RGB Studio"; the Studio says where the effect goes instead (on one layer's key lights, over both effects). With no program uploaded, Custom says "Nothing uploaded yet".
 
 ### Which covers which
 
@@ -239,9 +240,9 @@ One commit each; the old places stay until the step that replaces them. Each is 
 | 1 | Plain names | `src/ui/terms-lighting.ts`, `src/ui/terms.ts` | `src/ui/rgb-names.click.test.tsx`, `src/ui/terms.test.ts` |
 | 2 | Effect frames: the firmware's effect crate as WebAssembly, pinned to the firmware's revision, with its `program` feature for Custom. The flake pins a firmware without Custom, so move that pin first | `flake.nix`, `scripts/setup-session.sh`, CI's WASM release | golden frames against the crate |
 | 3 | One pure function from state and time to each LED's colour | `src/model/lighting/compositor.ts` | `src/model/lighting/compositor.test.ts` |
-| 4 | Keys \| Lights, the true board, read-only, "Pretend" and "On the keyboard now" | `src/ui/keymap/KeymapCenter.tsx`, `src/ui/canvas/keys.tsx` | `src/ui/keymap/KeymapCenter.click.test.tsx` |
-| 5 | A selected key in the panel, with Paint, Select and Try out | `src/ui/keymap/LayerLighting.tsx`, `src/ui/keymap/lightView.ts`, `src/ui/keymap/WhyLit.tsx` | `src/ui/keymap/LayerLighting.click.test.tsx`, `src/ui/keymap/WhyLit.click.test.tsx` |
-| 6 | Lights, brightness, effect, background and the one save bar | `src/ui/lighting/LightsPanel.tsx`, `src/ui/properties/EffectsSection.tsx`, `src/ui/properties/useEffectsDraft.ts` | `src/ui/properties/EffectsSection.click.test.tsx` |
+| 4 | Keys \| Lights on the board, the true board, read-only, the previews and "On the keyboard now" | `src/ui/keymap/KeymapCenter.tsx`, `src/ui/canvas/keys.tsx` | `src/ui/keymap/KeymapCenter.click.test.tsx` |
+| 5 | The panel under the board; a selected key, with Paint and Select | `src/ui/keymap/LayerLighting.tsx`, `src/ui/keymap/lightView.ts`, `src/ui/keymap/WhyLit.tsx` | `src/ui/keymap/LayerLighting.click.test.tsx`, `src/ui/keymap/WhyLit.click.test.tsx` |
+| 6 | Lights, brightness, effect, colours, speed; Advanced with Try out and background | `src/ui/lighting/LightsPanel.tsx`, `src/ui/properties/EffectsSection.tsx`, `src/ui/properties/useEffectsDraft.ts` | `src/ui/properties/EffectsSection.click.test.tsx` |
 | 7 | Layer colours and status lights in the panel | `src/ui/properties/LayerLightsSection.tsx`, `src/ui/properties/StatusLightsSection.tsx` | their click tests |
-| 8 | Remove the four tabs, the sun button, the Key lighting tab and Live mode's lighting drawing; point every `openProperties` caller at Lights | `src/workbench/properties-tabs.ts`, `src/workbench/what-you-want.ts`, `src/ui/properties/StudioOutput.tsx`, `src/ui/keymap/LightsButton.tsx`, `src/ui/live/LiveMode.tsx` | `src/ui/every-light-removed.click.test.tsx`, `tests/e2e/smoke.spec.ts` |
+| 8 | Remove the four tabs and the sun button's two RGB entries; the Key lighting tab and every `openProperties` caller open Lights | `src/workbench/properties-tabs.ts`, `src/workbench/what-you-want.ts`, `src/ui/properties/StudioOutput.tsx`, `src/ui/keymap/LightsButton.tsx` | `src/ui/every-light-removed.click.test.tsx`, `tests/e2e/smoke.spec.ts` |
 | 9 | The picker of §4: names, groups, warning, greyed Custom, the second slot in the diagnostics line. Needs none of steps 2 to 8 and can go first | `src/ui/properties/EffectGallery.tsx`, `src/ui/properties/EffectsSection.tsx`, a new effect-kinds rule in `src/model/lighting/`, `src/ui/terms-lighting.ts`, `src/workbench/lighting-report.ts` | `src/ui/properties/EffectsSection.click.test.tsx`, a test beside the new rule |
