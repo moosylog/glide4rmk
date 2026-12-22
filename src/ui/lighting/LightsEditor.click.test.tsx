@@ -108,22 +108,35 @@ describe("the Lights panel's All and Advanced tabs", () => {
   });
 });
 
-describe("the Lights panel's Status tab", () => {
-  it("gives the clicked key a status light and lists it, on an opened file", async () => {
+describe("status lights", () => {
+  const row = (page: Mounted) => page.page.querySelector<HTMLElement>("[data-status-row]");
+
+  it("are set on the clicked key, listed on Status and removed there, on an opened file", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });
     await page.click(page.button(/Status $/));
+    expect(page.shows("Click a key, then choose what it shows")).toBe(true);
     await page.click(page.canvasKey(0, 0));
-    await page.click(page.button(/Status/, 0));
-    await page.click(page.button(/^Status light /));
+    await page.click(page.button(/^Caps Lock $/));
     expect(page.state().want.runtimeConditionalScenes.length).toBeGreaterThan(0);
-    expect(page.shows("Num Lock")).toBe(true);
-    await page.click(page.button(/^(No colour|Layer below) $/));
+    expect(page.button(/^Caps Lock $/).getAttribute("aria-pressed")).toBe("true");
+    await page.click(page.button(/^Num Lock $/));
+    await page.click(page.button(/Status $/));
+    expect(row(page)?.textContent).toContain("Num Lock");
+    await page.click(page.button(/Remove the status light of/));
     expect(page.state().want.runtimeConditionalScenes).toEqual([]);
+    expect(row(page)).toBeNull();
   });
 
-  it("offers only the ready-made setups while the list is empty", async () => {
+  it("open their key on the Key tab from the list, and keep the rule editor under Advanced", async () => {
     const page = await lit({ board: { ...glove80Board, seedRuntimeConditionalScenes: [] }, mode: "draft" });
+    await page.click(page.canvasKey(0, 1));
+    await page.click(page.button(/^USB $/));
     await page.click(page.button(/Status $/));
-    expect(page.page.querySelector("[data-lights-status]")?.querySelectorAll("button").length).toBeLessThanOrEqual(1);
+    expect(page.shows("Add status light") || page.shows("Add rule")).toBe(false);
+    await page.click(row(page)!);
+    expect(page.page.querySelector("[data-lights-key]")).not.toBeNull();
+    expect(page.button(/^USB $/).getAttribute("aria-pressed")).toBe("true");
+    await page.click(page.button(/Advanced $/));
+    expect(page.page.querySelector("[data-rules]")?.textContent).toMatch(/Add (status light|rule)/);
   });
 });

@@ -53,15 +53,42 @@ const SHOWS: Array<{ id: Shows; label: string | TermId; isTerm?: true; needs?: "
 ];
 const showsOf = (light: StatusKind): Shows => (light.kind === "lock" ? light.lock : light.kind);
 
+/** What a status light shows, in the app's words. */
+export function showsLabel(light: StatusKind, term: ReturnType<typeof useTerms>): string {
+  const option = SHOWS.find((each) => each.id === showsOf(light))!;
+  return option.isTerm ? term(option.label as TermId) : option.label;
+}
+
+/** "Shows": what a status light follows. With no status light on the key none is pressed. */
+export function StatusShows({ light, lights, keys, onChange }: {
+  light: KeyLight | null;
+  lights: KeyLights;
+  keys: number;
+  onChange: (light: KeyLight) => unknown;
+}) {
+  const term = useTerms();
+  const status = light && light.kind !== "off" && light.kind !== "below" && light.kind !== "color" ? light : null;
+  const offered = { wireless: lights.bleProfiles > 0, bar: barFits(keys), effects: lights.effectsLight, policy: lights.policyLight };
+  const shows = SHOWS.filter((option) => !option.needs || offered[option.needs] || (status && option.id === showsOf(status))).map((option) => ({
+    id: option.id,
+    label: option.isTerm ? term(option.label as TermId) : option.label,
+  }));
+  return (
+    <Field label={term("keyLight.shows")}>
+      <Segments options={shows} value={status ? showsOf(status) : null} onPick={(id) => onChange(showing(status, id))} />
+    </Field>
+  );
+}
+
 /** The status light that shows `shows`, keeping a lock light's colours from one lock to another. */
-function showing(light: StatusKind, shows: Shows): StatusKind {
+function showing(light: StatusKind | null, shows: Shows): StatusKind {
   if (shows === "battery") return { kind: "battery", level: 40, below: RED, above: GREEN };
   if (shows === "bar") return { kind: "bar", style: "bands" };
   if (shows === "bluetooth") return { kind: "bluetooth", profile: 0 };
   if (shows === "usb") return { kind: "usb" };
   if (shows === "effects") return { kind: "effects" };
   if (shows === "policy") return { kind: "policy" };
-  return light.kind === "lock" ? { ...light, lock: shows } : { kind: "lock", lock: shows, on: RED, off: null };
+  return light?.kind === "lock" ? { ...light, lock: shows } : { kind: "lock", lock: shows, on: RED, off: null };
 }
 
 const effectsOf = (rules: ReturnType<typeof effectsStatusRules>) => rules.map((rule) => rule.cell.effect);
@@ -118,7 +145,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 function Segments<T extends string | number>({ options, value, onPick }: {
   options: Array<{ id: T; label: string }>;
-  value: T;
+  value: T | null;
   onPick: (id: T) => void;
 }) {
   return (
@@ -210,16 +237,9 @@ export function KeyLightFields({ light, lights, keys, onChange, onTyping }: {
     );
   }
   if (light.kind === "off" || light.kind === "below") return null;
-  const offered = { wireless: lights.bleProfiles > 0, bar: barFits(keys), effects: lights.effectsLight, policy: lights.policyLight };
-  const shows = SHOWS.filter((option) => !option.needs || offered[option.needs] || option.id === showsOf(light)).map((option) => ({
-    id: option.id,
-    label: option.isTerm ? term(option.label as TermId) : option.label,
-  }));
   return (
     <>
-      <Field label={term("keyLight.shows")}>
-        <Segments options={shows} value={showsOf(light)} onPick={(id) => onChange(showing(light, id))} />
-      </Field>
+      <StatusShows light={light} lights={lights} keys={keys} onChange={onChange} />
       {light.kind === "lock" && (
         <>
           <Field label="When on">{color(light.on, (next) => next && onChange({ ...light, on: next }))}</Field>

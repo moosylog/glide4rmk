@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// The Lights panel's Status tab, clicked: status lights that show the keyboard's
-// own state (ADR 0035): several keys made a battery bar, filling up the column
+// Status lights set on a key (the Key tab's "Shows"), clicked: lights that show
+// the keyboard's own state (ADR 0035): several keys made a battery bar, filling up the column
 // whatever order they were chosen in, and RGB effects and the lighting policy
 // on the boards that have them.
 
@@ -10,14 +10,14 @@ import { mountWorkbench } from "../../test/mount";
 import { batteryBarRules } from "../../model/lighting/status-presets";
 import { statusLightOf } from "../../model/lighting/status-light";
 import { KeymapCenter } from "../keymap/KeymapCenter";
-import { LightsStatusTab } from "../lighting/LightsStatusTab";
+import { LightsKeyTab } from "./LightsKeyTab";
 
 /** The keymap and the tab for the last key chosen, on the base layer of the simulated Glove80. */
 async function open(lead: number) {
   const page = await mountWorkbench(
     <>
       <KeymapCenter />
-      <LightsStatusTab ledId={lead} />
+      <LightsKeyTab ledId={lead} />
     </>,
     { board: { ...glove80Board, seedScenes: [] }, mode: "draft" },
   );
@@ -25,14 +25,13 @@ async function open(lead: number) {
   return page;
 }
 
-describe("status lights in the Status tab", () => {
+describe("status lights on the Key tab", () => {
   it("make several keys a battery bar, filling up the column, as one change", async () => {
     // The left outer column, rows 2 to 4 (LEDs 35, 36, 37), chosen top down.
     const page = await open(37);
     await page.click(page.canvasKey(1, 0));
     await page.click(page.canvasKey(2, 0), { ctrl: true });
     await page.click(page.canvasKey(3, 0), { ctrl: true });
-    await page.click(page.button(/^Status light /));
     await page.click(page.button("Battery bar"));
     const rules = page.state().want.runtimeConditionalScenes;
     expect(rules).toEqual(expect.arrayContaining(batteryBarRules({ layer: 0, node: 0, leds: [37, 36, 35], style: "bands" })));
@@ -42,7 +41,6 @@ describe("status lights in the Status tab", () => {
   it("offer a battery bar only for several keys, and the lights' own state where the keyboard has it", async () => {
     const page = await open(35);
     await page.click(page.canvasKey(1, 0));
-    await page.click(page.button(/^Status light /));
     const text = page.page.textContent ?? "";
     expect(text).not.toContain("Battery bar");
     expect(text).toContain("RGB effects");

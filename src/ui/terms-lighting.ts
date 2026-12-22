@@ -89,7 +89,7 @@ export const LIGHTING_TERMS = {
   "rgb.copied": { technical: "{from}'s scene cells copied to {to} {where}", friendly: "{from}'s lights copied to {to} {where}" },
   "rgb.layerSettings": { technical: "Scene settings", friendly: "How layers light" },
   // Status lights (ADR 0068): the rules, the setups in Flows, what the firmware lights on its own.
-  "rgb.statusRules": { technical: "Conditional rules", friendly: "Your status lights" },
+  "rgb.statusRules": { technical: "Conditional rules", friendly: "Status light rules" },
   "rgb.statusRulesLine": {
     technical: "Stored on the keyboard · {rules}/{capacity} rules · applied top to bottom, later rules win shared keys and override the compiled rules.",
     friendly: "{rules} of {capacity}, saved on the keyboard. Lower in the list wins a key two of them share, and wins over the built-in ones.",
@@ -278,6 +278,11 @@ export const LIGHTING_TERMS = {
   "lights.tab.key": { technical: "Key", friendly: "Key" },
   "lights.several": { technical: "{count} keys", friendly: "{count} keys" },
   "lights.back": { technical: "Whole keyboard", friendly: "Whole keyboard" },
+  "lights.statusHint": { technical: "Click a key, then choose what it shows, such as Caps Lock.", friendly: "Click a key, then choose what it shows, such as Caps Lock." },
+  "lights.statusOn": { technical: "Status lights on {layer}", friendly: "Status lights on {layer}" },
+  "lights.statusNone": { technical: "None on {layer} yet.", friendly: "None on {layer} yet." },
+  "lights.statusRemove": { technical: "Remove the status light of {key}", friendly: "Remove the status light of {key}" },
+  "lights.statusRules": { technical: "Other rules, under Advanced", friendly: "Other rules, under Advanced" },
   "lights.pickKey": { technical: "Click a key on the keyboard.", friendly: "Click a key on the keyboard." },
   "lights.doneKey": { technical: "Done with this key", friendly: "Done with this key" },
   "lights.moreColours": { technical: "More colours", friendly: "More colours" },

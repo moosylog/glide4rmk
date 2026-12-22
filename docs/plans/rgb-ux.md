@@ -84,9 +84,9 @@ The panel is the key editor's own shape: what is chosen on the left, the same ki
 | Tab | Holds |
 |---|---|
 | All | effect, its colours and speed |
-| Key | the clicked key: a few colours and "…" for any other, Steady / Blink / Breathe, Off, No colour; Paint and Select |
-| Status | the status lights that are set, ready-made setups first, Add |
-| Advanced | second effect, each effect's own settings, Custom and RGB Studio, Try out, copy and clear layers, built-in lights, limits, background where it can be seen |
+| Key | the clicked key: a few colours and "…" for any other, Steady / Blink / Breathe, Off, No colour, what it shows (ADR 0101); Paint and Select |
+| Status | the status lights that are set, ready-made setups |
+| Advanced | second effect, each effect's own settings, Custom and RGB Studio, Try out, copy and clear layers, status light rules, built-in lights, limits, background where it can be seen |
 
 Lights and Brightness sit at the left on every tab. A phone stacks the same parts under the board.
 

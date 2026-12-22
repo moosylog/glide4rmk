@@ -19,7 +19,7 @@ describe("status setups in Flows", () => {
   it("open Flows at Looks & lighting, with the Glove80's setups", async () => {
     const page = await mountWorkbench(
       <>
-        <LightsStatusTab ledId={undefined} />
+        <LightsStatusTab />
         <FlowsWhenOpen />
       </>,
       { board: glove80Board, mode: "draft" },
@@ -31,11 +31,11 @@ describe("status setups in Flows", () => {
   });
 
   it("are a Go60's too, and a board without MoErgo's setups has no pointer", async () => {
-    const go60 = await mountWorkbench(<LightsStatusTab ledId={undefined} />, { fixture: "go60", mode: "draft" });
+    const go60 = await mountWorkbench(<LightsStatusTab />, { fixture: "go60", mode: "draft" });
     expect(go60.button(/Go60 status setups in Flows/)).toBeTruthy();
     await go60.unmount();
 
-    const other = await mountWorkbench(<LightsStatusTab ledId={undefined} />, { board: ortho60Board, mode: "draft" });
+    const other = await mountWorkbench(<LightsStatusTab />, { board: ortho60Board, mode: "draft" });
     expect(other.page.textContent).not.toContain("status setups in Flows");
   });
 });

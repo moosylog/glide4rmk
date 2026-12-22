@@ -1,76 +1,83 @@
-// The Lights panel's Status tab: the clicked key's status light, then the
-// status lights that are set, ready-made setups first. With none set and
-// setups on offer, the list is only their button.
+// The Lights panel's Status tab: the status lights set on the layer shown, each
+// with its key and what it shows, and the ready-made setups in Flows. A status
+// light is set on the Key tab, as any light of a key; a click on a row chooses
+// its key, which opens that tab. The rules behind them are under Advanced.
 
-import { LED_PRESETS } from "../../model/lighting/color";
-import type { KeyLight } from "../../model/lighting/key-light";
-import { ledsOf, selectedKeys } from "../../model/key-selection";
-import { KeyLightFields } from "../keymap/KeyLightFields";
-import { PaintTools } from "../keymap/PaintTools";
-import { lightView, useLightView } from "../keymap/lightView";
+import { keyPlaceName } from "../../model/key-address";
+import { effectColor } from "./decor";
+import { statusLightLeds, statusLightOf } from "../../model/lighting/status-light";
+import { showsLabel } from "../keymap/KeyLightFields";
+import { lightView } from "../keymap/lightView";
 import { useKeyLights } from "../keymap/useKeyLights";
 import { useTryOut } from "../keymap/useTryOut";
-import { Button } from "../kit";
+import { TrashIcon } from "../icons";
+import { Button, SectionLabel } from "../kit";
+import { layerName } from "../layer-names";
 import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
-import { useOffer } from "../use-capabilities";
-import { ConditionalRulesPanel } from "./ConditionalRulesPanel";
+import { layerMetadataOf } from "../../workbench/wanted";
 import { StatusSetupsInFlows } from "./StatusSetupsInFlows";
 
-const START: KeyLight = { kind: "lock", lock: "caps_lock", on: LED_PRESETS[0], off: null };
-const isStatus = (light: KeyLight) => light.kind !== "off" && light.kind !== "below" && light.kind !== "color";
-
-export function LightsStatusTab({ ledId }: { ledId: number | undefined }) {
-  const { bundle, state } = useWorkbench();
+export function LightsStatusTab() {
+  const { bundle, state, dispatch } = useWorkbench();
   const term = useTerms();
-  const view = useLightView();
   const lights = useKeyLights();
   const tryOut = useTryOut();
-  const setups = useOffer("lighting.statusSetups").offered;
-  const keys = selectedKeys(state.view.selection);
-  const leds = keys.length > 1 ? ledsOf(bundle.model.keys, keys) : ledId === undefined ? [] : [ledId];
-  const lead = ledId ?? leds.at(-1);
-  const current = view.brush ?? (lead === undefined ? undefined : lights.lightOf(lead));
-  const listed = state.want.runtimeConditionalScenes.length > 0;
+  const layer = state.view.uiLayer;
+  const name = layerName(layerMetadataOf(state), layer);
+  const rules = state.want.runtimeConditionalScenes;
+  const set = statusLightLeds(rules, layer).flatMap((led) => {
+    const key = bundle.model.keys.find((each) => each.ledId === led);
+    const light = statusLightOf(rules, layer, led);
+    return key && light ? [{ led, key, light }] : [];
+  });
 
-  const choose = async (light: KeyLight) => {
-    if (view.brush) return lightView.setBrush(light);
-    const result = await lights.set(light, leds);
+  const remove = async (led: number) => {
+    const result = await lights.set({ kind: "below" }, [led]);
     if (!result.ok && !result.guarded) showToast(`The light was not changed: ${result.message}`, { tone: "danger" });
   };
 
   return (
     <div className="flex flex-col gap-4" data-lights-status>
       {tryOut.on && <p className="text-small text-warn">{term("lights.tryingOut")}</p>}
-      {lights.writable && !tryOut.on && current && (
-        <div className="flex flex-col items-start gap-3 border-b border-line-soft pb-4">
-          {isStatus(current) ? (
-            <>
-              <div className="flex flex-wrap gap-2">
-                <PaintTools light={current} />
-                <Button variant="outline" className="px-2.5 py-1 text-small" onClick={() => void choose({ kind: "below" })}>
-                  {term("keyLight.below")}
+      {lights.writable && <p className="text-small text-mute">{term("lights.statusHint")}</p>}
+      <div>
+        <SectionLabel>{term("lights.statusOn", { layer: name })}</SectionLabel>
+        {set.length === 0 && <p className="mt-1 text-small text-faint">{term("lights.statusNone", { layer: name })}</p>}
+        <ul className="mt-2 flex max-w-md flex-col gap-1">
+          {set.map(({ led, key, light }) => (
+            <li key={led} className="flex items-center gap-1">
+              <button
+                type="button"
+                data-status-row={led}
+                className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-line-soft bg-well px-3 py-1.5 text-left text-small hover:border-line-strong"
+                onClick={() => {
+                  lightView.setTab("key");
+                  dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } });
+                }}
+              >
+                {(light.kind === "lock" || light.kind === "battery") && (
+                  <span className="size-2.5 shrink-0 rounded-sm" style={{ background: effectColor({ Solid: { color: light.kind === "lock" ? light.on : light.above } }) }} />
+                )}
+                <span className="min-w-0 flex-1 truncate text-ink">{keyPlaceName(key)}</span>
+                <span className="shrink-0 text-mute">{showsLabel(light, term)}</span>
+              </button>
+              {lights.writable && !tryOut.on && (
+                <Button variant="ghost" className="px-2 py-1" title={term("lights.statusRemove", { key: keyPlaceName(key) })} aria-label={term("lights.statusRemove", { key: keyPlaceName(key) })} onClick={() => void remove(led)}>
+                  <TrashIcon size={12} />
                 </Button>
-              </div>
-              <KeyLightFields
-                key={`${state.view.uiLayer}:${leds.join()}`}
-                light={current}
-                lights={lights}
-                keys={view.brush ? 1 : leds.length}
-                onChange={choose}
-                onTyping={view.brush ? lightView.setBrush : undefined}
-              />
-            </>
-          ) : (
-            <Button variant="outline" className="px-2.5 py-1 text-small" onClick={() => void choose(START)}>
-              {term("keyLight.status")}
-            </Button>
-          )}
-        </div>
-      )}
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
       <StatusSetupsInFlows />
-      {(listed || !setups) && <ConditionalRulesPanel />}
+      {rules.length > 0 && (
+        <Button variant="outline" className="self-start px-2.5 py-1 text-small" onClick={() => lightView.setTab("advanced")}>
+          {term("lights.statusRules")} →
+        </Button>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 // The Lights panel's Advanced tab: the second effect on top, each effect's own
 // settings, RGB Studio, Try out, each layer's lights (copy, clear, limits),
-// what the firmware lights on its own, and the background.
+// the status light rules, what the firmware lights on its own, and the background.
 
 import { canHideBelow } from "../../model/lighting/effect-kinds";
 import { layerName } from "../layer-names";
@@ -17,6 +17,7 @@ import { useTerms } from "../terms";
 import { useCapabilities } from "../use-capabilities";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { BackgroundPanel, Slider } from "./BackgroundPanel";
+import { ConditionalRulesPanel } from "./ConditionalRulesPanel";
 import { FirmwareRulesPanel } from "./FirmwareRulesPanel";
 
 export function LightsAdvancedTab({ fx }: { fx: EffectsDraft }) {
@@ -61,6 +62,14 @@ export function LightsAdvancedTab({ fx }: { fx: EffectsDraft }) {
       {tryOut.offered && <TryOutSwitch tryOut={tryOut} />}
       {tryOut.on && <TryOutPanel tryOut={tryOut} layer={layer} name={layerName(layerMetadataOf(state), layer)} />}
       <LayerLightsSection />
+      {capabilities.has("lighting.rules") && (
+        <details className="rounded-lg border border-line-soft bg-well px-3 py-2" data-rules>
+          <summary className="cursor-pointer text-small font-semibold text-mute">{term("rgb.statusRules")}</summary>
+          <div className="mt-2">
+            <ConditionalRulesPanel />
+          </div>
+        </details>
+      )}
       {capabilities.has("lighting.compiled") && <FirmwareRulesPanel />}
       {capabilities.has("lighting.state") && (
         <div className="border-t border-line-soft pt-4" data-background>

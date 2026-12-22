@@ -1,6 +1,6 @@
 // The Lights panel's Key tab: a few colours, and "…" for any other; how a
-// colour shows (steady, blink, breathe); Off; No colour; Paint and Select; and
-// one line on why the key looks as it does. With several keys selected a choice
+// colour shows (steady, blink, breathe); Off; No colour; what the key shows of
+// the keyboard's state (Caps Lock, the battery …); Paint and Select; and one line on why the key looks as it does. With several keys selected a choice
 // gives them all the same light, as one change and one undo step.
 
 import { useState } from "react";
@@ -10,7 +10,7 @@ import { DEFAULT_TIMING, type EffectKind } from "../../model/lighting/effect";
 import { sameLight, SPEEDS, speedOf, speedTiming, type KeyLight } from "../../model/lighting/key-light";
 import { ledsOf, selectedKeys } from "../../model/key-selection";
 import { useLightView, lightView } from "../keymap/lightView";
-import { KeyLightFields } from "../keymap/KeyLightFields";
+import { KeyLightFields, StatusShows } from "../keymap/KeyLightFields";
 import { PaintTools } from "../keymap/PaintTools";
 import { useKeyLights } from "../keymap/useKeyLights";
 import { useTryOut } from "../keymap/useTryOut";
@@ -45,6 +45,9 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
   const lead = ledId ?? leds.at(-1);
   const current: KeyLight = view.brush ?? (lead === undefined ? { kind: "below" } : lights.lightOf(lead));
   const colour = current.kind === "color" ? current : null;
+  const status = current.kind !== "color" && current.kind !== "off" && current.kind !== "below" ? current : null;
+  // A bar is several keys; a brush is one light, given to one key after another.
+  const count = view.brush ? 1 : leds.length;
   // "…" opens every field; a timing of its own has no named speed, so it opens them too.
   const full = colour !== null && (more || (colour.effect !== "Solid" && speedOf(colour.effect, colour.timing) === null));
 
@@ -65,7 +68,7 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
   return (
     <div className="flex flex-col gap-3" data-lights-key>
       <div className="flex flex-wrap items-center gap-2">
-        <PaintTools light={colour ?? (current.kind === "off" ? current : { kind: "color", color: LED_PRESETS[0], effect: "Solid", timing: DEFAULT_TIMING })} />
+        <PaintTools light={current.kind !== "below" ? current : { kind: "color", color: LED_PRESETS[0], effect: "Solid", timing: DEFAULT_TIMING }} />
         {hint && <span className="text-small text-accent">{term(hint)}</span>}
         {tryOut.on && <span className="text-small text-warn">{term("lights.tryingOut")}</span>}
       </div>
@@ -110,6 +113,18 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
             {term("keyLight.below")}
           </Button>
         </div>
+        {lights.statusLights && !tryOut.on && (status ? (
+          <KeyLightFields
+            key={`status:${state.view.uiLayer}:${leds.join()}`}
+            light={status}
+            lights={lights}
+            keys={count}
+            onChange={choose}
+            onTyping={view.brush ? lightView.setBrush : undefined}
+          />
+        ) : (
+          <StatusShows light={null} lights={lights} keys={count} onChange={choose} />
+        ))}
       </fieldset>
       {lead !== undefined && keys.length <= 1 && <WhyLit led={lead} layer={state.view.uiLayer} brief />}
     </div>

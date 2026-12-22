@@ -116,4 +116,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0098](0098-effect-frames-from-the-firmwares-crate.md) | Effect frames come from the firmware's effect crate | Accepted |
 | [0099](0099-the-board-shows-what-the-keyboard-shows.md) | The board shows what the keyboard shows | Accepted |
 | [0100](0100-lights-are-one-panel.md) | Lights are one panel on the board | Accepted |
+| [0101](0101-a-status-light-is-set-on-the-key.md) | A status light is set on the key | Accepted |
 <!-- /adr-index -->

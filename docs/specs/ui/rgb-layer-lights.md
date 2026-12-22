@@ -32,7 +32,7 @@ Every layer's own key lights, under the Lights panel's Advanced tab ([lights.md]
 ## States
 
 - **Each layer**, in order, with "{N} keys lit" (RMK: "{N} scene cells") or "No lights", and "{N} built in, always there" where the firmware has scenes of its own on it.
-- **Actions**: Edit on the keys on every layer: the Keymap shows that layer. Copy to… and Clear… only on a layer with lights. Copy to… lists the other layers; onto a layer that has lights it asks first ("Undo brings them back"). Clear… always asks. Status lights stay in both: they are the Status tab's to remove.
+- **Actions**: Edit on the keys on every layer: the Keymap shows that layer. Copy to… and Clear… only on a layer with lights. Copy to… lists the other layers; onto a layer that has lights it asks first ("Undo brings them back"). Clear… always asks. Status lights stay in both: they are removed on the Status tab or the Key tab.
 - **Over the budget**: the line turns red and names either the layers to clear (cells over) or to reuse colours/effects (distinct styles over, when the firmware reports its style pool).
 - **Not offered** on a keyboard without `lighting.scenes`.
 

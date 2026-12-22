@@ -2,22 +2,21 @@
 
 ## Purpose
 
-Lights that follow a condition (a lock, the battery, a connection, a layer), on the Lights panel's Status tab ([lights.md](lights.md), ADR 0068, 0100): the clicked key's status light, the board's status setups in Flows and the rules you set. What the firmware lights on its own is read-only, under Advanced.
+Lights that follow a condition (a lock, the battery, a connection, a layer), ADR 0068, 0101. A key's status light is set on the Lights panel's Key tab, under "Shows"; the Status tab lists them ([lights.md](lights.md)). The rule table and what the firmware lights on its own are under Advanced.
 
 ## Diagram
 
 ```
 +--------------------------------------------------------------+
-| STATUS SETUPS                                                |
-| [ Status lights for your Glove80, in Flows ]                 |
-| YOUR STATUS LIGHTS                                           |
-| 11 of 64, saved on the keyboard. Lower in the list wins …    |
-|  1 ● LH-T1  battery 0 ≤20%, discharging · Solid   ↑ ↓ 🗑     |
-|  …                                         [ Add rule ]      |
-| BUILT-IN LIGHTS                                              |
-| Built into the keyboard's firmware, so they can't be changed |
-| here: 86 key lights, 12 showing now.                         |
-| ▸ Show the 9 kinds                                           |
+| Key:     [colours …]  Off  No colour                         |
+|          Shows  Caps Lock  Num Lock  Scroll Lock  Battery …  |
+|          When on ●●●   When off ⊘●●                          |
++--------------------------------------------------------------+
+| Status:  Click a key, then choose what it shows …            |
+|          STATUS LIGHTS ON BASE                               |
+|          ● Left hand · row 2, column 4        Caps Lock   🗑 |
+|          [ Status lights for your Glove80, in Flows ]        |
+|          [ Other rules, under Advanced → ]                   |
 +--------------------------------------------------------------+
 ```
 
@@ -25,17 +24,19 @@ Lights that follow a condition (a lock, the battery, a connection, a layer), on 
 
 | Part | Files |
 |---|---|
-| The tab | `src/ui/lighting/LightsStatusTab.tsx` |
+| What a key shows, and its fields | `src/ui/keymap/KeyLightFields.tsx`, `src/ui/lighting/LightsKeyTab.tsx` |
+| The list on the Status tab | `src/ui/lighting/LightsStatusTab.tsx` |
 | Status setups in Flows (MoErgo boards) | `src/ui/lighting/StatusSetupsInFlows.tsx` |
-| The rules you set (in the draft until Send) | `src/ui/lighting/ConditionalRulesPanel.tsx`, `src/ui/lighting/rules/` |
-| The firmware's own lights, read-only | `src/ui/lighting/FirmwareRulesPanel.tsx`, `src/model/lighting/firmware-rules.ts` |
+| The rules you set, under Advanced (in the draft until Send) | `src/ui/lighting/ConditionalRulesPanel.tsx`, `src/ui/lighting/rules/` |
+| The firmware's own lights, read-only, under Advanced | `src/ui/lighting/FirmwareRulesPanel.tsx`, `src/model/lighting/firmware-rules.ts` |
 
 ## States
 
 - **Status setups** only on a board whose setups are Flows (`lighting.statusSetups`).
-- **Your status lights** with the rule table (`lighting.rules`): add, reorder, edit, remove; "waits for Send" while they are in the draft. On a connected keyboard, matching rules preview as `active` from the keyboard's live reports (including maintenance mode and automatic split-link state when the firmware reports them).
+- **Shows** and the list need the rule table (`lighting.rules`); Shows is not offered while trying out. A battery bar is offered with several keys chosen.
+- **The rules**: add, reorder, edit, remove; "waits for Send" while they are in the draft. On a connected keyboard, matching rules preview as `active` from the keyboard's live reports (including maintenance mode and automatic split-link state when the firmware reports them).
 - **Built-in lights** where the firmware has compiled scenes or rules (`lighting.compiled`): counted, grouped, never editable.
-- **With nothing set** and setups on offer, the list is only their button.
+- **With nothing set** the list says so.
 
 ## Messages
 

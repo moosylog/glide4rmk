@@ -62,10 +62,12 @@ export function LightsEditor({ size }: { size: number }) {
   const key = selection ? bundle.model.keys.find((each) => each.row === selection.row && each.col === selection.col) : undefined;
   const several = selectedKeys(state.view.selection).length;
   const name = layerName(layerMetadataOf(state), layer);
-  // Another key opens its tab, as the key editor follows the selection.
+  // Another key opens its tab, as the key editor follows the selection; from All and
+  // from the list of status lights, the Key tab, where its light is set.
   const selected = selection ? `${selection.row}:${selection.col}` : null;
   useEffect(() => {
-    if (selected !== null && lightView.get().tab === "all") lightView.setTab("key");
+    const tab = lightView.get().tab;
+    if (selected !== null && (tab === "all" || tab === "status")) lightView.setTab("key");
   }, [selected]);
 
   // The way back to the whole keyboard: no key chosen, no Paint or Select, All.
@@ -111,7 +113,7 @@ export function LightsEditor({ size }: { size: number }) {
       <div className="flex w-full max-w-3xl flex-col">
       {tab === "all" && <LightsAllTab fx={fx} />}
       {tab === "key" && <LightsKeyTab ledId={key?.ledId} />}
-      {tab === "status" && <LightsStatusTab ledId={key?.ledId} />}
+      {tab === "status" && <LightsStatusTab />}
       {tab === "advanced" && <LightsAdvancedTab fx={fx} />}
       <EffectsApply fx={fx} />
       </div>

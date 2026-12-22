@@ -18,6 +18,7 @@ import { DeviceMode } from "./device/DeviceMode";
 import { ConnectionChip } from "./draft/ConnectionChip";
 import { LightsKeyTab } from "./lighting/LightsKeyTab";
 import { LightsStatusTab } from "./lighting/LightsStatusTab";
+import { ConditionalRulesPanel } from "./lighting/ConditionalRulesPanel";
 import { LightsEffects } from "../test/lights";
 import { EffectTimingFields } from "./lighting/EffectEditor";
 import { BackgroundPanel } from "./lighting/BackgroundPanel";
@@ -149,8 +150,9 @@ describe.each(VOICES)("in the %s voice", (voice) => {
     speaks(effects, voice, "rgb.effect", "rgb.palette", "rgb.background");
     const bg = await renderOnBoard(ortho60Board, <BackgroundPanel />);
     speaks(bg, voice, "rgb.background", "rgb.bgValue");
-    const status = await renderOnBoard(glove80Board, <LightsStatusTab ledId={undefined} />);
-    speaks(status, voice, "rules.add", "lighting.statusSetups");
+    const status = await renderOnBoard(glove80Board, <LightsStatusTab />);
+    speaks(status, voice, "lighting.statusSetups");
+    speaks(await renderOnBoard(glove80Board, <ConditionalRulesPanel />), voice, "rules.add");
     const rule = {
       ...newRule(0, { Solid: { color: { r: 255, g: 0, b: 0 } } }),
       connection: { transport: "Ble" as const, profile: undefined, ble_state: undefined, bonded: undefined, usb_connected: undefined },

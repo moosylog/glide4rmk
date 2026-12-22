@@ -23,9 +23,9 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 | The panel and its tabs; opening it at one of them | `src/ui/lighting/LightsEditor.tsx`, `openLights.ts` |
 | Lights and brightness (staged; Apply says where: `src/ui/draft/useApplyLabel.ts`) | `src/ui/lighting/LightsPanel.tsx` |
 | **All**: the effect, its colours and speed ([rgb-effects.md](rgb-effects.md)) | `LightsAllTab.tsx`, `EffectsApply.tsx` |
-| **Key**: the clicked key's light, Paint and Select | `LightsKeyTab.tsx` |
-| **Status**: status lights ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx` |
-| **Advanced**: second effect, effect settings, RGB Studio, Try out, each layer's lights ([rgb-layer-lights.md](rgb-layer-lights.md)), built-in lights, background | `LightsAdvancedTab.tsx` |
+| **Key**: the clicked key's light (a colour, or what it shows), Paint and Select | `LightsKeyTab.tsx` |
+| **Status**: the list of status lights ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx` |
+| **Advanced**: second effect, effect settings, RGB Studio, Try out, each layer's lights ([rgb-layer-lights.md](rgb-layer-lights.md)), status light rules, built-in lights, background | `LightsAdvancedTab.tsx` |
 | Turning the effect and the background off ("Why is this key lit?") | `src/ui/lighting/useLightActions.ts` |
 
 ## Where you are, and the way back
@@ -48,7 +48,7 @@ Buttons take the width of their content. The open tab is one column of at most 4
 ## States
 
 - **Offered** on a keyboard or file with any lighting, with LEDs or without.
-- **The clicked key** opens the Key tab from All; a tab picked stays.
+- **The clicked key** opens the Key tab from All and from Status; Advanced stays.
 - **The other half** says here when it is behind (ADR 0064).
 
 ## Tests
