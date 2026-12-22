@@ -104,3 +104,28 @@ test("Keys on a phone: the editor sits under the board, with the key's heading",
   expect(heading.y + heading.height).toBeLessThanOrEqual(844);
   await done.click({ trial: true });
 });
+
+// The top bar wraps rather than running off the window: the page is never wider
+// than it, on a simulated keyboard and on an opened file, and from the `sm`
+// width up every button of the bar is on screen.
+for (const [name, open] of [
+  ["a keyboard", (page: Page) => page.getByRole("button", { name: "Demo: Glove80" }).click()],
+  ["an opened file", (page: Page) => page.locator("input[type=file]").setInputFiles("src/test/fixtures/glove80-plain.toml")],
+] as const) {
+  test(`Top bar with ${name}: the page is never wider than the window`, async ({ page }) => {
+    await page.goto("/");
+    await open(page);
+    await expect(page.locator("svg [data-key-row][role=button]")).toHaveCount(80);
+    for (const width of [390, 640, 768, 1024, 1280, 1700]) {
+      await page.setViewportSize({ width, height: 844 });
+      expect(await page.evaluate("document.documentElement.scrollWidth"), `${width} px`).toBeLessThanOrEqual(width);
+      // On a phone the tools scroll sideways inside the bar; each can be brought into view.
+      for (const button of await page.locator("header button:visible").all()) {
+        if (width < 640) await button.scrollIntoViewIfNeeded();
+        const box = (await button.boundingBox())!;
+        expect(box.x, `${width} px`).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width, `${width} px`).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+}

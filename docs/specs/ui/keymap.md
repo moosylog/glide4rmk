@@ -44,6 +44,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 
 - Below the `lg` width the editor (keys, lights or a combo) goes under the board and the page scrolls (`src/ui/Workbench.tsx`), so it never covers the board or squeezes the selected key's heading away. The canvas then has a set height (`KeymapCenter.tsx`, `ComboFocusCanvas.tsx`): the drawing needs one.
 - The Focus Mode bar of a combo takes its own row of the canvas (`topTakesRoom`, `src/ui/canvas/BoardWell.tsx`), so it covers no key.
+- The top bar (`src/ui/TopBar.tsx`) wraps onto a second row from the `sm` width up when it does not fit, so no button is cut off; on a phone its tools scroll sideways inside the bar. The wordmark's text and "Check my layout" show from 1680 px, their icons always.
 
 ## States
 

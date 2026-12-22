@@ -39,7 +39,8 @@ function ModeMenu({ at, onClose }: { at: DOMRect; onClose: () => void }) {
       <div
         role="dialog"
         aria-label={term("device.connection")}
-        style={{ top: at.bottom + 6, left: Math.max(8, at.left) }}
+        // Under the chip, kept inside the window (w-80 is 320 px).
+        style={{ top: at.bottom + 6, left: Math.max(8, Math.min(at.left, window.innerWidth - 328)) }}
         className="fixed z-50 flex w-80 flex-col gap-3 rounded-xl border border-line-strong bg-panel p-4 shadow-2xl"
       >
         <div>

@@ -127,7 +127,8 @@ export function TopBar({
     .join(" | ");
 
   return (
-    <header className="relative z-40 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-bg px-4 max-sm:gap-2 max-sm:px-2">
+    // From sm up the bar wraps onto a second row when it does not fit, so no button is cut off.
+    <header className="relative z-40 flex min-h-14 shrink-0 items-center gap-3 border-b border-line bg-bg px-4 max-sm:gap-2 max-sm:px-2 sm:flex-wrap sm:gap-y-2 sm:py-2">
       <div className="flex min-w-0 shrink-0 items-center gap-3">
         <button
           type="button"
@@ -136,7 +137,7 @@ export function TopBar({
           className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1.5 -mx-1.5 py-1 transition-colors hover:bg-hover max-sm:hidden"
         >
           <Wordmark size={22} />
-          <span className="text-title font-bold uppercase tracking-widest text-ink max-md:hidden">GLIDE4RMK</span>
+          <span className="text-title font-bold uppercase tracking-widest text-ink max-[1679px]:hidden">GLIDE4RMK</span>
         </button>
         {onDrawer && (
           <button
@@ -215,7 +216,7 @@ export function TopBar({
           </Chip>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 max-sm:gap-2 sm:order-1">
+        <div className="flex shrink-0 items-center gap-3 max-sm:gap-2 sm:order-1 sm:ml-auto">
           {!offline && <BatteryReadout battery={device.battery} split={split} />}
           <div className="h-6 w-px bg-line-soft" />
           <CodeDockButton onKeymap={onKeymap} />
@@ -299,7 +300,7 @@ function CheckLayoutButton() {
       )}
     >
       <ShieldIcon size={15} className={cx("shrink-0", iconTone)} />
-      <span className="max-xl:hidden">{term("check.buttonLabel")}</span>
+      <span className="max-[1679px]:hidden">{term("check.buttonLabel")}</span>
       {counts.total > 0 && (
         <span
           data-testid="check-layout-count"
