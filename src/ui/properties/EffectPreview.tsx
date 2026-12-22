@@ -20,7 +20,8 @@ const PRESS_EVERY = 7;
 /** A step through the LEDs that lands far from the last one. */
 const PRESS_STEP = 29;
 
-export function EffectPreview({ name }: { name: string }) {
+/** `off`: the effects are off, so the card shows only where the keys are. */
+export function EffectPreview({ name, off }: { name: string; off?: boolean }) {
   const { bundle, state } = useWorkbench();
   const { engine } = useEffectEngine();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -48,23 +49,23 @@ export function EffectPreview({ name }: { name: string }) {
     const draw = () => {
       if (typing && frames % PRESS_EVERY === 0) board.hit(((frames / PRESS_EVERY) * PRESS_STEP) % leds.ids.length);
       frames++;
-      const frame = board.frame(lightClock(), palette, 255, speed);
+      const frame = board.frame(lightClock(), palette, off ? 0 : 255, speed);
       context.clearRect(0, 0, WIDTH, HEIGHT);
       xs.forEach((x, slot) => {
         const [r, g, b] = frame.subarray(slot * 3, slot * 3 + 3);
-        context.fillStyle = r || g || b ? cssRgb({ r, g, b }) : unlit;
+        context.fillStyle = !off && (r || g || b) ? cssRgb({ r, g, b }) : unlit;
         context.beginPath();
         context.arc(DOT + (x - left) * scale, DOT + (ys[slot] - top) * scale, DOT, 0, 2 * Math.PI);
         context.fill();
       });
     };
     draw();
-    const timer = setInterval(draw, FRAME_MS);
+    const timer = off ? undefined : setInterval(draw, FRAME_MS);
     return () => {
       clearInterval(timer);
       board.free();
     };
-  }, [engine, name, leds, paletteName, speed, program]);
+  }, [engine, name, leds, paletteName, speed, program, off]);
 
-  return <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden className="h-9 w-full rounded-md bg-well object-contain text-line-strong" data-effect-preview={name} />;
+  return <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden className="h-9 w-full rounded-md bg-well object-contain text-line-strong" data-effect-preview={name} data-effect-off={off || undefined} />;
 }

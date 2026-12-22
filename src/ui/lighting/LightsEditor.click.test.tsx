@@ -113,6 +113,16 @@ describe("the Lights panel's All and Advanced tabs", () => {
   });
 });
 
+describe("lights switched off", () => {
+  it("are not shown on the board, at once and after a key is clicked", async () => {
+    const page = await lit({ board: glove80Board, mode: "draft" });
+    await page.click(page.page.querySelector<HTMLElement>('[role="switch"]')!);
+    expect(page.shows("The lights are off.")).toBe(true);
+    await page.click(page.canvasKey(0, 0));
+    expect(page.shows("The lights are off.")).toBe(true);
+  });
+});
+
 describe("status lights", () => {
   const row = (page: Mounted) => page.page.querySelector<HTMLElement>("[data-status-row]");
 

@@ -29,7 +29,7 @@ export function LightsAllTab({ fx }: { fx: EffectsDraft }) {
             <Slider label="Speed" value={draft.speed} onChange={(speed) => setDraft({ ...draft, speed })} />
           </div>
         </div>
-        <EffectGallery label={term("rgb.effect")} names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} missingCustom={missingCustom} />
+        <EffectGallery off={!fx.on} label={term("rgb.effect")} names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} missingCustom={missingCustom} />
         <StudioLine picked={[draft.effect]} />
       </fieldset>
     </div>

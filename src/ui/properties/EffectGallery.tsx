@@ -12,7 +12,8 @@ import { groupedEffects } from "../../model/lighting/effect-kinds";
 import { useTerms } from "../terms";
 import { EffectPreview } from "./EffectPreview";
 
-function EffectCard({ name, number, chosen, onPick, note, disabled }: {
+function EffectCard({ name, number, chosen, onPick, note, disabled, off }: {
+  off?: boolean;
   name: string;
   /** A short word under the name, such as that the effect is experimental. */
   note?: string;
@@ -45,14 +46,16 @@ function EffectCard({ name, number, chosen, onPick, note, disabled }: {
         </span>
         {number !== undefined && <span className="tnum shrink-0 text-caption text-faint">#{number}</span>}
       </span>
-      {number !== undefined && <EffectPreview name={name} />}
+      {number !== undefined && <EffectPreview name={name} off={off} />}
     </button>
   );
 }
 
 const GRID = "grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1.5";
 
-export function EffectGallery({ label, names, value, onPick, empty, missingCustom }: {
+export function EffectGallery({ label, names, value, onPick, empty, missingCustom, off }: {
+  /** The effects are off: no card plays. */
+  off?: boolean;
   label: string;
   names: string[];
   /** The effect filling the slot; undefined while the slot is empty. */
@@ -86,6 +89,7 @@ export function EffectGallery({ label, names, value, onPick, empty, missingCusto
               <EffectCard
                 key={index}
                 name={name}
+                off={off}
                 note={name === PROGRAM_EFFECT ? term("studio.experimental") : undefined}
                 number={index}
                 chosen={value === index}

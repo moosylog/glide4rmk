@@ -103,7 +103,7 @@ export function KeymapCenter() {
   const shownLights = useMemo(
     () => (lightsBoard ? lightsShown(state, { ...asked, source, unapplied: light.onKeyboard ? undefined : light.unapplied }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lightsBoard, source, state.want, state.base, state.reports, state.link.tryOut, state.view.uiLayer, light.preview],
+    [lightsBoard, source, state.want, state.base, state.reports, state.link.tryOut, state.view.uiLayer, light.preview, light.unapplied, light.onKeyboard],
   );
   const differs = lightsBoard && lightsDiffer(state, asked);
   const chosen = useKeySelection(light.selecting ? "many" : null);
