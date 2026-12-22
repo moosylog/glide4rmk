@@ -40,8 +40,7 @@ function useNote(shown: LightsShown, used: readonly PreviewCondition[]): TermId 
   if (running.includes(PROGRAM_EFFECT) && effects.program.length === 0) return "lights.note.customEmpty";
   if (engine && engine.effects.join() !== bundle.extensionEffectNames.join()) return "lights.note.approximate";
   const typing = running.some((name) => effectKind(name) === "typing");
-  if (bundle.session.kind === "offline") return typing && all ? "lights.note.fileTyping" : "lights.note.file";
-  return typing && all ? "lights.note.typing" : null;
+  return typing && all ? "lights.note.screenTyping" : "lights.note.screen";
 }
 
 export function LightsBar({ shown, differs }: { shown: LightsShown; differs: boolean }) {

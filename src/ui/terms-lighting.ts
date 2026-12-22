@@ -273,9 +273,8 @@ export const LIGHTING_TERMS = {
   "lights.note.failed": { technical: "The effects cannot be drawn here.", friendly: "The effects cannot be drawn here." },
   "lights.note.customEmpty": { technical: "Custom stays dark until an effect is uploaded.", friendly: "Custom stays dark until an effect is uploaded." },
   "lights.note.approximate": { technical: "The effect is approximate: this keyboard's effects differ from the app's.", friendly: "The effect is approximate: this keyboard's effects differ from the app's." },
-  "lights.note.file": { technical: "Shows the effects built into this app.", friendly: "Shows the effects built into this app." },
-  "lights.note.fileTyping": { technical: "Shows this app's effects. Click a key to press it.", friendly: "Shows this app's effects. Click a key to press it." },
-  "lights.note.typing": { technical: "Click a key to press it.", friendly: "Click a key to press it." },
+  "lights.note.screen": { technical: "Screen colors and timing differ a little from the keyboard's lights.", friendly: "Screen colors and timing differ a little from the keyboard's lights." },
+  "lights.note.screenTyping": { technical: "Screen colors and timing differ a little from the keyboard's lights. Click a key to press it.", friendly: "Screen colors and timing differ a little from the keyboard's lights. Click a key to press it." },
   // The panel under the board under Lights (ui/lighting/LightsEditor.tsx).
   "lights.effectSettings": { technical: "Effect settings", friendly: "Effect settings" },
   "lights.effectBrightness": { technical: "Effect brightness", friendly: "Effect brightness" },

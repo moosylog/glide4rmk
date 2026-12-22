@@ -275,10 +275,10 @@ describe("the board under Lights", () => {
     const page = await mountWorkbench(<KeymapCenter />, { fixture: "plain", mode: "live" });
     await page.click(page.button(/^Lights $/));
     await page.until(() => glows(page) > 0, "the effect on the keys");
-    expect(page.shows("Shows the effects built into this app.")).toBe(true);
+    expect(page.shows("Screen colors and timing differ a little from the keyboard's lights.")).toBe(true);
     expect(page.shows("On the keyboard now")).toBe(false);
     await page.click(page.button(/^Keys $/));
-    expect(page.shows("Shows the effects built into this app.")).toBe(false);
+    expect(page.shows("Screen colors and timing differ a little from the keyboard's lights.")).toBe(false);
   });
 
   it("keeps painting and selecting, and offers what is on the keyboard only while it differs", async () => {
