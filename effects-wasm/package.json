@@ -1,0 +1,15 @@
+{
+  "name": "effect-frames",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "effect_frames_bg.wasm",
+    "effect_frames.js",
+    "effect_frames.d.ts"
+  ],
+  "main": "effect_frames.js",
+  "types": "effect_frames.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
