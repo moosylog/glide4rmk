@@ -33,6 +33,8 @@ function device(productName: string): HIDDevice {
   const listeners: unknown[] = [];
   return {
     productName,
+    vendorId: 0x16c0,
+    productId: 0x27db,
     opened: false,
     collections: [{ usagePage: RYNK_USAGE_PAGES[0], usage: RYNK_USAGE }],
     open() {
@@ -46,13 +48,23 @@ function device(productName: string): HIDDevice {
   } as unknown as HIDDevice;
 }
 
+/** What the browser has granted and can see now, and who listens for arrivals. */
+let present: HIDDevice[] = [];
+const arrivals = new Set<(ev: { device: HIDDevice }) => void>();
+
 function install(picked?: HIDDevice) {
+  present = picked ? [picked] : [];
   const requestDevice = vi.fn(() => Promise.resolve(picked ? [picked] : []));
   (globalThis as { navigator?: unknown }).navigator = {
     hid: {
       requestDevice,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
+      getDevices: () => Promise.resolve([...present]),
+      addEventListener: (type: string, fn: (ev: { device: HIDDevice }) => void) => {
+        if (type === "connect") arrivals.add(fn);
+      },
+      removeEventListener: (type: string, fn: (ev: { device: HIDDevice }) => void) => {
+        if (type === "connect") arrivals.delete(fn);
+      },
     },
   };
   return requestDevice;
@@ -96,6 +108,43 @@ describe("WebHID provider device selection", () => {
     await webHidProvider.reconnect();
 
     expect(requestDevice).toHaveBeenCalledOnce();
+  });
+
+  it("finds a keyboard that comes back as a new object", async () => {
+    handshakes.add("Glove80");
+    const before = device("Glove80");
+    const requestDevice = install(before);
+    await (await webHidProvider.connect()).close();
+
+    present = [];
+    await expect(webHidProvider.reconnect()).rejects.toThrow("not available");
+    expect(webHidProvider.needsChoice?.()).toBe(true);
+
+    const onReturn = vi.fn();
+    const stop = webHidProvider.awaitReturn!(onReturn);
+    const after = device("Glove80");
+    present = [device("Go60"), after];
+    for (const listener of arrivals) listener({ device: present[0] });
+    for (const listener of arrivals) listener({ device: after });
+    stop();
+    expect(onReturn).toHaveBeenCalledOnce();
+    expect(arrivals.size).toBe(0);
+
+    await webHidProvider.reconnect();
+    expect(after.opened).toBe(true);
+    expect(webHidProvider.needsChoice?.()).toBe(false);
+    expect(requestDevice).toHaveBeenCalledOnce();
+  });
+
+  it("does not guess between two matching keyboards", async () => {
+    handshakes.add("Glove80");
+    install(device("Glove80"));
+    await webHidProvider.connect();
+
+    present = [device("Glove80"), device("Glove80")];
+
+    await expect(webHidProvider.reconnect()).rejects.toThrow("Cannot tell which");
+    expect(webHidProvider.needsChoice?.()).toBe(true);
   });
 
   it("lets a retry choose a different device after a failed handshake", async () => {

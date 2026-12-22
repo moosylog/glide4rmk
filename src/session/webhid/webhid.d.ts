@@ -46,8 +46,8 @@ interface HIDDevice extends EventTarget {
 interface HID extends EventTarget {
   requestDevice(options: HIDDeviceRequestOptions): Promise<HIDDevice[]>;
   getDevices(): Promise<HIDDevice[]>;
-  addEventListener(type: "disconnect", listener: (ev: { device: HIDDevice }) => void): void;
-  removeEventListener(type: "disconnect", listener: (ev: { device: HIDDevice }) => void): void;
+  addEventListener(type: "connect" | "disconnect", listener: (ev: { device: HIDDevice }) => void): void;
+  removeEventListener(type: "connect" | "disconnect", listener: (ev: { device: HIDDevice }) => void): void;
 }
 
 interface Navigator {

@@ -22,6 +22,10 @@ separate from its firmware default. For example, Keyfall's Gravity ranges
 from 0 to 3 and defaults to 0. Opening a layout with Gravity set to 1 keeps
 that value on the next save.
 
+## After a drop
+
+`src/session/recovery.ts` (ADR 0110) retries (`reconnect.ts`), then waits. A provider that can tell that its keyboard is back (`awaitReturn`) reconnects by itself; the workbench meanwhile stays in Draft with a Reconnect button. WebHID finds the keyboard among the granted devices on every attempt; when it cannot settle on one, Reconnect opens the browser's chooser.
+
 ## Checking a keyboard
 
 - **In the tests:** `src/session/contract.test.ts` runs every promise on each simulated board (Glove80, ortho 60, stub 48, plain 36 without RGB, Bluetooth or pointing) and on the Glove80 and Go60 layout files and a Glove80 file without lighting or pointing, then the whole list with writes, and checks that the writes left the keyboard as it was.
@@ -33,7 +37,7 @@ A contract run can be kept and replayed (ADR 0091). `recordSession` (`src/sessio
 
 ## Files
 
-`src/session/types.ts`, `bundle.ts` (what an open produces: `ConnectedBundle`), `contract.ts`, `contract-flag.ts`, `transcript.ts`, `record-session.ts`, `replay-session.ts`, `errors.ts`, `unsupported.ts`; transports in `webhid/`, `webbluetooth/`, `webserial/`, `native/`, `native-ble/`, and their shared core `link-session.ts` with its parts by topic (`link-watchdog.ts`, `link-keymap.ts`, `link-lighting.ts`, `link-lighting-reads.ts`); `mock/`, `offline/`; `src/ui/device/useContractHandle.ts`.
+`src/session/types.ts`, `bundle.ts` (what an open produces: `ConnectedBundle`), `contract.ts`, `contract-flag.ts`, `transcript.ts`, `record-session.ts`, `replay-session.ts`, `errors.ts`, `unsupported.ts`, `reconnect.ts`, `recovery.ts`; transports in `webhid/`, `webbluetooth/`, `webserial/`, `native/`, `native-ble/`, and their shared core `link-session.ts` with its parts by topic (`link-watchdog.ts`, `link-keymap.ts`, `link-lighting.ts`, `link-lighting-reads.ts`); `mock/`, `offline/`; `src/ui/device/useContractHandle.ts`.
 
 ## Tests
 

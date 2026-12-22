@@ -365,4 +365,10 @@ export interface SessionProvider {
    * unexpected transport drop.
    */
   reconnect(): Promise<RynkSession>;
+  /** True after a `reconnect()` that could not settle on one device: the user
+   * has to choose, so the next click calls `connect()` instead (ADR 0110). */
+  needsChoice?(): boolean;
+  /** Calls `onReturn` each time the last connected device appears again;
+   * returns how to stop listening. */
+  awaitReturn?(onReturn: () => void): () => void;
 }

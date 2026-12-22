@@ -1,11 +1,30 @@
 // WebHID backend: the vendored rynk-wasm client over a raw-HID byte link.
 // Chromium-only — WebHID has not shipped in Firefox or Safari.
 
+import { sessionLog } from "../diagnostics";
 import { openLinkSession } from "../open-link";
 import type { SessionProvider } from "../types";
-import { hidByteLink, openRynkHidDevice, requestRynkDevice } from "./link";
+import { hidByteLink, isRynkInterface, openRynkHidDevice, requestRynkDevice } from "./link";
 
-let lastDevice: HIDDevice | null = null;
+/** The last keyboard that connected. Chromium gives a new HIDDevice after a
+ * replug or reboot, so it is found again by what it is (ADR 0110). WebHID shows
+ * no serial number: `twin` says another one like it was there too. */
+interface Remembered {
+  device: HIDDevice;
+  twin: boolean;
+}
+
+let remembered: Remembered | null = null;
+let choose = false;
+
+function sameKeyboard(a: HIDDevice, b: HIDDevice) {
+  return (
+    a.vendorId === b.vendorId &&
+    a.productId === b.productId &&
+    a.productName === b.productName &&
+    isRynkInterface(a)
+  );
+}
 
 export const webHidProvider: SessionProvider = {
   kind: "webhid",
@@ -21,16 +40,48 @@ export const webHidProvider: SessionProvider = {
     return await rememberedSession(await requestRynkDevice());
   },
   async reconnect() {
-    if (!lastDevice) throw new Error("No WebHID keyboard has been connected yet");
-    // Do not reject or prompt for a device here. A transient USB loss is
-    // expected during recovery, and the app will retry this exact grant.
-    return rememberedSession(lastDevice);
+    const known = remembered;
+    if (!known) throw new Error("No WebHID keyboard has been connected yet");
+    // Never prompt here: the retries run without a click.
+    const granted = await navigator.hid.getDevices();
+    const matches = granted.filter((device) => sameKeyboard(device, known.device));
+    sessionLog.event(`webhid reconnect: ${granted.length} granted, ${matches.length} matching`);
+    // The very same object is the same keyboard; a new one only if it cannot be another.
+    const device = matches.includes(known.device)
+      ? known.device
+      : matches.length === 1 && !known.twin
+        ? matches[0]
+        : null;
+    choose = device === null;
+    if (!device) {
+      throw new Error(
+        matches.length
+          ? "Cannot tell which keyboard is yours. Press Reconnect and choose it."
+          : "The keyboard is not available. Plug it in, then press Reconnect and choose it.",
+      );
+    }
+    return rememberedSession(device);
+  },
+  needsChoice: () => choose,
+  awaitReturn(onReturn) {
+    const handler = (ev: { device: HIDDevice }) => {
+      if (!remembered || !sameKeyboard(ev.device, remembered.device)) return;
+      sessionLog.event("webhid: the keyboard appeared again");
+      onReturn();
+    };
+    navigator.hid.addEventListener("connect", handler);
+    return () => navigator.hid.removeEventListener("connect", handler);
   },
 };
 
 async function rememberedSession(device: HIDDevice) {
   const connected = await session(device);
-  lastDevice = device;
+  const granted = await navigator.hid.getDevices().catch(() => []);
+  remembered = {
+    device,
+    twin: granted.some((other) => other !== device && sameKeyboard(other, device)),
+  };
+  choose = false;
   return connected;
 }
 

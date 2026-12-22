@@ -3,7 +3,8 @@
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { sessionProviders } from "./session";
-import { RECONNECT_DELAYS_MS, retryReconnect } from "./session/reconnect";
+import { RECONNECT_DELAYS_MS } from "./session/reconnect";
+import { createRecovery, type Recovery } from "./session/recovery";
 import type { RynkSession, SessionProvider, SessionTarget } from "./session/types";
 import type { ConnectAttempt } from "./ui/ConnectScreen";
 import { ConnectScreen } from "./ui/ConnectScreen";
@@ -52,7 +53,13 @@ export default function App() {
   );
   const bundleRef = useRef<ConnectedBundle | null>(null);
   const providerIndexRef = useRef<number | null>(null);
-  const reconnectingSessionRef = useRef<RynkSession | null>(null);
+  const recoveryRef = useRef<Recovery | null>(null);
+
+  const stopRecovery = useCallback(() => {
+    recoveryRef.current?.stop();
+    recoveryRef.current = null;
+    setReconnectAttempt(null);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,10 +85,9 @@ export default function App() {
     setBundle(loaded);
     setLink({ lost: false });
     setConnectionId((id) => id + 1);
-    reconnectingSessionRef.current = null;
-    setReconnectAttempt(null);
+    stopRecovery();
     setAttempt(null);
-  }, []);
+  }, [stopRecovery]);
 
   const connect = useCallback(
     async (index: number, selectedTargetId?: string) => {
@@ -113,15 +119,14 @@ export default function App() {
   );
 
   const close = useCallback(() => {
-    reconnectingSessionRef.current = null;
+    stopRecovery();
     bundleRef.current?.session.close().catch(() => {});
     bundleRef.current = null;
     providerIndexRef.current = null;
     setBundle(null);
     setLink({ lost: false });
-    setReconnectAttempt(null);
     setAttempt(null);
-  }, []);
+  }, [stopRecovery]);
 
   /** A layout file, downloaded layout, or a new layout on a board, opened on its own board without a keyboard. */
   const loadOffline = useCallback(async (source: LayoutSource | MoErgoBoard): Promise<ConnectedBundle> => {
@@ -178,70 +183,31 @@ export default function App() {
     (droppedSession: RynkSession) => {
       const current = bundleRef.current;
       const providerIndex = providerIndexRef.current;
-      if (
-        !current ||
-        current.session !== droppedSession ||
-        providerIndex === null ||
-        reconnectingSessionRef.current
-      )
+      if (!current || current.session !== droppedSession || providerIndex === null || recoveryRef.current)
         return;
 
       const provider = providers?.[providerIndex];
       if (!provider) return;
-      reconnectingSessionRef.current = droppedSession;
       setReconnectAttempt({ attempt: 0, total: RECONNECT_DELAYS_MS.length });
       setNotice(null);
 
-      void (async () => {
-        await droppedSession.close().catch(() => {});
-        try {
-          const loaded = await retryReconnect(
-            async () => {
-              let session: RynkSession | null = null;
-              try {
-                session = await provider.reconnect();
-                const openBundle = await loadOpenBundle();
-                return await openBundle(session);
-              } catch (error) {
-                await session?.close().catch(() => {});
-                throw error;
-              }
-            },
-            {
-              onAttempt: (attempt, total) => {
-                if (reconnectingSessionRef.current !== droppedSession) {
-                  throw new Error("Reconnect canceled");
-                }
-                setReconnectAttempt({ attempt, total });
-              },
-            },
-          );
-
-          // Ignore a stale completion if this session ceased being the active
-          // recovery while its async work was in flight.
-          if (reconnectingSessionRef.current !== droppedSession) {
-            await loaded.session.close().catch(() => {});
-            return;
-          }
-          adopt(loaded, providerIndex);
-        } catch (error) {
-          if (reconnectingSessionRef.current !== droppedSession) return;
+      const recovery = createRecovery(provider, droppedSession, {
+        load: async (session) => (await loadOpenBundle())(session),
+        onAttempt: (attempt, total) => setReconnectAttempt({ attempt, total }),
+        onRecovered: (loaded) => adopt(loaded, providerIndex),
+        onFailed: (error) => {
           // Keep working without the keyboard: the workbench stays in Draft and
           // offers Reconnect (ADR 0012).
-          setLink({ lost: true, reconnect: () => unexpectedDisconnectRef.current(droppedSession) });
+          setReconnectAttempt(null);
+          setLink({ lost: true, reconnect: () => recovery.reconnect() });
           setAttempt({ providerIndex, status: "error", message: errorMessage(error) });
-        } finally {
-          if (reconnectingSessionRef.current === droppedSession) {
-            reconnectingSessionRef.current = null;
-            setReconnectAttempt(null);
-          }
-        }
-      })();
+        },
+      });
+      recoveryRef.current = recovery;
+      recovery.start();
     },
     [adopt, providers],
   );
-  const unexpectedDisconnectRef = useRef(unexpectedDisconnect);
-  unexpectedDisconnectRef.current = unexpectedDisconnect;
 
   if (bundle) {
     return (

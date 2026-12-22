@@ -13,7 +13,7 @@ import {
 
 export type { RynkByteLink } from "../rynk-link";
 
-function isRynkInterface(device: HIDDevice): boolean {
+export function isRynkInterface(device: HIDDevice): boolean {
   return device.collections.some((c) => isRynkUsage(c.usagePage ?? -1, c.usage ?? -1));
 }
 

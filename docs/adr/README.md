@@ -125,4 +125,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0107](0107-the-board-is-one-tab-stop.md) | The board is one Tab stop | Accepted |
 | [0108](0108-phone-tools-in-one-menu.md) | A phone keeps Undo and Save in view, the rest in one menu | Accepted |
 | [0109](0109-the-lights-panel-has-three-tabs.md) | The Lights panel has three tabs, named for what is in them | Accepted |
+| [0110](0110-reconnect-finds-the-keyboard-again.md) | Reconnect finds the keyboard again | Accepted |
 <!-- /adr-index -->
