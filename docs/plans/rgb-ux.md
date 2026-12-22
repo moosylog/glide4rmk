@@ -1,166 +1,129 @@
-# RGB lighting for people who just want lights
+# One place for lights, showing what the keyboard shows
 
-**State: proposal. Nothing here is built; the project owner decides first.**
+**State: proposal, second version. Nothing here is built; the project owner decides first.**
 
-Looked at on the simulated Glove80, desktop (1440 × 900) and phone (390 × 844), with the RMK voice (the default). It builds on ADR 0016, 0035, 0050 and 0068, and would amend 0068.
+Mockups (private to the owner until shared): [GLIDE4RMK lights, future state](https://claude.ai/artifact/8Q3YNMpfT37cRHoLXZVLxJ): the Lights view, a selected key, choosing an effect, the Keys view and a phone. It builds on ADR 0035 and 0050, and would amend 0016, 0024 and 0068.
 
-## 1. What people want to do, and what it takes now
+The goal, from the owner: one place where what you see is what you get.
+
+## 1. What the first version got wrong
+
+It proposed five tabs becoming one "Lights" tab in Layout properties, with the keys coloured on the Keymap. Checked against the code and the app:
+
+| Finding | Consequence |
+|---|---|
+| No screen would have shown the whole result: the window covers the board, and the board draws stored key lights and built-in cells only | It did not meet the goal; a line saying "Effect running: Rain" is not seeing it |
+| The two board looks differ in content, not only style: the normal one leaves out status lights, the Key lighting one shows them | "Pick one look" was not enough |
+| Neither shows the effect, the background, brightness or "Lights off" | The same |
+| Layout properties' Live mode draws lighting a third time, and says it has no moving effect frames | It was missed |
+| "Lights and effects are written at once" holds only with Settings' RGB Apply on Device; "key colours wait for Send" only in Draft | The saving rule was stated too simply |
+| The other-half-behind warning (ADR 0064) would have ended up in a closed section | It must stay in view |
+| `openProperties` calls in the key editor, RGB Studio's output, RGB Effects and "What do you want to do?" point at tabs that would go | The steps did not list them all |
+
+What held: the list of what people want, the duplicates, the jargon and the plain names.
+
+## 2. What people want to do, and what it takes now
 
 "Send" adds two clicks (Review & send, Send) in Draft, the default.
 
-| Want | Now | Clicks | Other ways to the same thing |
-|---|---|---|---|
-| Lights off or on | sun button → RGB Overview… → Lights switch → Apply | 4 | the sliders by the name → RGB Overview; "What do you want to do?" |
-| Brightness | sun → RGB Overview… → drag → Apply | 3 + drag | RGB Effects has a second slider, "Bright", for effects only |
-| Colour one key | right-click the key → a swatch → Send | 2 + 2 | key → Key lighting → Color → swatch; Paint; Try out then "Keep these lights" |
-| Colour several keys | key → Key lighting → Paint → pick → drag → Send | 5 + 2 | Select, then pick |
-| Colour a whole layer | pick the layer, then Paint or Select across every key (there is no "all keys") → Send | many | Layer scenes → Copy to… (from a layer already lit); RGB Studio → Put on a layer |
-| Battery on keys | key → Key lighting → Status light → Battery → Send | 4 + 2 | Lighting rules → Add rule; Flows → MoErgo Magic layer |
-| Caps Lock on a key | key → Key lighting → Status light → Send | 3 + 2 | Lighting rules → Add rule |
-| Pick an effect | sun → RGB Effects… → a card → Apply | 4 | RGB Overview → Effect › |
-| Make a light go away | key → Key lighting → scroll to the foot → Remove | 4 | RGB Overview → Clear…; Layer scenes → Clear…; "Clear Lower's lights…" |
+| Want | Now | Clicks |
+|---|---|---|
+| Lights off or on | sun button → RGB Overview… → Lights switch → Apply | 4 |
+| Brightness | sun → RGB Overview… → drag → Apply | 3 + drag |
+| Colour one key | right-click the key → a swatch → Send | 2 + 2 |
+| Colour several keys | key → Key lighting → Paint → pick → drag → Send | 5 + 2 |
+| Battery on keys | key → Key lighting → Status light → Battery → Send | 4 + 2 |
+| Pick an effect | sun → RGB Effects… → a card → Apply | 4 |
+| Make a light go away | key → Key lighting → scroll down → Remove | 4 |
 
-## 2. What is confusing
+What is confusing:
 
-**Too many places.** Layout properties has eight tabs, five about light. On a phone two and a half show; the rest are found by sliding the tab row. RGB Overview mostly repeats the other tabs: it lists each source and links to the tab that holds it. Layer lights can be cleared in three places, the effect turned off in three, a status light made in three.
-
-**The canvas and the menus blur.**
-- The sun button has no label. It holds one canvas setting (Show lights) and two doors to the keyboard-wide window.
-- The board has two looks. Normally a lit key is a filled colour; while Key lighting is open every cap turns pale with a glowing LED. It reads as another mode.
-- The canvas shows only stored key lights. It keeps its colours while the lights are off, and shows nothing of the running effect or background.
-- Try out stays on after leaving the Key lighting tab. Its lights then look like saved ones, and the "lights left on the keyboard" pill is hidden while Try out is on.
-
-**Names.** The default voice speaks firmware.
-
-| On screen | What it means |
-|---|---|
-| Layer scenes, scene cells, scene styles | colours per layer; lit keys; different lights |
-| Lighting rules, compiled, read-only | status lights; built into the firmware |
-| Overlay (a source) and Overlay effect | two unrelated things: try-out lights, and a second effect |
-| Layer below (Key lighting) and "Same as layer below" (key menu) | the same idea, two names |
-| Lights, Brightness, and Effects with "Bright" | two switches and two brightnesses |
-| Appearance → colour; Flows "Looks & lighting" | colours a key on screen only, not a light |
-
-**Saving.** Four behaviours, and no place says them side by side:
-
-| Change | What happens |
-|---|---|
-| Key colours, status lights, rules, layer settings | wait in the draft for Send |
-| Lights, brightness, effect, background | staged until Apply, which writes to the keyboard at once, even in Draft |
-| "Turn off" on an Overview row | writes without an Apply |
-| Try out | on the keyboard at once, never saved |
-
-The setting that decides the second row is "RGB Apply: Device | Draft" in Settings, far from the buttons it changes.
-
-**Far from the result.** Everything in the window covers the canvas, so an effect, brightness or background change is not seen on the drawing.
+- **Places.** Five of the eight Layout properties tabs are about light; a phone shows two and a half tabs. The sun button, the key editor's tab, the key menu, Paint, Try out and Live mode are more places.
+- **Names.** The default voice speaks firmware: "Layer scenes", "scene cells", "Lighting rules", "compiled", "Overlay" (try-out lights) beside "Overlay effect" (a second effect).
+- **Saving.** Waits for Send, waits for Apply, writes at once, or is never saved (Try out), and nothing shows which.
 
 ## 3. Proposal
 
-### The rule
-
-> **A key: on the canvas. The whole keyboard: in Lights.**
-
-If you must point at a key to say it (its colour, its status light, painting, trying out, why it is lit), it is on the Keymap. If it holds for the keyboard or a whole layer (on or off, brightness, effect, clearing or copying a layer), it is in the one Lights tab. A status light made on a key is still listed there, as part of the whole.
-
-### Tabs: five become two
-
-Details · Firmware options · **Lights** · RGB Studio (Experimental) · Insights
+> **The top bar switches the board between Keys and Lights. Everything about light is under Lights, and there the board shows what the keyboard shows.**
 
 ```
-Lights
-+----------------------------------------------------------+
-| Lights                                        On   (o)   |
-| Brightness  --------o------                              |
-| Effect      Rain                              [Change ▾] |
-|             [ Apply to the keyboard ]  [Revert]          |  only when changed
-|----------------------------------------------------------|
-| LAYER COLOURS                    saved with Send         |
-| Lower    10 keys      [Edit on the keys] [Copy…] [Clear…]|
-| Base     none         [Edit on the keys]                 |
-| Magic    none         [Edit on the keys]                 |
-|----------------------------------------------------------|
-| STATUS LIGHTS                    saved with Send         |
-| On 6 keys             [Ready-made setups] [Clear…]       |
-| ▸ Edit the list (11)                                     |
-|----------------------------------------------------------|
-| ▸ More effect options   second effect, palette, speed,   |
-|                         effect brightness, its settings  |
-| ▸ Background                                             |
-| ▸ Layers                several on at once, wake lights  |
-| ▸ Built in and limits   firmware lights, how full        |
-+----------------------------------------------------------+
+ GLIDE4RMK   Glove80              [ Keys | Lights ]                 Draft
++---------+--------------------------------------------+--------------------+
+| Layer   | Showing [With your changes] [On keyboard]  | Lights on    (o)   |
+| Base    |                                            | Brightness ---o--  |
+| Lower   |      the board, as the keyboard            | Your colours       |
+| Magic   |      lights it, effect moving              | Effect      Change |
+| Games   |                                            | Status lights      |
+|         | Pretend: [Battery low] [Charging] [USB]    |--------------------|
+|         |                                            | what is not saved  |
++---------+--------------------------------------------+--------------------+
 ```
 
-"Change ▾" opens the effect cards in place. A phone gets the same single column.
+Nothing selected: the panel holds the whole keyboard. A key selected: it holds that key (colour, steady, blink or breathe, dark, same as below, status light, why it looks like this). Choosing an effect: the board plays it before anything is written. A phone has the board on top and the panel under it.
 
-### The canvas
+### What "what you see is what you get" means here
 
-```
-                              [ Key colours (o) ]  [ Lights… ]  [ − 100% + ]
-```
+The board composes every source in the firmware's order: background, effect and second effect, layer colours with the built-in cells, try-out lights, status lights, the output indicator; then lights on or off and brightness.
 
-- The sun button and its menu become two labelled controls: the view switch, and the door to Lights.
-- One look for the board, with the Key lighting tab open or not.
-- A line over the board when the drawing is not what the keyboard shows: "Lights are off" or "Effect running: Rain".
-- While Try out is on and its tab closed, a pill: "Trying out · Stop".
+- **Effects** can be exact in motion. They come from [rmk-palettefx](https://github.com/colonelpanic8/rmk-palettefx) (Apache-2.0, `no_std`, apart from any LED driver), the crate the firmware runs. Tried: it builds natively and renders all twelve built-in effects for 80 keys; the mockups use those frames. Not tried: the WebAssembly build (the target could not be installed in that workspace). RGB Studio's Custom effect already has an interpreter (`src/model/lighting/program-vm.ts`).
+- **Status lights** follow the keyboard's real state; "Pretend" shows the others. Only conditions your lights use get a button.
+- **Reactive effects** need key presses: a click on a key plays as a press.
+- **Not the same:** a screen's colours and dim levels against LEDs, and the animation's timing against the keyboard's.
+- **Version:** the preview's effect code must match the firmware's. When the keyboard's effect list is not the one built in, the board says the effect is approximate.
 
-### Saying where it goes
+### Saving
 
-- Each block of Lights says it once ("saved with Send", or the Apply button's own words).
-- A "Turn off" acts like the switch it sits by: one Apply bar for lights, effect and background.
-- Settings' "RGB Apply: Device | Draft" reads "Lights and effects: Apply at once | Wait for Send".
-- What is written when stays as it is: nothing is written while you drag (flash wear).
+One bar at the foot of the panel says what is not on the keyboard and offers the step: "Effect Flow: Apply to keyboard", "3 key colours wait for Send". Writing stays as ADR 0019 has it (nothing while you drag, flash wear); only the scattered Apply bars go.
 
-### Moves, merges, renames, removals
+### What moves
 
 | Now | Becomes |
 |---|---|
-| RGB Overview tab | merged into Lights; its stack order is one line under the heading and stays in "Why is this key lit?" |
-| RGB Effects tab | Lights: Effect, More effect options, Background |
-| Layer scenes tab | Lights: Layer colours; its settings under Layers; "lights kept in this browser" with it |
-| Lighting rules tab | Lights: Status lights (list, add, reorder, move between layers, revert, setups in Flows); built-in ones under Built in and limits |
-| RGB Studio tab | stays, Experimental; reached from its tab and the Custom effect card |
-| Overview's Clear for try-out lights | the "Trying out" pill, and Key lighting's "Clear try-out lights" |
-| Sun button menu | removed: "Key colours" switch and "Lights…" button |
-| "Paint keys on the Keymap →" | removed; "Edit on the keys" does it, per layer |
-| Key lighting tab, key menu swatches, Paint, Select, Try out, Why is this key lit? | stay |
-| Layer scenes / Layer lights | Layer colours |
-| Lighting rules | Status lights |
-| Overlay, Tried-out lights | Try-out lights |
-| Overlay effect, Effect on top | Second effect |
-| Layer below | Same as layer below |
-| Bright (effects) | Effect brightness |
-| scene cells, scene styles | key lights, different lights (the firmware's words stay in the lighting report) |
-| Appearance's colour | "Colour in this app (not a light)" |
+| RGB Overview tab | the panel; its stack order is "why it looks like this" |
+| RGB Effects tab | Effect (cards in the panel), Background, More settings |
+| Layer scenes tab | Your colours; layer settings and limits under More settings |
+| Lighting rules tab | Status lights in the panel, built-in ones under More settings |
+| Key lighting tab, Paint, Select, Try out, Why is this key lit? | the panel under Lights |
+| Key menu's colour swatches | a "Light…" entry that opens Lights with the key selected (one click more) |
+| Sun button | gone: the switch replaces it |
+| Live mode's lighting drawing | "On the keyboard now"; the rest of Live mode stays |
+| RGB Studio tab | stays, Experimental; also reached from the effect cards |
+| Appearance | stays under Keys: "Colour in this app (not a light)" |
 
-Nothing people can do today goes away: every action above has a row, and the per-source removals stay ("Turn off" for effect and background is their switch).
+The other-half warning and the wake-layer note stay visible in the panel. Nothing people can do today goes away.
 
-### Rejected: a Lighting screen of its own
+### Names
 
-A top-level Lighting mode with the board beside every control would show results next to settings. Rejected: it needs a second board with its own selection and painting beside the Keymap's, it is what ADR 0016 removed because people did not know which screen to use, and on a phone there is no room for both. The line over the board and the fewer places get most of the gain.
+Layer scenes → Layer colours; Lighting rules → Status lights; Overlay → Try-out lights; Overlay effect → Second effect; Layer below → Same as below; scene cells → key lights.
 
-Also turned down: keeping five tabs and only renaming them, which leaves the question of which one to open.
+### Rejected
+
+- **Merged tab in Layout properties** (the first version): the window hides the board.
+- **A live preview inside that window:** a second board beside the Keymap's, with its own selection and painting.
+- **Keep both looks and add a "Preview" button:** still two answers to "what does my keyboard show".
+
+ADR 0016 removed a Lighting screen because people did not know the Overlay from the layers. Here there is one board and no Overlay.
 
 ### To decide
 
-1. Plain lighting words in the RMK voice too (proposed), or only in Friendly? Making Friendly the default would change the whole app.
-2. Try out after leaving its tab: keep it on with a pill (proposed), or end it?
-3. The one board look: filled colours (proposed) or the glowing LEDs?
-4. RGB Studio: its own tab while Experimental (proposed), or folded into Lights?
+1. Keys | Lights as above (proposed)?
+2. The key menu: "Light…" (proposed), or keep swatches under Keys as a shortcut?
+3. Plain lighting words in the default voice too (proposed)?
+4. RGB Studio: keep its tab while Experimental (proposed)?
+
+Not drawn yet: Paint, the status light editor, More settings, keyboards without LEDs or effects.
 
 ## 4. Steps
 
-One commit each, in this order; each is usable alone. Every step updates its page in `docs/specs/ui/`; the new ADR comes with step 4.
+One commit each; the old places stay until the step that replaces them. Each updates its page in `docs/specs/ui/`; a new ADR comes with step 4.
 
 | # | Step | Files | Tests |
 |---|---|---|---|
-| 1 | Plain names (table above) | `src/ui/terms-lighting.ts`, `src/ui/terms.ts`, `src/ui/properties/LayoutProperties.tsx`, `src/ui/keymap/KeyAppearance.tsx`, `docs/glossary.md`, `docs/wording.md` | `src/ui/rgb-names.click.test.tsx`, `src/ui/terms.test.ts`, the section tests that match words |
-| 2 | Try out stays visible | `src/ui/draft/TryOutPill.tsx` | `src/ui/keymap/LayerLighting.click.test.tsx` |
-| 3 | Say where it saves | `src/ui/SettingsPanel.tsx`, `src/ui/terms.ts`, `src/ui/properties/LayerLightsSection.tsx`, `src/ui/properties/StatusLightsSection.tsx` | `src/ui/SettingsPanel.test.tsx`, the two sections' tests |
-| 4 | Lights tab, first half: Overview and Effects become one, with one Apply bar | a new LightsSection beside `src/ui/properties/OverviewSection.tsx` and `EffectsSection.tsx`, `src/ui/lighting/LightsPanel.tsx`, `src/ui/lighting/BackgroundPanel.tsx`, `src/ui/properties/useEffectsDraft.ts`, `src/workbench/properties-tabs.ts`, `src/workbench/what-you-want.ts`, `src/ui/terms-want.ts` | `src/ui/properties/OverviewSection.click.test.tsx`, `EffectsSection.click.test.tsx`, `src/ui/every-light-removed.click.test.tsx`, `src/ui/want/what-you-want.click.test.tsx` |
-| 5 | Layer colours move into Lights; that tab goes | `src/ui/properties/LayerLightsSection.tsx`, `LayerLightingSettings.tsx`, `StudioOutput.tsx`, `src/workbench/properties-tabs.ts` | `src/ui/properties/LayerLightsSection.click.test.tsx`, `StudioSection.click.test.tsx` |
-| 6 | Status lights move into Lights; that tab goes | `src/ui/properties/StatusLightsSection.tsx`, `src/workbench/properties-tabs.ts`, `src/workbench/what-you-want.ts` | `src/ui/properties/StatusLightsSection.click.test.tsx`, `src/ui/lighting/StatusSetupsInFlows.click.test.tsx` |
-| 7 | Canvas: the two labelled controls, the lines over the board | `src/ui/keymap/LightsButton.tsx`, `KeymapCenter.tsx`, `CanvasPill.tsx` | `src/ui/keymap/LightsButton.test.tsx`, `KeymapCenter.click.test.tsx` |
-| 8 | One board look | `src/ui/keymap/KeymapCenter.tsx`, `src/ui/canvas/keys.tsx` | `src/ui/KeyboardCanvas.test.tsx`, `src/ui/keymap/LayerLighting.click.test.tsx` |
-
-Steps 4 to 6 keep every file under 500 lines by composing the existing sections, not by copying them.
+| 1 | Plain names | `src/ui/terms-lighting.ts`, `src/ui/terms.ts` | `src/ui/rgb-names.click.test.tsx`, `src/ui/terms.test.ts` |
+| 2 | Effect frames: the firmware's effect crate as WebAssembly, pinned to the firmware's revision | `flake.nix`, `scripts/setup-session.sh`, CI's WASM release | golden frames against the crate |
+| 3 | One pure function from state and time to each LED's colour | `src/model/lighting/compositor.ts` | `src/model/lighting/compositor.test.ts` |
+| 4 | Keys \| Lights, the true board, read-only, "Pretend" and "On the keyboard now" | `src/ui/keymap/KeymapCenter.tsx`, `src/ui/canvas/keys.tsx` | `src/ui/keymap/KeymapCenter.click.test.tsx` |
+| 5 | A selected key in the panel, with Paint, Select and Try out | `src/ui/keymap/LayerLighting.tsx`, `src/ui/keymap/lightView.ts`, `src/ui/keymap/WhyLit.tsx` | `src/ui/keymap/LayerLighting.click.test.tsx`, `src/ui/keymap/WhyLit.click.test.tsx` |
+| 6 | Lights, brightness, effect, background and the one save bar | `src/ui/lighting/LightsPanel.tsx`, `src/ui/properties/EffectsSection.tsx`, `src/ui/properties/useEffectsDraft.ts` | `src/ui/properties/EffectsSection.click.test.tsx` |
+| 7 | Layer colours and status lights in the panel | `src/ui/properties/LayerLightsSection.tsx`, `src/ui/properties/StatusLightsSection.tsx` | their click tests |
+| 8 | Remove the four tabs, the sun button, the Key lighting tab and Live mode's lighting drawing; point every `openProperties` caller at Lights | `src/workbench/properties-tabs.ts`, `src/workbench/what-you-want.ts`, `src/ui/properties/StudioOutput.tsx`, `src/ui/keymap/LightsButton.tsx`, `src/ui/live/LiveMode.tsx` | `src/ui/every-light-removed.click.test.tsx`, `tests/e2e/smoke.spec.ts` |
