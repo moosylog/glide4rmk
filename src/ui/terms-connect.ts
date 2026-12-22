@@ -4,6 +4,8 @@
 
 export const CONNECT_TERMS = {
   "connect.subtitle": { technical: "Set up your keyboard", friendly: "Set up your keyboard" },
+  "connect.try": { technical: "Try without a keyboard", friendly: "Try without a keyboard" },
+  "connect.exampleName": { technical: "Example layout", friendly: "Example layout" },
   "connect.keyboard": { technical: "Connect keyboard", friendly: "Connect keyboard" },
   "connect.usbHint": { technical: "Plug in the USB cable, then pick your keyboard.", friendly: "Plug in the USB cable, then pick your keyboard." },
   "connect.bluetoothHint": { technical: "Turn your keyboard on, then pick it over Bluetooth.", friendly: "Turn your keyboard on, then pick it over Bluetooth." },

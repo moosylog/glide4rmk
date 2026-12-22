@@ -26,6 +26,7 @@ import { useTerms, type TermId } from "./terms";
 import type { LayoutSource } from "./transfer-actions";
 import { UrlImportDialog } from "./UrlImportDialog";
 import type { MoErgoBoard } from "../model/boards/transfer";
+import { profileById } from "../model/boards/profiles";
 
 export interface ConnectAttempt {
   providerIndex: number;
@@ -186,6 +187,8 @@ export function ConnectScreen({
   const [urlDialogOpen, setUrlDialogOpen] = useState(false);
   const term = useTerms();
   const connecting = attempt?.status === "connecting";
+  // "Try without a keyboard": the first board's starting layout, opened as a file of its own.
+  const example = profileById(NEW_LAYOUT_BOARDS[0]?.id)?.documents?.newLayout;
   const busy = connecting || offlineBusy;
   const indexed = (providers ?? []).map((provider, index) => ({ provider, index }));
   const usable = indexed.filter(({ provider }) => provider.available());
@@ -306,6 +309,17 @@ export function ConnectScreen({
 
         <Divider>Or work on a file</Divider>
         <div className="grid grid-cols-2 gap-2.5">
+          {example !== undefined && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onOpenFile({ name: `${term("connect.exampleName")}.toml`, text: example })}
+              className="col-span-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-accent-deep bg-panel px-3 py-2.5 text-body font-semibold text-accent transition-colors hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <FlaskIcon size={15} />
+              {term("connect.try")}
+            </button>
+          )}
           <button
             type="button"
             disabled={busy}

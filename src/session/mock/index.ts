@@ -12,7 +12,9 @@ import { plain36Board } from "./plain36";
 import { stub48Board } from "./stub48";
 
 export const mockProviders: SessionProvider[] = [
-  mockProvider(glove80Board),
+  // The demo opens on Base, as a keyboard does. The board itself starts on
+  // Lower, which the tests of unreached layers lean on.
+  mockProvider({ ...glove80Board, initialDefaultLayer: 0 }),
   mockProvider(ortho60Board),
   mockProvider(stub48Board),
   mockProvider(plain36Board),

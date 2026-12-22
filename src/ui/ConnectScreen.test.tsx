@@ -47,4 +47,8 @@ describe("connect screen", () => {
     expect(html).toContain("New Glove80 layout");
     expect(html).toContain("New Go60 layout");
   });
+
+  it("offers to try the app with an example layout", () => {
+    expect(screen([])).toContain("Try without a keyboard");
+  });
 });
