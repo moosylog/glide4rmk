@@ -39,7 +39,7 @@ const DEFAULTS = {
   keyEditorSide: "bottom",
   sidePanelSide: "left",
   realtimeLighting: true,
-  assistant: true,
+  assistant: false,
 } as const;
 
 export const PREFERENCES = {
@@ -54,7 +54,7 @@ export const PREFERENCES = {
   sidePanelSide: createSetting(SETTING_KEYS.sidePanelSide, oneOf(["left", "right"] as const, DEFAULTS.sidePanelSide)),
   /** Apply sends lights, brightness and effects straight to the keyboard, in Draft too (ADR 0019). */
   realtimeLighting: createSetting(SETTING_KEYS.realtimeLighting, onOff(DEFAULTS.realtimeLighting)),
-  /** The app's tools are offered to a WebMCP assistant (ui/webmcp.ts, ADR 0090). On by default. */
+  /** The app's tools are offered to a WebMCP assistant (ui/webmcp.ts, ADR 0090). Off until turned on. */
   assistant: createSetting(SETTING_KEYS.assistant, onOff(DEFAULTS.assistant)),
 } as const;
 

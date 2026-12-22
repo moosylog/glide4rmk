@@ -1,10 +1,10 @@
 // The page's side of WebMCP (ADR 0090): the tools go to `document.modelContext`,
 // else `navigator.modelContext`, once, and run on the workbench that is open.
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { glove80Board } from "../session/mock/glove80";
 import { withTestWorkbench } from "../test/harness";
-import { PREFERENCES } from "./preferences";
+import { PREFERENCES, resetPreferences } from "./preferences";
 import { offerWorkbench, startAssistant, type BrowserTool } from "./webmcp";
 
 
@@ -28,9 +28,21 @@ const answer = async (tool: BrowserTool) => {
 
 describe("startAssistant", () => {
   let stop = () => {};
+  beforeEach(() => PREFERENCES.assistant.set(true));
   afterEach(() => {
     stop();
+    PREFERENCES.assistant.set(false);
+  });
+
+  it("is off until turned on: no tools, then listed without a reload", async () => {
+    resetPreferences();
+    expect(PREFERENCES.assistant.get()).toBe(false);
+    const context = fakeModelContext();
+    stop = startAssistant({ document: { modelContext: context } });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(context.registerTool).not.toHaveBeenCalled();
     PREFERENCES.assistant.set(true);
+    await listed(context);
   });
 
   it("does nothing without the API, or with no registerTool", () => {

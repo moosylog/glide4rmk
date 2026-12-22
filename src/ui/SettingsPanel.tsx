@@ -262,7 +262,7 @@ export function SettingsBody() {
         </Setting>
       </Section>
       <Section title="Assistant">
-        <Setting label="WebMCP" info="Offers this layout's calls and queries to an assistant in your browser, through the same path a click takes: Guard judges every change, and Draft or Live decides where it goes. On by default.">
+        <Setting label="WebMCP" info="Offers this layout's calls and queries to an assistant in your browser, through the same path a click takes: Guard judges every change, and Draft or Live decides where it goes. Off by default: the assistant finds no tools until you turn it on here.">
           <PreferenceChoices
             label="WebMCP"
             setting={PREFERENCES.assistant}
