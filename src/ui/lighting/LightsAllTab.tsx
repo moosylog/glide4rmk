@@ -22,9 +22,12 @@ export function LightsAllTab({ fx }: { fx: EffectsDraft }) {
     <div className="flex flex-col gap-3">
       <BigSwitch name={term("rgb.effect")} state={fx.on ? running : term("state.off")} on={fx.on} onChange={fx.setOn} />
       <fieldset disabled={!fx.on} className={fx.on ? "flex min-w-0 flex-col gap-3" : "flex min-w-0 flex-col gap-3 opacity-50"}>
-        <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-          {fx.palettes.length > 0 && <PaletteSelect names={fx.palettes} value={draft.palette} onChange={(palette) => setDraft({ ...draft, palette })} />}
-          <Slider label="Speed" value={draft.speed} onChange={(speed) => setDraft({ ...draft, speed })} />
+        {/* Two columns when the tab has room for both, whatever the screen's width. */}
+        <div className="@container">
+          <div className="grid gap-x-6 gap-y-2 @md:grid-cols-2">
+            {fx.palettes.length > 0 && <PaletteSelect names={fx.palettes} value={draft.palette} onChange={(palette) => setDraft({ ...draft, palette })} />}
+            <Slider label="Speed" value={draft.speed} onChange={(speed) => setDraft({ ...draft, speed })} />
+          </div>
         </div>
         <EffectGallery label={term("rgb.effect")} names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} missingCustom={missingCustom} />
         <StudioLine picked={[draft.effect]} />

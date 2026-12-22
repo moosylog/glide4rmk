@@ -28,6 +28,12 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 | **Advanced**: second effect, effect settings, RGB Studio, Try out, each layer's lights ([rgb-layer-lights.md](rgb-layer-lights.md)), built-in lights, background | `LightsAdvancedTab.tsx` |
 | Turning the effect and the background off ("Why is this key lit?") | `src/ui/lighting/useLightActions.ts` |
 
+## Narrow screens
+
+- Below the `lg` width the panel goes under the board and the page scrolls (`src/ui/Workbench.tsx`), so the panel never covers the board. Under Keys the layout is as before.
+- The Preview row and the help line take their own row of the canvas, and the board fits what is left (`topTakesRoom`, `src/ui/canvas/BoardWell.tsx`), so no button sits on a key.
+- All's palette and speed share a row only when the tab is wide enough.
+
 ## States
 
 - **Offered** on a keyboard or file with any lighting, with LEDs or without.
@@ -36,4 +42,4 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 
 ## Tests
 
-`src/ui/lighting/LightsEditor.click.test.tsx`, `LightsEffects.test.tsx`, `LightsStatusTab.test.tsx`, `src/ui/every-light-removed.click.test.tsx` (every source removed from the panel, on the simulated Glove80 and the Go60).
+`src/ui/lighting/LightsEditor.click.test.tsx`, `LightsEffects.test.tsx`, `LightsStatusTab.test.tsx`, `src/ui/every-light-removed.click.test.tsx` (every source removed from the panel, on the simulated Glove80 and the Go60). The phone layout: `tests/e2e/smoke.spec.ts`.

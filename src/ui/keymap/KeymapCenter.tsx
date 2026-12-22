@@ -43,7 +43,7 @@ import { LitCanvas } from "../lighting/LitCanvas";
 import { useLightsBoard } from "../lighting/useLightsBoard";
 import { LightsBar } from "../lighting/LightsBar";
 import { lightsDiffer, lightsShown } from "../../workbench/lights-shown";
-import { Segmented } from "../kit";
+import { cx, Segmented } from "../kit";
 import { LightsButton } from "./LightsButton";
 import { beginStroke } from "../draft/useHistory";
 import { shownColor, type KeyLight } from "../../model/lighting/key-light";
@@ -303,10 +303,17 @@ export function KeymapCenter() {
   };
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col max-lg:min-h-[380px] max-sm:min-h-[290px]">
+    <div
+      className={cx(
+        "relative flex min-h-0 flex-1 flex-col",
+        // Under Lights the board shares its canvas with the Preview row, so it is given more.
+        lightsBoard ? "max-lg:h-[420px] max-lg:flex-none" : "max-lg:min-h-[380px] max-sm:min-h-[290px]",
+      )}
+    >
       <BoardWell
         model={bundle.model}
         flush
+        topTakesRoom={lightsBoard}
         top={
           <div className="flex flex-col items-center gap-2">
             {clipboard.held && (

@@ -54,3 +54,27 @@ for (const [file, keys] of [
     expect(errors).toEqual([]);
   });
 }
+
+// Lights on a phone: the panel goes under the board, so neither covers the
+// other and the Preview row sits above the keys.
+test("Lights on a phone: nothing covers the board or the panel", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Demo: Glove80" }).click();
+  await page.getByRole("button", { name: "Lights", exact: true }).click();
+
+  const board = page.locator(".canvas-well");
+  const panel = page.locator("section").filter({ has: page.getByRole("tablist") });
+  const bar = page.locator("[data-lights-bar]");
+  const key = page.locator("svg [data-key-row][role=button]");
+  const box = async (locator: typeof board) => (await locator.boundingBox())!;
+  const [well, under, above] = [await box(board), await box(panel), await box(bar)];
+  expect(under.y).toBeGreaterThanOrEqual(well.y + well.height - 1);
+  for (let index = 0; index < 80; index += 1) {
+    const cap = await box(key.nth(index));
+    expect(cap.width).toBeGreaterThan(0);
+    expect(cap.y).toBeGreaterThanOrEqual(above.y + above.height);
+  }
+  // The switch at the top of the panel is really clickable.
+  await panel.getByRole("switch").first().click({ trial: true });
+});

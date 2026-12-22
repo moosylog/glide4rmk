@@ -21,6 +21,7 @@ import { ComboEditor } from "./keymap/ComboEditor";
 import { ComboFocusCanvas } from "./keymap/ComboFocusCanvas";
 import { useComboFocus } from "./keymap/useComboFocus";
 import { BoardEditor } from "./lighting/BoardEditor";
+import { useLightsBoard } from "./lighting/useLightsBoard";
 import { useEditorBeside } from "./keymap/EditorPanel";
 import { PREFERENCES, usePreference } from "./preferences";
 import { offerWorkbench } from "./webmcp";
@@ -125,14 +126,17 @@ export function KeymapScreen() {
   const side = selected === "encoder" || selected === "pointing";
   const beside = useEditorBeside();
   const codeDockOpen = useCodeDockOpen();
+  // On a narrow screen the Lights panel goes under the board and the page scrolls:
+  // squeezed into one screen, the panel would cover the board and hide its switch.
+  const stacked = useLightsBoard().lightsBoard && !combo && "max-lg:flex-none";
   const heightPane = usePaneSize(SETTING_KEYS.keyEditorHeight, 310, 180, 640);
   const widthPane = usePaneSize(SETTING_KEYS.keyEditorWidth, 480, 360, 760);
   const codeDockPane = usePaneSize(SETTING_KEYS.codeDockWidth, 380, 260, 720);
   const editorPane = beside ? widthPane : heightPane;
   return (
     <>
-      <div className={cx("flex min-h-0 min-w-0 flex-1 flex-col", beside && "lg:flex-row")}>
-        <div className="flex min-h-0 min-w-0 flex-1 max-lg:flex-col">
+      <div className={cx("flex min-h-0 min-w-0 flex-1 flex-col", stacked, beside && "lg:flex-row")}>
+        <div className={cx("flex min-h-0 min-w-0 flex-1 max-lg:flex-col", stacked)}>
           {combo ? <ComboFocusCanvas focus={combo} /> : <KeymapCenter />}
           {codeDockOpen && (
             <>

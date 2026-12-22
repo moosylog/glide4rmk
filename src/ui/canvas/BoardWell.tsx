@@ -33,6 +33,7 @@ export function BoardWell({
   className,
   flush = false,
   top,
+  topTakesRoom = false,
   tools,
   children,
 }: {
@@ -40,6 +41,8 @@ export function BoardWell({
   className?: string;
   flush?: boolean;
   top?: ReactNode;
+  /** `top` has its own row, so the board fits under it instead of behind it. */
+  topTakesRoom?: boolean;
   tools?: ReactNode;
   children: ReactNode;
 }) {
@@ -82,15 +85,30 @@ export function BoardWell({
     return () => well.removeEventListener("wheel", onWheel);
   }, []);
 
+  const board = (
+    <div
+      ref={boardRef}
+      className="pointer-events-none absolute left-1/2 top-1/2"
+      style={{
+        width: `min(95cqw, ${capPx}px, 95cqh * ${ratio.toFixed(4)})`,
+        aspectRatio: `${vb.w.toFixed(3)} / ${vb.h.toFixed(3)}`,
+        transform: `translate(-50%, -50%) translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+      }}
+    >
+      <div className="pointer-events-auto h-full w-full">{children}</div>
+    </div>
+  );
+
   return (
     <div
       ref={wellRef}
       className={cx(
         "canvas-well relative min-h-0 w-full flex-1 overflow-hidden select-none",
+        topTakesRoom && "flex flex-col",
         !flush && "rounded-xl border border-line",
         className,
       )}
-      style={{ containerType: "size", cursor: grabbing ? "grabbing" : "grab" }}
+      style={{ containerType: topTakesRoom ? undefined : "size", cursor: grabbing ? "grabbing" : "grab" }}
       onPointerDown={(event) => {
         // The empty canvas pans; keys and the controls over the canvas keep their own pointer handling.
         if (event.button !== 0 || !startsPan(event.target)) return;
@@ -112,18 +130,22 @@ export function BoardWell({
         setGrabbing(false);
       }}
     >
-      <div
-        ref={boardRef}
-        className="pointer-events-none absolute left-1/2 top-1/2"
-        style={{
-          width: `min(95cqw, ${capPx}px, 95cqh * ${ratio.toFixed(4)})`,
-          aspectRatio: `${vb.w.toFixed(3)} / ${vb.h.toFixed(3)}`,
-          transform: `translate(-50%, -50%) translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-        }}
-      >
-        <div className="pointer-events-auto h-full w-full">{children}</div>
-      </div>
-      {top && (
+      {topTakesRoom ? (
+        <>
+          {top && (
+            <div className="pointer-events-none relative z-10 flex shrink-0 justify-center px-3 pt-3">
+              <div className="pointer-events-auto max-w-full">{top}</div>
+            </div>
+          )}
+          {/* The board fits what the row above leaves (and the tools below, on a narrow screen). */}
+          <div className="relative min-h-0 flex-1 max-lg:mb-12" style={{ containerType: "size" }}>
+            {board}
+          </div>
+        </>
+      ) : (
+        board
+      )}
+      {top && !topTakesRoom && (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex justify-center">
           <div className="pointer-events-auto max-w-full">{top}</div>
         </div>
