@@ -1,6 +1,6 @@
-// The conditions a screen can pretend for the board ("Preview: Battery low ·
-// Charging · USB"): only those the lights in use ask about, since a button for
-// any other would change nothing. Pure.
+// The conditions a screen can pretend for the board ("Show as if: Caps Lock
+// on · Battery low"): the locks always, so one can be tried before a light uses
+// it, and of the rest only those the lights in use ask about. Pure.
 
 import type { BatteryStatus, ConnectionStatus, LightingConditionalSceneCell } from "../wire";
 import type { RuntimeLightingRule } from "./runtime-rule";
@@ -35,6 +35,13 @@ export function conditionsUsed(
     if (connection.transport === "Ble" || connection.profile !== undefined || connection.ble_state !== undefined) used.add("bluetooth");
   }
   return PREVIEW_CONDITIONS.filter((condition) => used.has(condition));
+}
+
+/** The buttons to offer: what the lights use and, where lights can follow a
+ *  condition at all (`locks`), the three locks too. */
+export function conditionsOffered(used: readonly PreviewCondition[], locks: boolean): PreviewCondition[] {
+  const offered = new Set<PreviewCondition>([...used, ...(locks ? LOCKS : [])]);
+  return PREVIEW_CONDITIONS.filter((condition) => offered.has(condition));
 }
 
 /** The first Bluetooth profile the rules ask about, for "Bluetooth" to choose. */

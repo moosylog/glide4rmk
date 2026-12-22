@@ -49,6 +49,7 @@ Buttons take the width of their content. The open tab is one column of at most 4
 
 - **Offered** on a keyboard or file with any lighting, with LEDs or without.
 - **The effect cards** play with the palette and speed picked, at once, stored or not.
+- **Show as if** (over the board) pretends Caps, Num or Scroll Lock is on, a low or charging battery, USB or Bluetooth: only the picture changes, and the line under it says so.
 - **Off is off**: with Lights off the board lights nothing, with the effects off no effect plays on the board or on the effect cards, at once and whatever is clicked after.
 - **The clicked key** opens the Key tab from All and from Status; Advanced stays.
 - **The other half** says here when it is behind (ADR 0064).

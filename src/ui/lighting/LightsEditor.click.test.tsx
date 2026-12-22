@@ -113,6 +113,18 @@ describe("the Lights panel's All and Advanced tabs", () => {
   });
 });
 
+describe("Show as if", () => {
+  it("offers the locks before any light uses them, and says it is only a picture, on an opened file", async () => {
+    const page = await lit({ fixture: "plain", mode: "draft" });
+    expect(page.shows("Show as if")).toBe(true);
+    await page.click(page.button(/^Num Lock on $/));
+    expect(page.shows("Only a picture. No light shows this yet.")).toBe(true);
+    await page.click(page.canvasKey(0, 0));
+    await page.click(page.button(/^Num Lock $/));
+    expect(page.shows("Only a picture: nothing on the keyboard changes.")).toBe(true);
+  });
+});
+
 describe("lights switched off", () => {
   it("are not shown on the board, at once and after a key is clicked", async () => {
     const page = await lit({ board: glove80Board, mode: "draft" });

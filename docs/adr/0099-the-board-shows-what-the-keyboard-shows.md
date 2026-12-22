@@ -15,7 +15,7 @@ No screen showed the whole result of the lights: the board drew stored key light
 - **What it shows is the layer picked in the list, over the default layer.** A layer below the default one is shown as if it were the base.
 - **An effect or brightness picked in the Lights panel plays on the board before it is applied**; the panel's button then writes it.
 - **It reads what you want.** While that looks different from what the keyboard holds, "On the keyboard now" shows the other (`workbench/lights-shown.ts`). Not on a file.
-- **Conditions are pretended only when asked**, with a button for each one the lights in use ask about (`model/lighting/preview-conditions.ts`).
+- **Conditions are pretended only when asked**, with a button for each lock (where lights can follow a condition) and for each other one the lights in use ask about (`model/lighting/preview-conditions.ts`).
 - **One line at most** says what the board cannot show: lights off, Custom without a program, a keyboard whose effect list differs from the app's, or that a file's effects are the app's.
 - **The effect cards play** their effect, a typing one with made-up presses.
 - An LED is drawn with its hue at full strength and its brightness as opacity, so a dim light stays visible.
