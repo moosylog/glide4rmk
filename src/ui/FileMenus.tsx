@@ -2,7 +2,7 @@
 // the file being edited, or onto the attached keyboard). Save writes the
 // layout in the board's main format at one click; its ▾ lists every format
 // and a copy for the board's sibling. The work is the workbench's one
-// document transfer; its report shows under the bar.
+// document transfer; FileReport shows how it went.
 
 import { useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
@@ -56,7 +56,7 @@ export function FileMenus() {
   const term = useTerms();
   const keyText = useKeyText();
   const transfer = useSharedDocumentTransfer();
-  const { documentTools, phase, report, dismissReport, importFile, importSource, exportFile, migrationTarget, previewMigration } =
+  const { documentTools, phase, importFile, importSource, exportFile, migrationTarget, previewMigration } =
     transfer;
   const fileInput = useRef<HTMLInputElement>(null);
   const [openMenu, setOpenMenu] = useState<{ x: number; y: number } | null>(null);
@@ -185,7 +185,12 @@ export function FileMenus() {
         />
       )}
       <PrintHost />
-      {report && <TransferReportPanel report={report} onDismiss={dismissReport} />}
     </div>
   );
+}
+
+/** How the last open, import or save went, under the top bar. */
+export function FileReport() {
+  const { report, dismissReport } = useSharedDocumentTransfer();
+  return report && <TransferReportPanel report={report} onDismiss={dismissReport} />;
 }

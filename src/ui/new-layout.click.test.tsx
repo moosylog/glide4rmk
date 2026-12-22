@@ -16,7 +16,7 @@ import { withTestWorkbench } from "../test/harness";
 import { draftOf } from "../workbench/draft/base";
 import { mount, mountWorkbench, type Mounted } from "../test/mount";
 import { ConnectScreen } from "./ConnectScreen";
-import { FileMenus } from "./FileMenus";
+import { FileMenus, FileReport } from "./FileMenus";
 import { ConnectionChip } from "./draft/ConnectionChip";
 import { KeymapCenter } from "./keymap/KeymapCenter";
 import { MessageHost } from "./messages/MessageHost";
@@ -28,6 +28,7 @@ const template = (board: string) => readFileSync(`src/model/boards/new-layouts/$
 const Shell = () => (
   <>
     <FileMenus />
+    <FileReport />
     <ConnectionChip />
     <SidePanel />
     <KeymapCenter />

@@ -4,7 +4,8 @@
 
 import { useEffect, useState } from "react";
 import type { EncoderAction, KeyAction } from "../../model/action-types";
-import { isDrafted } from "../../workbench";
+import { useUnwritten } from "../saved-file";
+import { useTerms } from "../terms";
 import { useWorkbench } from "../state";
 import { ActionEditor } from "./ActionEditor";
 import { DeviceList } from "../pointing/DeviceList";
@@ -15,9 +16,10 @@ import { useKeyText } from "../useKeyText";
 function EncoderInspector({ id }: { id: number }) {
   const keyText = useKeyText();
   const { bundle, state, io } = useWorkbench();
+  const term = useTerms();
   const layer = state.view.uiLayer;
   const encoder = state.want.encoders[layer]?.[id];
-  const staged = isDrafted(state, { kind: "encoder", layer, id });
+  const staged = useUnwritten()({ kind: "encoder", layer, id });
   const [slot, setSlot] = useState<"cw" | "ccw">("cw");
 
   useEffect(() => {
@@ -77,7 +79,7 @@ function EncoderInspector({ id }: { id: number }) {
         </div>
         {staged && (
           <div className="mt-1 text-small text-accent">
-            In the draft: goes to the keyboard when you send
+            {term(bundle.session.kind === "offline" ? "keys.changedNote" : "keys.stagedNote")}
           </div>
         )}
         <div className="mt-2 flex gap-2">

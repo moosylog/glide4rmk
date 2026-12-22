@@ -254,7 +254,7 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
       markSaved({ want: state.want, notes: state.notes, name: workspaceName });
       setReport({
         outcome: "ok",
-        headline: `${offline ? "Downloaded" : "Exported"} ${FORMAT_LABEL[format]}`,
+        headline: offline ? `Downloaded ${FORMAT_LABEL[format]}. ${term("file.nextStep")}` : `Exported ${FORMAT_LABEL[format]}`,
       });
     } catch (error) {
       setReport(errorReport(`Could not export ${FORMAT_LABEL[format]}`, error));

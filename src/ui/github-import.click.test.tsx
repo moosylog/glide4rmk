@@ -14,7 +14,7 @@ import { mount, mountWorkbench, type Mounted } from "../test/mount";
 import { speak, VOICES } from "../test/voices";
 import { draftOf } from "../workbench/draft/base";
 import { ConnectScreen } from "./ConnectScreen";
-import { FileMenus } from "./FileMenus";
+import { FileMenus, FileReport } from "./FileMenus";
 import { MessageHost } from "./messages/MessageHost";
 import { termFor } from "./terms";
 import type { LayoutSource, OpenFile } from "./transfer-actions";
@@ -22,6 +22,7 @@ import type { LayoutSource, OpenFile } from "./transfer-actions";
 const Shell = () => (
   <>
     <FileMenus />
+    <FileReport />
     <MessageHost />
   </>
 );

@@ -33,7 +33,7 @@ import { openCheckLayout, useCheckLayoutOpen } from "./check/store";
 import { openFlows, useFlowsOpen } from "./flows/store";
 import { WhatYouWantButton } from "./want/WhatYouWantButton";
 import { toggleCodeDock, useCodeDockOpen } from "./keymap/codeDockStore";
-import { FileMenus } from "./FileMenus";
+import { FileMenus, FileReport } from "./FileMenus";
 import { useTerms } from "./terms";
 import { layerName } from "./layer-names";
 import type { Area, AreaId } from "./areas";
@@ -255,6 +255,8 @@ export function TopBar({
           </span>
         )}
       </div>
+      {/* Outside the row that scrolls on a phone, which would cut it off. */}
+      <FileReport />
     </header>
   );
 }

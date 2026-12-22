@@ -128,6 +128,12 @@ export function draftOf(state: Pick<WorkbenchState, "base" | "want">): Draft {
   return draft;
 }
 
+/** Which items differ between two images, as a test. */
+export function changedItems(from: KeyboardImage, to: KeyboardImage): (item: SyncItem) => boolean {
+  const keys = new Set(patchBetween(from, to).map((change) => itemKey(change.item)));
+  return (item) => keys.has(itemKey(item));
+}
+
 /** Whether an item differs from what the keyboard holds. */
 export const isDrafted = (state: Pick<WorkbenchState, "base" | "want">, item: SyncItem): boolean => draftOf(state).keys.has(itemKey(item));
 

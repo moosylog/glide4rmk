@@ -4,7 +4,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 import { mountWorkbench } from "../../test/mount";
-import { FileMenus } from "../FileMenus";
+import { FileMenus, FileReport } from "../FileMenus";
 import { iconData } from "../keyface/keyIconData";
 import { LayerSheet } from "./LayerSheet";
 
@@ -30,7 +30,7 @@ describe("Save's menu", () => {
   it("prints the layer shown: the sheet is drawn for the page and goes when printing is over", async () => {
     const print = vi.fn();
     window.print = print;
-    const page = await mountWorkbench(<FileMenus />, { fixture: "tailorkey", mode: "draft" });
+    const page = await mountWorkbench(<><FileMenus /><FileReport /></>, { fixture: "tailorkey", mode: "draft" });
     await page.click(page.button("More ways to save"));
     await page.click(page.button("Print…"));
     expect(print).toHaveBeenCalledTimes(1);

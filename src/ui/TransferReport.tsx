@@ -83,7 +83,7 @@ export function TransferReportPanel({
   return (
     <div
       className={cx(
-        "absolute right-4 top-full z-20 mt-2 max-h-[60vh] w-[32rem] overflow-y-auto rounded-xl border bg-panel p-4 shadow-lg",
+        "absolute right-4 top-full z-20 mt-2 max-h-[60vh] w-[32rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border bg-panel p-4 shadow-lg",
         tone.border,
       )}
       role={report.outcome === "error" ? "alert" : "status"}

@@ -17,7 +17,7 @@ import type { Action, KeyAction } from "../../model/action-types";
 import { keyFace } from "../keyface/keyFace";
 import { useFaceContext } from "../keyface/useFaceContext";
 import { keyAddressLabel, keyPlaceName } from "../../model/key-address";
-import { isDrafted } from "../../workbench";
+import { useUnwritten } from "../saved-file";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { selectedKeys } from "../../model/key-selection";
@@ -57,6 +57,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   const faceContext = useFaceContext();
   const capabilities = useCapabilities();
   const term = useTerms();
+  const unwritten = useUnwritten();
   const [tab, setTab] = useState<EditorTab>("pick");
   const [slot, setSlot] = useState<Slot>("tap");
   const [timingOpen, setTimingOpen] = useState(false);
@@ -85,7 +86,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
 
   const { row, col } = selection;
   const layer = state.view.uiLayer;
-  const staged = isDrafted(state, { kind: "key", layer, offset: row * cols + col });
+  const staged = unwritten({ kind: "key", layer, offset: row * cols + col });
   const key = bundle.model.keys.find((candidate) => candidate.row === row && candidate.col === col);
   const addressable = key ?? { row, col };
   const commit = (next: KeyAction) => io.setKey(layer, row, col, next);
@@ -189,7 +190,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
         />
       )}
 
-      {staged && <p className="text-small text-accent">In the draft: goes to the keyboard when you send</p>}
+      {staged && <p className="text-small text-accent">{term(bundle.session.kind === "offline" ? "keys.changedNote" : "keys.stagedNote")}</p>}
     </>
   );
 

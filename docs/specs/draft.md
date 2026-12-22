@@ -41,4 +41,4 @@ What you want, beside what the keyboard holds; the history; and when a change re
 
 ## Without a keyboard
 
-A file has no draft to send. Close, Open, a reload and a closed tab ask first while the layout, its notes or its name differ from the last saved file (ADR 0104).
+A file has no draft to send. Close, Open, a reload and a closed tab ask first while the layout, its notes or its name differ from the last saved file (ADR 0104). Keys and encoders that differ from it are outlined as drafted ones are (`src/ui/saved-file.ts`), and the save message says how to get the file onto a keyboard.

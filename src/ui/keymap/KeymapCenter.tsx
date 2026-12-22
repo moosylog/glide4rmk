@@ -17,8 +17,9 @@ import { appShortcut } from "../keyface/modifiers";
 import { useFaceContext } from "../keyface/useFaceContext";
 import { keyAddressLabel } from "../../model/key-address";
 
-import { isDrafted, lightingBaseFor, lightingDraftFor } from "../../workbench";
+import { lightingBaseFor, lightingDraftFor } from "../../workbench";
 import { useWorkbench } from "../state";
+import { useUnwritten } from "../saved-file";
 import { stagedBetween } from "../../model/lighting/compare";
 
 import { effectAnim } from "../lighting/decor";
@@ -126,11 +127,12 @@ export function KeymapCenter() {
   );
 
   const hoveredRow = useHoveredBehavior();
+  const unwritten = useUnwritten();
   const usedKeys = useMemo(() => (hoveredRow ? keysOnLayer(hoveredRow.places, state.view.uiLayer) : null), [hoveredRow, state.view.uiLayer]);
 
   const decorFor = (key: KeyView): KeyDecor => {
     const action = layer?.[key.row * cols + key.col];
-    const stagedBinding = isDrafted(state, { kind: "key", layer: state.view.uiLayer, offset: key.row * cols + key.col });
+    const stagedBinding = unwritten({ kind: "key", layer: state.view.uiLayer, offset: key.row * cols + key.col });
     // The face, and what GLIDE gave the key (ADR 0094): shared with the print and the picture.
     const { glyph, appearance } = keyLook({
       action,
@@ -240,7 +242,7 @@ export function KeymapCenter() {
       selected:
         state.view.selection?.type === "encoder" &&
         state.view.selection.id === enc.id,
-      staged: isDrafted(state, { kind: "encoder", layer: state.view.uiLayer, id: enc.id }),
+      staged: unwritten({ kind: "encoder", layer: state.view.uiLayer, id: enc.id }),
     }),
     pointingDevices: pads.devices,
     pointingDeviceDecorFor: pads.decorFor,

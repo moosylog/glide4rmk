@@ -20,3 +20,5 @@ A change to an opened file was dropped without a word by Close, a reload or a cl
 ## Kept true by
 
 `src/ui/unsaved-close.click.test.tsx`
+The same mark drives the canvas: a key or encoder that differs from the saved file wears the drafted outline.
+

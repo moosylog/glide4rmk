@@ -7,6 +7,12 @@ import type { Term } from "./terms";
 export const KEYMAP_TERMS = {
   // Side panel & top bar drawer (ui/sidepanel/, ui/TopBar.tsx)
   "layers.heading": { technical: "Layers", friendly: "Layers" },
+  "keys.stagedNote": { technical: "In the draft: goes to the keyboard when you send", friendly: "In the draft: goes to the keyboard when you send" },
+  "keys.changedNote": { technical: "Changed since this file was last saved", friendly: "Changed since this file was last saved" },
+  "file.nextStep": {
+    technical: "To put it on your keyboard: close this file, connect the keyboard, import this file, then send.",
+    friendly: "To put it on your keyboard: close this file, connect the keyboard, import this file, then send.",
+  },
   "layers.add": { technical: "+ Add layer", friendly: "+ Add layer" },
   "layers.full": { technical: "All {max} layers are in use", friendly: "All {max} layers are in use" },
   "layers.busy": { technical: "Wait for the layer change in progress", friendly: "Wait for the layer change in progress" },
