@@ -43,7 +43,7 @@ describe("moving keys from the keyboard", () => {
     const page = await open();
     const key = await pickUp(page, 3, 1);
     await page.key("Escape", undefined, key);
-    expect(toasts()).toContain("Nothing moved: the move was cancelled");
+    expect(toasts()).toContain("Nothing moved: the move was canceled");
     expect(pill(page)).not.toContain("Picked up");
     expect(pill(page)).not.toContain("Nothing moved");
   });

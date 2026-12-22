@@ -129,7 +129,7 @@ export const MACRO_OP = named(
 /** A macro: its steps, at least one. */
 export const MACRO = about(list(MACRO_OP, { min: 1 }), "A macro's steps, in order.");
 
-export const RGB = named("Rgb", about(exactly<LightingRgb8>()(object({ r: u8, g: u8, b: u8 })), "A colour: red, green and blue from 0 to 255."));
+export const RGB = named("Rgb", about(exactly<LightingRgb8>()(object({ r: u8, g: u8, b: u8 })), "A color: red, green and blue from 0 to 255."));
 
 export const LIGHTING_EFFECT = named(
   "LightEffect",
@@ -141,7 +141,7 @@ export const LIGHTING_EFFECT = named(
         Breathe: object({ color: RGB, period_ms: count, phase_ms: count, step_ms: count }),
       }),
     ),
-    "A key's light: a colour, steady, blinking or breathing.",
+    "A key's light: a color, steady, blinking or breathing.",
   ),
 );
 

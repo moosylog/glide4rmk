@@ -19,10 +19,10 @@ describe("the theme editor", () => {
     setTheme("dark");
   });
 
-  it("makes a theme, undoes a change, warns about a colour, saves and wears it, then deletes it", async () => {
+  it("makes a theme, undoes a change, warns about a color, saves and wears it, then deletes it", async () => {
     const page = await mountWorkbench(<SettingsBody onCode={() => {}} />, { fixture: "plain", board: { lighting: false, pointing: false }, mode: "draft" });
     await page.click(page.button("Make your own theme"));
-    expect(page.shows("Every text and key colour reads well.")).toBe(true);
+    expect(page.shows("Every text and key color reads well.")).toBe(true);
     const colours = () => [...page.page.querySelectorAll<HTMLInputElement>('input[type="color"]')];
     const text = () => colours()[2];
     const before = text().value;
@@ -31,7 +31,7 @@ describe("the theme editor", () => {
     expect(page.page.textContent).toContain("reads at");
     await page.click(page.button("Undo"));
     expect(text().value).toBe(before);
-    expect(page.shows("Every text and key colour reads well.")).toBe(true);
+    expect(page.shows("Every text and key color reads well.")).toBe(true);
     await page.click(page.button("Redo"));
     expect(text().value).toBe("#202020");
 

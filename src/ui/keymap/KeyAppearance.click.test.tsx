@@ -21,7 +21,7 @@ const typeInto = (input: HTMLInputElement, text: string) => {
 };
 
 describe("a key's appearance", () => {
-  it("takes a colour and a label, draws them, and undoes them", async () => {
+  it("takes a color and a label, draws them, and undoes them", async () => {
     const page = await mountWorkbench(<Keymap />, { fixture: "tailorkey", mode: "draft" });
     await page.dispatch({ type: "show", layer: 0 });
     await page.click(page.canvasKey(2, 1));
@@ -29,7 +29,7 @@ describe("a key's appearance", () => {
     await page.click(page.button("Key appearance"));
     expect(page.shows("Kept in the layout file")).toBe(true);
 
-    await page.click(page.button("Colour #ffecb3"));
+    await page.click(page.button("Color #ffecb3"));
     expect(page.state().notes.decorations).toEqual({ [`0.${offset}`]: { background: "#ffecb3" } });
     expect(page.page.innerHTML).toContain('fill="#ffecb3"');
 
@@ -54,7 +54,7 @@ describe("a key's appearance", () => {
     await page.dispatch({ type: "show", layer: 0 });
     await page.click(page.canvasKey(2, 1));
     await page.click(page.button("Key appearance"));
-    await page.click(page.button("Colour #d6ecff"));
+    await page.click(page.button("Color #d6ecff"));
     await page.click(page.button("Remove all three"));
     expect(page.state().notes.decorations).toEqual({});
     await page.unmount();

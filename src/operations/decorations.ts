@@ -9,7 +9,7 @@ import { failed, type Operation } from "./types";
 
 const DECORATED_KEY = object({
   ...PLACE,
-  background: optional(about(text(), "The cap's colour as CSS, `#rrggbb`; an empty text takes the colour off.")),
+  background: optional(about(text(), "The cap's color as CSS, `#rrggbb`; an empty text takes the color off.")),
   label: optional(about(text(), "Text drawn on the cap in place of what the key does; an empty text takes it off.")),
   icon: optional(about(text(), "A picture's name as GLIDE writes it, such as fa-copy; an empty text takes it off.")),
   clear: optional(about(flag(), "True: take the whole decoration off first, then set what is given.")),
@@ -26,7 +26,7 @@ function decorated(old: KeyDecoration | undefined, { background, label, icon, cl
 export const setKeyDecorations: Operation<{ keys: readonly DecoratedKey[] }> = {
   name: "set_key_decorations",
   description:
-    "Gives keys a colour, a label or a picture, as one change; what a key already has stays unless it is given again (an empty text, or clear, takes it off). They are kept in the layout file, not on the keyboard.",
+    "Gives keys a color, a label or a picture, as one change; what a key already has stays unless it is given again (an empty text, or clear, takes it off). They are kept in the layout file, not on the keyboard.",
   input: object({ keys: about(list(DECORATED_KEY), "The keys by layer, row and column, and what each is given.") }),
   run(image, input, facts) {
     let decorations = facts.decorations ?? noDecorations;

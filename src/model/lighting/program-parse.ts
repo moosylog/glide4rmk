@@ -194,7 +194,7 @@ class Parser {
       if (word === "for") return this.forStatement();
       if (word === "break" || word === "continue") {
         this.i++;
-        if (this.peek.type === "name" && !this.peek.nl) fail(line, `labelled ${word} is not supported.`);
+        if (this.peek.type === "name" && !this.peek.nl) fail(line, `labeled ${word} is not supported.`);
         this.semicolon();
         return { type: word, line };
       }

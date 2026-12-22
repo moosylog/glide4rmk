@@ -103,7 +103,7 @@ describe("the scene-cell budget", () => {
     expect(isOverBudget(sharedBudget)).toBe(false);
     expect(overBudgetMessage(after, names)).toBe(
       "These lights don't fit: the layout would need 80 different lights and the keyboard holds 64, all layers together. " +
-        "Used by Base (80): reuse colours or effects across keys, or clear a layer's lights, to free 16.",
+        "Used by Base (80): reuse colors or effects across keys, or clear a layer's lights, to free 16.",
     );
   });
 });

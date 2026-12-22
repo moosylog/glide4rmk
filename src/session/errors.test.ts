@@ -53,7 +53,7 @@ describe("errorMessage", () => {
       name: "LightingRejected",
     });
     expect(errorMessage(styleFull)).toBe(
-      "the layout uses more different lights than the keyboard's style pool of 64 holds; reuse colours or effects across keys",
+      "the layout uses more different lights than the keyboard's style pool of 64 holds; reuse colors or effects across keys",
     );
     expect(errorMessage(cellFull)).toBe(
       "the layout uses more scene cells than the keyboard's table of 160 holds; clear a layer's lights or light fewer keys",

@@ -117,13 +117,13 @@ export function overBudgetReason(budget: SceneBudget, metadata: readonly { name:
     return (
       `the layout would need ${budget.used} scene cells (the keyboard holds ${budget.capacity}) and ` +
       `${budget.styles.used} different lights (the keyboard holds ${budget.styles.capacity}), all layers together. ` +
-      `Used by ${shares}: clear a layer's lights, or reuse colours and effects, to free ${cellsOver} cells and ${stylesOver} lights.`
+      `Used by ${shares}: clear a layer's lights, or reuse colors and effects, to free ${cellsOver} cells and ${stylesOver} lights.`
     );
   }
   if (stylesOver > 0 && budget.styles) {
     return (
       `the layout would need ${budget.styles.used} different lights and the keyboard holds ${budget.styles.capacity}, all layers together. ` +
-      `Used by ${shares}: reuse colours or effects across keys, or clear a layer's lights, to free ${stylesOver}.`
+      `Used by ${shares}: reuse colors or effects across keys, or clear a layer's lights, to free ${stylesOver}.`
     );
   }
   return (

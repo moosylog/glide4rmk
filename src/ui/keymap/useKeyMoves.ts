@@ -108,7 +108,7 @@ export function useKeyMoves() {
     /** Space picks a key up, Space on another drops it there (a swap); Escape cancels. */
     keyboardStep(key: KeyView, event: { key: string }) {
       if (event.key === "Escape") {
-        if (keyboardMove) cancelled("the move was cancelled");
+        if (keyboardMove) cancelled("the move was canceled");
         setKeyboardMove(null);
         return;
       }

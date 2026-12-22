@@ -39,7 +39,7 @@ function byLed(cells: unknown, layer: number): Record<number, LightingOverlayCel
 
 export const layerLights = {
   kind: "lighting",
-  description: "Each layer's lights: the colour or effect of each LED while the layer is on.",
+  description: "Each layer's lights: the color or effect of each LED while the layer is on.",
   schema: () => about(list(SCENE_CELL), "The keys' lights while the layer is on."),
   capability: "lighting.scenes",
   key: ({ layer }) => `lighting:${layer}`,

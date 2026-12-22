@@ -111,7 +111,7 @@ export function useKeyClipboard(
       const latest = latestStateRef.current;
       const landed = clipFits(clip, board) ? clipLanding(clip, boardGrid(board, latest.want, cols), target, board) : null;
       if (!pasteStillTargets(target, clipboardBoard(latest, cols))) {
-        report("Paste cancelled because the selected key changed.");
+        report("Paste canceled because the selected key changed.");
         return;
       }
       const result = style

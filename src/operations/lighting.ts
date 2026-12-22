@@ -66,7 +66,7 @@ const KEY_LIGHT: Schema<KeyLight> = about(
       object({ kind: literal("lock"), lock: choice(["caps_lock", "num_lock", "scroll_lock"]), on: RGB, off: about(nullable(RGB), "null: dark while the lock is off.") }),
       object({
         kind: literal("battery"),
-        level: about(integer(0, 100), "The level in percent it changes colour at."),
+        level: about(integer(0, 100), "The level in percent it changes color at."),
         below: RGB,
         above: RGB,
         node: optional(about(integer(0), "Whose battery: 0 the keyboard or its left half, 1 the right; left out, the key's half.")),
@@ -89,7 +89,7 @@ const KEY_EFFECTS = about(list(object({ led: LED, effect: LIGHTING_EFFECT })), "
 
 export const setKeyLight: Operation<{ layer: number; leds: readonly number[]; light: KeyLight }> = {
   name: "set_key_light",
-  description: "Gives keys a light on a layer: off, a colour with an effect, the layer below, a status light, or together a battery bar (the keys empty to full).",
+  description: "Gives keys a light on a layer: off, a color with an effect, the layer below, a status light, or together a battery bar (the keys empty to full).",
   input: object({ layer: LAYER, leds: LEDS, light: KEY_LIGHT }),
   run(image, { layer, leds, light }, facts) {
     if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
@@ -110,7 +110,7 @@ export const setKeyLight: Operation<{ layer: number; leds: readonly number[]; li
 
 export const setKeyEffects: Operation<{ layer: number; cells: ReadonlyArray<{ led: number; effect: LightingEffect }> }> = {
   name: "set_key_effects",
-  description: "Gives keys on a layer each its own colour and effect, in place of the light each had there, status lights included.",
+  description: "Gives keys on a layer each its own color and effect, in place of the light each had there, status lights included.",
   input: object({ layer: LAYER, cells: KEY_EFFECTS }),
   run(image, { layer, cells }, facts) {
     if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
@@ -125,7 +125,7 @@ export const setKeyEffects: Operation<{ layer: number; cells: ReadonlyArray<{ le
 
 export const clearLayerLights: Operation<{ layer: number }> = {
   name: "clear_layer_lights",
-  description: "Removes every light set per key on a layer, its colours and its status lights: the firmware's own lights and the layers below show again.",
+  description: "Removes every light set per key on a layer, its colors and its status lights: the firmware's own lights and the layers below show again.",
   input: object({ layer: about(integer(0), "The layer to clear.") }),
   run(image, { layer }, facts) {
     if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
@@ -139,7 +139,7 @@ export const clearLayerLights: Operation<{ layer: number }> = {
 
 export const clearSceneCells: Operation<{ layers?: readonly number[]; leds?: readonly number[] }> = {
   name: "clear_scene_cells",
-  description: "Removes the colours set per key on these layers, every layer when none are given, and only on these keys when some are; status lights stay. The firmware's own lights and the effects show again.",
+  description: "Removes the colors set per key on these layers, every layer when none are given, and only on these keys when some are; status lights stay. The firmware's own lights and the effects show again.",
   input: object({
     layers: optional(about(list(integer(0)), "Only these layers; every layer when left out.")),
     leds: optional(about(list(LED), "Only these keys' LEDs; every key when left out.")),
@@ -157,8 +157,8 @@ export const clearSceneCells: Operation<{ layers?: readonly number[]; leds?: rea
 
 export const copyLayerLights: Operation<{ from: number; to: number }> = {
   name: "copy_layer_lights",
-  description: "Gives a layer the colours set per key on another, in place of its own; its status lights stay, over them.",
-  input: object({ from: about(integer(0), "The layer whose colours are copied."), to: about(integer(0), "The layer that gets them.") }),
+  description: "Gives a layer the colors set per key on another, in place of its own; its status lights stay, over them.",
+  input: object({ from: about(integer(0), "The layer whose colors are copied."), to: about(integer(0), "The layer that gets them.") }),
   run(image, { from, to }, facts) {
     const missing = [from, to].find((layer) => !image.layers[layer]);
     if (missing !== undefined) return failed(`Layer ${missing} does not exist`);
@@ -170,7 +170,7 @@ export const copyLayerLights: Operation<{ from: number; to: number }> = {
 
 export const setLayerLights: Operation<{ layer: number; cells: ReadonlyArray<{ led: number; effect: LightingEffect }> }> = {
   name: "set_layer_lights",
-  description: "Replaces every light set per key on a layer, its colours and its status lights, with these: keys not given one show the firmware's lights and the layers below.",
+  description: "Replaces every light set per key on a layer, its colors and its status lights, with these: keys not given one show the firmware's lights and the layers below.",
   input: object({ layer: LAYER, cells: about(KEY_EFFECTS, "Each lit key's LED and its light.") }),
   run(image, { layer, cells }, facts) {
     if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);

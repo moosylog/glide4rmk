@@ -2,28 +2,28 @@ uid = "auto_decorate"
 
 runs_on = "glide4rmk"
 
-title = "Auto-label and colour keys"
+title = "Auto-label and color keys"
 
-subtitle = "Colours and shortcut labels by theme and system"
+subtitle = "Colors and shortcut labels by theme and system"
 
 description = '''
-Labels and colours your keys for you: a background colour from your chosen theme, and a label and picture for common shortcuts (Copy, Paste, Undo, Save, Find, browser shortcuts …) that knows the difference between Windows/Linux and macOS (⌘C or Ctrl+C).
+Labels and colors your keys for you: a background color from your chosen theme, and a label and picture for common shortcuts (Copy, Paste, Undo, Save, Find, browser shortcuts …) that knows the difference between Windows/Linux and macOS (⌘C or Ctrl+C).
 
-**What to change** controls what gets touched: colours and labels together, either one on its own, or strip both off. Arrow keys never get a label: the keymap already shows them as arrows.
+**What to change** controls what gets touched: colors and labels together, either one on its own, or strip both off. Arrow keys never get a label: the keymap already shows them as arrows.
 
-Colours and labels are kept in the layout file, not on the keyboard.'''
+Colors and labels are kept in the layout file, not on the keyboard.'''
 
 category = "Looks & lighting"
 
 script = '''
 # ==============================================================================
-# Auto-label and colour keys
+# Auto-label and color keys
 #
 # Choices: $mode (colors_labels | colors | labels | remove), $os (win | mac), $theme.
-# Colours the home row of the base layer (from the board's home_row group) and
+# Colors the home row of the base layer (from the board's home_row group) and
 # every shortcut in the table below, on all layers, and gives the shortcuts a
 # short label and a picture. Keys that are neither are never touched. "remove"
-# takes the colours and labels off those same keys, and only them: a Flow cannot
+# takes the colors and labels off those same keys, and only them: a Flow cannot
 # see the decorations a key has, so it cannot find the ones it did not style.
 # ==============================================================================
 
@@ -102,7 +102,7 @@ def shortcut_of:
   else (($action | plain_hid) // null) | if . == null then null else ":" + . end end;
 
 # The home row of the base layer: left pinky to left index, then right index to right pinky,
-# every key coloured by its finger; the pinky and the middle finger trade colours on a Mac.
+# every key colored by its finger; the pinky and the middle finger trade colors on a Mac.
 (if $os == "mac" then {pinky: "middle", middle: "pinky"} else {} end) as $swap |
 def home_look: {background: $pal[$swap[.finger] // .finger], icon: (if .hand == "left" then "fa-align-left" else "fa-align-right" end)};
 ([group("home_row")[] | select(.finger != "thumb") | {key: "\(.row),\(.col)", value: home_look}] | from_entries) as $home |
@@ -118,11 +118,11 @@ def only_mode: if $mode == "colors" then del(.label) elif $mode == "labels" then
  | select($mode == "remove" or (keys | length) > 3)] as $keys |
 
 if ($keys | length) == 0 then
-  {operations: [], report: {changed: false, message: "Nothing was changed: no key matches, so there is nothing to colour or label.", log: ["0 keys matched"]}}
+  {operations: [], report: {changed: false, message: "Nothing was changed: no key matches, so there is nothing to color or label.", log: ["0 keys matched"]}}
 else
   {operations: [set_key_decorations($keys)],
    report: {
-     message: (if $mode == "remove" then "Took the colours and labels off \($keys | length) keys." else "Coloured or labelled \($keys | length) keys." end),
+     message: (if $mode == "remove" then "Took the colors and labels off \($keys | length) keys." else "Colored or labeled \($keys | length) keys." end),
      lines: [{ok: true, text: "\($keys | length) keys on \([$keys[].layer] | unique | length) layers"}],
      log: ["mode \($mode), \($os), theme \($theme)", "\($keys | length) keys"]
    }}
@@ -140,7 +140,7 @@ id = "mode"
 label = "What to change"
 type = "select"
 options = ["colors_labels", "colors", "labels", "remove"]
-labels = ["🎨 Colours + labels", "🖌️ Colours only", "🏷️ Labels only", "🗑️ Remove what this Flow styles"]
+labels = ["🎨 Colors + labels", "🖌️ Colors only", "🏷️ Labels only", "🗑️ Remove what this Flow styles"]
 default = "colors_labels"
 
 [[param]]
@@ -153,7 +153,7 @@ default = "win"
 
 [[param]]
 id = "theme"
-label = "Colour theme"
+label = "Color theme"
 type = "select"
 options = ["engrammer", "tailorkey", "nordic", "sunset"]
 labels = ["Glorious Engrammer", "TailorKey", "Nordic Frost", "Sunset Horizon"]

@@ -30,12 +30,12 @@ export const LIGHTING_TERMS = {
   },
   // Over the distinct-light style pool (SCENE_STYLE_CAP), consequence first.
   "lighting.budgetStylesOver": {
-    technical: "Too many for the keyboard: {used} of {capacity} scene styles, all layers. Reuse colours or effects across keys, or clear a layer's lights, to free {over}.",
-    friendly: "Too many for the keyboard: {used} of {capacity} different lights, all layers together. Reuse colours or effects across keys, or clear a layer's lights, to free {over}.",
+    technical: "Too many for the keyboard: {used} of {capacity} scene styles, all layers. Reuse colors or effects across keys, or clear a layer's lights, to free {over}.",
+    friendly: "Too many for the keyboard: {used} of {capacity} different lights, all layers together. Reuse colors or effects across keys, or clear a layer's lights, to free {over}.",
   },
   "lighting.budgetStylesOverWith": {
-    technical: "This doesn't fit: {used} of {capacity} scene styles with this, all layers. Reuse colours or effects across keys, or clear a layer's lights, to free {over}.",
-    friendly: "This doesn't fit: {used} of {capacity} different lights with this, all layers together. Reuse colours or effects across keys, or clear a layer's lights, to free {over}.",
+    technical: "This doesn't fit: {used} of {capacity} scene styles with this, all layers. Reuse colors or effects across keys, or clear a layer's lights, to free {over}.",
+    friendly: "This doesn't fit: {used} of {capacity} different lights with this, all layers together. Reuse colors or effects across keys, or clear a layer's lights, to free {over}.",
   },
   // Paste style in the key menu: only the copied keys' lights, not what they do.
   "clip.pasteStyleOne": { technical: "Paste style (scene cell)", friendly: "Paste its light only" },
@@ -66,7 +66,7 @@ export const LIGHTING_TERMS = {
   // What lights the keys, and what the keyboard holds (ADR 0068).
   "rgb.status": { technical: "Lighting rules", friendly: "Status lights" },
   "rgb.tryOut": { technical: "Overlay", friendly: "Try-out lights" },
-  "rgb.layers": { technical: "Layer scenes", friendly: "Layer colours" },
+  "rgb.layers": { technical: "Layer scenes", friendly: "Layer colors" },
   "rgb.compiled": { technical: "{count} compiled, read-only", friendly: "{count} built in, always there" },
   "rgb.pool": { technical: "{used} of {capacity} scene styles", friendly: "{used} of {capacity} different lights" },
   // Each layer's own key lights (ADR 0068).
@@ -122,7 +122,7 @@ export const LIGHTING_TERMS = {
   // The lights' names (ADR 0068): the key editor's tab, Review & send and Undo.
   "keys.more": { technical: "and {count} more selected", friendly: "and {count} more selected" },
   "rgb.controls": { technical: "RGB settings", friendly: "Lights and effects" },
-  "rgb.layersOn": { technical: "Layer scenes on {layer}", friendly: "Layer colours on {layer}" },
+  "rgb.layersOn": { technical: "Layer scenes on {layer}", friendly: "Layer colors on {layer}" },
   // "Why is this key lit?" in the Lights panel's Key tab (ADR 0068): what lights the selected key, top first.
   "rgb.why": { technical: "Light sources on this LED", friendly: "Why is this key lit?" },
   "rgb.whyHelp": {
@@ -206,7 +206,7 @@ export const LIGHTING_TERMS = {
   // A key's light (ui/lighting/LightsKeyTab.tsx, ui/keymap/KeyLightFields.tsx, EffectEditor.tsx).
   "keyLight.off": { technical: "Off", friendly: "Off" },
   "keyLight.color": { technical: "Color", friendly: "Color" },
-  "keyLight.below": { technical: "Layer below", friendly: "No colour" },
+  "keyLight.below": { technical: "Layer below", friendly: "No color" },
   "keyLight.shows": { technical: "Shows", friendly: "Shows" },
   "keyLight.showsEffects": { technical: "RGB effects", friendly: "Effects on / off" },
   "keyLight.showsPolicy": { technical: "Lighting policy", friendly: "When lights stay on" },
@@ -254,7 +254,7 @@ export const LIGHTING_TERMS = {
   // The board's Keys | Lights switch and what stands over it under Lights.
   "lights.keys": { technical: "Keys", friendly: "Keys" },
   "lights.lights": { technical: "Lights", friendly: "Lights" },
-  "lights.screenNote": { technical: "Screen colours and timing differ a little from the keyboard's lights.", friendly: "Screen colours and timing differ a little from the keyboard's lights." },
+  "lights.screenNote": { technical: "Screen colors and timing differ a little from the keyboard's lights.", friendly: "Screen colors and timing differ a little from the keyboard's lights." },
   "lights.darkKeys": { technical: "Dark keys", friendly: "Dark keys" },
   "lights.lightKeys": { technical: "Light keys", friendly: "Light keys" },
   "lights.withChanges": { technical: "With your changes", friendly: "With your changes" },
@@ -291,7 +291,7 @@ export const LIGHTING_TERMS = {
   "lights.statusRules": { technical: "Other rules, under Advanced", friendly: "Other rules, under Advanced" },
   "lights.pickKey": { technical: "Click a key on the keyboard.", friendly: "Click a key on the keyboard." },
   "lights.doneKey": { technical: "Done with this key", friendly: "Done with this key" },
-  "lights.moreColours": { technical: "More colours", friendly: "More colours" },
+  "lights.moreColours": { technical: "More colors", friendly: "More colors" },
   "lights.why": { technical: "Why it looks like this: {source}", friendly: "Why it looks like this: {source}" },
   "lights.whyThen": { technical: "{source}, while it applies; else {next}", friendly: "{source}, while it applies; else {next}" },
   "lights.whyNone": { technical: "Why it looks like this: nothing lights this key", friendly: "Why it looks like this: nothing lights this key" },

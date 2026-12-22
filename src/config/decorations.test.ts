@@ -62,7 +62,7 @@ describe("a file's decorations", () => {
     const plain = (count: number, ...decorated: (object | undefined)[]) => Array.from({ length: count }, (_, key) => kp("A", decorated[key]));
     const text = layout(plain(80, { background: "#fff" }, { label: "x" }));
     expect(decorationNotes(text, "moergo-json", false)).toEqual([]);
-    expect(decorationNotes(text, "moergo-json", true)[0].message).toBe("2 keys lose the colour or label GLIDE gave them: they stay with the board they were made for.");
+    expect(decorationNotes(text, "moergo-json", true)[0].message).toBe("2 keys lose the color or label GLIDE gave them: they stay with the board they were made for.");
     expect(decorationNotes(layout(plain(80)), "moergo-json", true)).toEqual([]);
   });
 });

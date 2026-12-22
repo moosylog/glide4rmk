@@ -26,12 +26,12 @@ export function compileColour(parts: readonly TextPart[], line: number): Instr[]
   let text = "";
   for (const part of parts) {
     if (typeof part === "string") {
-      if (part.includes(MARK)) fail(line, "the returned colour contains a private-use character.");
+      if (part.includes(MARK)) fail(line, "the returned color contains a private-use character.");
       text += part;
     } else if (part.silent) {
       // Code that only computes what later holes read: it runs first, which
       // changes nothing unless an earlier hole writes a variable.
-      if (!holes.every((hole) => isPure(hole.code))) fail(line, "the returned colour mixes assignments with function calls; compute them before the return.");
+      if (!holes.every((hole) => isPure(hole.code))) fail(line, "the returned color mixes assignments with function calls; compute them before the return.");
       silent.push(...part.code);
     } else {
       holes.push(part);
@@ -41,12 +41,12 @@ export function compileColour(parts: readonly TextPart[], line: number): Instr[]
   if (holes.length === 0) return [...silent, ...constantColour(text)];
 
   text = text.trimStart().toLowerCase();
-  if (text.startsWith("#")) fail(line, "a #hex colour built from runtime values is not supported; return rgb(…) or hsl(…).");
+  if (text.startsWith("#")) fail(line, "a #hex color built from runtime values is not supported; return rgb(…) or hsl(…).");
   const model = text.startsWith("rgb") ? Op.RET_RGBA : text.startsWith("hsl") ? Op.RET_HSLA : null;
-  if (model === null) fail(line, "the effect returns text with ${…} values that is not an rgb(…) or hsl(…) colour.");
+  if (model === null) fail(line, "the effect returns text with ${…} values that is not an rgb(…) or hsl(…) color.");
   for (let i = text.indexOf(MARK); i >= 0; i = text.indexOf(MARK, i + 1)) {
     if (/[0-9.eE+\-\uE000]/.test(text[i - 1] ?? "") || /[0-9.eE\uE000]/.test(text[i + 1] ?? "")) {
-      fail(line, "a ${…} in the returned colour runs into other digits; separate the colour's numbers with commas or spaces.");
+      fail(line, "a ${…} in the returned color runs into other digits; separate the color's numbers with commas or spaces.");
     }
   }
 
@@ -77,7 +77,7 @@ export function compileColour(parts: readonly TextPart[], line: number): Instr[]
       if (!isPure(holes[emitted].code)) code.push(...holes[emitted].code, op(Op.POP));
     }
     const hole = holes[slot.hole];
-    if (hole.kind !== "num") fail(line, "a ${…} in the returned colour must be a number, not true or false.");
+    if (hole.kind !== "num") fail(line, "a ${…} in the returned color must be a number, not true or false.");
     code.push(...hole.code);
     if (slot.percent) code.push(konst(100), op(Op.DIV));
     emitted = slot.hole + 1;

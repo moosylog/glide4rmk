@@ -57,7 +57,7 @@ export function errorMessage(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
   const styleFull = SCENE_STYLE_FULL_WIRE.exec(raw);
   if (styleFull) {
-    return `the layout uses more different lights than the keyboard's style pool of ${styleFull[1]} holds; reuse colours or effects across keys`;
+    return `the layout uses more different lights than the keyboard's style pool of ${styleFull[1]} holds; reuse colors or effects across keys`;
   }
   const sceneFull = SCENE_FULL_WIRE.exec(raw);
   if (sceneFull) {

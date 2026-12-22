@@ -210,7 +210,7 @@ export default function App() {
             {
               onAttempt: (attempt, total) => {
                 if (reconnectingSessionRef.current !== droppedSession) {
-                  throw new Error("Reconnect cancelled");
+                  throw new Error("Reconnect canceled");
                 }
                 setReconnectAttempt({ attempt, total });
               },

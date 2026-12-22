@@ -9,7 +9,7 @@ subtitle = "All your punctuation in one place"
 description = '''
 Adds a **Symbol** layer with your punctuation and brackets in one place, plus a key that types `..` in one press.
 
-- The layer goes after your last layer, with GLIDE's colours (and its labels on the Glove80).
+- The layer goes after your last layer, with GLIDE's colors (and its labels on the Glove80).
 - If the base layer's right thumb key is a plain key press, it becomes a layer-tap: tap it for the same key, hold it for Symbol. Any other key there is left alone, so assign a key that switches to the layer yourself.
 - Run again, it refuses: a layer called Symbol is already there.'''
 

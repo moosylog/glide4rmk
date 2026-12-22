@@ -294,7 +294,7 @@ class Compiler extends ExprCompiler {
     const value = this.expr(arg, scope);
     if (value.tag === "static" && (value.value === undefined || value.value === null)) return [op(Op.HALT)];
     if (value.tag === "code" || (value.tag === "static" && typeof value.value !== "string")) {
-      fail(line, "the effect returns a number; Studio expects a colour string such as `hsl(${h}, 100%, 50%)`.");
+      fail(line, "the effect returns a number; Studio expects a color string such as `hsl(${h}, 100%, 50%)`.");
     }
     return compileColour(partsOf(value), line);
   }

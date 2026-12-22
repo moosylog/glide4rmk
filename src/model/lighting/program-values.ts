@@ -44,7 +44,7 @@ export const isPure = (code: readonly Instr[]) => !code.some((instr) => instr.ki
 export function numCode(operand: Operand, line: number): Instr[] {
   if (operand.tag === "code") return operand.code;
   if (operand.tag === "static") return [konst(Number(operand.value))];
-  return fail(line, "text built from runtime values can only be returned as a colour, not used as a number.");
+  return fail(line, "text built from runtime values can only be returned as a color, not used as a number.");
 }
 
 export function runtimeKind(operand: Operand): Kind {

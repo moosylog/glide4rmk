@@ -59,7 +59,7 @@ export const KEYMAP_TERMS = {
   "keyMenu.details": { technical: "Show details…", friendly: "Show details…" },
   "keyMenu.transparent": { technical: "Same as layer below", friendly: "Same as layer below" },
   // The Appearance tab (ui/keymap/KeyAppearance.tsx): takes a key cap's colour away, unlike keyLight.below.
-  "appearance.noColour": { technical: "No colour", friendly: "No colour" },
+  "appearance.noColour": { technical: "No color", friendly: "No color" },
   "keyMenu.clear": { technical: "Clear key", friendly: "Clear key" },
   "keyHover.comboOne": { technical: "In 1 combo", friendly: "In 1 combo" },
   "keyHover.comboMany": { technical: "In {count} combos", friendly: "In {count} combos" },

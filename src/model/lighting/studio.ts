@@ -92,7 +92,7 @@ export function parseStudioEffect(source: string): StudioEffect | { error: strin
   }
   const body = source.replace(new RegExp(CONFIG.source, "g"), "");
   const code = body.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
-  if (!/\breturn\b/.test(code)) return { error: "There is no effect here: Studio's code returns each key's colour." };
+  if (!/\breturn\b/.test(code)) return { error: "There is no effect here: Studio's code returns each key's color." };
   if (/\breactive\b/.test(code)) return { error: "Reactive effects answer key presses, so they run in Studio only. Pick an ambient one." };
   return { label, controls, body };
 }

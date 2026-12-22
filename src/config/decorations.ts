@@ -65,5 +65,5 @@ export function decorationNotes(text: string, format: ConfigFormat, converted: b
   const lost = Object.keys(decorationsFromFile(text, format)).length;
   if (lost === 0) return [];
   const [keys, loses, it] = lost === 1 ? ["key", "loses", "it"] : ["keys", "lose", "them"];
-  return [{ approximated: true, location: undefined, message: `${lost} ${keys} ${loses} the colour or label GLIDE gave ${it}: they stay with the board they were made for.` }];
+  return [{ approximated: true, location: undefined, message: `${lost} ${keys} ${loses} the color or label GLIDE gave ${it}: they stay with the board they were made for.` }];
 }

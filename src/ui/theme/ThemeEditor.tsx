@@ -70,7 +70,7 @@ export function ThemeEditor({ id, from, onClose }: { id?: string; from: ThemeDra
       <Swatch colors={swatchOf(tokens)} />
       <div className="text-small" role="status">
         {warnings.length === 0 ? (
-          <p className="text-mute">Every text and key colour reads well.</p>
+          <p className="text-mute">Every text and key color reads well.</p>
         ) : (
           <ul className="flex flex-col gap-0.5 text-warn">
             {warnings.map((warning) => (

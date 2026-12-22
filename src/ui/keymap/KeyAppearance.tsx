@@ -45,7 +45,7 @@ export function KeyAppearance() {
     setLabel(given?.label ?? "");
     setIcon(given?.icon ?? "");
   }, [layer, offset, given?.label, given?.icon]);
-  if (!selection) return <p className="text-ui text-mute">Select a key to give it a colour, a label or a picture.</p>;
+  if (!selection) return <p className="text-ui text-mute">Select a key to give it a color, a label or a picture.</p>;
 
   const change = (next: Partial<KeyDecoration>) => {
     const merged = { ...given, ...next };
@@ -56,13 +56,13 @@ export function KeyAppearance() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Key colour">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Key color">
         {DECORATION_COLOURS.map((colour) => (
           <button
             key={colour}
             type="button"
             title={colour}
-            aria-label={`Colour ${colour}`}
+            aria-label={`Color ${colour}`}
             aria-pressed={given?.background === colour}
             onClick={() => change({ background: colour })}
             style={{ background: colour }}
@@ -71,7 +71,7 @@ export function KeyAppearance() {
         ))}
         <input
           type="color"
-          aria-label="Pick a colour"
+          aria-label="Pick a color"
           value={given?.background && /^#[0-9a-f]{6}$/i.test(given.background) ? given.background : DECORATION_PICKER_START}
           onBlur={(event) => change({ background: event.target.value })}
           className="size-6 cursor-pointer rounded border border-line bg-well p-0"

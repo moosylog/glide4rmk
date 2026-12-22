@@ -20,7 +20,7 @@ const shared = (from: KeyboardImage, to: KeyboardImage) =>
 
 export const effectParam = {
   kind: "effectParam",
-  description: "Each lighting effect's settings (its speed, size, colours …), by effect and position.",
+  description: "Each lighting effect's settings (its speed, size, colors …), by effect and position.",
   schema: () => about(integer(0), "One of the effect's parameter values, in the firmware's order."),
   capability: "lighting.extension",
   key: ({ effect, index }) => `effectParam:${effect}:${index}`,

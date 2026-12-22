@@ -45,7 +45,7 @@ export const layerPolicy = {
 
 export const lightingState = {
   kind: "lightingState",
-  description: "Whether the lights are on, their brightness and the background colour.",
+  description: "Whether the lights are on, their brightness and the background color.",
   schema: exactly<LightingMutableState>()(
     object({
       output_enabled: flag(),

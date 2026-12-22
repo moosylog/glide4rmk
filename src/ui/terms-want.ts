@@ -58,7 +58,7 @@ export const WANT_TERMS = {
   "want.firmware-options": both("Change keyboard-wide timings"),
   "want.firmware-options.tip": both("In Layout properties → Firmware options. The defaults suit most people."),
   "want.lights": both("Change the lights"),
-  "want.lights.tip": both("Lights, under the board, switches them on or off; click a key there to give it a colour."),
+  "want.lights.tip": both("Lights, under the board, switches them on or off; click a key there to give it a color."),
   "want.layer-lights": both("Light each layer its own way"),
   "want.layer-lights.tip": both("Lights, Advanced clears or copies each layer's lights."),
   "want.status-lights": both("Show the battery, Caps Lock or the connection on the lights"),
