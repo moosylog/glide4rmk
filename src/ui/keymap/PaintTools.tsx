@@ -1,4 +1,4 @@
-// Select and Paint, as the Key lighting tab and the Lights panel's Key tab show
+// Select and Paint, as the Lights panel's Key tab shows
 // them: Paint makes `light` the brush; Select gathers keys for one choice.
 
 import { BrushIcon, MarqueeIcon } from "../icons";

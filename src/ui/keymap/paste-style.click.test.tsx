@@ -15,6 +15,7 @@ import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
 import { termFor } from "../terms";
 import { KeymapCenter } from "./KeymapCenter";
+import { lightView } from "./lightView";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };
 const BOARDS: Array<[string, BoardSpec]> = [
@@ -37,6 +38,9 @@ afterEach(() => vi.restoreAllMocks());
 async function open(board: BoardSpec) {
   const page = await mountWorkbench(<KeymapCenter />, { board, mode: "draft" });
   await page.dispatch({ type: "show", layer: 0 });
+  // Pasting a light only is offered under Lights.
+  act(() => lightView.setOpen(true));
+  act(() => lightView.setBoard(true));
   const lit = page.bench.bundle.model.keys.filter((key) => key.ledId !== undefined);
   const [from, to] = lit.filter((key) => key.row === lit[0].row);
   expect(await page.bench.io.apply("set_key_effects", { layer: 0, cells: [{ led: from.ledId!, effect: red }] })).toMatchObject({ ok: true });

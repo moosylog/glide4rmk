@@ -18,6 +18,7 @@ import { DeviceMode } from "./device/DeviceMode";
 import { ReviewWindow } from "./draft/ReviewWindow";
 import { ActionEditor } from "./keymap/ActionEditor";
 import { KeymapCenter } from "./keymap/KeymapCenter";
+import { lightView } from "./keymap/lightView";
 import { ConditionalRulesPanel } from "./lighting/ConditionalRulesPanel";
 import { termFor, type TermId, type TermValues, type Wording } from "./terms";
 
@@ -88,6 +89,9 @@ describe.each(VOICES)("in the %s voice", (voice) => {
     const reviewText = document.body.textContent ?? "";
     speaks(reviewText, voice, ["review.keysOn", { layer: "Base" }], "section.forks", "review.forkOne", "review.settings", "review.atOnce");
 
+    // A key's colour is in its menu under Lights only.
+    lightView.setBoard(true);
+    lightView.setOpen(true);
     const map = await mountWorkbench(<KeymapCenter />, { board: glove80Board, mode: "draft" });
     const keyButton = map.canvasKey(0, 0);
     keyButton.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 10, clientY: 10 }));

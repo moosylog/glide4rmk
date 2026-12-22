@@ -4,8 +4,8 @@
 // of its own, written by model/key-slots' plan, or the fork that makes it).
 // The gear on a slot opens the key's timing (TimingPanel).
 // The tabs fill the active slot: Pick Key, Switch Layer, Other Behaviors (your
-// macros and tap patterns, one-shot modifiers); Key lighting opens Lights with
-// the key (ui/lighting/openLights.ts). With several keys selected it edits the
+// macros and tap patterns, one-shot modifiers); lights are set under Lights.
+// With several keys selected it edits the
 // last one.
 // As in GLIDE, it follows the selection: another key (clicked, moved to by
 // keyboard, or on another layer) or another slot opens the tab its value
@@ -36,8 +36,7 @@ import {
 
 import { OtherBehaviors } from "./OtherBehaviors";
 import { EditorHeading, EditorPanel, EditorPrompt } from "./EditorPanel";
-import { useEditorTabs, type EditorTab } from "./editorTabs";
-import { openLights } from "../lighting/openLights";
+import { KEY_TABS, type EditorTab } from "./editorTabs";
 
 import { PickKey } from "./PickKey";
 import { layerChoice, slotValue, tabFor } from "./pickCurrent";
@@ -81,10 +80,8 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   }, [follow]);
   const uses = useMemo(() => morseUses(state.want.layers), [state.want.layers]);
 
-  const tabs = useEditorTabs(true);
-  // Key lighting is not a tab of its own: it opens Lights with the selected key.
-  const openTab = (next: EditorTab) => (next === "lighting" ? openLights(dispatch, "key") : setTab(next));
-  if (!selection || action === null || slots === null) return <IdleKeyEditor size={size} tabs={tabs} tab={tab} onTab={openTab} />;
+  const tabs = KEY_TABS;
+  if (!selection || action === null || slots === null) return <IdleKeyEditor size={size} tabs={tabs} tab={tab} onTab={setTab} />;
 
   const { row, col } = selection;
   const layer = state.view.uiLayer;
@@ -144,7 +141,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
       <EditorHeading
         glyph={glyph}
         title={keyPlaceName(addressable)}
-        detail={`Key ${keyAddressLabel(addressable).replace("-", " ")}${others > 0 ? ` · ${term("rgb.keyLightMore", { count: others })}` : ""}`}
+        detail={`Key ${keyAddressLabel(addressable).replace("-", " ")}${others > 0 ? ` · ${term("keys.more", { count: others })}` : ""}`}
         onDone={() => dispatch({ type: "select", selection: null })}
         doneLabel={term("lights.doneKey")}
       />
@@ -197,7 +194,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   );
 
   return (
-    <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={openTab}>
+    <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={setTab}>
       {tab === "pick" && <PickKey onPick={fill} disabled={false} current={value} follow={follow} />}
       {tab === "layer" && <SwitchLayer key={follow} onPick={pickLayer} disabled={false} current={layerChoice(value, slot)} />}
       {tab === "behaviors" && <OtherBehaviors onPick={fill} current={action} />}

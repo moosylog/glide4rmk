@@ -40,7 +40,7 @@ describe("several keys selected", () => {
 });
 
 describe("firmware lights without a runtime table", () => {
-  it("lights the keymap canvas when firmware has compiled cells but no runtime table", async () => {
+  it("are shown under Lights only, not on the Keys view", async () => {
     const session = await mockProvider({
       ...glove80Board, sceneCapacity: 0, seedScenes: [], initialDefaultLayer: 0,
       compiledScenes,
@@ -52,8 +52,8 @@ describe("firmware lights without a runtime table", () => {
         <WorkbenchContext value={value}><KeymapCenter /></WorkbenchContext>,
       );
       expect(bundle.sceneStatus).toBeNull();
-      expect(html).toContain(`fill="${effectColor(compiledScenes[0].effect)}"`);
-      expect(html).toMatch(/aria-label="(Show|Hide) lights"/);
+      expect(html).not.toContain(effectColor(compiledScenes[0].effect));
+      expect(html).not.toMatch(/aria-label="(Show|Hide) lights"/);
     } finally {
       await session.close();
     }

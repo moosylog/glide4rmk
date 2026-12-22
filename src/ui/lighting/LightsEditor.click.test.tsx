@@ -2,6 +2,7 @@
 // The panel under the board under Lights, clicked: a key gets a light, Paint
 // gives it to others, and it works on an opened file with no keyboard.
 
+import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
@@ -40,15 +41,19 @@ describe("the Lights panel's Key tab", () => {
     expect(page.shows("Pick Key")).toBe(true);
   });
 
-  it("opens from the key editor's Key lighting tab with that key still selected", async () => {
+  it("leaves the Keys view without any light: no colour, tab, button or menu swatch", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });
-    await page.click(page.button(/^Keys $/));
-    await page.click(page.canvasKey(0, 1));
-    const selection = page.state().view.selection;
-    await page.click(page.button(/^Key light(ing)? $/));
-    expect(page.state().view.selection).toEqual(selection);
+    await page.click(page.canvasKey(0, 0));
     await page.click(page.button("#EF4444"));
-    expect(cells(page)).toHaveLength(1);
+    await page.click(page.button(/^Keys $/));
+    expect(page.page.innerHTML).not.toContain("rgb(239 68 68)");
+    expect(page.shows("Key lighting") || page.shows("Key light")).toBe(false);
+    expect(page.page.querySelector('[aria-label="Hide lights"], [aria-label="Show lights"]')).toBeNull();
+    act(() => {
+      page.canvasKey(0, 0).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 20, button: 2 }));
+    });
+    expect(document.body.querySelector('[title="#EF4444"]')).toBeNull();
+    expect(page.shows("Paste style")).toBe(false);
   });
 
   it("paints other keys with the key's light", async () => {

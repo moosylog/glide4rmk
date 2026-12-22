@@ -13,7 +13,7 @@ import { keyFace } from "../keyface/keyFace";
 import { useFaceContext } from "../keyface/useFaceContext";
 import { OtherBehaviors } from "./OtherBehaviors";
 import { EditorHeading, EditorPanel } from "./EditorPanel";
-import { useEditorTabs, type EditorTab } from "./editorTabs";
+import { KEY_TABS, type EditorTab } from "./editorTabs";
 import { PickKey } from "./PickKey";
 import { isTapPattern, type Pick } from "./pickKey";
 import { SlotList } from "./SlotList";
@@ -63,7 +63,7 @@ export function ComboEditor({ focus, size }: { focus: ComboFocus; size: number }
   const keyText = useKeyText();
   const { state } = useWorkbench();
   const faceContext = useFaceContext();
-  const tabs = useEditorTabs(false);
+  const tabs = KEY_TABS;
   const [tab, setTab] = useState<EditorTab>("pick");
   const [slot, setSlot] = useState<Slot>("tap");
   const [picking, setPicking] = useState(false);

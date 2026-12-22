@@ -1,5 +1,5 @@
-// Reading and writing keys' lights on the layer shown, for the Key lighting
-// tab and for Paint on the canvas. A light lives in the layer's scene (Off, a
+// Reading and writing keys' lights on the layer shown, for the Key tab
+// and for Paint on the canvas. A light lives in the layer's scene (Off, a
 // colour, Layer below) or in the rule table (a status light); setting one is
 // the set_key_light operation (ADR 0019), one Undo step; clearing the layer of
 // them all is clear_layer_lights. While trying out, the tab and Paint give

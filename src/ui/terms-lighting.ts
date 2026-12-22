@@ -120,8 +120,7 @@ export const LIGHTING_TERMS = {
   },
   "rgb.openStudio": { technical: "Show in RGB Studio (experimental)", friendly: "Show in RGB Studio (experimental)" },
   // The lights' names (ADR 0068): the key editor's tab, Review & send and Undo.
-  "rgb.keyLight": { technical: "Key lighting", friendly: "Key light" },
-  "rgb.keyLightMore": { technical: "and {count} more for Key lighting", friendly: "and {count} more for Key light" },
+  "keys.more": { technical: "and {count} more selected", friendly: "and {count} more selected" },
   "rgb.controls": { technical: "RGB settings", friendly: "Lights and effects" },
   "rgb.layersOn": { technical: "Layer scenes on {layer}", friendly: "Layer colours on {layer}" },
   // "Why is this key lit?" in the Lights panel's Key tab (ADR 0068): what lights the selected key, top first.
@@ -208,7 +207,6 @@ export const LIGHTING_TERMS = {
   "keyLight.off": { technical: "Off", friendly: "Off" },
   "keyLight.color": { technical: "Color", friendly: "Color" },
   "keyLight.below": { technical: "Layer below", friendly: "No colour" },
-  "keyLight.status": { technical: "Status light", friendly: "Status light" },
   "keyLight.shows": { technical: "Shows", friendly: "Shows" },
   "keyLight.showsEffects": { technical: "RGB effects", friendly: "Effects on / off" },
   "keyLight.showsPolicy": { technical: "Lighting policy", friendly: "When lights stay on" },
@@ -218,10 +216,8 @@ export const LIGHTING_TERMS = {
   "lightTiming.phase": { technical: "Phase", friendly: "Start offset" },
   // Generic Off state (homonym of keyLight.off for switches and selectors).
   "state.off": { technical: "Off", friendly: "Off" },
-  // Layer lights, effects & background (ui/properties/, ui/lighting/, ui/keymap/LightsButton.tsx).
+  // Layer lights, effects & background (ui/properties/, ui/lighting/).
   "rgb.lights": { technical: "Lights", friendly: "Lights" },
-  "rgb.showLights": { technical: "Show lights", friendly: "Show lights" },
-  "rgb.hideLights": { technical: "Hide lights", friendly: "Hide lights" },
   "rgb.clearEllipsis": { technical: "Clear…", friendly: "Clear…" },
   "rgb.clearLightsConfirm": { technical: "Clear lights", friendly: "Clear lights" },
   "rgb.layerPolicy": { technical: "When several layers are on", friendly: "When several layers are on" },

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Everything about light, in the panel under the board (ADR 0099, 0100): the one Lights switch and brightness at the left, and the tabs All, Key, Status and Advanced. The board's Keys | Lights switch, the key editor's Key lighting tab, RGB Studio's Put and "What do you want to do?" open it.
+Everything about light, in the panel under the board (ADR 0099, 0100): the one Lights switch and brightness at the left, and the tabs All, Key, Status and Advanced. The board's Keys | Lights switch, RGB Studio's Put and "What do you want to do?" open it.
 
 ## Diagram
 

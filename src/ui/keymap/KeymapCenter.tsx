@@ -21,8 +21,7 @@ import { isDrafted, lightingBaseFor, lightingDraftFor } from "../../workbench";
 import { useWorkbench } from "../state";
 import { stagedBetween } from "../../model/lighting/compare";
 
-import { effectAnim, effectColor } from "../lighting/decor";
-import { isDark } from "../../model/lighting/effect";
+import { effectAnim } from "../lighting/decor";
 import { decorationAt } from "../../model/decorations";
 import { keyLook } from "../keyface/keyLook";
 import { RowMenu, type MenuEntry } from "../RowMenu";
@@ -44,7 +43,6 @@ import { useLightsBoard } from "../lighting/useLightsBoard";
 import { LightsBar } from "../lighting/LightsBar";
 import { lightsDiffer, lightsShown } from "../../workbench/lights-shown";
 import { cx, Segmented } from "../kit";
-import { LightsButton } from "./LightsButton";
 import { beginStroke } from "../draft/useHistory";
 import { shownColor, type KeyLight } from "../../model/lighting/key-light";
 import { useKeyLights } from "./useKeyLights";
@@ -68,8 +66,6 @@ export function KeymapCenter() {
   const capabilities = useCapabilities();
   const cols = bundle.caps.num_cols;
   const layer = state.want.layers[state.view.uiLayer];
-  const layerLightingAvailable = capabilities.has("lighting.scenes") || capabilities.has("lighting.compiled");
-  const [showLighting, setShowLighting] = useState(true);
   const moves = useKeyMoves();
   const { drag, keyboardMove } = moves;
   const [keyMenu, setKeyMenu] = useState<{ x: number; y: number; key: KeyView } | null>(null);
@@ -120,16 +116,12 @@ export function KeymapCenter() {
     else moves.keyboardStep(key, event);
   };
   const lights = useKeyLights();
-  // The lit board shows the layer's lighting whatever the switch says.
-  const lit = light.open || (layerLightingAvailable && showLighting);
-  // The layer's lights with the firmware's compiled cells under them, as the
-  // keyboard shows them, and while trying out the try-out lights over them.
-  const sceneEffects = lit ? lights.shown : null;
+  // Lights are seen and set under Lights only: the Keys view shows none.
   const sceneStaged = useMemo(
     () =>
-      lit ? stagedBetween(lightingDraftFor(state, state.view.uiLayer), lightingBaseFor(state, state.view.uiLayer)) : null,
+      light.open ? stagedBetween(lightingDraftFor(state, state.view.uiLayer), lightingBaseFor(state, state.view.uiLayer)) : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lit, state.want.scenes, state.base.scenes, state.view.uiLayer],
+    [light.open, state.want.scenes, state.base.scenes, state.view.uiLayer],
   );
 
   const hoveredRow = useHoveredBehavior();
@@ -138,10 +130,6 @@ export function KeymapCenter() {
   const decorFor = (key: KeyView): KeyDecor => {
     const action = layer?.[key.row * cols + key.col];
     const stagedBinding = isDrafted(state, { kind: "key", layer: state.view.uiLayer, offset: key.row * cols + key.col });
-    const scene =
-      sceneEffects && key.ledId !== undefined ? sceneEffects.get(key.ledId) : undefined;
-    // A light that is off (black) leaves the key as it is: its own face and special colour.
-    const sceneEffect = scene && !isDark(scene) ? scene : undefined;
     // The face, and what GLIDE gave the key (ADR 0094): shared with the print and the picture.
     const { glyph, appearance } = keyLook({
       action,
@@ -180,11 +168,7 @@ export function KeymapCenter() {
       lifted,
       special: highlightSpecial && action !== undefined ? specialKind(action, face) : undefined,
       appearance,
-      ...(light.open
-        ? {
-            lit: litKey(key),
-          }
-        : { fill: sceneEffect ? effectColor(sceneEffect) : undefined, fillAnim: sceneEffect ? effectAnim(sceneEffect) : undefined }),
+      ...(light.open ? { lit: litKey(key) } : null),
       staged:
         stagedBinding ||
         (key.ledId !== undefined && (sceneStaged?.has(key.ledId) ?? false)),
@@ -212,11 +196,11 @@ export function KeymapCenter() {
     return chosen.some((each) => each.row === key.row && each.col === key.col) ? chosen : [key];
   };
 
-  // The key's quick menu, as in GLIDE: what it is, its light's colour on a
-  // board that stores lights, then copy, paste and clear.
+  // The key's quick menu, as in GLIDE: what it is, then copy, paste and clear;
+  // under Lights, its light's colour and pasting a light only.
   const keyMenuItems = (key: KeyView): MenuEntry[] => {
     const bound = layer?.[key.row * cols + key.col] ?? "No";
-    const led = lights.writable ? key.ledId : undefined;
+    const led = lightsBoard && lights.writable ? key.ledId : undefined;
     const copying = copiedWith(key).length;
     const held = clipboard.held;
     const light: MenuEntry[] =
@@ -234,7 +218,7 @@ export function KeymapCenter() {
             label: (held?.count ?? 0) > 1 ? term("clip.pasteMany", { count: held?.count ?? 0 }) : term("clip.pasteOne"),
             hint: appShortcut("V", detectOs()),
           },
-      ...(clipboard.styleEntry ? [clipboard.styleEntry] : []),
+      ...(lightsBoard && clipboard.styleEntry ? [clipboard.styleEntry] : []),
       { id: "details", label: term("keyMenu.details") },
       "-",
       {
@@ -358,7 +342,6 @@ export function KeymapCenter() {
                 />
               </div>
             )}
-            <LightsButton shown={layerLightingAvailable && !lightsBoard ? showLighting : undefined} onShown={setShowLighting} />
           </>
         }
       >

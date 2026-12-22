@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
-// The lights have one set of names (ADR 0068), in both voices: the key
-// editor's tab is Key lighting (Key light), and Review & send and Undo name a
-// layer's lights and the status lights as the Lights panel does.
+// The lights have one set of names (ADR 0068), in both voices: Review
+// & send and Undo name a layer's lights and the status lights as the Lights panel does.
 
 import { describe, expect, it } from "vitest";
 import type { LightingEffect } from "../model/lighting-types";
@@ -12,7 +11,6 @@ import { mountWorkbench } from "../test/mount";
 import { speak, VOICES } from "../test/voices";
 import { termFor } from "./terms";
 import { useWorkbench } from "./state";
-import { EditorPanel } from "./keymap/EditorPanel";
 import { ReviewWindow } from "./draft/ReviewWindow";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };
@@ -24,18 +22,6 @@ function UndoProbe() {
 }
 
 describe.each(VOICES)("the lights' names (%s)", (voice) => {
-  it("in the key editor's tab", async () => {
-    speak(voice);
-    const page = await mountWorkbench(
-      <EditorPanel size={300} side={null} tabs={["pick", "lighting"]} tab="pick" onTab={() => {}}>
-        {null}
-      </EditorPanel>,
-      { board: glove80Board, mode: "draft" },
-    );
-    const tabs = [...page.page.querySelectorAll("[role=tab]")].map((tab) => tab.textContent?.trim());
-    expect(tabs).toContain(termFor("rgb.keyLight", voice));
-  });
-
   it("in Review & send and Undo", async () => {
     speak(voice);
     const page = await mountWorkbench(
