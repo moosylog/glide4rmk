@@ -1,6 +1,6 @@
 # One place for lights, showing what the keyboard shows
 
-**State: approved by the project owner and being built; §5 lists the steps left. The Keys | Lights board, the playing effect cards and the Lights panel's All, Key and Advanced tabs are built (ADR 0099). Every "To decide" question has its proposed answer, except 6: the Background stays as it is until it is checked on a keyboard.**
+**State: approved by the project owner and being built; §5 lists the steps left. The Keys | Lights board, the playing effect cards and the Lights panel's All, Key, Status and Advanced tabs are built (ADR 0099). Every "To decide" question has its proposed answer, except 6: the Background stays as it is until it is checked on a keyboard.**
 
 Mockups (private to the owner until shared): [GLIDE4RMK lights, future state](https://claude.ai/artifact/8Q3YNMpfT37cRHoLXZVLxJ): the Lights view, a selected key, choosing an effect, the Keys view and a phone. They show the second version: a panel on the right and a simplified top bar, which §3 no longer proposes. It builds on ADR 0035 and 0050, and would amend 0016, 0024 and 0068.
 
@@ -249,5 +249,4 @@ One commit each; the old places stay until the step that replaces them. Each is 
 
 | # | Step | Files | Tests |
 |---|---|---|---|
-| 7 | Layer colours and status lights in the panel: the Status tab; under Advanced, copy and clear layers, built-in lights and limits | `src/ui/properties/LayerLightsSection.tsx`, `src/ui/properties/StatusLightsSection.tsx` | their click tests |
 | 8 | Remove the four tabs and the sun button's two RGB entries; the Key lighting tab and every `openProperties` caller open Lights | `src/workbench/properties-tabs.ts`, `src/workbench/what-you-want.ts`, `src/ui/properties/StudioOutput.tsx`, `src/ui/keymap/LightsButton.tsx` | `src/ui/every-light-removed.click.test.tsx`, `tests/e2e/smoke.spec.ts` |

@@ -9,7 +9,7 @@ import { cx } from "../kit";
 import { KeyPreview } from "../canvas/KeyPreview";
 import type { KeyGlyph } from "../labels";
 import { PREFERENCES, usePreference } from "../preferences";
-import { BrushIcon, CloseIcon, KeymapIcon, LightingIcon, MenuIcon, SlidersIcon } from "../icons";
+import { BoltIcon, BrushIcon, CloseIcon, KeymapIcon, LightingIcon, MenuIcon, SlidersIcon } from "../icons";
 import type { EditorTab } from "./editorTabs";
 import { TERMS, useTerms, type TermId } from "../terms";
 
@@ -21,6 +21,7 @@ const TABS: Record<EditorTab, { label: string | TermId; Icon: (props: { size?: n
   appearance: { label: "Appearance", Icon: BrushIcon },
   all: { label: "All", Icon: LightingIcon },
   key: { label: "lights.tab.key", Icon: KeymapIcon },
+  status: { label: "Status", Icon: BoltIcon },
   advanced: { label: "Advanced", Icon: SlidersIcon },
 };
 

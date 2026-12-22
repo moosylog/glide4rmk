@@ -1,5 +1,6 @@
 // The Lights panel's Advanced tab: the second effect on top, each effect's own
-// settings, RGB Studio, Try out, and the background.
+// settings, RGB Studio, Try out, each layer's lights (copy, clear, limits),
+// what the firmware lights on its own, and the background.
 
 import { canHideBelow } from "../../model/lighting/effect-kinds";
 import { layerName } from "../layer-names";
@@ -8,6 +9,7 @@ import { useTryOut } from "../keymap/useTryOut";
 import { Button, SectionLabel } from "../kit";
 import { EffectGallery } from "../properties/EffectGallery";
 import { EffectSettings, StudioLine } from "../properties/EffectParts";
+import { LayerLightsSection } from "../properties/LayerLightsSection";
 import { openProperties } from "../properties/store";
 import type { EffectsDraft } from "../properties/useEffectsDraft";
 import { useWorkbench } from "../state";
@@ -15,6 +17,7 @@ import { useTerms } from "../terms";
 import { useCapabilities } from "../use-capabilities";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { BackgroundPanel, Slider } from "./BackgroundPanel";
+import { FirmwareRulesPanel } from "./FirmwareRulesPanel";
 
 export function LightsAdvancedTab({ fx }: { fx: EffectsDraft }) {
   const { state } = useWorkbench();
@@ -57,6 +60,8 @@ export function LightsAdvancedTab({ fx }: { fx: EffectsDraft }) {
       )}
       {tryOut.offered && <TryOutSwitch tryOut={tryOut} />}
       {tryOut.on && <TryOutPanel tryOut={tryOut} layer={layer} name={layerName(layerMetadataOf(state), layer)} />}
+      <LayerLightsSection />
+      {capabilities.has("lighting.compiled") && <FirmwareRulesPanel />}
       {capabilities.has("lighting.state") && (
         <div className="border-t border-line-soft pt-4" data-background>
           <BackgroundPanel />

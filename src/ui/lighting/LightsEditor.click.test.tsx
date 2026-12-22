@@ -75,3 +75,23 @@ describe("the Lights panel's All and Advanced tabs", () => {
     expect(page.shows("Try out")).toBe(true);
   });
 });
+
+describe("the Lights panel's Status tab", () => {
+  it("gives the clicked key a status light and lists it, on an opened file", async () => {
+    const page = await lit({ fixture: "plain", mode: "live" });
+    await page.click(page.button(/Status $/));
+    await page.click(page.canvasKey(0, 0));
+    await page.click(page.button(/Status/, 0));
+    await page.click(page.button(/^Status light /));
+    expect(page.state().want.runtimeConditionalScenes.length).toBeGreaterThan(0);
+    expect(page.shows("Num Lock")).toBe(true);
+    await page.click(page.button(/^(No colour|Layer below) $/));
+    expect(page.state().want.runtimeConditionalScenes).toEqual([]);
+  });
+
+  it("offers only the ready-made setups while the list is empty", async () => {
+    const page = await lit({ board: { ...glove80Board, seedRuntimeConditionalScenes: [] }, mode: "draft" });
+    await page.click(page.button(/Status $/));
+    expect(page.page.querySelector("[data-lights-status]")?.querySelectorAll("button").length).toBeLessThanOrEqual(1);
+  });
+});

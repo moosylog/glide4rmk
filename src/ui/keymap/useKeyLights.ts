@@ -21,6 +21,7 @@ import {
   type KeyLight,
 } from "../../model/lighting/key-light";
 import { statusLightLeds, statusLightOf } from "../../model/lighting/status-light";
+import { detectBarOrder, orderBatteryBar } from "../../model/lighting/status-presets";
 import { targetPreviewEffects } from "../../model/lighting/preview";
 import { tryOutLightOf, tryOutPlan, withTryOut } from "../../model/lighting/try-out";
 import { ledNodesOf, lightingDraftFor, type IoWriteResult } from "../../workbench";
@@ -58,6 +59,15 @@ export function useKeyLights() {
   const nodes = useMemo(() => ledNodesOf(bundle), [bundle]);
   const everyCell = () => layers.flatMap((index) => Object.values(lightingDraftFor(state, index)));
 
+  /** A battery bar's keys, empty to full: up a column, or right along a row. */
+  const fillOrder = (chosen: readonly number[]) => {
+    const placed = chosen.flatMap((led) => {
+      const key = bundle.model.keys.find((each) => each.ledId === led);
+      return key ? [{ ledId: led, x: key.shape.rect.x, y: key.shape.rect.y }] : [];
+    });
+    return orderBatteryBar(placed, detectBarOrder(placed));
+  };
+
   return {
     /** The firmware can store a layer's lighting; without it lights can only be read. */
     writable: scenes !== undefined,
@@ -83,7 +93,7 @@ export function useKeyLights() {
     /** Gives keys a light: a try-out light while trying out, else a stored one on the
      *  layer shown, one change judged and undone as one. */
     async set(light: KeyLight, leds: readonly number[]): Promise<IoWriteResult> {
-      if (!trying) return io.apply("set_key_light", { layer, leds, light });
+      if (!trying) return io.apply("set_key_light", { layer, leds: light.kind === "bar" ? fillOrder(leds) : leds, light });
       const plan = tryOutPlan(light, leds, tryOut.lifetimeMs);
       if (plan) sayIfFull(io.tryOut(plan.cells, plan.erase), tryOut.capacity);
       // Try-out lights go only to the keyboard, after a short pause.

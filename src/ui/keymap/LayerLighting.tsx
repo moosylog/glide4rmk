@@ -23,7 +23,6 @@ import { DEFAULT_TIMING } from "../../model/lighting/effect";
 import { sameLight, type KeyLight } from "../../model/lighting/key-light";
 import { LED_PRESETS } from "../../model/lighting/color";
 import { ledsOf, selectedKeys } from "../../model/key-selection";
-import { detectBarOrder, orderBatteryBar } from "../../model/lighting/status-presets";
 import { layerName } from "../layer-names";
 import { Button, cx, ErrorBanner } from "../kit";
 import { askConfirm, showToast } from "../messages/store";
@@ -90,14 +89,6 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
   const several = keys.length > 1;
   const leds = several ? ledsOf(bundle.model.keys, keys) : ledId === undefined ? [] : [ledId];
   const lead = ledId ?? leds.at(-1);
-  /** A battery bar's keys, empty to full: up a column, or right along a row. */
-  const fillOrder = (chosen: readonly number[]) => {
-    const placed = chosen.flatMap((led) => {
-      const key = bundle.model.keys.find((each) => each.ledId === led);
-      return key ? [{ ledId: led, x: key.shape.rect.x, y: key.shape.rect.y }] : [];
-    });
-    return orderBatteryBar(placed, detectBarOrder(placed));
-  };
   const current: KeyLight = lead === undefined ? { kind: "below" } : lights.lightOf(lead);
   // What each choice had last, so trying another and coming back keeps its fields.
   const [kept, setKept] = useState<Partial<Record<Choice, KeyLight>>>({});
@@ -120,7 +111,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
       return true;
     }
     if (!differ(light)) return true;
-    const result = await lights.set(light, light.kind === "bar" ? fillOrder(leds) : leds);
+    const result = await lights.set(light, leds);
     if (!result.ok && !result.guarded) showToast(`The light was not changed: ${result.message}`, { tone: "danger" });
     return result.ok;
   };

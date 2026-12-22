@@ -2,7 +2,7 @@
 // (EditorPanel): what is chosen on the left, the icon tabs, the choices on the
 // right. Lights on or off and their brightness sit at the left on every tab.
 // All is the effect over the whole board, Key gives the clicked key its light,
-// Advanced holds the rest. The board shows what is picked before it is applied.
+// Status is what follows the keyboard's state, Advanced holds the rest. The board shows what is picked before it is applied.
 // While the panel is open, Paint and Select work on the board.
 
 import { useCallback, useEffect, useState } from "react";
@@ -23,6 +23,8 @@ import { LightsAdvancedTab } from "./LightsAdvancedTab";
 import { LightsAllTab } from "./LightsAllTab";
 import { LightsKeyTab } from "./LightsKeyTab";
 import { LightsPanel } from "./LightsPanel";
+import { LightsStatusTab } from "./LightsStatusTab";
+import { useCapabilities } from "../use-capabilities";
 
 /** Puts the effects picked and not applied on the board. */
 function useShownPick(fx: EffectsDraft) {
@@ -39,7 +41,10 @@ export function LightsEditor({ size }: { size: number }) {
   const fx = useEffectsDraft();
   useShownPick(fx);
   const showLights = useCallback((lights: { on: boolean; brightness: number } | undefined) => lightView.setUnapplied({ lights }), []);
-  const tabs: readonly EditorTab[] = fx.draft ? ["all", "key", "advanced"] : ["key", "advanced"];
+  const capabilities = useCapabilities();
+  const status = capabilities.has("lighting.rules");
+  const otherHalf = state.reports.device.otherHalf;
+  const tabs: readonly EditorTab[] = [...(fx.draft ? (["all"] as const) : []), "key", ...(status ? (["status"] as const) : []), "advanced"];
   const [picked, setTab] = useState<EditorTab>("all");
   const tab = tabs.includes(picked) ? picked : "key";
 
@@ -72,6 +77,11 @@ export function LightsEditor({ size }: { size: number }) {
   const side = (
     <>
       <LightsPanel onDraft={showLights} />
+      {(otherHalf === "behind" || otherHalf === "unlinked") && (
+        <p className="text-small text-warn" data-other-half-line={otherHalf}>
+          {term(otherHalf === "behind" ? "send.otherHalfBehind" : "send.otherHalfUnlinked")}
+        </p>
+      )}
       {chosen}
     </>
   );
@@ -80,6 +90,7 @@ export function LightsEditor({ size }: { size: number }) {
     <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={setTab}>
       {tab === "all" && <LightsAllTab fx={fx} />}
       {tab === "key" && <LightsKeyTab ledId={key?.ledId} />}
+      {tab === "status" && <LightsStatusTab ledId={key?.ledId} />}
       {tab === "advanced" && <LightsAdvancedTab fx={fx} />}
       <EffectsApply fx={fx} />
     </EditorPanel>
