@@ -81,7 +81,7 @@ describe("the Go60's touchpads", () => {
     await choose(page, testId(page, "pad-speed") as HTMLInputElement, "1");
     await page.until(() => setting(page, "Cursor", "divisor_x") === 2, "slow");
     expect(testId(page, "pad-speed-word")!.textContent).toBe("Slow");
-    expect(testId(page, "pad-flip-x")!.textContent).toBe(termFor("pad.flip.pointer.x", "technical"));
+    expect(testId(page, "pad-flip-x")!.getAttribute("aria-label")).toBe(termFor("pad.flip.pointer.x", "technical"));
     expect(testId(page, "pad-flip-shows-x")!.getAttribute("data-to")).toBe("right");
     await page.click(testId(page, "pad-flip-x")!);
     await page.until(() => setting(page, "Cursor", "invert_x") === true, "flipped");
@@ -111,7 +111,7 @@ describe("the Go60's touchpads", () => {
 
     // GLIDE's Reset to default, and Swap with the other touchpad.
     await page.click(testId(page, "pad-mode-Scroll")!);
-    expect(testId(page, "pad-flip-y")!.textContent).toBe(termFor("pad.flip.scroll.y", "technical"));
+    expect(testId(page, "pad-flip-y")!.getAttribute("aria-label")).toBe(termFor("pad.flip.scroll.y", "technical"));
     await page.click(testId(page, "touchpad-swap")!);
     await page.until(() => pointingModeKind(pointingModeOn(want(page), 1, null)!) === "Scroll", "swapped");
     expect(pointingModeKind(modeOn(page, null))).toBe("Cursor");

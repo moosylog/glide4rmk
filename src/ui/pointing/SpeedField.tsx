@@ -14,8 +14,9 @@ import {
   withPointingSpeedNumber,
 } from "../../model/pointing-speed";
 import { NumberField } from "../lighting/EffectEditor";
-import { SectionLabel } from "../kit";
+import { SectionLabel, cx } from "../kit";
 import type { TermId } from "../terms";
+import { useInfo } from "./Info";
 import { SPEED_WORDS, usePadWords } from "./padWords";
 
 export function SpeedField({ mode, onChange }: { mode: PointingMode; onChange: (mode: PointingMode) => void }) {
@@ -24,21 +25,27 @@ export function SpeedField({ mode, onChange }: { mode: PointingMode; onChange: (
   // null: open by itself when the numbers are not one of the steps.
   const [showExact, setShowExact] = useState<boolean | null>(null);
   const exactOpen = showExact ?? !speed?.exact;
+  // Held speed keys scale the pointer only: said only where the pad moves it.
+  const keysNote = speed !== null && pointingMotion(mode) === "pointer";
+  const info = useInfo(term("pad.aboutSpeedKeys"), term("pad.speedKeys"));
   const word = speed === null ? term("pad.speedOff") : speed.exact ? SPEED_WORDS[speed.step] : term("pad.speedAbout", { speed: SPEED_WORDS[speed.step].toLowerCase() });
 
   return (
     <div className="flex flex-col gap-2" data-testid="pad-speed-field">
-      <div className="flex items-center justify-between">
+      <div className="flex min-h-8 items-center gap-1">
         <SectionLabel>Speed</SectionLabel>
-        <span data-testid="pad-speed-word" className="text-body font-semibold text-ink">
+        {keysNote && info.button}
+        <span data-testid="pad-speed-word" className="ml-auto text-body font-semibold text-ink">
           {word}
         </span>
       </div>
+      {keysNote && info.note}
       {speed !== null && (
         <>
           <input
             data-testid="pad-speed"
             aria-label="Speed"
+            aria-valuetext={word}
             type="range"
             min={0}
             max={POINTING_SPEED_STEPS.length - 1}
@@ -49,7 +56,6 @@ export function SpeedField({ mode, onChange }: { mode: PointingMode; onChange: (
           />
           <div className="flex justify-between text-caption text-faint">
             <span>{term("pad.slower")}</span>
-            <span>{SPEED_WORDS[3]}</span>
             <span>{term("pad.faster")}</span>
           </div>
         </>
@@ -59,9 +65,12 @@ export function SpeedField({ mode, onChange }: { mode: PointingMode; onChange: (
         data-testid="pad-exact-toggle"
         aria-expanded={exactOpen}
         onClick={() => setShowExact(!exactOpen)}
-        className="cursor-pointer self-start text-caption font-semibold text-accent hover:underline"
+        className="flex min-h-8 cursor-pointer items-center gap-1 self-start text-small font-semibold text-mute hover:text-ink"
       >
-        {exactOpen ? term("pad.exactHide") : term("pad.exact")}
+        <svg viewBox="0 0 24 24" className={cx("size-4 transition-transform duration-120", exactOpen && "rotate-90")} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+        {term("pad.exact")}
       </button>
       {exactOpen && (
         <div className="flex flex-col gap-1.5" data-testid="pad-exact">
@@ -77,9 +86,6 @@ export function SpeedField({ mode, onChange }: { mode: PointingMode; onChange: (
             />
           ))}
         </div>
-      )}
-      {speed !== null && pointingMotion(mode) === "pointer" && (
-        <p className="text-small leading-relaxed text-mute">{term("pad.speedKeys")}</p>
       )}
     </div>
   );
