@@ -33,7 +33,7 @@ describe("the Lights panel's Key tab", () => {
     await page.click(page.canvasKey(0, 0));
     await page.click(page.button("#EF4444"));
     expect(cells(page).map((cell) => cell.effect)).toEqual([colour]);
-    expect(page.shows("Why it looks like this: Layer colours") || page.shows("Why it looks like this: Layer scenes")).toBe(true);
+    expect(page.shows("Showing: Layer colors") || page.shows("Showing: Layer scenes")).toBe(true);
     await page.click(page.button(/^Blink $/));
     expect(cells(page)[0].effect).toHaveProperty("Blink");
     await page.click(page.button(/^(No colour|Layer below) $/));

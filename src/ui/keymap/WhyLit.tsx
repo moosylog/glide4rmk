@@ -65,8 +65,8 @@ export function WhyLit({ led, layer, brief }: { led: number; layer: number; brie
     backgroundOn: lighting?.background.enabled ?? false,
   });
 
-  const button = (label: string, onClick: () => void, title?: string) => (
-    <Button variant="outline" className="shrink-0 px-2.5 py-1 text-small" disabled={busy} title={title} data-remove onClick={onClick}>
+  const button = (label: string, onClick: () => void) => (
+    <Button variant="outline" className="shrink-0 px-2.5 py-1 text-small" disabled={busy} data-remove onClick={onClick}>
       {label}
     </Button>
   );
@@ -102,9 +102,9 @@ export function WhyLit({ led, layer, brief }: { led: number; layer: number; brie
         return button("Remove", () => void remove());
       }
       case "effect":
-        return button("Turn off", actions.turnOffEffect, term("rgb.everyKey"));
+        return button(term("lights.turnOffAll"), actions.turnOffEffect);
       case "background":
-        return button("Turn off", actions.turnOffBackground, term("rgb.everyKey"));
+        return button(term("lights.turnOffAll"), actions.turnOffBackground);
       default:
         return null;
     }
@@ -151,7 +151,7 @@ export function WhyLit({ led, layer, brief }: { led: number; layer: number; brie
     const [top, next] = sources;
     const nameOf = (source: KeySource) =>
       source.kind === "effect"
-        ? `${term("rgb.effect")} ${effectLabel(term, bundle.extensionEffectNames[extension?.state.effect ?? -1] ?? "")}`.trim()
+        ? term("lights.whyEffect", { name: effectLabel(term, bundle.extensionEffectNames[extension?.state.effect ?? -1] ?? "") }).trim()
         : term(SOURCE_NAMES[source.kind]);
     const conditional = top && (top.kind === "status" || top.kind === "builtInStatus") && next;
     return (
