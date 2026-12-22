@@ -13,7 +13,7 @@ import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import type { Studio } from "./useStudio";
 import { extensionLayersOf, extensionOf, layerMetadataOf } from "../../workbench/wanted";
-import { openProperties } from "./store";
+import { openLights } from "../lighting/openLights";
 import { rememberEffectsOn } from "./useEffectsDraft";
 import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
 import { budgetWords } from "../lighting/budget-words";
@@ -61,7 +61,7 @@ function RunOnKeyboard({ studio }: { studio: Studio }) {
 }
 
 function PutOnLayer({ studio }: { studio: Studio }) {
-  const { state } = useWorkbench();
+  const { dispatch, state } = useWorkbench();
   const term = useTerms();
   const [busy, setBusy] = useState(false);
   /** What the last Put changed, said under the button until another Put. */
@@ -145,7 +145,7 @@ function PutOnLayer({ studio }: { studio: Studio }) {
       {done && (
         <div className="flex flex-wrap items-center gap-x-2 rounded-lg border border-line-soft bg-well px-3 py-2 text-small text-mute" data-put-done>
           <span className="min-w-0 flex-1">{done}</span>
-          <button type="button" onClick={() => openProperties("layers")} className="cursor-pointer font-semibold text-accent hover:underline">
+          <button type="button" onClick={() => openLights(dispatch, "advanced")} className="cursor-pointer font-semibold text-accent hover:underline">
             {term("rgb.layers")} →
           </button>
         </div>
@@ -169,7 +169,7 @@ function NoCustomEffect({ effects }: { effects: number }) {
 
   function turnOff() {
     if (!extension) return;
-    // Off is a value of 0, as RGB Effects' switch writes it, and the effect on
+    // Off is a value of 0, as the Effect switch writes it, and the effect on
     // top is kept; Draft keeps it for Send (ADR 0019).
     rememberEffectsOn(bundle.info.serial_number, extension.state.value);
     io.setExtensionState({ ...extension.state, value: 0 }, [], extensionLayersOf(state)?.overlay);

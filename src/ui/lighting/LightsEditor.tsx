@@ -5,13 +5,14 @@
 // Status is what follows the keyboard's state, Advanced holds the rest. The board shows what is picked before it is applied.
 // While the panel is open, Paint and Select work on the board.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { keyAddressLabel, keyPlaceName } from "../../model/key-address";
 import { selectedKeys } from "../../model/key-selection";
 import { layerName } from "../layer-names";
 import { EditorHeading, EditorPanel } from "../keymap/EditorPanel";
 import type { EditorTab } from "../keymap/editorTabs";
-import { lightView } from "../keymap/lightView";
+import { lightView, useLightView } from "../keymap/lightView";
+import type { LightsTab } from "../../workbench/properties-tabs";
 import { keyFace } from "../keyface/keyFace";
 import { useFaceContext } from "../keyface/useFaceContext";
 import { useWorkbench } from "../state";
@@ -45,8 +46,9 @@ export function LightsEditor({ size }: { size: number }) {
   const status = capabilities.has("lighting.rules");
   const otherHalf = state.reports.device.otherHalf;
   const tabs: readonly EditorTab[] = [...(fx.draft ? (["all"] as const) : []), "key", ...(status ? (["status"] as const) : []), "advanced"];
-  const [picked, setTab] = useState<EditorTab>("all");
-  const tab = tabs.includes(picked) ? picked : "key";
+  const view = useLightView();
+  const tab: EditorTab = tabs.includes(view.tab) ? view.tab : "key";
+  const setTab = useCallback((next: EditorTab) => lightView.setTab(next as LightsTab), []);
 
   useEffect(() => {
     lightView.setOpen(true);
@@ -61,7 +63,7 @@ export function LightsEditor({ size }: { size: number }) {
   // Another key opens its tab, as the key editor follows the selection.
   const selected = selection ? `${selection.row}:${selection.col}` : null;
   useEffect(() => {
-    if (selected !== null) setTab((open) => (open === "all" ? "key" : open));
+    if (selected !== null && lightView.get().tab === "all") lightView.setTab("key");
   }, [selected]);
 
   const chosen =

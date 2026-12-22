@@ -5,7 +5,7 @@
 import type { Term } from "./terms";
 
 export const LIGHTING_TERMS = {
-  // The Status lights tab, on a board whose status setups are Flows (ADR 0035). {board} is its name.
+  // The Lights panel's Status tab, on a board whose status setups are Flows (ADR 0035). {board} is its name.
   "lighting.setupsInFlows": {
     technical: "{board} status setups in Flows",
     friendly: "Status lights for your {board}, in Flows",
@@ -63,36 +63,13 @@ export const LIGHTING_TERMS = {
     technical: "The keyboard is storing {total} scene cells…",
     friendly: "The keyboard is saving {total} key lights…",
   },
-  // The RGB Overview (Layout properties, ADR 0068): what lights the keys, top source first, and what the keyboard holds.
-  "rgb.overview": { technical: "RGB Overview", friendly: "All lights" },
-  "rgb.overviewHelp": { technical: "The light sources, top one covers those below.", friendly: "What lights your keys. The top one covers those below." },
-  "rgb.sources": { technical: "Light sources", friendly: "What's lit" },
+  // What lights the keys, and what the keyboard holds (ADR 0068).
   "rgb.status": { technical: "Lighting rules", friendly: "Status lights" },
-  "rgb.statusLine": { technical: "{rules} rules on {keys} LEDs", friendly: "On {keys} keys" },
   "rgb.tryOut": { technical: "Overlay", friendly: "Try-out lights" },
-  "rgb.tryOutLine": { technical: "{keys} LEDs, until a restart", friendly: "On {keys} keys, until the keyboard restarts" },
   "rgb.layers": { technical: "Layer scenes", friendly: "Layer colours" },
-  "rgb.layersLine": { technical: "{used} scene cells: {layers}", friendly: "On {layers}" },
-  "rgb.withOverlay": { technical: "{effect}, overlay effect {overlay}", friendly: "{effect}, {overlay} on top" },
   "rgb.compiled": { technical: "{count} compiled, read-only", friendly: "{count} built in, always there" },
-  "rgb.limits": { technical: "Limits", friendly: "What the keyboard holds" },
   "rgb.pool": { technical: "{used} of {capacity} scene styles", friendly: "{used} of {capacity} different lights" },
-  "rgb.otherHalfCurrent": { technical: "Other half: current", friendly: "Other half has these lights" },
-  "rgb.clearLayersAsk": { technical: "Clear every layer scene?", friendly: "Clear every layer's lights?" },
-  "rgb.clearLayersBody": {
-    technical: "{used} scene cells on {layers} go; rules stay. Undo brings them back.",
-    friendly: "The lights on {layers} go; status lights stay. Undo brings them back.",
-  },
-  "rgb.clearStatusAsk": { technical: "Remove every lighting rule?", friendly: "Remove every status light?" },
-  "rgb.clearStatusBody": {
-    technical: "{rules} rules go; compiled rules stay. Undo brings them back.",
-    friendly: "The status lights on {keys} keys go; built-in ones stay. Undo brings them back.",
-  },
-  // Layout properties' Layer lights tab (ADR 0068): each layer's own key lights.
-  "rgb.layersHelp": {
-    technical: "Each layer's scene cells: clear them, copy them to another layer, or paint them on the keys.",
-    friendly: "The lights each layer gives its keys: clear them, copy them to another layer, or paint them on the keys.",
-  },
+  // Each layer's own key lights (ADR 0068).
   "rgb.eachLayer": { technical: "Scenes per layer", friendly: "Each layer" },
   "rgb.layerCount": { technical: "{count} scene cells", friendly: "{count} keys lit" },
   "rgb.layerNone": { technical: "No scene cells", friendly: "No lights" },
@@ -111,12 +88,7 @@ export const LIGHTING_TERMS = {
   },
   "rgb.copied": { technical: "{from}'s scene cells copied to {to} {where}", friendly: "{from}'s lights copied to {to} {where}" },
   "rgb.layerSettings": { technical: "Scene settings", friendly: "How layers light" },
-  "rgb.open": { technical: "Open {tab}", friendly: "Open {tab}" },
-  // Layout properties' Status lights tab (ADR 0068): the rules, the status setups in Flows, what the firmware lights on its own.
-  "rgb.statusHelp": {
-    technical: "Conditional rules: lights that follow a lock, the battery, a connection or a layer. Compiled rules are read-only.",
-    friendly: "Lights that show a lock, the battery, a connection or a layer. Built-in ones can't be changed here.",
-  },
+  // Status lights (ADR 0068): the rules, the setups in Flows, what the firmware lights on its own.
   "rgb.statusRules": { technical: "Conditional rules", friendly: "Your status lights" },
   "rgb.statusRulesLine": {
     technical: "Stored on the keyboard · {rules}/{capacity} rules · applied top to bottom, later rules win shared keys and override the compiled rules.",
@@ -128,12 +100,7 @@ export const LIGHTING_TERMS = {
     friendly: "Built into the keyboard's firmware, so they can't be changed here: {total} key lights, {active} showing now.",
   },
   "rgb.builtInGroups": { technical: "Show {count} rule groups", friendly: "Show the {count} kinds" },
-  // Layout properties' RGB Effects tab (ADR 0068): the effects across the keyboard and the background under them.
-  "rgb.effects": { technical: "RGB Effects", friendly: "Effects" },
-  "rgb.effectsHelp": {
-    technical: "The firmware's effects across the whole keyboard, and the background under every key's light.",
-    friendly: "Effects that run across the whole keyboard, and the colour under every key's light.",
-  },
+  // The effects across the keyboard and the background under them (ADR 0068).
   "rgb.overlay": { technical: "Overlay effect", friendly: "Second effect on top" },
   // The effect picker's groups and notes (model/lighting/effect-kinds.ts).
   "rgb.kind.moving": { technical: "Moves on its own", friendly: "Moves on its own" },
@@ -152,12 +119,12 @@ export const LIGHTING_TERMS = {
     friendly: "The effect from RGB Studio runs once you press Send.",
   },
   "rgb.openStudio": { technical: "Show in RGB Studio (experimental)", friendly: "Show in RGB Studio (experimental)" },
-  // The same names elsewhere (ADR 0068): the key editor's tab, the sun menu, Review & send and Undo.
+  // The lights' names (ADR 0068): the key editor's tab, Review & send and Undo.
   "rgb.keyLight": { technical: "Key lighting", friendly: "Key light" },
   "rgb.keyLightMore": { technical: "and {count} more for Key lighting", friendly: "and {count} more for Key light" },
   "rgb.controls": { technical: "RGB settings", friendly: "Lights and effects" },
   "rgb.layersOn": { technical: "Layer scenes on {layer}", friendly: "Layer colours on {layer}" },
-  // "Why is this key lit?" in the Key lighting tab (ADR 0068): what lights the selected key, top first.
+  // "Why is this key lit?" in the Lights panel's Key tab (ADR 0068): what lights the selected key, top first.
   "rgb.why": { technical: "Light sources on this LED", friendly: "Why is this key lit?" },
   "rgb.whyHelp": {
     technical: "Top first; each covers those below. Rules light only while their conditions hold.",
@@ -224,37 +191,29 @@ export const LIGHTING_TERMS = {
   },
   "studio.run": { technical: "Load and run as Custom", friendly: "Run on the keyboard" },
   "studio.runs": {
-    technical: "Loads the program in place of the keyboard's and selects the Custom effect, which runs it on every frame. RGB Effects' speed and brightness still apply.",
-    friendly: "Replaces the keyboard's own effect and switches to it. It keeps running with the app closed; speed and brightness in RGB Effects still apply.",
+    technical: "Loads the program in place of the keyboard's and selects the Custom effect, which runs it on every frame. The effect's speed and brightness still apply.",
+    friendly: "Replaces the keyboard's own effect and switches to it. It keeps running with the app closed; speed and brightness under Lights still apply.",
   },
   "studio.ran": { technical: "{effect} runs as the Custom effect", friendly: "{effect} runs on the keyboard" },
   "studio.ranDraft": {
     technical: "{effect} waits in the draft: Send loads it and selects Custom",
     friendly: "{effect} waits in the draft: Send puts it on the keyboard",
   },
-  // Key lighting tab & sun menu (ui/keymap/LayerLighting.tsx, KeyLightFields.tsx, LightsButton.tsx, EffectEditor.tsx).
+  // A key's light (ui/lighting/LightsKeyTab.tsx, ui/keymap/KeyLightFields.tsx, EffectEditor.tsx).
   "keyLight.off": { technical: "Off", friendly: "Off" },
-  "keyLight.offDesc": { technical: "The LED stays dark.", friendly: "This key stays unlit." },
   "keyLight.color": { technical: "Color", friendly: "Color" },
-  "keyLight.colorDesc": { technical: "One color on this LED.", friendly: "One color you pick." },
   "keyLight.below": { technical: "Layer below", friendly: "No colour" },
-  "keyLight.belowDesc": { technical: "Falls through to the scene cell below.", friendly: "Shows what the layer below lights." },
   "keyLight.status": { technical: "Status light", friendly: "Status light" },
-  "keyLight.statusDesc": {
-    technical: "Conditional rule for a lock, battery, connection or lights state.",
-    friendly: "Shows a lock, the battery, the connection or the lights' own state.",
-  },
   "keyLight.shows": { technical: "Shows", friendly: "Shows" },
   "keyLight.showsEffects": { technical: "RGB effects", friendly: "Effects on / off" },
   "keyLight.showsPolicy": { technical: "Lighting policy", friendly: "When lights stay on" },
-  "keyLight.clearLayer": { technical: "Clear {layer}'s lights…", friendly: "Clear {layer}'s lights…" },
   "lightTiming.period": { technical: "Period", friendly: "Cycle length" },
   "lightTiming.duty": { technical: "Duty", friendly: "Time lit" },
   "lightTiming.step": { technical: "Step", friendly: "Fade step" },
   "lightTiming.phase": { technical: "Phase", friendly: "Start offset" },
   // Generic Off state (homonym of keyLight.off for switches and selectors).
   "state.off": { technical: "Off", friendly: "Off" },
-  // Sun menu, Layer lights, RGB Effects & Background (ui/properties/, ui/lighting/, ui/keymap/LightsButton.tsx).
+  // Layer lights, effects & background (ui/properties/, ui/lighting/, ui/keymap/LightsButton.tsx).
   "rgb.lights": { technical: "Lights", friendly: "Lights" },
   "rgb.showLights": { technical: "Show lights", friendly: "Show lights" },
   "rgb.hideLights": { technical: "Hide lights", friendly: "Hide lights" },
@@ -294,7 +253,6 @@ export const LIGHTING_TERMS = {
   // The board's Keys | Lights switch and what stands over it under Lights.
   "lights.keys": { technical: "Keys", friendly: "Keys" },
   "lights.lights": { technical: "Lights", friendly: "Lights" },
-  "lights.switch": { technical: "What the board shows", friendly: "What the board shows" },
   "lights.screenNote": { technical: "Screen colours and timing differ a little from the keyboard's lights.", friendly: "Screen colours and timing differ a little from the keyboard's lights." },
   "lights.withChanges": { technical: "With your changes", friendly: "With your changes" },
   "lights.onKeyboard": { technical: "On the keyboard now", friendly: "On the keyboard now" },
@@ -319,7 +277,6 @@ export const LIGHTING_TERMS = {
   "lights.tryingOut": { technical: "Try out is on: these lights are not saved.", friendly: "Try out is on: these lights are not saved." },
   "lights.tab.key": { technical: "Key", friendly: "Key" },
   "lights.several": { technical: "{count} keys", friendly: "{count} keys" },
-  "lights.pickKey": { technical: "Click a key to give it a light.", friendly: "Click a key to give it a light." },
   "lights.doneKey": { technical: "Done with this key", friendly: "Done with this key" },
   "lights.moreColours": { technical: "More colours", friendly: "More colours" },
   "lights.why": { technical: "Why it looks like this: {source}", friendly: "Why it looks like this: {source}" },

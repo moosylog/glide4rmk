@@ -9,6 +9,7 @@ export type EditorTab = "pick" | "layer" | "behaviors" | "lighting" | "appearanc
 /** The tabs a panel offers; Key lighting only for a key on a board with layer lighting. */
 export function useEditorTabs(withLighting: boolean): EditorTab[] {
   const capabilities = useCapabilities();
+  // Key lighting is the way to Lights with that key.
   const lighting = withLighting && (capabilities.has("lighting.scenes") || capabilities.has("lighting.compiled"));
   return lighting ? ["pick", "layer", "behaviors", "lighting", "appearance"] : ["pick", "layer", "behaviors", "appearance"];
 }

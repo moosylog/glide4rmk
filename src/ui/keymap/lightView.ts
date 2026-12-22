@@ -1,15 +1,14 @@
-// While the key editor's Key lighting tab is open the canvas shows the real board
-// under its lights (GLIDE's lit view), as it does under the board's Lights
-// switch. With Paint on, clicking or dragging over
-// keys gives them the tab's light; with Select on, it selects them, so one
-// choice in the tab reaches them all. While trying out, the tab, Paint and
-// the selection give keys try-out lights (useTryOut.ts); trying out outlasts
-// the tab, as the lights it put on the keyboard do, but not the workbench
-// (ui/workbench-store.ts). The tab and the canvas share this.
+// What the Lights board and panel share. With Paint on, clicking or dragging
+// over keys gives them the panel's light; with Select on, it selects them, so
+// one choice in the panel reaches them all. While trying out, the panel, Paint
+// and the selection give keys try-out lights (useTryOut.ts); trying out
+// outlasts the panel, as the lights it put on the keyboard do, but not the
+// workbench (ui/workbench-store.ts).
 
 import type { KeyLight } from "../../model/lighting/key-light";
 import type { PreviewCondition } from "../../model/lighting/preview-conditions";
 import type { Unapplied } from "../../workbench/lights-shown";
+import type { LightsTab } from "../../workbench/properties-tabs";
 import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
 
 export interface LightView {
@@ -31,6 +30,8 @@ export interface LightView {
   preview: ReadonlySet<PreviewCondition>;
   /** What the Lights panel has picked and not applied yet. */
   unapplied: Unapplied;
+  /** The Lights panel's open tab. */
+  tab: LightsTab;
 }
 
 const CLOSED: LightView = {
@@ -43,6 +44,7 @@ const CLOSED: LightView = {
   onKeyboard: false,
   preview: new Set(),
   unapplied: {},
+  tab: "all",
 };
 /** Ends with the workbench: the next keyboard starts closed, with trying out off. */
 const store = createWorkbenchStore(CLOSED);
@@ -51,11 +53,11 @@ const change = (part: Partial<LightView>) => store.set({ ...store.get(), ...part
 export const lightView = {
   get: store.get,
   subscribe: store.subscribe,
-  /** Leaving the tab closes the lit view and stops painting and selecting. */
+  /** Leaving the panel closes the lit view and stops painting and selecting. */
   setOpen: (open: boolean) => {
     const view = store.get();
-    const { tryingOut, lifetimeMs, board, onKeyboard, preview } = view;
-    store.set(open ? { ...view, open } : { ...CLOSED, tryingOut, lifetimeMs, board, onKeyboard, preview });
+    const { tryingOut, lifetimeMs, board, onKeyboard, preview, tab } = view;
+    store.set(open ? { ...view, open } : { ...CLOSED, tryingOut, lifetimeMs, board, onKeyboard, preview, tab });
   },
   setBoard: (board: boolean) => change({ board }),
   setOnKeyboard: (onKeyboard: boolean) => change({ onKeyboard }),
@@ -65,6 +67,7 @@ export const lightView = {
     change({ preview });
   },
   setUnapplied: (part: Unapplied) => change({ unapplied: { ...store.get().unapplied, ...part } }),
+  setTab: (tab: LightsTab) => change({ tab }),
   setTryingOut: (tryingOut: boolean) => change({ tryingOut }),
   setLifetime: (lifetimeMs: number | null) => change({ lifetimeMs }),
   setBrush: (brush: KeyLight | null) => change({ brush, selecting: brush ? false : store.get().selecting }),

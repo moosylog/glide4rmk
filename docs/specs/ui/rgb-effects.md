@@ -1,33 +1,27 @@
-# RGB Effects
+# Effects
 
 ## Purpose
 
-The fourth lighting tab of Layout properties (ADR 0016, 0068): the firmware's effects across the whole keyboard, and the background under every key's light. The Overview's Effect and Background rows open it from their names; RGB Studio's Run shows its result here.
+The firmware's effects across the whole keyboard, and the background under every key's light, in the Lights panel ([lights.md](lights.md), ADR 0016, 0068, 0099). RGB Studio's Run shows its result here.
 
 ## Diagram
 
 ```
-+--------------------------------------------------------------+
-| [ Effects                       Custom             (o) ]     |
-| Effect                                                       |
-|  Moves on its own  [Gradient] [Flow] …   Answers typing …    |
-| | The effect from RGB Studio is running.  Show in RGB Studio (experimental) → |
-| Second effect on top   [(•) None] [Gradient] …               |
-| Palette  [Afterburn ▾]   Bright ----o----   Speed ----o----   |
-| <the picked effects' own settings>                 [Defaults] |
-| ------------------------------------------------------------ |
-| Background ●                                         [x]     |
-| [Solid|Breathe]  Hue  Saturation  Value  (Speed)             |
-+--------------------------------------------------------------+
+ All                                   Advanced
+ [ Effect        Flow + Reactive (o) ]  Second effect on top [(•) None] [Flow] …
+ Palette [Amber v]   Speed ----o----    Effect brightness ----o----
+ Moves on its own  [Gradient] [Flow] …  <the picked effects' own settings> [Defaults]
+ Answers typing    [Reactive] …         [Show in RGB Studio (experimental) →]
+                                        Background ●  [Solid|Breathe] Hue …
 ```
 
 ## Parts
 
 | Part | Files |
 |---|---|
-| The tab | `src/ui/properties/EffectsSection.tsx` |
-| The same choices under the board (All and Advanced) | `src/ui/lighting/LightsAllTab.tsx`, `LightsAdvancedTab.tsx`, `src/ui/properties/EffectParts.tsx` (shared with the tab) |
-| The effects, staged and applied in one go | `src/ui/properties/useEffectsDraft.ts`, `src/ui/properties/EffectGallery.tsx` |
+| The switch, palette, speed and effect | `src/ui/lighting/LightsAllTab.tsx` |
+| The second effect, each effect's settings, the background | `src/ui/lighting/LightsAdvancedTab.tsx`, `src/ui/properties/EffectParts.tsx` |
+| The effects, staged and applied in one go | `src/ui/properties/useEffectsDraft.ts`, `src/ui/properties/EffectGallery.tsx`, `src/ui/lighting/EffectsApply.tsx` |
 | The background, staged and applied on its own | `src/ui/lighting/BackgroundPanel.tsx` |
 | What RGB Studio's Run left running | the effect named Custom (`PROGRAM_EFFECT`, `src/model/lighting/program-format.ts`) with a program in what you want |
 
@@ -49,6 +43,6 @@ The fourth lighting tab of Layout properties (ADR 0016, 0068): the firmware's ef
 
 ## Tests
 
-`src/model/lighting/effect-kinds.test.ts`, `src/ui/properties/EffectsSection.test.tsx` (groups, warning, greyed Custom; both voices; the background alone on the Ortho 60, nothing on the plain 36), `src/ui/properties/EffectsSection.click.test.tsx` (the Studio line after Run in Live and Draft, Studio opened from it; the background applied from the tab).
+`src/model/lighting/effect-kinds.test.ts`, `src/ui/lighting/LightsEffects.test.tsx` (groups, warning, greyed Custom; both voices; the background alone on the Ortho 60, nothing on the plain 36), `src/ui/lighting/LightsEffects.click.test.tsx` (the Studio line after Run in Live and Draft, Studio opened from it; the background applied from the panel).
 
 Each effect's card plays it (`src/ui/properties/EffectPreview.tsx`, ADR 0099): a small board drawn by the firmware's effect code, in the chosen palette and speed; an effect that answers typing gets made-up key presses. Custom plays the program the layout holds, and stays dark without one.

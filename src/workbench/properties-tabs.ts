@@ -4,17 +4,20 @@
 
 import type { CapabilityId } from "../capabilities";
 
-export type PropertiesTab = "details" | "options" | "overview" | "layers" | "status" | "effects" | "studio" | "insights";
+export type PropertiesTab = "details" | "options" | "studio" | "insights";
+
+/** The tabs of the Lights panel under the board (ui/lighting/LightsEditor.tsx). */
+export type LightsTab = "all" | "key" | "status" | "advanced";
+
+/** Whether the keyboard has anything the Lights board and panel are for. */
+export const hasLighting = (has: (capability: CapabilityId) => boolean): boolean =>
+  (["lighting.state", "lighting.extension", "lighting.scenes", "lighting.rules", "lighting.compiled"] as const).some(has);
 
 /** The tabs offered, in the window's order. `connected`: a keyboard, not a file. */
 export function propertiesTabsOffered(has: (capability: CapabilityId) => boolean, connected: boolean): PropertiesTab[] {
   const offered: Record<PropertiesTab, boolean> = {
     details: true,
     options: true,
-    overview: has("lighting.state"),
-    layers: has("lighting.scenes"),
-    status: has("lighting.rules") || has("lighting.compiled"),
-    effects: has("lighting.extension") || has("lighting.state"),
     studio: has("lighting.scenes") || has("lighting.program"),
     insights: connected,
   };

@@ -1,5 +1,5 @@
-// Layout properties' RGB Effects tab (ADR 0016, 0068) on simulated boards: the
-// big Effects switch first, then the firmware's own effects as cards (and those
+// The Lights panel's effects (All and Advanced) on simulated boards: the
+// Effect switch first, then the firmware's own effects as cards (and those
 // of the effect on top), its palettes, what RGB Studio left running, and the
 // background under it all.
 
@@ -13,8 +13,7 @@ import { renderInWorkbench } from "../../test/workbench";
 import type { DeepPartial } from "../../test/state";
 import { initialWorkbenchState } from "../../workbench";
 import { openBundle } from "../../workbench/open";
-import { EffectsSection } from "./EffectsSection";
-import { plain36Board } from "../../session/mock/plain36";
+import { LightsEffects } from "../../test/lights";
 import { speak, VOICES } from "../../test/voices";
 import { termFor } from "../terms";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
@@ -29,7 +28,7 @@ async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void):
 }
 
 function draw(bundle: ConnectedBundle, state: DeepPartial<WorkbenchState> = {}): string {
-  return renderInWorkbench(<EffectsSection />, { bundle, state });
+  return renderInWorkbench(<LightsEffects />, { bundle, state });
 }
 
 const pack = glove80Board.extensionEffects!;
@@ -37,7 +36,7 @@ const OVERLAY = termFor("rgb.overlay", "technical");
 
 /** The cards of the gallery under `label`: each effect's name, and whether it is pressed. */
 function cards(html: string, label: string): Array<{ name: string; pressed: boolean }> {
-  const gallery = html.split('role="group"').find((part) => part.includes(`>${label}</span>`)) ?? "";
+  const gallery = html.split('role="group"').slice(1).find((part) => part.includes(`>${label}</span>`)) ?? "";
   return [...gallery.matchAll(/<button type="button" aria-pressed="(true|false)".*?font-semibold">([^<]*)</g)].map((card) => ({
     name: card[2],
     pressed: card[1] === "true",
@@ -45,8 +44,8 @@ function cards(html: string, label: string): Array<{ name: string; pressed: bool
 }
 const pressed = (html: string, label: string) => cards(html, label).filter((card) => card.pressed).map((card) => card.name);
 
-describe("RGB Effects", () => {
-  it("leaves the Lights switch to the RGB Overview (ADR 0068)", async () => {
+describe("the effects in the Lights panel", () => {
+  it("leaves the Lights switch to the panel's left side", async () => {
     await onBoard(glove80Board, (bundle) => {
       expect(draw(bundle)).not.toContain(">Lights</span>");
     });
@@ -56,7 +55,7 @@ describe("RGB Effects", () => {
     await onBoard(glove80Board, (bundle) => {
       const html = draw(bundle);
       const running = `${pack.effects[pack.initial.effect]} \\+ ${pack.effects[pack.overlay!]}`;
-      expect(html).toMatch(new RegExp(`role="switch" aria-checked="true".*?>Effects</span><span[^>]*>${running}<`));
+      expect(html).toMatch(new RegExp(`role="switch" aria-checked="true".*?>Effect</span><span[^>]*>${running}<`));
       expect(html).not.toContain("<fieldset disabled");
     });
   });
@@ -68,7 +67,7 @@ describe("RGB Effects", () => {
       expect(pressed(html, "Effect")).toEqual([pack.effects[pack.initial.effect]]);
       expect(html).toContain("Palette");
       for (const palette of pack.palettes) expect(html).toContain(`>${palette}</option>`);
-      for (const slider of ["Bright", "Speed"]) expect(html).toContain(`>${slider}</span>`);
+      for (const slider of ["Effect brightness", "Speed"]) expect(html).toContain(`>${slider}</span>`);
       // Nothing staged yet: no Apply.
       expect(html).not.toContain("Revert");
     });
@@ -106,7 +105,7 @@ describe("RGB Effects", () => {
     await onBoard(glove80Board, (bundle) => {
       const extension = bundle.lightingExtension!;
       const html = draw(bundle, { reports: { lighting: { extension: { ...extension, state: { ...extension.state, value: 0 } } } } });
-      expect(html).toMatch(/role="switch" aria-checked="false".*?>Effects<\/span><span[^>]*>Off</);
+      expect(html).toMatch(/role="switch" aria-checked="false".*?>Effect<\/span><span[^>]*>Off</);
       expect(html).toContain("<fieldset disabled");
     });
   });
@@ -118,15 +117,9 @@ describe("RGB Effects", () => {
     });
     await onBoard(ortho60Board, (bundle) => {
       const html = draw(bundle);
-      expect(html).not.toContain('role="switch"');
+      expect(html).not.toContain(">Effect</span>");
       expect(html).toContain("Background");
       for (const slider of ["Hue", "Saturation", "Value", "Speed"]) expect(html).toContain(`>${slider}</span>`);
-    });
-  });
-
-  it("is not there on a keyboard without lights", async () => {
-    await onBoard(plain36Board, (bundle) => {
-      expect(draw(bundle)).toBe("");
     });
   });
 

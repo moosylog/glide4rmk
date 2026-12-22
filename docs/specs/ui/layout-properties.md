@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The layout's name and keyboard, what it has beyond keys, and what it can hold. The lighting tabs have their own pages.
+The layout's name and keyboard, what it has beyond keys, and what it can hold. Lights are on the board ([lights.md](lights.md)).
 
 ## Parts
 

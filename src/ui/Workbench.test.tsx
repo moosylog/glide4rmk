@@ -38,7 +38,7 @@ describe("the workbench", () => {
     draw();
 
     // What the first workbench was doing when it went away.
-    openProperties("effects");
+    openProperties("studio");
     openFlows("Looks & lighting");
     lightView.setTryingOut(true);
     hoveredBehavior.enter({ id: "macros:0", places: [] });

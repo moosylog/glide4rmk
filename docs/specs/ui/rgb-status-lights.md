@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The third lighting tab of Layout properties (ADR 0068): lights that follow a condition (a lock, the battery, a connection, a layer). The board's status setups in Flows, the rules you set, and what the firmware lights on its own, read-only. The Overview's "Status lights" row opens it from its name; removing every rule at once is that row's Clear….
+Lights that follow a condition (a lock, the battery, a connection, a layer), on the Lights panel's Status tab ([lights.md](lights.md), ADR 0068, 0100): the clicked key's status light, the board's status setups in Flows and the rules you set. What the firmware lights on its own is read-only, under Advanced.
 
 ## Diagram
 
@@ -25,7 +25,7 @@ The third lighting tab of Layout properties (ADR 0068): lights that follow a con
 
 | Part | Files |
 |---|---|
-| The tab | `src/ui/properties/StatusLightsSection.tsx` |
+| The tab | `src/ui/lighting/LightsStatusTab.tsx` |
 | Status setups in Flows (MoErgo boards) | `src/ui/lighting/StatusSetupsInFlows.tsx` |
 | The rules you set (in the draft until Send) | `src/ui/lighting/ConditionalRulesPanel.tsx`, `src/ui/lighting/rules/` |
 | The firmware's own lights, read-only | `src/ui/lighting/FirmwareRulesPanel.tsx`, `src/model/lighting/firmware-rules.ts` |
@@ -35,7 +35,7 @@ The third lighting tab of Layout properties (ADR 0068): lights that follow a con
 - **Status setups** only on a board whose setups are Flows (`lighting.statusSetups`).
 - **Your status lights** with the rule table (`lighting.rules`): add, reorder, edit, remove; "waits for Send" while they are in the draft. On a connected keyboard, matching rules preview as `active` from the keyboard's live reports (including maintenance mode and automatic split-link state when the firmware reports them).
 - **Built-in lights** where the firmware has compiled scenes or rules (`lighting.compiled`): counted, grouped, never editable.
-- **Not offered** on a keyboard with neither.
+- **With nothing set** and setups on offer, the list is only their button.
 
 ## Messages
 
@@ -43,4 +43,4 @@ The third lighting tab of Layout properties (ADR 0068): lights that follow a con
 
 ## Tests
 
-`src/ui/properties/StatusLightsSection.test.tsx` (both voices), `src/ui/properties/StatusLightsSection.click.test.tsx` (a rule removed on the simulated Glove80 and the Go60; the Overview row opens the tab), `src/ui/lighting/ConditionalRulesPanel.click.test.tsx`, `src/ui/lighting/StatusSetupsInFlows.click.test.tsx`, `src/ui/lighting/FirmwareRulesPanel.test.tsx`, `src/ui/live/LiveMode.test.tsx`.
+`src/ui/lighting/LightsStatusTab.test.tsx` (both voices), `src/ui/lighting/LightsStatusTab.click.test.tsx`, `src/ui/every-light-removed.click.test.tsx`, `src/ui/lighting/ConditionalRulesPanel.click.test.tsx`, `src/ui/lighting/StatusSetupsInFlows.click.test.tsx`, `src/ui/lighting/FirmwareRulesPanel.test.tsx`, `src/ui/live/LiveMode.test.tsx`.

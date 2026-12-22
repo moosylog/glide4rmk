@@ -1,4 +1,4 @@
-// The parts the RGB Effects tab and the Lights panel share: the palette select,
+// The parts of the Lights panel's effect choices: the palette select,
 // each staged effect's own settings, and the line on RGB Studio's Custom.
 
 import { same } from "../../model/deep-equal";

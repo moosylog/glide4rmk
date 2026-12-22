@@ -1,4 +1,4 @@
-// "Why is this key lit?" in the key editor's Key lighting tab (ADR 0068, todo
+// "Why is this key lit?" in the Lights panel's Key tab (ADR 0068, todo
 // 64): every source that lights the selected key on the layer shown, top first
 // (model/lighting/compositor.ts, keySources), each with the action that removes
 // it from this key or turns it off: this key's status lights (set_rules without

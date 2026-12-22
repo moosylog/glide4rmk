@@ -1,65 +1,31 @@
-// The Keymap's sun button (ADR 0016): a small menu with Show lights (the
-// layer's lighting on the canvas), the RGB Overview and RGB Effects (Layout
-// properties' tabs, named as the window names them, ADR 0068). The way from the
-// keys to the keyboard-wide lighting.
+// The Keymap's sun button (ADR 0016): shows or hides the layer's lighting on
+// the keys. Everything else about lights is under the board's Lights switch.
 
-import { useState } from "react";
-import { RowMenu, type MenuEntry } from "../RowMenu";
-import { openProperties } from "../properties/store";
-import { useCapabilities } from "../use-capabilities";
 import { LightingIcon } from "../icons";
 import { cx } from "../kit";
 import { useTerms } from "../terms";
-
-/** A menu row's height, to open the menu above the button. */
-const ROW_HEIGHT = 36;
 
 export function LightsButton({ shown, onShown }: {
   /** Whether the canvas shows the layer's lights; undefined when it has none to show. */
   shown: boolean | undefined;
   onShown: (shown: boolean) => void;
 }) {
-  const capabilities = useCapabilities();
   const term = useTerms();
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  if (!capabilities.has("lighting.state")) return null;
-  const items: MenuEntry[] = [
-    ...(shown === undefined ? [] : [{ id: "show", label: shown ? term("rgb.hideLights") : term("rgb.showLights") }, "-" as const]),
-    { id: "overview", label: `${term("rgb.overview")}…` },
-    ...(capabilities.has("lighting.extension") ? [{ id: "effects", label: `${term("rgb.effects")}…` }] : []),
-  ];
-
+  if (shown === undefined) return null;
+  const label = shown ? term("rgb.hideLights") : term("rgb.showLights");
   return (
-    <>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={menu !== null}
-        aria-label={term("rgb.lights")}
-        onClick={(event) => {
-          const box = event.currentTarget.getBoundingClientRect();
-          setMenu({ x: box.right - 230, y: box.top - 8 - ROW_HEIGHT * items.length });
-        }}
-        className={cx(
-          "flex size-9 cursor-pointer items-center justify-center rounded-xl border bg-raised shadow-2xl transition-colors",
-          shown ? "border-accent text-accent" : "border-line-strong text-mute hover:text-ink",
-        )}
-      >
-        <LightingIcon size={15} />
-      </button>
-      {menu && (
-        <RowMenu
-          x={menu.x}
-          y={menu.y}
-          label={term("rgb.lights")}
-          items={items}
-          onClose={() => setMenu(null)}
-          onAction={(id) => {
-            if (id === "show") onShown(!shown);
-            else if (id === "overview" || id === "effects") openProperties(id);
-          }}
-        />
+    <button
+      type="button"
+      aria-pressed={shown}
+      aria-label={label}
+      title={label}
+      onClick={() => onShown(!shown)}
+      className={cx(
+        "flex size-9 cursor-pointer items-center justify-center rounded-xl border bg-raised shadow-2xl transition-colors",
+        shown ? "border-accent text-accent" : "border-line-strong text-mute hover:text-ink",
       )}
-    </>
+    >
+      <LightingIcon size={15} />
+    </button>
   );
 }

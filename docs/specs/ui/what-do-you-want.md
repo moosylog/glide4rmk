@@ -32,7 +32,7 @@ top bar:  … [File] [Screens]          [🔍 What do you want to do?] [↶][↷
 - **Before a search:** the intro and every place offered, in a fixed order; no Flows (the Flows window browses them).
 - **Searching:** Flows Automations, then How do I…; a group with nothing is not shown.
 - **Nothing found:** one line, with the Flows window as the other way.
-- **What the keyboard cannot do:** not offered at all. A Flow for another keyboard or one it cannot run, a section it lacks (a file has no Device screen), a lighting tab without its capability, a touchpad without `pointing`, Bluetooth without the `bluetooth` capability.
+- **What the keyboard cannot do:** not offered at all. A Flow for another keyboard or one it cannot run, a section it lacks (a file has no Device screen), lights without their capability, a touchpad without `pointing`, Bluetooth without the `bluetooth` capability.
 
 ## What GLIDE has that is not here
 
@@ -44,4 +44,4 @@ All terms (`src/ui/terms-want.ts`, and `flows.title`, `properties.title` in `src
 
 ## Tests
 
-`src/ui/want/what-you-want.click.test.tsx` (intents typed and their results opened: a touchpad's window, the home-row mods Flow, Combos, Layout properties' lights; nothing for a keyboard without them), `src/workbench/what-you-want.test.ts`, `src/model/intent-search.test.ts`; `src/ui/every-screen.test.tsx`.
+`src/ui/want/what-you-want.click.test.tsx` (intents typed and their results opened: a touchpad's window, the home-row mods Flow, Combos, the Lights panel; nothing for a keyboard without them), `src/workbench/what-you-want.test.ts`, `src/model/intent-search.test.ts`; `src/ui/every-screen.test.tsx`.

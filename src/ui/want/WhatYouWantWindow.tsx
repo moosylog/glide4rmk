@@ -18,6 +18,7 @@ import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { useTerms, type TermId } from "../terms";
 import { openFlow } from "../flows/store";
+import { openLights } from "../lighting/openLights";
 import { openProperties } from "../properties/store";
 import { openTouchpad } from "../pointing/touchpadWindow";
 import { closeWhatYouWant, useWhatYouTyped } from "./store";
@@ -78,13 +79,14 @@ export function WhatYouWantWindow({ sections }: { sections: readonly SectionId[]
     if (target.kind === "flow") openFlow(target.uid);
     else if (target.kind === "section") dispatch({ type: "show", mode: target.section });
     else if (target.kind === "properties") openProperties(target.tab);
+    else if (target.kind === "lights") openLights(dispatch, target.tab);
     else {
       dispatch({ type: "show", mode: "keymap" });
       openTouchpad(target.pad);
     }
   };
   const where = ({ target }: WantAnswer, pad?: string): string =>
-    target.kind === "section" ? term(sectionTerm(target.section)) : target.kind === "properties" ? term("properties.title") : (pad ?? "");
+    target.kind === "section" ? term(sectionTerm(target.section)) : target.kind === "properties" ? term("properties.title") : target.kind === "lights" ? term("lights.lights") : (pad ?? "");
 
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-start justify-center bg-well/80 pt-[12vh] backdrop-blur-md max-sm:pt-0" onClick={closeWhatYouWant}>

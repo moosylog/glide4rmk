@@ -32,7 +32,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0013](0013-one-history-one-gate.md) | One document, one history, one gate: adopted module by module | Accepted; amended by 0018 |
 | [0014](0014-themes-preferences-key-faces.md) | GLIDE's themes, Settings and key faces | Accepted |
 | [0015](0015-layout-properties.md) | Layout properties, as in GLIDE | Accepted |
-| [0016](0016-rgb-lighting-the-glide-way.md) | RGB lighting the GLIDE way | Accepted; amended by 0024, 0068 |
+| [0016](0016-rgb-lighting-the-glide-way.md) | RGB lighting the GLIDE way | Accepted; amended by 0024, 0068, 0100 |
 | [0017](0017-a-core-for-the-workbench.md) | A core for the workbench | Accepted |
 | [0018](0018-the-draft-is-a-wanted-image.md) | The draft is a wanted image beside its base; one history in Draft and Live | Accepted; amended by 0022; replaced in part by 0058 |
 | [0019](0019-operations.md) | Operations: named changes from one image to another | Accepted; amended by 0023, 0046 |
@@ -115,4 +115,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0097](0097-your-own-themes.md) | Your own themes | Accepted |
 | [0098](0098-effect-frames-from-the-firmwares-crate.md) | Effect frames come from the firmware's effect crate | Accepted |
 | [0099](0099-the-board-shows-what-the-keyboard-shows.md) | The board shows what the keyboard shows | Accepted |
+| [0100](0100-lights-are-one-panel.md) | Lights are one panel on the board | Accepted |
 <!-- /adr-index -->

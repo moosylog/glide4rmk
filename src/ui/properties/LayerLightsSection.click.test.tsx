@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The Layer lights tab (ADR 0068): one layer's lights cleared after asking,
+// The layers' lights (ADR 0068): one layer's lights cleared after asking,
 // copied to another layer, and "Edit on the keys" opening the Keymap on that
 // layer, on the simulated Glove80, the Go60 and the plain Glove80 file; the
 // message says where each change went.
@@ -92,7 +92,7 @@ describe.each(BOARDS)("Layer lights on the %s", (_, board, led) => {
 
   it("opens the Keymap on that layer from Edit on the keys", async () => {
     const page = await open({ board: memorySession(board, "mock"), mode: "draft" });
-    await page.run(() => openProperties("layers"));
+    await page.run(() => openProperties());
     await page.click(page.page.querySelector('[data-layer-lights="2"] button')!);
     expect(page.state().view.uiLayer).toBe(2);
     expect(page.state().view.mode).toBe("keymap");

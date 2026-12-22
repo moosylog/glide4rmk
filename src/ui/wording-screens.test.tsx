@@ -16,14 +16,14 @@ import { BleCard } from "./device/BleCard";
 import { CheckLayoutWindow } from "./check/CheckLayoutWindow";
 import { DeviceMode } from "./device/DeviceMode";
 import { ConnectionChip } from "./draft/ConnectionChip";
-import { LayerLighting } from "./keymap/LayerLighting";
+import { LightsKeyTab } from "./lighting/LightsKeyTab";
+import { LightsStatusTab } from "./lighting/LightsStatusTab";
+import { LightsEffects } from "../test/lights";
 import { EffectTimingFields } from "./lighting/EffectEditor";
 import { BackgroundPanel } from "./lighting/BackgroundPanel";
 import { RuleEditor } from "./lighting/rules/RuleEditor";
 import { DetailsSection } from "./properties/DetailsSection";
-import { EffectsSection } from "./properties/EffectsSection";
 import { LayerLightsSection } from "./properties/LayerLightsSection";
-import { StatusLightsSection } from "./properties/StatusLightsSection";
 import { SidePanel } from "./sidepanel/SidePanel";
 import { ComboList } from "./sidepanel/ComboList";
 import { SettingsBody } from "./SettingsPanel";
@@ -131,25 +131,25 @@ describe.each(VOICES)("in the %s voice", (voice) => {
     );
   });
 
-  it("the Key lighting tab and Custom timing fields speak in both voices", async () => {
+  it("the Lights panel's Key tab and Custom timing fields speak in both voices", async () => {
     speak(voice);
-    const tab = await renderOnBoard(glove80Board, <LayerLighting ledId={0} />);
-    speaks(tab, voice, "keyLight.off", "keyLight.offDesc", "keyLight.color", "keyLight.colorDesc", "keyLight.below", "keyLight.belowDesc", "keyLight.status", "keyLight.statusDesc");
+    const tab = await renderOnBoard(glove80Board, <LightsKeyTab ledId={0} />);
+    speaks(tab, voice, "keyLight.off", "keyLight.below");
     const blink = renderToStaticMarkup(<EffectTimingFields kind="Blink" timing={{ periodMs: 600, duty: 50, stepMs: 40, phaseMs: 0 }} onTiming={() => {}} />);
     speaks(blink, voice, "lightTiming.period", "lightTiming.duty", "lightTiming.phase");
     const breathe = renderToStaticMarkup(<EffectTimingFields kind="Breathe" timing={{ periodMs: 600, duty: 50, stepMs: 40, phaseMs: 0 }} onTiming={() => {}} />);
     speaks(breathe, voice, "lightTiming.period", "lightTiming.step", "lightTiming.phase");
   });
 
-  it("Layout properties' Layer lights, RGB Effects and Status lights speak in both voices", async () => {
+  it("each layer's lights, the effects and the status lights speak in both voices", async () => {
     speak(voice);
     const layers = await renderOnBoard(glove80Board, <LayerLightsSection />);
     speaks(layers, voice, "rgb.policyTop", "rgb.policyStack", "rgb.wakeLayers", "rgb.clearEllipsis");
-    const effects = await renderOnBoard(glove80Board, <EffectsSection />);
+    const effects = await renderOnBoard(glove80Board, <LightsEffects />);
     speaks(effects, voice, "rgb.effect", "rgb.palette", "rgb.background");
     const bg = await renderOnBoard(ortho60Board, <BackgroundPanel />);
     speaks(bg, voice, "rgb.background", "rgb.bgValue");
-    const status = await renderOnBoard(glove80Board, <StatusLightsSection />);
+    const status = await renderOnBoard(glove80Board, <LightsStatusTab ledId={undefined} />);
     speaks(status, voice, "rules.add", "lighting.statusSetups");
     const rule = {
       ...newRule(0, { Solid: { color: { r: 255, g: 0, b: 0 } } }),

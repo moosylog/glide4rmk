@@ -40,7 +40,7 @@ describe("findWhatYouWant", () => {
     const [touchpad] = findWhatYouWant(facts(), "touchpad");
     expect(touchpad).toMatchObject({ kind: "place", place: "touchpad", pad: "Left pad", target: { kind: "touchpad", pad: 0 } });
     const [lights] = findWhatYouWant(facts(), "lights");
-    expect(lights.target).toEqual({ kind: "properties", tab: "overview" });
+    expect(lights.target).toEqual({ kind: "lights", tab: "all" });
     const hrm = findWhatYouWant(facts(), "home row mods").find(({ id }) => id === "flow:hrm_create");
     expect(hrm?.target).toEqual({ kind: "flow", uid: "hrm_create" });
   });

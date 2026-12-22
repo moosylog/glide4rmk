@@ -1,11 +1,11 @@
-// The RGB Lighting tab's effect speed: a named speed, or Custom with the
+// The Lights panel's effect speed: a named speed, or Custom with the
 // timing a light really has, for the key shown and for the Paint brush.
 
 import { describe, expect, it } from "vitest";
 import type { LightingEffect } from "../../model/lighting-types";
 import { keyLightOf } from "../../model/lighting/key-light";
 import { renderInWorkbench } from "../../test/workbench";
-import { LayerLighting } from "./LayerLighting";
+import { LightsKeyTab } from "../lighting/LightsKeyTab";
 import { lightView } from "./lightView";
 
 const RED = { r: 255, g: 0, b: 0 };
@@ -17,7 +17,7 @@ const STEADY: LightingEffect = { Solid: { color: RED } };
 const OLD: LightingEffect = { Blink: { color: RED, period_ms: 500, phase_ms: 0, duty: 128 } };
 
 const draw = (ledId: number) =>
-  renderInWorkbench(<LayerLighting ledId={ledId} />, {
+  renderInWorkbench(<LightsKeyTab ledId={ledId} />, {
     bundle: { sceneStatus: { capacity: 100 } },
     state: {
       view: { uiLayer: 0 },
@@ -26,12 +26,12 @@ const draw = (ledId: number) =>
   });
 
 /** The pressed choice among the named speeds and Custom. */
-const speed = (html: string) => /aria-pressed="true"[^>]*>(Fast|Normal|Slow|Custom)</.exec(html)?.[1];
+const speed = (html: string) => /(?:aria-pressed="true"[^>]*|bg-raised text-ink shadow-sm")>(Fast|Normal|Slow|Custom)</.exec(html)?.[1];
 /** The numbers in the timing fields, by label. */
 const numbers = (html: string) =>
   Object.fromEntries([...html.matchAll(/>(Period|Duty|Step|Phase)<span[^>]*><input [^>]*value="(\d+)"/g)].map((m) => [m[1], Number(m[2])]));
 
-describe("a light's speed in the RGB Lighting tab", () => {
+describe("a light's speed in the Lights panel", () => {
   it("shows timing of the light's own as Custom, in its real numbers", () => {
     const html = draw(0);
     expect(speed(html)).toBe("Custom");

@@ -1,5 +1,5 @@
-// The scene budget in the screen's voice: the line Layer lights, RGB Overview
-// and RGB Studio show, and, over either the cell limit or the distinct-light
+// The scene budget in the screen's voice: the line the layers' lights and RGB Studio
+// show, and, over either the cell limit or the distinct-light
 // style pool, what to do (the counting: model/lighting/scene-budget).
 
 import { layerShares, overBy, stylesOverBy, type SceneBudget } from "../../model/lighting/scene-budget";

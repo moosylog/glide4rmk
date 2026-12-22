@@ -1,9 +1,6 @@
 // Layout properties, as GLIDE's (ui/layoutProperties.jsx there): one large
 // window with its parts as tabs on the left. GLIDE4RMK's parts: Details (name,
-// keyboard, what it holds), Firmware options (keyboard-wide timings), RGB
-// Overview (the Lights switch, what is lit and how to remove it, ADR 0068),
-// Layer lights and Status lights (ADR 0068), RGB Effects (with the background,
-// ADR 0016, 0068), RGB Studio (ADR 0050) and, with a keyboard attached,
+// keyboard, what it holds), Firmware options (keyboard-wide timings), RGB Studio (ADR 0050) and, with a keyboard attached,
 // Insights (what it does now). Each part saves the way it does elsewhere (the
 // draft, or the keyboard); opened from the sliders by the name.
 
@@ -15,17 +12,11 @@ import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { useSharedDocumentTransfer } from "../transfer-actions";
 import { DetailsSection } from "./DetailsSection";
-import { OverviewSection } from "./OverviewSection";
-import { LayerLightsSection } from "./LayerLightsSection";
-import { StatusLightsSection } from "./StatusLightsSection";
 import { TERMS, useTerms, type TermId } from "../terms";
 import { FirmwareOptions } from "./FirmwareOptions";
 import { leaveProperties, usePropertiesTab, useUnsavedTimings, type PropertiesTab } from "./store";
 import { propertiesTabsOffered } from "../../workbench/properties-tabs";
 
-const EffectsSection = lazy(() =>
-  import("./EffectsSection").then((m) => ({ default: m.EffectsSection })),
-);
 const StudioSection = lazy(() =>
   import("./StudioSection").then((m) => ({ default: m.StudioSection })),
 );
@@ -49,10 +40,6 @@ const TABS: { id: PropertiesTab; name: string | TermId; help: string | TermId }[
     name: "Firmware options",
     help: "Keyboard-wide timings. The defaults suit most people; morse entries can override tap timings per key.",
   },
-  { id: "overview", name: "rgb.overview", help: "rgb.overviewHelp" },
-  { id: "layers", name: "rgb.layers", help: "rgb.layersHelp" },
-  { id: "status", name: "rgb.status", help: "rgb.statusHelp" },
-  { id: "effects", name: "rgb.effects", help: "rgb.effectsHelp" },
   {
     id: "studio",
     name: "RGB Studio",
@@ -69,7 +56,7 @@ function ExperimentalTag() {
 export function LayoutProperties() {
   const tab = usePropertiesTab();
   const unsavedTimings = useUnsavedTimings();
-  const { bundle, dispatch } = useWorkbench();
+  const { bundle } = useWorkbench();
   const capabilities = useCapabilities();
   const { workspaceName } = useSharedDocumentTransfer();
   const offered = propertiesTabsOffered((id) => capabilities.has(id), bundle.session.kind !== "offline");
@@ -141,17 +128,6 @@ export function LayoutProperties() {
               </h4>
               <p className="mt-0.5 text-body leading-relaxed text-mute">{current.help}</p>
               {current.id === "studio" && <p className="mt-1 text-body leading-relaxed text-warn">{term("studio.expect")}</p>}
-              {(current.id === "overview" || current.id === "effects") && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void leaveProperties(null).then(() => dispatch({ type: "show", mode: "keymap" }));
-                  }}
-                  className="mt-1 cursor-pointer text-body font-semibold text-accent hover:underline"
-                >
-                  Paint keys on the Keymap →
-                </button>
-              )}
             </div>
             <Suspense fallback={<TabLoading />}>
               {current.id === "details" && <DetailsSection />}
@@ -163,26 +139,6 @@ export function LayoutProperties() {
               {current.id === "options" && (
                 <div className="max-w-xl">
                   <FirmwareOptions />
-                </div>
-              )}
-              {current.id === "overview" && (
-                <div className="max-w-xl">
-                  <OverviewSection />
-                </div>
-              )}
-              {current.id === "layers" && (
-                <div className="max-w-xl">
-                  <LayerLightsSection />
-                </div>
-              )}
-              {current.id === "status" && (
-                <div className="max-w-xl">
-                  <StatusLightsSection />
-                </div>
-              )}
-              {current.id === "effects" && (
-                <div className="max-w-xl">
-                  <EffectsSection />
                 </div>
               )}
               {current.id === "studio" && (

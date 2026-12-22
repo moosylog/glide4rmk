@@ -15,13 +15,14 @@ import type { Board } from "../operations/describe";
 import { flowNotFor, type Flow } from "../operations/flows";
 import { searchByIntent } from "../model/intent-search";
 import type { Mode } from "../model/view-types";
-import { propertiesTabsOffered, type PropertiesTab } from "./properties-tabs";
+import { propertiesTabsOffered, type PropertiesTab, type LightsTab } from "./properties-tabs";
 
 /** Where an answer takes the person. */
 export type WantTarget =
   | { kind: "flow"; uid: string }
   | { kind: "section"; section: Mode }
   | { kind: "properties"; tab: PropertiesTab }
+  | { kind: "lights"; tab: LightsTab }
   | { kind: "touchpad"; pad: number };
 
 /** One answer: a Flow, or a place with its term id (`want.<place>`). */
@@ -42,7 +43,7 @@ export interface WantFacts {
   pads: ReadonlyArray<{ id: number; label: string }>;
 }
 
-type Go = { section: Mode } | { tab: PropertiesTab } | "touchpad";
+type Go = { section: Mode } | { tab: PropertiesTab } | { lights: LightsTab } | "touchpad";
 
 interface Place {
   keywords: readonly string[];
@@ -69,10 +70,10 @@ const PLACES = {
   device: { go: { section: "device" }, keywords: ["battery", "firmware", "update", "update firmware", "matrix", "test keys", "key tester", "diagnostics", "reset", "factory"] },
   "layout-name": { go: { tab: "details" }, keywords: ["name", "rename", "layout name", "title", "key groups", "properties", "layout properties"] },
   "firmware-options": { go: { tab: "options" }, keywords: ["firmware options", "options", "debounce", "combo timeout", "settings", "keyboard wide", "timings"] },
-  lights: { go: { tab: "overview" }, keywords: ["lights", "light", "lighting", "rgb", "led", "leds", "color", "colour", "colors", "colours", "change the lights", "turn on lights", "turn off lights", "brightness", "underglow", "backlight"] },
-  "layer-lights": { go: { tab: "layers" }, keywords: ["layer lights", "layer color", "layer colour", "light per layer", "layer lighting", "lights per layer"] },
-  "status-lights": { go: { tab: "status" }, keywords: ["status", "status lights", "battery light", "caps lock", "capslock", "indicator", "connection light", "bluetooth light"] },
-  effects: { go: { tab: "effects" }, keywords: ["effect", "effects", "animation", "breathing", "rainbow", "wave", "reactive", "rgb effect"] },
+  lights: { go: { lights: "all" }, needs: "lighting.state", keywords: ["lights", "light", "lighting", "rgb", "led", "leds", "color", "colour", "colors", "colours", "change the lights", "turn on lights", "turn off lights", "brightness", "underglow", "backlight"] },
+  "layer-lights": { go: { lights: "advanced" }, needs: "lighting.scenes", keywords: ["layer lights", "layer color", "layer colour", "light per layer", "layer lighting", "lights per layer"] },
+  "status-lights": { go: { lights: "status" }, needs: "lighting.rules", keywords: ["status", "status lights", "battery light", "caps lock", "capslock", "indicator", "connection light", "bluetooth light"] },
+  effects: { go: { lights: "all" }, needs: "lighting.extension", keywords: ["effect", "effects", "animation", "breathing", "rainbow", "wave", "reactive", "rgb effect"] },
   studio: { go: { tab: "studio" }, keywords: ["rgb studio", "studio", "custom effect", "own effect", "program"] },
   touchpad: { go: "touchpad", keywords: ["touchpad", "trackpad", "pad", "scroll", "scrolling", "cursor", "pointer", "mouse", "sniper", "caret", "drag", "sensitivity", "speed", "pointing"] },
 } satisfies Record<string, Place>;
@@ -105,6 +106,7 @@ function placeCandidates(facts: WantFacts): Candidate[] {
       if (!facts.sections.includes(go.section)) return [];
       return [{ answer: { kind: "place", id, place: id, target: { kind: "section", section: go.section } }, keywords, title: "" }];
     }
+    if ("lights" in go) return [{ answer: { kind: "place", id, place: id, target: { kind: "lights", tab: go.lights } }, keywords, title: "" }];
     if (!tabs.includes(go.tab)) return [];
     return [{ answer: { kind: "place", id, place: id, target: { kind: "properties", tab: go.tab } }, keywords, title: "" }];
   });

@@ -1,4 +1,4 @@
-// The compiled, read-only half of the lighting story, in the Status lights tab
+// The compiled, read-only half of the lighting story, under Lights, Advanced
 // (ADR 0068): what keyboard.toml put on the board, grouped by rule, plus the
 // output-mode policy it ships with. Nothing here can be changed.
 

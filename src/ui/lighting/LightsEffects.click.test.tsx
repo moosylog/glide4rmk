@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// RGB Effects (ADR 0068) after RGB Studio's Run: the tab says the effect from
+// The Lights panel's effects after RGB Studio's Run: the panel says the effect from
 // RGB Studio runs, or waits for Send in the draft, and points back to Studio;
-// and the background, now in this tab, applies from here.
+// and the background, under Advanced, applies from there.
 
 import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
@@ -11,8 +11,8 @@ import { compileStudioProgram } from "../../model/lighting/program-compile";
 import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../../model/lighting/studio";
 import { lightingStateOf } from "../../workbench/wanted";
 import { termFor } from "../terms";
-import { EffectsSection } from "./EffectsSection";
-import { usePropertiesTab } from "./store";
+import { LightsEffects } from "../../test/lights";
+import { usePropertiesTab } from "../properties/store";
 
 const CUSTOM = glove80Board.extensionEffects!.effects.indexOf("Custom");
 
@@ -30,11 +30,11 @@ function TabProbe() {
   return null;
 }
 
-describe("RGB Effects after RGB Studio's Run", () => {
+describe("the effects after RGB Studio's Run", () => {
   it.each(["live", "draft"] as const)("says what runs, in %s, and opens Studio from it", async (mode) => {
     const page = await mountWorkbench(
       <>
-        <EffectsSection />
+        <LightsEffects />
         <TabProbe />
       </>,
       { board: memorySession(glove80Board, "mock"), mode },
@@ -48,9 +48,9 @@ describe("RGB Effects after RGB Studio's Run", () => {
   });
 });
 
-describe("the background in RGB Effects", () => {
+describe("the background under Advanced", () => {
   it("is turned on and applied from the tab, on the keyboard", async () => {
-    const page = await mountWorkbench(<EffectsSection />, { board: memorySession(glove80Board, "mock"), mode: "live" });
+    const page = await mountWorkbench(<LightsEffects />, { board: memorySession(glove80Board, "mock"), mode: "live" });
     const box = page.page.querySelector<HTMLInputElement>('[data-background] input[type="checkbox"]')!;
     const was = box.checked;
     await page.click(box);

@@ -1,12 +1,11 @@
 // @vitest-environment happy-dom
 // Every light can be removed (ADR 0068): on the simulated Glove80 and
 // the Go60, a key is lit by every source the person can set, then each source
-// is removed from its own screen, in Live: the layer's lights from Layer lights,
-// the status lights from Status lights, the try-out light from the connection
-// chip, the effect and the background from RGB Effects. Then "Why is this key
-// lit?" lists only what the firmware has built in, and the keyboard reads back
-// none of them. (The RGB Overview removes each from its row:
-// properties/OverviewSection.click.test.tsx; the key: keymap/WhyLit.click.test.tsx.)
+// is removed from where the Lights panel has it, in Live: the layer's lights
+// under Advanced, the status lights from Status, the try-out light from the
+// connection chip, the effect from All and the background under Advanced. Then
+// "Why is this key lit?" lists only what the firmware has built in, and the
+// keyboard reads back none of them. (The key: keymap/WhyLit.click.test.tsx.)
 
 import { describe, expect, it } from "vitest";
 import type { LightingEffect } from "../model/lighting-types";
@@ -20,9 +19,9 @@ import { ConnectionChip } from "./draft/ConnectionChip";
 import { DraftKeeper } from "./draft/DraftKeeper";
 import { WhyLit } from "./keymap/WhyLit";
 import { MessageHost } from "./messages/MessageHost";
-import { EffectsSection } from "./properties/EffectsSection";
+import { LightsEffects } from "../test/lights";
+import { ConditionalRulesPanel } from "./lighting/ConditionalRulesPanel";
 import { LayerLightsSection } from "./properties/LayerLightsSection";
-import { StatusLightsSection } from "./properties/StatusLightsSection";
 import { termFor } from "./terms";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };
@@ -45,8 +44,8 @@ async function litEverywhere(board: BoardSpec, led: number) {
       <DraftKeeper />
       <ConnectionChip />
       <LayerLightsSection />
-      <StatusLightsSection />
-      <EffectsSection />
+      <ConditionalRulesPanel />
+      <LightsEffects />
       <WhyLit led={led} layer={0} />
       <MessageHost />
     </>,
@@ -88,7 +87,7 @@ describe.each(BOARDS)("every light removed from its own screen, on the %s", (_, 
     await page.click(within(page, "[data-try-out-left]", "Clear"));
     await page.until(() => Object.keys(page.state().reports.lighting.overlay).length === 0, "no try-out lights");
 
-    // The effect: RGB Effects' switch, then its Apply.
+    // The effect: the All tab's switch, then Apply.
     await page.click(page.page.querySelector('[role="switch"]')!);
     await page.click(page.button(termFor("apply.keyboard", "technical")));
     await page.until(() => extensionOf(page.state())?.state.value === 0, "the effect off");

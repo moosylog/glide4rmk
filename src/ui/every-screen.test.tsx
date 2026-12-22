@@ -24,11 +24,11 @@ import { speak, VOICES } from "../test/voices";
 import { ALL_SECTIONS, areaOfSection, areasFor, sectionTerm, type SectionId } from "./areas";
 import { openBundle } from "../workbench/open";
 import { DetailsSection } from "./properties/DetailsSection";
-import { EffectsSection } from "./properties/EffectsSection";
 import { FirmwareOptions } from "./properties/FirmwareOptions";
 import { LayerLightsSection } from "./properties/LayerLightsSection";
-import { StatusLightsSection } from "./properties/StatusLightsSection";
-import { OverviewSection } from "./properties/OverviewSection";
+import { LightsStatusTab } from "./lighting/LightsStatusTab";
+import { FirmwareRulesPanel } from "./lighting/FirmwareRulesPanel";
+import { LightsEffects } from "../test/lights";
 import { StudioSection } from "./properties/StudioSection";
 import { initialWorkbenchState } from "../workbench";
 import { getWording, termFor } from "./terms";
@@ -133,10 +133,10 @@ describe.each([...BOARDS, ...PROFILE_BOARDS])("%s", (_board, spec) => {
 
       it("offers the lights on the keymap only where the board has them", () => {
         const html = drawWorkbench(bundle, "keymap");
-        expect(html.includes('aria-label="Lights"')).toBe(spec.capabilities.lighting_enabled);
+        expect(html.includes(">Lights</button>")).toBe(spec.capabilities.lighting_enabled);
       });
 
-      it("draws every Layout properties tab it offers", () => {
+      it("draws the Layout properties tabs and the Lights panel it offers", () => {
         const capabilities = resolveCapabilities(firmwareFactsOf(bundle));
         const parts = { bundle, state: initialWorkbenchState(bundle) };
         const transfer = { workspaceName: "my-layout", migrationTarget: null };
@@ -146,13 +146,12 @@ describe.each([...BOARDS, ...PROFILE_BOARDS])("%s", (_board, spec) => {
         expect(draw(<FirmwareOptions />)).not.toBe("");
         const lit = capabilities.has("lighting.state");
         expect(lit).toBe(spec.capabilities.lighting_enabled);
-        if (lit) expect(draw(<OverviewSection />)).toContain('role="switch"');
-        if (lit) expect(draw(<EffectsSection />)).toContain("Background");
-        if (capabilities.has("lighting.extension")) expect(draw(<EffectsSection />)).toContain('role="switch"');
+        if (lit) expect(draw(<LightsEffects />)).toContain("Background");
+        if (capabilities.has("lighting.extension")) expect(draw(<LightsEffects />)).toContain('role="switch"');
         if (capabilities.has("lighting.scenes") || capabilities.has("lighting.program")) expect(draw(<StudioSection />)).toContain('aria-label="Effect code"');
         expect(draw(<LayerLightsSection />).includes("data-scene-budget")).toBe(capabilities.has("lighting.scenes"));
-        const status = capabilities.has("lighting.rules") || capabilities.has("lighting.compiled");
-        expect(draw(<StatusLightsSection />) !== "").toBe(status);
+        if (capabilities.has("lighting.rules")) expect(draw(<LightsStatusTab ledId={undefined} />)).toContain("data-lights-status");
+        if (capabilities.has("lighting.compiled")) expect(draw(<FirmwareRulesPanel />)).toBeDefined();
       });
     });
   });

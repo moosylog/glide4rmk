@@ -1,4 +1,4 @@
-// Layout properties' Layer lights tab (ADR 0068) on simulated boards, in both
+// The layers' lights (ADR 0068) on simulated boards, in both
 // voices: every layer with how many keys it lights and its actions, the budget
 // all layers share, and how layers light up and which wake the lights.
 

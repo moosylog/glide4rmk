@@ -1,4 +1,4 @@
-// Layout properties' Layer lights tab (ADR 0068): every layer with how many
+// Each layer's lights, under Lights, Advanced (ADR 0068): every layer with how many
 // keys it lights, and its actions: Clear… (clear_scene_cells on that layer;
 // status lights stay), Copy to… another layer (copy_layer_lights) and Edit on
 // the keys (the Keymap on that layer). Under them the budget all layers share

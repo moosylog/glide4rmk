@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
-// The lights have one set of names (ADR 0068), in both voices: the
-// sun menu names Layout properties' tabs as the window does, the key editor's
-// tab is Key lighting (Key light), and Review & send and Undo name a layer's
-// lights and the status lights as those tabs do.
+// The lights have one set of names (ADR 0068), in both voices: the key
+// editor's tab is Key lighting (Key light), and Review & send and Undo name a
+// layer's lights and the status lights as the Lights panel does.
 
 import { describe, expect, it } from "vitest";
 import type { LightingEffect } from "../model/lighting-types";
@@ -13,7 +12,6 @@ import { mountWorkbench } from "../test/mount";
 import { speak, VOICES } from "../test/voices";
 import { termFor } from "./terms";
 import { useWorkbench } from "./state";
-import { LightsButton } from "./keymap/LightsButton";
 import { EditorPanel } from "./keymap/EditorPanel";
 import { ReviewWindow } from "./draft/ReviewWindow";
 
@@ -26,15 +24,6 @@ function UndoProbe() {
 }
 
 describe.each(VOICES)("the lights' names (%s)", (voice) => {
-  it("in the sun menu are the tabs' names", async () => {
-    speak(voice);
-    const page = await mountWorkbench(<LightsButton shown={false} onShown={() => {}} />, { board: glove80Board, mode: "draft" });
-    await page.click(page.button("Lights"));
-    const items = [...document.querySelectorAll("[role=menuitem]")].map((item) => item.textContent?.trim());
-    expect(items).toContain(`${termFor("rgb.overview", voice)}…`);
-    expect(items).toContain(`${termFor("rgb.effects", voice)}…`);
-  });
-
   it("in the key editor's tab", async () => {
     speak(voice);
     const page = await mountWorkbench(

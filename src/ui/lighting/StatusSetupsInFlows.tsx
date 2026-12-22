@@ -1,4 +1,4 @@
-// Where the Status lights tab points to the status setups that are Flows
+// Where the Status tab points to the status setups that are Flows
 // (ADR 0035): offered on a board with MoErgo's Magic layer and lighting rules
 // (ADR 0054), a button that opens Flows at "Looks & lighting".
 

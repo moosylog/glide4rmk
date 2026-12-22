@@ -1,4 +1,4 @@
-// Counting the light sources for the RGB Overview (ADR 0068): how many keys
+// Counting the light sources for "Why is this key lit?" (ADR 0068): how many keys
 // the condition rules light, and how many different lights (colour and timing)
 // the layers' stored cells use, which the firmware keeps once each in a pool of
 // its own (`build.sceneEffects`). Pure.

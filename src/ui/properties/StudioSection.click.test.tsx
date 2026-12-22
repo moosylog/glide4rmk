@@ -16,7 +16,7 @@ import { termFor } from "../terms";
 import { MessageHost } from "../messages/MessageHost";
 import { StudioSection } from "./StudioSection";
 import { effectProgramOf, extensionLayersOf, extensionOf } from "../../workbench/wanted";
-import { usePropertiesTab } from "./store";
+import { lightView } from "../keymap/lightView";
 import { offlineBoard } from "../../session/offline/board";
 import { renderStudio } from "../../model/lighting/studio";
 import type { StudioJob } from "../lighting/studio.worker";
@@ -30,18 +30,12 @@ const CUSTOM = glove80Board.extensionEffects!.effects.indexOf("Custom");
 /** A Glove80 whose firmware runs no effect programs: Studio puts effects on a layer. */
 const withoutPrograms: BoardSpec = { ...glove80Board, extensionEffects: { ...glove80Board.extensionEffects!, programs: false } };
 
-let tab: string | null = null;
-function TabProbe() {
-  tab = usePropertiesTab();
-  return null;
-}
 
 const open = (options: MountOptions) =>
   mountWorkbench(
     <>
       <StudioSection />
       <MessageHost />
-      <TabProbe />
     </>,
     options,
   );
@@ -107,7 +101,7 @@ describe("RGB Studio's Put on a layer", () => {
       const line = page.page.querySelector("[data-put-done]")!;
       expect(line.textContent).toContain(termFor("studio.put", "technical", { effect: "Sweep", layer, count, replaced }));
       await page.click(line.querySelector("button")!);
-      expect(tab).toBe("layers");
+      expect(lightView.get()).toMatchObject({ board: true, tab: "advanced" });
       const stored = await page.bench.session.lighting.scenes.readScenes();
       expect(stored.filter((cell) => cell.layer === page.state().view.uiLayer)).toHaveLength(count);
     });

@@ -1,4 +1,4 @@
-// How layers light up, in Layout properties' Layer lights tab (ADR 0068):
+// How layers light up, under Lights, Advanced (ADR 0068):
 // whether only the top layer lights or every active one (top wins), and which
 // layers wake the lights while they are off. Lights a pre-scene GLIDE4RMK kept
 // in this browser can be added to the layout (into the draft).

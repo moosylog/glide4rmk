@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Asked by the project owner (one PR each). Amends ADR 0016's tabs; ADR 0035, 0050 and 0064 stand.
+**History:** Asked by the project owner (one PR each). Amends ADR 0016's tabs; ADR 0035, 0050 and 0064 stand. ADR 0100 replaces the tabs and the sun menu with the Lights panel; the names and the ways to remove a light stand.
 
 ## Context
 
@@ -60,4 +60,4 @@ Nothing says which source is showing. "RGB Lighting" names a Layout properties t
 
 ## Kept true by
 
-`src/ui/properties/OverviewSection.test.tsx`, `src/ui/properties/OverviewSection.click.test.tsx`, `src/ui/properties/LayerLightsSection.click.test.tsx`, `src/ui/properties/StatusLightsSection.click.test.tsx`, `src/ui/properties/EffectsSection.click.test.tsx`, `src/ui/keymap/WhyLit.click.test.tsx`, `src/ui/every-light-removed.click.test.tsx`, `src/operations/lighting.test.ts`
+`src/ui/properties/LayerLightsSection.click.test.tsx`, `src/ui/lighting/LightsStatusTab.test.tsx`, `src/ui/lighting/LightsEffects.click.test.tsx`, `src/ui/keymap/WhyLit.click.test.tsx`, `src/ui/every-light-removed.click.test.tsx`, `src/operations/lighting.test.ts`

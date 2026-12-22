@@ -40,6 +40,17 @@ describe("the Lights panel's Key tab", () => {
     expect(page.shows("Pick Key")).toBe(true);
   });
 
+  it("opens from the key editor's Key lighting tab with that key still selected", async () => {
+    const page = await lit({ fixture: "plain", mode: "live" });
+    await page.click(page.button(/^Keys $/));
+    await page.click(page.canvasKey(0, 1));
+    const selection = page.state().view.selection;
+    await page.click(page.button(/^Key light(ing)? $/));
+    expect(page.state().view.selection).toEqual(selection);
+    await page.click(page.button("#EF4444"));
+    expect(cells(page)).toHaveLength(1);
+  });
+
   it("paints other keys with the key's light", async () => {
     const page = await lit({ board: { ...glove80Board, seedScenes: [] }, mode: "draft" });
     await page.click(page.canvasKey(0, 0));

@@ -5,7 +5,7 @@
 // Apply writes to the keyboard at once or to the draft, as Settings' "RGB
 // Apply" says (ADR 0019); nothing is written before Apply.
 // Effects are on while their value is above zero: that is what the firmware's
-// RGB toggle flips. For Layout properties' RGB Effects tab (EffectsSection).
+// RGB toggle flips. For the Lights panel's All and Advanced tabs.
 // Names and ranges all come from the connected firmware.
 
 import { useEffect, useMemo, useRef, useState } from "react";

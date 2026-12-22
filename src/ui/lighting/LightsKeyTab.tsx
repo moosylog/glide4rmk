@@ -10,6 +10,7 @@ import { DEFAULT_TIMING, type EffectKind } from "../../model/lighting/effect";
 import { sameLight, SPEEDS, speedOf, speedTiming, type KeyLight } from "../../model/lighting/key-light";
 import { ledsOf, selectedKeys } from "../../model/key-selection";
 import { useLightView, lightView } from "../keymap/lightView";
+import { KeyLightFields } from "../keymap/KeyLightFields";
 import { PaintTools } from "../keymap/PaintTools";
 import { useKeyLights } from "../keymap/useKeyLights";
 import { useTryOut } from "../keymap/useTryOut";
@@ -44,6 +45,8 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
   const lead = ledId ?? leds.at(-1);
   const current: KeyLight = view.brush ?? (lead === undefined ? { kind: "below" } : lights.lightOf(lead));
   const colour = current.kind === "color" ? current : null;
+  // "…" opens every field; a timing of its own has no named speed, so it opens them too.
+  const full = colour !== null && (more || (colour.effect !== "Solid" && speedOf(colour.effect, colour.timing) === null));
 
   if (!lights.writable) return <p className="text-small text-mute">{term("lights.readOnly")}</p>;
 
@@ -67,7 +70,9 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
         {tryOut.on && <span className="text-small text-warn">{term("lights.tryingOut")}</span>}
       </div>
       <fieldset disabled={unusable} className={unusable ? "flex min-w-0 flex-col gap-3 opacity-50" : "flex min-w-0 flex-col gap-3"}>
-        {more ? (
+        {full ? (
+          <KeyLightFields key={`${state.view.uiLayer}:${leds.join()}`} light={colour} lights={lights} keys={1} onChange={choose} onTyping={view.brush ? lightView.setBrush : undefined} />
+        ) : more ? (
           <ColorChoice value={colour?.color ?? null} onPick={(color) => color && paint(color)} used={lights.yours} usage={lights.usage} onRecolor={lights.recolor} />
         ) : (
           <div className="flex flex-wrap items-center gap-2.5">
@@ -86,10 +91,10 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
           </div>
         )}
         <div className="flex flex-wrap items-center gap-2">
-          {colour && (
+          {colour && !full && (
             <Segmented size="sm" layout="fit" items={EFFECTS} value={colour.effect} onChange={(effect: EffectKind) => void choose({ ...colour, effect })} />
           )}
-          {colour && colour.effect !== "Solid" && (
+          {colour && !full && colour.effect !== "Solid" && (
             <Segmented
               size="sm"
               layout="fit"

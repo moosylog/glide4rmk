@@ -1,6 +1,5 @@
-// The Keymap's sun button (ADR 0016) on simulated boards: there wherever the
-// keyboard has lights, lit while the canvas shows them, and gone on a keyboard
-// without RGB.
+// The Keymap's sun button (ADR 0016) on simulated boards: it shows or hides the
+// lights on the keys, lit while they show, and is gone with none to show.
 
 import { describe, expect, it } from "vitest";
 import type { ConnectedBundle } from "../../session/bundle";
@@ -12,7 +11,6 @@ import { renderInWorkbench } from "../../test/workbench";
 import { openBundle } from "../../workbench/open";
 import { initialWorkbenchState } from "../../workbench";
 import { LightsButton } from "./LightsButton";
-import { termFor } from "../terms";
 
 async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void): Promise<void> {
   const session = await mockProvider(spec).connect();
@@ -34,12 +32,12 @@ describe("the Keymap's lights button", () => {
   it.each([
     ["Glove80", glove80Board],
     ["Dev stub 48", stub48Board],
-  ] as const)("is there on the %s, with its menu closed", async (_name, spec) => {
+  ] as const)("is there on the %s, as a plain switch", async (_name, spec) => {
     await onBoard(spec, (bundle) => {
-      const html = draw(bundle, undefined);
-      expect(html).toContain('aria-label="Lights"');
-      expect(html).toContain('aria-expanded="false"');
-      expect(html).not.toContain(`${termFor("rgb.overview", "technical")}…`);
+      const html = draw(bundle, false);
+      expect(html).toContain('aria-label="Show lights"');
+      expect(html).toContain('aria-pressed="false"');
+      expect(draw(bundle, true)).toContain('aria-label="Hide lights"');
     });
   });
 
@@ -50,7 +48,7 @@ describe("the Keymap's lights button", () => {
     });
   });
 
-  it("is not there on a keyboard without RGB", async () => {
+  it("is not there while the canvas has no lights to show", async () => {
     await onBoard(plain36Board, (bundle) => {
       expect(draw(bundle, undefined)).toBe("");
     });

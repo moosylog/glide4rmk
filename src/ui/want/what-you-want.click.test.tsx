@@ -3,6 +3,7 @@
 // click away: a touchpad's window, a Flow in the Flows window, a Layout
 // properties tab, a screen; nothing for what the keyboard cannot do.
 
+import { lightView } from "../keymap/lightView";
 import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
@@ -68,12 +69,12 @@ describe("What do you want to do?", () => {
     expect(page.state().view.mode).toBe("keymap");
   });
 
-  it("opens Layout properties' lights from “change the lights”", async () => {
+  it("opens the Lights board from “change the lights”", async () => {
     const page = await mountWorkbench(screen, { board: glove80Board, mode: "draft" });
     await ask(page, "change the lights");
     await page.until(() => row(page, "lights") !== null, "the lights");
     await page.click(row(page, "lights")!);
-    await page.until(() => page.page.querySelector('[role="dialog"][aria-label="Layout properties"]') !== null, "Layout properties");
+    expect(lightView.get()).toMatchObject({ board: true, tab: "all" });
   });
 
   it("offers nothing for what the keyboard cannot do", async () => {
