@@ -10,6 +10,7 @@ import { keyAddressLabel, keyPlaceName } from "../../model/key-address";
 import { selectedKeys } from "../../model/key-selection";
 import { layerName } from "../layer-names";
 import { EditorHeading, EditorPanel } from "../keymap/EditorPanel";
+import { Button } from "../kit";
 import type { EditorTab } from "../keymap/editorTabs";
 import { lightView, useLightView } from "../keymap/lightView";
 import type { LightsTab } from "../../workbench/properties-tabs";
@@ -25,6 +26,7 @@ import { LightsAllTab } from "./LightsAllTab";
 import { LightsKeyTab } from "./LightsKeyTab";
 import { LightsPanel } from "./LightsPanel";
 import { LightsStatusTab } from "./LightsStatusTab";
+import { useEscape } from "./useEscape";
 import { useCapabilities } from "../use-capabilities";
 
 /** Puts the effects picked and not applied on the board. */
@@ -66,13 +68,23 @@ export function LightsEditor({ size }: { size: number }) {
     if (selected !== null && lightView.get().tab === "all") lightView.setTab("key");
   }, [selected]);
 
+  // The way back to the whole keyboard: no key chosen, no Paint or Select, All.
+  const back = useCallback(() => {
+    lightView.setBrush(null);
+    lightView.setSelecting(false);
+    lightView.setTab("all");
+    dispatch({ type: "select", selection: null });
+  }, [dispatch]);
+  const away = selection !== null || view.brush !== null || view.selecting;
+  useEscape(away ? back : null);
+
   const chosen =
     selection && key ? (
       <EditorHeading
         glyph={keyFace(state.want.layers[layer]?.[key.row * bundle.caps.num_cols + key.col] ?? "No", state.want.morse, face)}
         title={several > 1 ? term("lights.several", { count: several }) : keyPlaceName(key)}
         detail={several > 1 ? name : `Key ${keyAddressLabel(key).replace("-", " ")} · ${name}`}
-        onDone={() => dispatch({ type: "select", selection: null })}
+        onDone={back}
         doneLabel={term("lights.doneKey")}
       />
     ) : null;
@@ -85,6 +97,11 @@ export function LightsEditor({ size }: { size: number }) {
         </p>
       )}
       {chosen}
+      {away && (
+        <Button variant="outline" className="self-start px-2.5 py-1 text-small" data-lights-back onClick={back}>
+          ← {term("lights.back")}
+        </Button>
+      )}
     </>
   );
 

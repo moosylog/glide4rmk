@@ -60,7 +60,7 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
     void choose({ kind: "color", color, effect: colour?.effect ?? "Solid", timing: colour?.timing ?? DEFAULT_TIMING });
   const unusable = leds.length === 0 && !view.brush;
   const chosen = (kind: KeyLight["kind"]) => !unusable && current.kind === kind;
-  const hint = view.brush ? "lights.paintHint" : view.selecting ? "lights.selectHint" : unusable ? (keys.length ? "lights.noLed" : null) : null;
+  const hint = view.brush ? "lights.paintHint" : view.selecting ? "lights.selectHint" : unusable ? (keys.length ? "lights.noLed" : "lights.pickKey") : null;
 
   return (
     <div className="flex flex-col gap-3" data-lights-key>

@@ -277,6 +277,8 @@ export const LIGHTING_TERMS = {
   "lights.tryingOut": { technical: "Try out is on: these lights are not saved.", friendly: "Try out is on: these lights are not saved." },
   "lights.tab.key": { technical: "Key", friendly: "Key" },
   "lights.several": { technical: "{count} keys", friendly: "{count} keys" },
+  "lights.back": { technical: "Whole keyboard", friendly: "Whole keyboard" },
+  "lights.pickKey": { technical: "Click a key on the keyboard.", friendly: "Click a key on the keyboard." },
   "lights.doneKey": { technical: "Done with this key", friendly: "Done with this key" },
   "lights.moreColours": { technical: "More colours", friendly: "More colours" },
   "lights.why": { technical: "Why it looks like this: {source}", friendly: "Why it looks like this: {source}" },

@@ -298,6 +298,11 @@ export function KeymapCenter() {
       moves.cancelKeyboardMove();
       // A Paint drag can start off the keys too: it is still one stroke.
       if (light.brush) beginStroke(io);
+      // Under Lights the empty board is the way back to the whole keyboard.
+      else if (lightsBoard) {
+        lightView.setSelecting(false);
+        lightView.setTab("all");
+      }
       dispatch({ type: "select", selection: null });
     },
   };
@@ -338,7 +343,7 @@ export function KeymapCenter() {
         }
         tools={
           <>
-            {hovered && !drag && <KeyHoverCard keyView={hovered} />}
+            {hovered && !drag && !lightsBoard && <KeyHoverCard keyView={hovered} />}
             {hasLights && (
               <div title={term("lights.screenNote")}>
                 <Segmented

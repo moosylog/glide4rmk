@@ -62,6 +62,27 @@ describe("the Lights panel's Key tab", () => {
   });
 });
 
+describe("the way back to the whole keyboard", () => {
+  const onAll = (page: Mounted) => page.page.querySelector('[role="tab"][aria-selected="true"]')!.textContent;
+
+  it.each([
+    ["the labelled button", (page: Mounted) => page.click(page.button(/Whole keyboard/))],
+    ["the ×", (page: Mounted) => page.click(page.button(/Done with this key/))],
+    ["Escape", (page: Mounted) => page.key("Escape")],
+    ["the empty board", (page: Mounted) => page.click(page.canvasKey(0, 0).closest("svg")!)],
+  ])("is %s", async (_name, leave) => {
+    const page = await lit({ board: glove80Board, mode: "draft" });
+    await page.click(page.canvasKey(0, 0));
+    expect(onAll(page)).toBe("Key");
+    await page.click(page.canvasKey(0, 1));
+    expect(page.state().view.selection).toMatchObject({ row: 0, col: 1 });
+    await leave(page);
+    expect(page.state().view.selection).toBeNull();
+    expect(onAll(page)).toBe("All");
+    expect(page.page.querySelector("[data-lights-back]")).toBeNull();
+  });
+});
+
 describe("the Lights panel's All and Advanced tabs", () => {
   it("apply an effect and a second effect picked on an opened file", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });

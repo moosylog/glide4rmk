@@ -25,6 +25,9 @@ const LABELS: Record<PreviewCondition, TermId> = {
 /** The one line of help: the first thing that explains a board looking unlike expected. */
 function useNote(shown: LightsShown): TermId | null {
   const { bundle } = useWorkbench();
+  // Pressing a key to see an effect answer belongs to All, where effects are
+  // picked: on a key's tab a click chooses the key.
+  const all = useLightView().tab === "all";
   const { engine, failed } = useEffectEngine();
   const effects = shown.effects;
   if (shown.brightness === 0) return "lights.note.off";
@@ -34,8 +37,8 @@ function useNote(shown: LightsShown): TermId | null {
   if (running.includes(PROGRAM_EFFECT) && effects.program.length === 0) return "lights.note.customEmpty";
   if (engine && engine.effects.join() !== bundle.extensionEffectNames.join()) return "lights.note.approximate";
   const typing = running.some((name) => effectKind(name) === "typing");
-  if (bundle.session.kind === "offline") return typing ? "lights.note.fileTyping" : "lights.note.file";
-  return typing ? "lights.note.typing" : null;
+  if (bundle.session.kind === "offline") return typing && all ? "lights.note.fileTyping" : "lights.note.file";
+  return typing && all ? "lights.note.typing" : null;
 }
 
 export function LightsBar({ shown, differs }: { shown: LightsShown; differs: boolean }) {
