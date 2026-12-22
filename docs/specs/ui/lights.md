@@ -34,6 +34,7 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 - **Back to the whole keyboard**: the "← Whole keyboard" button, the ×, Escape (`src/ui/lighting/useEscape.ts`) and a click on the empty board. Each drops the selection, ends Paint and Select and shows All. While Paint is on, a drag that starts off the keys stays a stroke.
 - Under Lights the board shows no key hover card: it is about what keys do.
 - While an effect runs, a line above the board says screen colors and timing differ a little from the keyboard's lights. "Click a key to press it" joins it on All only.
+- A running effect with a hue setting of its own ("Rain hue") says so under the palette and shows that slider there.
 
 ## Widths
 

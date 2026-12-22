@@ -275,6 +275,7 @@ export const LIGHTING_TERMS = {
   "lights.note.approximate": { technical: "The effect is approximate: this keyboard's effects differ from the app's.", friendly: "The effect is approximate: this keyboard's effects differ from the app's." },
   "lights.note.screen": { technical: "Screen colors and timing differ a little from the keyboard's lights.", friendly: "Screen colors and timing differ a little from the keyboard's lights." },
   "lights.note.screenTyping": { technical: "Screen colors and timing differ a little from the keyboard's lights. Click a key to press it.", friendly: "Screen colors and timing differ a little from the keyboard's lights. Click a key to press it." },
+  "lights.ownColor": { technical: "{effect} has its own color setting:", friendly: "{effect} has its own color setting:" },
   // The panel under the board under Lights (ui/lighting/LightsEditor.tsx).
   "lights.effectSettings": { technical: "Effect settings", friendly: "Effect settings" },
   "lights.effectBrightness": { technical: "Effect brightness", friendly: "Effect brightness" },

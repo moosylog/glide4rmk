@@ -74,3 +74,12 @@ describe("the effect cards", () => {
     expect(card().palette).not.toBe(before.palette);
   });
 });
+
+describe("an effect with a color of its own", () => {
+  it("says so under the palette and shows that setting there", async () => {
+    const page = await mountWorkbench(<LightsEffects />, { board: glove80Board, mode: "draft" });
+    // The simulated board starts on Rain, which has a "Rain hue".
+    await page.until(() => page.shows("has its own color setting"), "the note");
+    expect(page.shows("Rain hue")).toBe(true);
+  });
+});

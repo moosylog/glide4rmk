@@ -12,6 +12,9 @@ import { Slider } from "./Slider";
 import { useWorkbench } from "../state";
 import { lightingStateOf } from "../../workbench/wanted";
 
+/** A firmware setting that picks a color, by its advertised name ("Rain hue"). */
+const isHue = (param: { name: string }) => /\bhue$/i.test(param.name);
+
 export function LightsAllTab({ fx }: { fx: EffectsDraft }) {
   const term = useTerms();
   const { draft, setDraft } = fx;
@@ -33,6 +36,27 @@ export function LightsAllTab({ fx }: { fx: EffectsDraft }) {
             <Slider label="Speed" value={draft.speed} onChange={(speed) => fx.slide({ ...draft, speed })} onRelease={(speed) => setDraft({ ...draft, speed })} />
           </div>
         </div>
+        {/* A running effect with a hue of its own says so here: the palette alone does not color it. */}
+        {fx.blocks.map((block) =>
+          block.items.some(isHue) ? (
+            <div key={block.effect} className="flex flex-col gap-2">
+              <p className="text-small text-mute">{term("lights.ownColor", { effect: fx.effectName(block.effect) })}</p>
+              {block.items.map((param, index) =>
+                isHue(param) ? (
+                  <Slider
+                    key={param.name}
+                    label={param.name}
+                    min={param.min}
+                    max={param.max}
+                    value={block.values[index]}
+                    onChange={(value) => fx.slideParam(block.effect, index, value)}
+                    onRelease={(value) => fx.setParam(block.effect, index, value)}
+                  />
+                ) : null,
+              )}
+            </div>
+          ) : null,
+        )}
         <EffectGallery play={{ palette: draft.palette, speed: draft.speed, off: !fx.on || dark }} label={term("rgb.effect")} names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} missingCustom={missingCustom} />
         <StudioLine picked={[draft.effect]} />
       </fieldset>
