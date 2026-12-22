@@ -42,11 +42,11 @@
     "moergo-rmk": {
       "flake": false,
       "locked": {
-        "lastModified": 1797871798,
-        "narHash": "sha256-6v9ukXR+bIaAyVX3In3SBTmaybdfwBR4m2oG5gvplik=",
+        "lastModified": 1797931140,
+        "narHash": "sha256-2YJ5fRGzvWYWEWy95P90sivDlpnfaqlxUqYYimM12BM=",
         "owner": "colonelpanic8",
         "repo": "moergo-rmk",
-        "rev": "afe41c4a37c30b8acecb1bb11101f8c5bf2666f2",
+        "rev": "fd562ceeeafed9d7d6026568018de5493e00fa2a",
         "type": "github"
       },
       "original": {
@@ -74,11 +74,11 @@
     "rmk": {
       "flake": false,
       "locked": {
-        "lastModified": 1797870416,
-        "narHash": "sha256-Z2WABtcNM2UxFi0jcmLS35ftc9eXEV1r7pfqltMfxKs=",
+        "lastModified": 1797911640,
+        "narHash": "sha256-92wjSjrNygjZS6rFYEzv/hRZ2hMMlFtFBSNPlZgt89Y=",
         "owner": "colonelpanic8",
         "repo": "rmk",
-        "rev": "808ad783c339f416b656a553153012432f7c48ee",
+        "rev": "5d818bf65f18aea994827662702bde520f952ce2",
         "type": "github"
       },
       "original": {

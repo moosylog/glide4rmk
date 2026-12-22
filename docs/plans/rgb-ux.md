@@ -179,14 +179,14 @@ Before building, try it on someone who does not know the app: colour a key, pick
 
 ### What the firmware does
 
-Read in the pinned sources (rmk-palettefx `5f9c42d`, moergo-rmk `afe41c4`) and in the newest ones of 22 December 2026 (`d2ecc3e`, `fd562ce`).
+Read in the firmware sources of 22 December 2026 (moergo-rmk `fd562ce`, which the flake pins, with rmk-palettefx `d2ecc3e`).
 
 - **Two slots, one list.** Both take any effect, the same one twice included. The first is always filled; the second may be None. No effect is barred from either.
 - **Shared:** palette, brightness, speed, and on or off. Each effect's own settings belong to the effect, so twice the same effect shares them.
 - **Mixing:** the top effect's strength on a key decides how much of the lower one shows there. Where it is dark, the lower one shows.
 - **Moves on its own:** Gradient, Flow, Vortex, Sparkle, Ripple, Rain.
 - **Answers typing:** Reactive, Crosshair, Tracer, Keyfall, Shockwave, Comet. Dark until a key is pressed, in either slot.
-- **Custom** (RGB Studio's program) exists only in firmware built with `custom-effects`: the newest MoErgo build has it, the pinned one does not. It can fill either slot; on top, its opacity decides the mixing. It ignores the palette. With no program uploaded it is black in the first slot and invisible on top.
+- **Custom** (RGB Studio's program) exists only in firmware built with `custom-effects`, which current MoErgo builds are and older ones are not. It can fill either slot; on top, its opacity decides the mixing. It ignores the palette. With no program uploaded it is black in the first slot and invisible on top.
 - **Background** is under the effect layer, which paints every LED, black included, even with effects off. So on these boards the background cannot be seen. Read from the code, not tried on a keyboard.
 
 How much of the lower effect the top one hides, from running the newest effect code (`d2ecc3e`) with the Glove80 firmware's key positions, at its default speed. Typing is simulated at about five presses a second. Not measured on a keyboard.
