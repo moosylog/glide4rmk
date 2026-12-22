@@ -98,9 +98,9 @@ export function KeymapCenter() {
   // Under Lights the board shows what the keyboard shows (workbench/lights-shown.ts).
   const { hasLights, lightsBoard } = useLightsBoard();
   const shownLights = useMemo(
-    () => (lightsBoard ? lightsShown(state, { layer: state.view.uiLayer, preview: light.preview, unapplied: light.unapplied }) : null),
+    () => (lightsBoard ? lightsShown(state, { layer: state.view.uiLayer, status: light.tab === "status", unapplied: light.unapplied }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lightsBoard, state.want, state.reports, state.view.uiLayer, light.preview, light.unapplied],
+    [lightsBoard, state.want, state.reports, state.view.uiLayer, light.tab, light.unapplied],
   );
   const chosen = useKeySelection(light.selecting ? "many" : null);
   useArrowKeys();

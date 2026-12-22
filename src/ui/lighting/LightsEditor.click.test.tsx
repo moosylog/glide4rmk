@@ -144,18 +144,6 @@ describe("the Lights panel's Effects tab", () => {
   });
 });
 
-describe("Show as if", () => {
-  it("offers the locks before any light uses them, on an opened file", async () => {
-    const page = await lit({ fixture: "plain", mode: "draft" });
-    expect(page.shows("Show as if")).toBe(false);
-    await page.click(page.button("Status"));
-    expect(page.shows("Show as if")).toBe(true);
-    await page.click(page.button(/^Num Lock on $/));
-    await page.click(page.canvasKey(0, 0));
-    await page.click(page.button(/^Num Lock $/));
-  });
-});
-
 describe("dark and light keys", () => {
   it("draws the Lights board with dark keys until light ones are picked in Settings", async () => {
     const page = await lit({ fixture: "plain", mode: "draft" });

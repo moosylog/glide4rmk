@@ -32,4 +32,17 @@ describe("what the keyboard shows", () => {
       expect(lightsShown(state(), { layer: 0 }).brightness).toBe(0);
     });
   });
+
+  it("lights every status light of the layer in its on color, only when asked", async () => {
+    await withTestWorkbench({ ...glove80Board, seedScenes: [] }, { mode: "draft", io: (bundle) => ({ ledNodes: ledNodesOf(bundle) }) }, async ({ state, io }) => {
+      const on = RED.Solid.color;
+      const above = { r: 0, g: 0, b: 255 };
+      expect(await io.apply("set_key_light", { layer: 0, leds: [30], light: { kind: "lock", lock: "caps_lock", on, off: null } })).toMatchObject({ ok: true });
+      expect(await io.apply("set_key_light", { layer: 0, leds: [31], light: { kind: "battery", level: 40, below: on, above } })).toMatchObject({ ok: true });
+      const shown = lightsShown(state(), { layer: 0, status: true });
+      expect(shown.cells.get(30)?.effect).toEqual(RED);
+      expect(shown.cells.get(31)?.effect).toEqual({ Solid: { color: above } });
+      expect(lightsShown(state(), { layer: 0 }).cells.get(30)?.effect).not.toEqual(RED);
+    });
+  });
 });

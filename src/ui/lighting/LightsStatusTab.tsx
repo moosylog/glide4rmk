@@ -1,5 +1,5 @@
 // The Lights panel's Status tab: what the chosen keys show of the keyboard's
-// state (Caps Lock, the battery …), "Show as if", the status lights set on the
+// state (Caps Lock, the battery …), the status lights set on the
 // layer shown and the ready-made setups in Flows. A click on a row chooses its
 // key. The rules behind them and the built-in lights are closed at the bottom.
 
@@ -19,8 +19,6 @@ import { useCapabilities } from "../use-capabilities";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { ConditionalRulesPanel } from "./ConditionalRulesPanel";
 import { FirmwareRulesPanel } from "./FirmwareRulesPanel";
-import { ShowAsIf } from "./ShowAsIf";
-import { usePreviewConditions } from "./usePreviewConditions";
 import { StatusSetupsInFlows } from "./StatusSetupsInFlows";
 
 export function LightsStatusTab({ ledId }: { ledId?: number }) {
@@ -29,7 +27,6 @@ export function LightsStatusTab({ ledId }: { ledId?: number }) {
   const { lights, leds, current, count, unusable, hint, choose, onTyping } = useLightChoice(ledId);
   const capabilities = useCapabilities();
   const status = current.kind !== "color" && current.kind !== "off" && current.kind !== "below" ? current : null;
-  const { offered } = usePreviewConditions();
   const layer = state.view.uiLayer;
   const name = layerName(layerMetadataOf(state), layer);
   const rules = state.want.runtimeConditionalScenes;
@@ -62,7 +59,6 @@ export function LightsStatusTab({ ledId }: { ledId?: number }) {
           </fieldset>
         </div>
       )}
-      <ShowAsIf conditions={offered} />
       <div>
         <SectionLabel>{term("lights.statusOn", { layer: name })}</SectionLabel>
         {set.length === 0 && <p className="mt-1 text-small text-faint">{term("lights.statusNone", { layer: name })}</p>}

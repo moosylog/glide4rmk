@@ -26,7 +26,6 @@ import { LightsPanel } from "./LightsPanel";
 import { LightsStatusTab } from "./LightsStatusTab";
 import { useEscape } from "./useEscape";
 import { useCapabilities } from "../use-capabilities";
-import { usePreviewConditions } from "./usePreviewConditions";
 
 /** Puts what a dragged effect slider shows on the board. */
 function useShownPick(fx: EffectsDraft) {
@@ -44,9 +43,7 @@ export function LightsEditor({ size }: { size: number }) {
   useShownPick(fx);
   const showLights = useCallback((lights: { on: boolean; brightness: number } | undefined) => lightView.setUnapplied({ lights }), []);
   const capabilities = useCapabilities();
-  // Also where the lights in use ask about a condition: "Show as if" is on this tab.
-  const { offered } = usePreviewConditions();
-  const status = capabilities.has("lighting.rules") || capabilities.has("lighting.compiled") || offered.length > 0;
+  const status = capabilities.has("lighting.rules") || capabilities.has("lighting.compiled");
   const effects = fx.draft !== null || capabilities.has("lighting.state") || capabilities.has("lighting.program");
   const otherHalf = state.reports.device.otherHalf;
   const tabs: readonly EditorTab[] = [...(effects ? (["all"] as const) : []), "key", ...(status ? (["status"] as const) : [])];

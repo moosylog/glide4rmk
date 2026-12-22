@@ -4,7 +4,7 @@
 
 import type { LightingBackgroundState } from "../model/lighting-types";
 import { compositeScenes, type LitCell } from "../model/lighting/compositor";
-import { previewReports, type PreviewCondition } from "../model/lighting/preview-conditions";
+import { statusLightLeds, statusLightOf, statusShownColor } from "../model/lighting/status-light";
 import { maskHasLayer } from "../model/lighting/wake-layers";
 import type { WorkbenchState } from "./state";
 
@@ -40,15 +40,14 @@ export interface Unapplied {
 export interface LightsAsked {
   unapplied?: Unapplied;
   layer: number;
-  preview?: ReadonlySet<PreviewCondition>;
+  /** Light every status light set on the layer, as when what it shows is on. */
+  status?: boolean;
 }
 
-const NOTHING: ReadonlySet<PreviewCondition> = new Set();
-
-export function lightsShown(state: WorkbenchState, { layer, preview = NOTHING, unapplied }: LightsAsked): LightsShown {
+export function lightsShown(state: WorkbenchState, { layer, status = false, unapplied }: LightsAsked): LightsShown {
   const image = state.want;
   const reports = state.reports.lighting;
-  const device = previewReports(state.reports.device, preview, image.runtimeConditionalScenes);
+  const device = state.reports.device;
   // A layer below the default one is shown as if it were the base: else the default's lights would cover it.
   const under = Math.min(image.defaultLayer, layer);
   const activeLayers = [under, layer];
@@ -87,6 +86,10 @@ export function lightsShown(state: WorkbenchState, { layer, preview = NOTHING, u
       splitTransport: device.splitTransport,
     },
   );
+  for (const led of status ? statusLightLeds(image.runtimeConditionalScenes, layer) : []) {
+    const light = statusLightOf(image.runtimeConditionalScenes, layer, led);
+    if (light) cells.set(led, { effect: { Solid: { color: statusShownColor(light) } }, source: "rule" });
+  }
   const on = !lighting || lighting.output_enabled || waking;
   return {
     cells,

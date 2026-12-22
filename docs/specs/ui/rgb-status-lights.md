@@ -12,7 +12,6 @@ Lights that follow a condition (a lock, the battery, a connection, a layer), ADR
 |          [ Select ] [ Paint ]                                |
 |          Shows  Caps Lock  Num Lock  Scroll Lock  Battery …  |
 |          When on ●●●   When off ⊘●●                          |
-|          Show as if: …                                       |
 |          STATUS LIGHTS ON BASE                               |
 |          ● Left hand · row 2, column 4        Caps Lock   🗑 |
 |          [ Status lights for your Glove80, in Flows ]        |
@@ -33,6 +32,7 @@ Lights that follow a condition (a lock, the battery, a connection, a layer), ADR
 
 ## States
 
+- **On the board:** every status light set on the layer is lit, in its on color (a battery light: the color above its level).
 - **Status setups** only on a board whose setups are Flows (`lighting.statusSetups`).
 - **Shows** and the list need the rule table (`lighting.rules`). A battery bar is offered with several keys chosen.
 - **The rules**: add, reorder, edit, remove; "waits for Send" while they are in the draft. On a connected keyboard, matching rules preview as `active` from the keyboard's live reports (including maintenance mode and automatic split-link state when the firmware reports them).

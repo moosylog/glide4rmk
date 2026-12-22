@@ -32,4 +32,4 @@ No screen showed the whole result of the lights: the board drew stored key light
 
 ## Kept true by
 
-`src/ui/keymap/KeymapCenter.click.test.tsx`, `src/workbench/lights-shown.test.ts`, `src/model/lighting/preview-conditions.test.ts`, `src/model/lighting/led-positions.test.ts`.
+`src/ui/keymap/KeymapCenter.click.test.tsx`, `src/workbench/lights-shown.test.ts`, `src/model/lighting/led-positions.test.ts`.

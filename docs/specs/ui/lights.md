@@ -24,7 +24,7 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 | Lights and brightness | `src/ui/lighting/LightsPanel.tsx`, `Slider.tsx` |
 | **Effects**: the effect, its colours and speed; the second effect (closed until opened), effect settings, RGB Studio, the background ([rgb-effects.md](rgb-effects.md)) | `LightsEffectsTab.tsx` |
 | **Key colors**: the clicked key's colour, Paint and Select; under it each layer's lights ([rgb-layer-lights.md](rgb-layer-lights.md)) | `LightsKeyTab.tsx` |
-| **Status**: what the chosen keys show, "Show as if", the status lights set; the rules and built-in lights closed at the bottom ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx` |
+| **Status**: what the chosen keys show, the status lights set; the rules and built-in lights closed at the bottom ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx` |
 | What Key colors and Status share: the keys chosen and giving them a light | `src/ui/keymap/useLightChoice.ts` |
 | Turning the effect and the background off ("Why is this key lit?") | `src/ui/lighting/useLightActions.ts` |
 
@@ -52,7 +52,7 @@ Buttons take the width of their content. The open tab is one column of at most 4
 - **The effect cards** play with the palette and speed picked, at once, stored or not.
 - **Dark keys | Light keys** (Settings, "Keys under Lights") picks the keycaps the board is drawn with, dark unless changed; kept in the browser.
 - Brightness and speed read as percentages; a strip beside the palette's name shows its colors (`PaletteStrip.tsx`).
-- **Show as if** (on the Status tab) pretends Caps, Num or Scroll Lock is on, a low or charging battery, USB or Bluetooth: only the picture changes, and the line under it says so.
+- **On the board** (Status tab): every status light set on the layer is lit, in its on color (a battery light: the color above its level).
 - **Saving**: there is no Apply. A pick is stored at once, a slider when it is let go (`Slider.tsx`): in Draft it waits for Send, in Live it goes to the keyboard (ADR 0103).
 - **Off** keeps a key unlit; **No color** takes the key's light away, so the effect shows through (each says so on hover). The key menu's struck-through swatch is Off.
 - **Off is off**: with Lights off the board lights nothing, with the effects off no effect plays on the board or on the effect cards, at once and whatever is clicked after.

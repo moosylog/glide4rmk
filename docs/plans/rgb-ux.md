@@ -98,7 +98,6 @@ Lights and Brightness sit at the left on every tab. A phone stacks the same part
 | "Clicking previews only" | the board plays the pick; the button appears, worded as the app words it today |
 | A paragraph on what covers what | "Why it looks like this" on the clicked key, one line |
 | An empty status list | one button, "Ready-made setups" |
-| "Pretend" | "Show as if: Caps Lock on · Battery low"; the locks always, the rest only where your lights use them |
 
 The note on screen colours against LEDs is a tooltip.
 
@@ -107,7 +106,7 @@ The note on screen colours against LEDs is a tooltip.
 The board composes every source in the firmware's order: background, effect and second effect, layer colours with the built-in cells, try-out lights, status lights, the output indicator; then lights on or off and brightness. On the Glove80 and Go60 the effect layer is solid on every LED, so the background never shows (§4).
 
 - **Effects** can be exact in motion. They come from [rmk-palettefx](https://github.com/colonelpanic8/rmk-palettefx) (Apache-2.0, `no_std`, apart from any LED driver), the crate the firmware runs. Tried: it builds natively and renders all twelve built-in effects for 80 keys; the mockups use those frames. The newest revision adds Custom as a thirteenth and leaves the twelve as they were. Not tried: the WebAssembly build (the target could not be installed in that workspace). RGB Studio's Custom effect already has an interpreter (`src/model/lighting/program-vm.ts`), with the newest firmware's program version and limits; their frames were not compared.
-- **Status lights** follow the keyboard's real state; "Show as if" shows the others. The locks always have a button; battery, USB and Bluetooth only when your lights use them.
+- **Status lights** follow the keyboard's real state; The Status tab lights them all.
 - **Reactive effects** need key presses: a click on a key plays as a press.
 - **Not the same:** a screen's colours and dim levels against LEDs, and the animation's timing against the keyboard's.
 - **Try-out lights:** the Glove80 and Go60 firmware holds 64 of them at once, fewer than a Glove80's 80 keys. The app does not check this and the simulated boards allow one per LED, so the panel must show the limit.
@@ -126,7 +125,7 @@ Checked today on an offline Glove80: the file lists all thirteen effects, both s
 | Picker, groups, warning | as with a keyboard; nothing is greyed for want of one |
 | Custom | can still be picked; a file keeps no effect program, so the board says it stays dark until one is uploaded |
 | Firmware version | unknown, so the board says it shows the effects built into the app |
-| Status lights | no real state, so "Show as if" is the only way to show a condition |
+| Status lights | no real state, so they are all shown lit |
 | "On keyboard", Try-out lights | not offered, as Try out is not today |
 | Saving | as today: the change is in the file |
 

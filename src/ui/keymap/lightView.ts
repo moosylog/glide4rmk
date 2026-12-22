@@ -4,7 +4,6 @@
 // (ui/workbench-store.ts).
 
 import type { KeyLight } from "../../model/lighting/key-light";
-import type { PreviewCondition } from "../../model/lighting/preview-conditions";
 import type { Unapplied } from "../../workbench/lights-shown";
 import type { LightsTab } from "../../workbench/properties-tabs";
 import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
@@ -18,8 +17,6 @@ export interface LightView {
   selecting: boolean;
   /** The board's Keys | Lights switch is on Lights: it shows what the keyboard shows. */
   board: boolean;
-  /** Conditions pretended on the Lights board ("Preview: Battery low"). */
-  preview: ReadonlySet<PreviewCondition>;
   /** What a slider of the Lights panel shows while it is dragged, before it is stored. */
   unapplied: Unapplied;
   /** The Lights panel's open tab. */
@@ -31,7 +28,6 @@ const CLOSED: LightView = {
   brush: null,
   selecting: false,
   board: false,
-  preview: new Set(),
   unapplied: {},
   tab: "all",
 };
@@ -45,15 +41,10 @@ export const lightView = {
   /** Leaving the panel closes the lit view and stops painting and selecting. */
   setOpen: (open: boolean) => {
     const view = store.get();
-    const { board, preview, tab } = view;
-    store.set(open ? { ...view, open } : { ...CLOSED, board, preview, tab });
+    const { board, tab } = view;
+    store.set(open ? { ...view, open } : { ...CLOSED, board, tab });
   },
   setBoard: (board: boolean) => change({ board }),
-  togglePreview: (condition: PreviewCondition) => {
-    const preview = new Set(store.get().preview);
-    if (!preview.delete(condition)) preview.add(condition);
-    change({ preview });
-  },
   setUnapplied: (part: Unapplied) => change({ unapplied: { ...store.get().unapplied, ...part } }),
   setTab: (tab: LightsTab) => change({ tab }),
   setBrush: (brush: KeyLight | null) => change({ brush, selecting: brush ? false : store.get().selecting }),
