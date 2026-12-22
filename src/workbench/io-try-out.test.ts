@@ -11,6 +11,7 @@ import { DEFAULT_TIMING } from "../model/lighting/effect";
 import { tryOutPlan } from "../model/lighting/try-out";
 import type { KeyLight } from "../model/lighting/key-light";
 import { ledNodesOf } from "./apply";
+import { busyOf } from "../model/busy-state";
 import { draftOf } from "./draft/base";
 import { type WorkbenchIo } from "./io";
 import { TRY_OUT_PAUSE_MS } from "./io-try-out";
@@ -54,6 +55,25 @@ describe("try-out lights", () => {
         expect(state().base).toEqual(before.base);
       });
     }
+  });
+
+  it("stop at the 64 the keyboard holds, instead of letting it refuse the lot", async () => {
+    await onBoard(false, async (io, state, session) => {
+      expect((await session.lighting.capabilities()).overlay_capacity).toBe(64);
+      const keys = Array.from({ length: 80 }, (_, led) => led);
+      const plan = tryOutPlan(RED, keys, null)!;
+      expect(io.tryOut(plan.cells, plan.erase)).toBe(16);
+      await sent();
+      expect(await session.lighting.readOverlay()).toHaveLength(64);
+      expect(state().reports.lighting.overlay).not.toHaveProperty("64");
+      // A lit key still changes, and an erased one makes room for another.
+      expect(io.tryOut(tryOutPlan(BLUE, [0], null)!.cells, [])).toBe(0);
+      io.tryOut([], [1]);
+      expect(io.tryOut(tryOutPlan(BLUE, [70], null)!.cells, [])).toBe(0);
+      await sent();
+      expect(await session.lighting.readOverlay()).toHaveLength(64);
+      expect(busyOf(state()).lightingError).toBeNull();
+    });
   });
 
   it("carry their lifetime to the keyboard", async () => {

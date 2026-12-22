@@ -13,7 +13,8 @@ import { tryOutOf } from "../../model/link-state";
 export function useTryOut() {
   const { bundle, state, io } = useWorkbench();
   const view = useLightView();
-  const offered = useCapability("lighting.overlay") !== undefined && bundle.session.kind !== "offline";
+  const overlay = useCapability("lighting.overlay");
+  const offered = overlay !== undefined && bundle.session.kind !== "offline";
   const lit = new Set([...Object.keys(tryOutOf(state)), ...Object.keys(state.reports.lighting.overlay)]).size;
   return {
     offered,
@@ -21,6 +22,8 @@ export function useTryOut() {
     lifetimeMs: view.lifetimeMs,
     /** Keys with a try-out light, here or on the keyboard. */
     lit,
+    /** Try-out lights the keyboard holds at once; null when it does not say. */
+    capacity: overlay?.slots ?? null,
     /** How many try-out lights can be kept on a layer. */
     keepable: Object.keys(tryOutOf(state)).length,
     turn(on: boolean) {

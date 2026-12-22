@@ -5,7 +5,7 @@
 
 import { refused } from "./io-result";
 import { overlaysEqual } from "../model/lighting/compare";
-import { keptCells } from "../model/lighting/try-out";
+import { fitTryOut, keptCells } from "../model/lighting/try-out";
 import { errorMessage } from "../session/errors";
 import { applyOperation } from "./apply";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
@@ -65,8 +65,10 @@ export function tryOutIo(context: IoContext): TryOutIo {
 
   return {
     tryOut(cells, erase) {
-      dispatch({ type: "tryOutSet", cells, erase });
+      const fit = fitTryOut(tryOutOf(getState()), cells, erase, context.features.tryOutCapacity);
+      dispatch({ type: "tryOutSet", cells: fit.cells, erase });
       schedule();
+      return fit.leftOut;
     },
     clearTryOut: clear,
     async keepTryOut(layer) {

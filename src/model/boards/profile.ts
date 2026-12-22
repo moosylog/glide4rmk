@@ -93,8 +93,9 @@ export interface BoardProfile {
    *  `sceneCells`: the per-key lights it stores, all layers together.
    *  `sceneEffects`: the different lights (colour and effect) those cells may
    *  use at once, which the firmware does not report.
-   *  `morses`: the tap-hold slots. */
-  build?: { layers: number; bleProfiles: number; sceneCells: number; sceneEffects: number; morses: number };
+   *  `morses`: the tap-hold slots.
+   *  `tryOutLights`: the try-out (overlay) lights it holds at once. */
+  build?: { layers: number; bleProfiles: number; sceneCells: number; sceneEffects: number; morses: number; tryOutLights?: number };
   /** Where its letter block, home row, thumbs and number row sit (ADR 0027). */
   keyGroups?: KeyGroups;
   /** The places it has for add-ons, built in or a module a layout turns on (ADR 0028). */

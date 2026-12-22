@@ -53,6 +53,11 @@ export function TryOutPanel({ tryOut, layer, name }: { tryOut: TryOut; layer: nu
           onChange={tryOut.setLifetime}
         />
       )}
+      {tryOut.capacity !== null && (
+        <p className="text-small text-mute">
+          {tryOut.keepable} of {tryOut.capacity} try-out lights used
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button
           className="px-2.5 py-1 text-small"

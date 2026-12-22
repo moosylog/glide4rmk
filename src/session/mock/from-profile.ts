@@ -123,6 +123,7 @@ export function profileBoard(profile: BoardProfile): BoardSpec {
     holdTriggerPositionCapacity: 32,
     seedHoldTriggerPositions: [],
     sceneCapacity: build.sceneCells,
+    overlayCapacity: build.tryOutLights,
     sceneEffectCapacity: build.sceneEffects,
     otherHalf: "current",
     seedCombos: [],

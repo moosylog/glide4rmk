@@ -28,7 +28,15 @@ import { useWorkbench } from "../state";
 import { useCapabilities, useCapability } from "../use-capabilities";
 import { useTryOut } from "./useTryOut";
 import { bleProfilesOf } from "../../capabilities";
+import { getMessages, showToast } from "../messages/store";
 import { tryOutOf } from "../../model/link-state";
+
+/** Says once that keys got no try-out light, however long the Paint stroke. */
+function sayIfFull(leftOut: number, capacity: number | null) {
+  if (leftOut === 0) return;
+  const text = `No light for some keys: the keyboard holds ${capacity} try-out lights at once`;
+  if (!getMessages().toasts.some((toast) => toast.text === text)) showToast(text, { tone: "danger" });
+}
 
 export function useKeyLights() {
   const { bundle, state, io } = useWorkbench();
@@ -77,7 +85,7 @@ export function useKeyLights() {
     async set(light: KeyLight, leds: readonly number[]): Promise<IoWriteResult> {
       if (!trying) return io.apply("set_key_light", { layer, leds, light });
       const plan = tryOutPlan(light, leds, tryOut.lifetimeMs);
-      if (plan) io.tryOut(plan.cells, plan.erase);
+      if (plan) sayIfFull(io.tryOut(plan.cells, plan.erase), tryOut.capacity);
       // Try-out lights go only to the keyboard, after a short pause.
       return { ok: true, went: "keyboard" };
     },
@@ -93,7 +101,7 @@ export function useKeyLights() {
     paint(light: KeyLight, led: number) {
       if (trying) {
         const tried = tryOutPlan(light, [led], tryOut.lifetimeMs);
-        if (tried) io.tryOut(tried.cells, tried.erase);
+        if (tried) sayIfFull(io.tryOut(tried.cells, tried.erase), tryOut.capacity);
         return;
       }
       const plan = planLight(light, [led], layer, rules, (each) => nodes[each] ?? 0);

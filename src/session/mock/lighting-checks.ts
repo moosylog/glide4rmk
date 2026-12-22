@@ -54,7 +54,7 @@ export function lightingCapabilities(firmware: Firmware): LightingCapabilities {
     zone_membership_count: topology.zoneMemberships.length,
     output_count: outputs.size,
     route_count: topology.routes.length,
-    overlay_capacity: topology.leds.length,
+    overlay_capacity: firmware.spec.overlayCapacity ?? topology.leds.length,
     page_capacity: 32,
     overlay_chunk_capacity: 16,
     features:

@@ -119,8 +119,9 @@ export interface WorkbenchIo {
    *  surface records an empty list, which renders as no parameter controls. */
   loadExtensionParams(effect: number): void;
   /** Try-out lights (the overlay): never stored, outside the draft and Undo.
-   *  Changes reach the keyboard after a short pause, so a Paint stroke is one write. */
-  tryOut(cells: LightingOverlayCell[], erase: number[]): void;
+   *  Changes reach the keyboard after a short pause, so a Paint stroke is one write.
+   *  Answers how many keys got no light because the keyboard's overlay is full. */
+  tryOut(cells: LightingOverlayCell[], erase: number[]): number;
   /** Takes every try-out light off the keyboard. */
   clearTryOut(): Promise<IoWriteResult>;
   /** Stores the try-out lights on `layer` as one change and one Undo step, then clears them. */
@@ -197,6 +198,8 @@ export interface IoFeatures {
   /** The peripheral halves beside the central one; 0 on a board that is not split. */
   splitHalves: number;
   sceneCapacity: number | null;
+  /** Try-out lights the keyboard holds at once; null when it does not say. */
+  tryOutCapacity: number | null;
   sceneStyleCapacity: number | null;
   conditionalSceneCapacity: number | null;
   scenesSupported: boolean;
@@ -215,6 +218,7 @@ export const NO_IO_FEATURES: IoFeatures = {
   bleProfiles: 0,
   splitHalves: 0,
   sceneCapacity: null,
+  tryOutCapacity: null,
   sceneStyleCapacity: null,
   conditionalSceneCapacity: null,
   scenesSupported: false,
@@ -235,6 +239,7 @@ export function ioFeaturesFor(bundle: ConnectedBundle): IoFeatures {
     bleProfiles: bleProfilesOf(capabilities),
     splitHalves: capabilities.get("split")?.slots ?? 0,
     sceneCapacity: capabilities.get("lighting.scenes")?.slots ?? null,
+    tryOutCapacity: capabilities.get("lighting.overlay")?.slots ?? null,
     sceneStyleCapacity: capabilities.get("lighting.scenes")?.styles ?? null,
     conditionalSceneCapacity: capabilities.get("lighting.rules")?.slots ?? null,
     scenesSupported: capabilities.has("lighting.scenes"),

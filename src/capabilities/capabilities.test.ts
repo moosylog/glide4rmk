@@ -32,6 +32,7 @@ describe("firmwareFactsOf", () => {
       pointing: false,
       outputMode: false,
       overlay: false,
+      overlaySlots: null,
       programBytes: null,
       morseSlots: 0,
       morsePatterns: 0,
@@ -120,6 +121,7 @@ describe("resolveCapabilities", () => {
       pointing: true,
       outputMode: true,
       overlay: true,
+      overlaySlots: 64,
       programBytes: 1024,
       morseSlots: 32,
       morsePatterns: 8,
@@ -142,7 +144,7 @@ describe("resolveCapabilities", () => {
     expect(set.get("lighting.state")).toEqual({ id: "lighting.state", reach: "device", readOnly: false });
     expect(set.has("lighting.extension")).toBe(true);
     expect(set.has("lighting.output")).toBe(true);
-    expect(set.get("lighting.overlay")).toEqual({ id: "lighting.overlay", reach: "device", readOnly: false });
+    expect(set.get("lighting.overlay")).toEqual({ id: "lighting.overlay", slots: 64, reach: "device", readOnly: false });
     expect(set.get("lighting.program")).toEqual({ id: "lighting.program", bytes: 1024, reach: "device", readOnly: false });
     expect(set.has("pointing")).toBe(true);
     expect(set.get("keys.doubleTap")).toEqual({ id: "keys.doubleTap", slots: 32, reach: "device", readOnly: false });

@@ -165,6 +165,8 @@ export class MockLighting {
     topology: () => latency(() => this.spec.topology),
     replaceOverlay: (cells) =>
       latency(() => {
+        const capacity = this.spec.overlayCapacity ?? this.spec.topology.leds.length;
+        if (cells.length > capacity) throw new Error(`overlay full: ${cells.length} cells, capacity ${capacity}`);
         const now = Date.now();
         const next = new Map<LightingLedId, OverlayEntry>();
         for (const cell of cells) {

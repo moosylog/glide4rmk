@@ -58,7 +58,7 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     // moergo-rmk crates/glove80-rmk/keyboard.toml: layers = 16, ble_profiles_num = 4. Scene cells:
     // BOARD_SCENE_CAPACITY (crates/glove80-rmk/src/central.rs); the different
     // lights they share: rmk SCENE_STYLE_CAP (rmk/src/lighting/standard/scenes.rs).
-    build: { layers: 16, bleProfiles: 4, sceneCells: 160, sceneEffects: 64, morses: 16 },
+    build: { layers: 16, bleProfiles: 4, sceneCells: 160, sceneEffects: 64, morses: 16, tryOutLights: 64 },
     keyGroups: GLOVE80_KEY_GROUPS,
     addOns: GLOVE80_ADD_ONS,
     firmware: {
@@ -98,7 +98,7 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     magicLayer: GO60_MAGIC_LAYER,
     // moergo-rmk crates/go60-rmk/keyboard.toml: ble_profiles_num = 3; scene cells and
     // lights as the Glove80 (crates/go60-rmk/src/central.rs, rmk SCENE_STYLE_CAP).
-    build: { layers: 16, bleProfiles: 3, sceneCells: 160, sceneEffects: 64, morses: 64 },
+    build: { layers: 16, bleProfiles: 3, sceneCells: 160, sceneEffects: 64, morses: 64, tryOutLights: 64 },
     userActions: bleUserActions,
     firmware: {
       source: releaseSource,

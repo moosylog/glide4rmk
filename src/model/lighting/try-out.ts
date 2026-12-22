@@ -22,6 +22,27 @@ export function tryOutPlan(
   return { cells: leds.map((led_id) => ({ led_id, effect, ttl_ms: lifetimeMs ?? undefined })), erase: [] };
 }
 
+/** The cells the keyboard's overlay has room for once `erase` is gone: lights
+ *  already there change freely, new ones only while there is room. `leftOut`
+ *  counts the keys that got none. No capacity: all of them fit. */
+export function fitTryOut(
+  held: Record<number, unknown>,
+  cells: LightingOverlayCell[],
+  erase: readonly number[],
+  capacity: number | null,
+): { cells: LightingOverlayCell[]; leftOut: number } {
+  if (capacity === null) return { cells, leftOut: 0 };
+  const taken = new Set(Object.keys(held).map(Number));
+  for (const led of erase) taken.delete(led);
+  const fitting = cells.filter(({ led_id }) => {
+    if (taken.has(led_id)) return true;
+    if (taken.size >= capacity) return false;
+    taken.add(led_id);
+    return true;
+  });
+  return { cells: fitting, leftOut: cells.length - fitting.length };
+}
+
 /** A key's try-out light: its colour, or Off without one. */
 export const tryOutLightOf = (cell: LightingOverlayCell | undefined): KeyLight =>
   cell ? keyLightOf(cell.effect) : { kind: "off" };
