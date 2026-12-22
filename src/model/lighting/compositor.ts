@@ -11,7 +11,6 @@ import type {
   LightingConditionalSceneCell,
   LightingEffect,
   LightingLayerPolicy,
-  LightingOverlayCell,
   LightingOutputModeState,
   LightingRgb8,
   LightingSceneCell,
@@ -20,7 +19,7 @@ import type { RuntimeLightingRule } from "./runtime-rule";
 import { conditionalRuleMatches, runtimeConditionalRuleMatches } from "./firmware-rules";
 
 export type LitSource =
-  | "overlay"
+ 
   | "runtime-effective"
   | "runtime-active"
   | "runtime-default"
@@ -74,14 +73,13 @@ export interface RuleTable {
 
 /**
  * Per-LED composite of the addressable (non-background) lighting the device
- * should show: compiled scenes < runtime scene overrides < applied overlay <
+ * should show: compiled scenes < runtime scene overrides <
  * the compiled condition rules < the editable ones (`table`), in the order the
  * firmware composes them. Each scene source chooses EffectiveOnly or ActiveStack.
  */
 export function compositeScenes(
   compiledScenes: LightingSceneCell[],
   scenes: LightingSceneCell[],
-  overlay: Record<number, LightingOverlayCell>,
   activeLayers: number[],
   defaultLayer: number,
   compiledPolicy: LightingLayerPolicy | null,
@@ -114,8 +112,6 @@ export function compositeScenes(
 
   applySource(compiledScenes, compiledPolicy, "compiled");
   applySource(scenes, runtimePolicy, "runtime");
-  for (const cell of Object.values(overlay))
-    out.set(cell.led_id, { effect: cell.effect, source: "overlay" });
   const preview = {
     activeLayers: new Set([defaultLayer, ...activeLayers]),
     batteries,
@@ -168,8 +164,6 @@ export type KeySource =
   | { kind: "status"; count: number }
   /** Condition rules compiled into the firmware on this key. */
   | { kind: "builtInStatus"; count: number }
-  /** A try-out light (the overlay), until a restart. */
-  | { kind: "tryOut"; effect: LightingEffect }
   /** The key's stored light on the layer. */
   | { kind: "layer"; layer: number; effect: LightingEffect }
   /** The firmware's own light for the key on the layer. */
@@ -182,7 +176,6 @@ export type KeySource =
 export interface KeySourceParts {
   rules: readonly Pick<RuntimeLightingRule, "cell">[];
   builtInRules: readonly Pick<LightingConditionalSceneCell, "led_id">[];
-  overlay: Readonly<Record<number, Pick<LightingOverlayCell, "effect">>>;
   scenes: readonly LightingSceneCell[];
   compiledScenes: readonly LightingSceneCell[];
   /** The effect is rendering (its value is not 0). */
@@ -199,8 +192,6 @@ export function keySources(led: number, layer: number, parts: KeySourceParts): K
   if (rules > 0) out.push({ kind: "status", count: rules });
   const builtIn = parts.builtInRules.filter((cell) => cell.led_id === led).length;
   if (builtIn > 0) out.push({ kind: "builtInStatus", count: builtIn });
-  const tried = parts.overlay[led];
-  if (tried) out.push({ kind: "tryOut", effect: tried.effect });
   const stored = parts.scenes.find((cell) => cell.layer === layer && cell.led_id === led);
   if (stored) out.push({ kind: "layer", layer, effect: stored.effect });
   const compiled = parts.compiledScenes.find((cell) => cell.layer === layer && cell.led_id === led);
@@ -284,7 +275,7 @@ export function outputLevel(state: { output_enabled: boolean; output_brightness:
 }
 
 /** Each LED's colour at `timeMs`, by LED id: background, effects, key lights,
- *  try-out lights, status lights and the output indicator, then brightness. */
+ *  status lights and the output indicator, then brightness. */
 export function lightColors(stack: LightStack, timeMs: number): Map<number, LightingRgb8> {
   const under = stack.background && !stack.effects ? sampleEffect(backgroundEffect(stack.background), timeMs) : BLACK;
   const out = new Map<number, LightingRgb8>();

@@ -1,5 +1,5 @@
 // The lighting words, in both voices (ADR 0006, 0068): the RGB tabs of Layout
-// properties, the scene-cell budget, try-out lights and RGB Studio. Part of
+// properties, the scene-cell budget and RGB Studio. Part of
 // the one table in ./terms.ts, kept apart so each file stays short.
 
 import type { Term } from "./terms";
@@ -49,23 +49,12 @@ export const LIGHTING_TERMS = {
     technical: "Pasted {count} scene cells on {layer}; the bindings are unchanged.",
     friendly: "Pasted the lights of {count} keys on {layer}; what they do is unchanged.",
   },
-  // The connection chip, when the keyboard still shows try-out lights (the overlay) while Try out is off.
-  "tryOut.leftover": { technical: "Try-out lights on", friendly: "Try-out lights still on" },
-  "tryOut.leftoverWhy": {
-    technical: "The keyboard shows try-out lights from earlier, over the stored lights, so clearing a layer does not reach them. They go at a restart, or with Clear.",
-    friendly: "Lights you tried out earlier still show, over your saved lights, so clearing a layer won't remove them. They go when the keyboard restarts, or with Clear.",
-  },
-  "tryOut.clearFailed": {
-    technical: "The try-out lights are still on: the keyboard did not clear the overlay.",
-    friendly: "The try-out lights are still on: the keyboard didn't clear them.",
-  },
   "send.storing": {
     technical: "The keyboard is storing {total} scene cells…",
     friendly: "The keyboard is saving {total} key lights…",
   },
   // What lights the keys, and what the keyboard holds (ADR 0068).
   "rgb.status": { technical: "Lighting rules", friendly: "Status lights" },
-  "rgb.tryOut": { technical: "Overlay", friendly: "Try-out lights" },
   "rgb.layers": { technical: "Layer scenes", friendly: "Layer colors" },
   "rgb.compiled": { technical: "{count} compiled, read-only", friendly: "{count} built in, always there" },
   "rgb.pool": { technical: "{used} of {capacity} scene styles", friendly: "{used} of {capacity} different lights" },
@@ -136,7 +125,6 @@ export const LIGHTING_TERMS = {
   "rgb.builtInLayer": { technical: "Compiled scene", friendly: "Built-in light" },
   "rgb.keyLayerLine": { technical: "On {layer}", friendly: "On {layer}" },
   "rgb.keyBuiltInLine": { technical: "On {layer}, read-only", friendly: "On {layer}, always there" },
-  "rgb.keyTryOutLine": { technical: "Until a restart", friendly: "Until the keyboard restarts" },
   "rgb.keyCleared": { technical: "{what} removed from this key {where}", friendly: "{what} removed from this key {where}" },
   // Where a change from the Overview went, after "{what} cleared " or "{what} turned off ".
   "rgb.cleared": { technical: "{what} cleared {where}", friendly: "{what} cleared {where}" },
@@ -282,7 +270,6 @@ export const LIGHTING_TERMS = {
   // The panel under the board under Lights (ui/lighting/LightsEditor.tsx).
   "lights.effectSettings": { technical: "Effect settings", friendly: "Effect settings" },
   "lights.effectBrightness": { technical: "Effect brightness", friendly: "Effect brightness" },
-  "lights.tryingOut": { technical: "Try out is on: these lights are not saved.", friendly: "Try out is on: these lights are not saved." },
   "lights.tab.effects": { technical: "Effects", friendly: "Effects" },
   "lights.tab.key": { technical: "Key colors", friendly: "Key colors" },
   "lights.several": { technical: "{count} keys", friendly: "{count} keys" },

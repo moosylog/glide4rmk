@@ -1,5 +1,4 @@
-// The simulated board's lighting: its state, the try-out overlay with its
-// expiring cells, the extension effects and their parameters, the layer-scene
+// The simulated board's lighting: its state, the extension effects and their parameters, the layer-scene
 // table and the ordered rule table, each checked as the firmware checks it.
 // MockSession offers its ops as the session's lighting (or "unsupported"
 // everywhere, on a board built without lighting).
@@ -12,7 +11,6 @@ import type {
   LightingBackgroundState,
   LightingLayerPolicy,
   LightingLedId,
-  LightingOverlayCell,
   LightingOutputModeState,
   LightingRuntimeConditionalSceneStatus,
   LightingSceneCell,
@@ -54,18 +52,11 @@ const sceneKey = (cell: { layer: number; led_id: LightingLedId }): string =>
 
 const cloneScene = (cell: LightingSceneCell): LightingSceneCell => structuredClone(cell);
 
-interface OverlayEntry {
-  cell: LightingOverlayCell;
-  /** Clock timestamp at which the cell expires; null = no TTL. */
-  expiresAt: number | null;
-}
-
 /** What the lighting needs of the session it belongs to. */
 export interface LightingHost {
   emit(event: TopicEvent): void;
   /** The layers active now (a wake layer wakes the lights). */
   activeLayers(): Iterable<number>;
-  closed(): boolean;
 }
 
 export class MockLighting {
@@ -75,7 +66,6 @@ export class MockLighting {
   private outputModeState: LightingOutputModeState | null = null;
   private brightness = 0;
   private background!: LightingBackgroundState;
-  private overlay = new Map<LightingLedId, OverlayEntry>();
   private extensionState: LightingExtensionState | null = null;
   private extensionOverlay: number | undefined;
   /** Live parameter values keyed `${effect}:${index}`. */
@@ -86,7 +76,6 @@ export class MockLighting {
    *  order, later rules win shared slots, and duplicates are legitimate. */
   private runtimeConditional: RuntimeLightingRule[] = [];
   private layerPolicy: LightingLayerPolicy = "EffectiveOnly";
-  private ttlTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly spec: BoardSpec;
   private readonly host: LightingHost;
@@ -109,7 +98,6 @@ export class MockLighting {
     this.outputModeState = this.spec.lightingOutputMode ? structuredClone(this.spec.lightingOutputMode) : null;
     this.brightness = this.spec.brightness;
     this.background = { ...this.spec.background };
-    this.overlay.clear();
     this.extensionState = this.spec.extensionEffects ? { ...this.spec.extensionEffects.initial } : null;
     this.extensionOverlay = this.spec.extensionEffects?.overlay ?? undefined;
     this.extensionParamValues.clear();
@@ -120,11 +108,6 @@ export class MockLighting {
     for (const cell of this.spec.seedScenes ?? []) this.sceneTable.set(sceneKey(cell), cloneScene(cell));
     this.runtimeConditional = structuredClone(this.spec.seedRuntimeConditionalScenes ?? []);
     this.layerPolicy = this.spec.initialLayerPolicy ?? "EffectiveOnly";
-  }
-
-  close(): void {
-    if (this.ttlTimer !== null) clearTimeout(this.ttlTimer);
-    this.ttlTimer = null;
   }
 
   readonly ops: LightingOps = {
@@ -163,37 +146,6 @@ export class MockLighting {
         return structuredClone(this.outputModeState);
       }),
     topology: () => latency(() => this.spec.topology),
-    replaceOverlay: (cells) =>
-      latency(() => {
-        const capacity = this.spec.overlayCapacity ?? this.spec.topology.leds.length;
-        if (cells.length > capacity) throw new Error(`overlay full: ${cells.length} cells, capacity ${capacity}`);
-        const now = Date.now();
-        const next = new Map<LightingLedId, OverlayEntry>();
-        for (const cell of cells) {
-          if (!this.knownLeds.has(cell.led_id)) throw new Error(`unknown LED ${cell.led_id}`);
-          if (cell.ttl_ms !== undefined && cell.ttl_ms <= 0) throw new Error("invalid TTL");
-          next.set(cell.led_id, {
-            cell,
-            expiresAt: cell.ttl_ms === undefined ? null : now + cell.ttl_ms,
-          });
-        }
-        this.overlay = next;
-        return this.touchLighting();
-      }),
-    clearOverlay: () =>
-      latency(() => {
-        this.overlay.clear();
-        return this.touchLighting();
-      }),
-    readOverlay: () =>
-      latency(() => {
-        this.pruneExpired();
-        const now = Date.now();
-        return [...this.overlay.values()].map(({ cell, expiresAt }) => ({
-          ...cell,
-          ttl_ms: expiresAt === null ? undefined : Math.max(1, expiresAt - now),
-        }));
-      }),
     setState: (state) =>
       latency(() => {
         this.outputEnabled = state.output_enabled;
@@ -308,7 +260,7 @@ export class MockLighting {
       output_enabled: this.outputEnabled,
       output_brightness: this.brightness,
       background: { ...this.background },
-      overlay_len: this.overlay.size,
+      overlay_len: 0,
     };
   }
 
@@ -426,44 +378,10 @@ export class MockLighting {
     };
   }
 
-  /** After any overlay mutation: bump revision, rearm TTL expiry, notify. */
+  /** After any mutation: bump the revision and notify. */
   private touchLighting(): LightingState {
     this.revision += 1;
-    this.scheduleExpiry();
     this.host.emit({ LightingChange: undefined });
     return this.lightingState();
-  }
-
-  private pruneExpired(): boolean {
-    const now = Date.now();
-    let pruned = false;
-    for (const [id, entry] of this.overlay) {
-      if (entry.expiresAt !== null && entry.expiresAt <= now) {
-        this.overlay.delete(id);
-        pruned = true;
-      }
-    }
-    return pruned;
-  }
-
-  private scheduleExpiry(): void {
-    if (this.ttlTimer !== null) {
-      clearTimeout(this.ttlTimer);
-      this.ttlTimer = null;
-    }
-    if (this.host.closed()) return;
-    let next = Infinity;
-    for (const { expiresAt } of this.overlay.values()) {
-      if (expiresAt !== null) next = Math.min(next, expiresAt);
-    }
-    if (next === Infinity) return;
-    this.ttlTimer = setTimeout(() => {
-      this.ttlTimer = null;
-      if (this.pruneExpired()) {
-        this.revision += 1;
-        this.host.emit({ LightingChange: undefined });
-      }
-      this.scheduleExpiry();
-    }, Math.max(0, next - Date.now()));
   }
 }

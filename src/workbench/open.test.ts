@@ -26,7 +26,6 @@ async function readBundle(
 }
 
 const lightingReads = [
-  ["lighting overlay", (s: RynkSession) => vi.spyOn(s.lighting, "readOverlay")],
   ["compiled lighting scene status", (s: RynkSession) => vi.spyOn(s.lighting.scenes, "compiledStatus")],
   ["compiled lighting scenes", (s: RynkSession) => vi.spyOn(s.lighting.scenes, "readCompiledScenes")],
   ["compiled conditional lighting status", (s: RynkSession) => vi.spyOn(s.lighting.scenes, "conditionalStatus")],
@@ -39,7 +38,6 @@ describe("connect-time snapshot", () => {
       (session) => { spy(session).mockRejectedValue(new Error("read interrupted")); },
       (bundle) => {
         expect(bundle.incompleteReads).toContain(`${label}: read interrupted`);
-        expect(bundle.overlayReadSupported).toBe(true);
         expect(() => exportDocument(
           initialWorkbenchState(bundle), { effects: [], palettes: [], params: [] },
           "toml", undefined, bundle.incompleteReads,
@@ -51,7 +49,6 @@ describe("connect-time snapshot", () => {
   it("accepts unsupported discovery without calling the absent table readers", async () => {
     await readBundle(
       (session) => {
-        vi.spyOn(session.lighting, "readOverlay").mockRejectedValue(unsupported("overlay readback"));
         vi.spyOn(session.lighting.scenes, "compiledStatus").mockRejectedValue(unsupported("compiled scenes"));
         vi.spyOn(session.lighting.scenes, "conditionalStatus").mockRejectedValue(unsupported("conditional scenes"));
         vi.spyOn(session.lighting.scenes, "readCompiledScenes").mockRejectedValue(new Error("unexpected table read"));
@@ -59,7 +56,6 @@ describe("connect-time snapshot", () => {
       },
       (bundle) => {
         expect(bundle.incompleteReads).toEqual([]);
-        expect(bundle.overlayReadSupported).toBe(false);
         expect(bundle.compiledSceneStatus).toBeNull();
       },
     );

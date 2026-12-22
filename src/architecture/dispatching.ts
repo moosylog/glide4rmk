@@ -1,6 +1,6 @@
 // A screen dispatches only `view`: what it shows (the section and layer on show,
 // the selection, the zone hover). Everything else (an edit, Undo, Draft or Live,
-// a read, progress, an error, try-out lights, what the keyboard reported) goes
+// a read, progress, an error, what the keyboard reported) goes
 // through `io` (ADR 0017), which decides what Guard, the draft and the write path
 // say; a screen that dispatches it itself skips all of that. This guard finds
 // those dispatches in src/ui, and the baseline is empty.
@@ -24,7 +24,6 @@ const OWNER: Record<WorkbenchAction["type"], "view" | "io"> = {
   wantSet: "io", commit: "io", notesSet: "io", notesLoaded: "io", batchDiscard: "io", draftRestore: "io", historyTravel: "io", historyStroke: "io",
   // The link and what the keyboard said.
   linkMode: "io", read: "io", reported: "io", busy: "io",
-  tryOutSet: "io", tryOutSent: "io", tryOutCleared: "io", tryOutFailed: "io",
 };
 
 const typesOf = (owner: "view" | "io") => (Object.keys(OWNER) as Array<WorkbenchAction["type"]>).filter((type) => OWNER[type] === owner);

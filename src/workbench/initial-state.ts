@@ -3,7 +3,6 @@
 
 import type { WorkbenchState } from "./state";
 import type { ConnectedBundle } from "../session/bundle";
-import { cellsToRecord } from "./lighting-drafts";
 import { emptyHistory } from "./draft/history";
 import { noLabels } from "../model/behavior-labels";
 import { noDecorations } from "../model/decorations";
@@ -38,7 +37,6 @@ function lightingReportsOfBundle(bundle: ConnectedBundle): LightingReports {
     compiledScenes: bundle.compiledScenes,
     conditionalScenes: bundle.conditionalScenes,
     compiledPolicy: bundle.compiledSceneStatus?.policy ?? null,
-    overlay: cellsToRecord(bundle.overlay),
   };
 }
 
@@ -80,7 +78,6 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
         pointingBusy: false,
         pointingError: bundle.pointingReadError ?? null,
       },
-      tryOut: { ...lighting.overlay },
     },
     view: { mode: "keymap", uiLayer: bundle.currentLayer, selection: null, hoverLeds: null },
   };

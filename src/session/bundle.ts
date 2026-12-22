@@ -14,7 +14,6 @@ import type {
   LightingControls,
   LightingExtension,
   LightingExtensionLayers,
-  LightingOverlayCell,
   LightingOutputModeState,
   LightingRuntimeConditionalSceneStatus,
   LightingSceneCell,
@@ -62,7 +61,6 @@ export interface ConnectedBundle {
    *  `GetBuildInfo`, which is not a fault — it just cannot be compared. */
   build: BuildInfo | null;
   lightingCaps: LightingCapabilities | null;
-  overlayReadSupported: boolean;
   /** Why the pointing read failed, when it failed for a reason other than the
    *  firmware answering that it does not know the command. null means the read
    *  succeeded, or the firmware genuinely has no runtime pointing support. */
@@ -81,7 +79,6 @@ export interface ConnectedBundle {
   splitTransport: SplitTransportState | null;
   lightingState: LightingState | null;
   lightingOutputMode: LightingOutputModeState | null;
-  overlay: LightingOverlayCell[];
   /** null when the firmware has no layer-scene support (local-preset mode). */
   sceneStatus: LightingSceneStatus | null;
   /** Distinct-effect style pool status; null when scenes are absent or firmware predates GetLightingSceneStyleStatus. */

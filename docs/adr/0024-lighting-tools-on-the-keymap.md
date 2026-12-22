@@ -1,8 +1,8 @@
 # 0024. Lighting tools on the keymap
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0111
 
-**History:** Accepted. Amends ADR 0016, whose last stage removed these tools with the Lighting screen. Amended: an old file's blink duty above 100 is read as 100 with a note, no longer refused.
+**History:** Accepted. Amends ADR 0016, whose last stage removed these tools with the Lighting screen. Amended: an old file's blink duty above 100 is read as 100 with a note, no longer refused. Amended by ADR 0111: Try out is removed.
 
 ## Context
 
@@ -32,4 +32,4 @@ ADR 0016 moved each key's light to the key editor's RGB Lighting tab and removed
 
 ## Kept true by
 
-`src/model/key-selection.test.ts`, `src/ui/keymap/useKeySelection.test.ts`, `src/workbench/io-try-out.test.ts`, `src/model/lighting/try-out.test.ts`
+`src/model/key-selection.test.ts`, `src/ui/keymap/useKeySelection.test.ts`

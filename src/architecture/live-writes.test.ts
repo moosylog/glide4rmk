@@ -29,16 +29,14 @@ describe("nothing writes to the keyboard but the write path", () => {
     ]);
   });
 
-  it("finds a session write, however deep, and leaves reads and try-out lights alone", () => {
+  it("finds a session write, however deep, and leaves reads alone", () => {
     const found = findLiveWrites({
       "src/workbench/io-keys.ts": "session.keymap.setKey(0, 0, 0, a); session.keymap.getEncoder(1, 0);",
       "src/workbench/io-lighting.ts": "await session.lighting.conditionalScenes.replace(cells); session.lighting.state();",
-      "src/workbench/io-try-out.ts": "session.lighting.replaceOverlay(cells); session.lighting.clearOverlay(); session.lighting.setState(s);",
     });
     expect(found.map((one) => `${one.from} ${one.to}`)).toEqual([
       "src/workbench/io-keys.ts session.keymap.setKey",
       "src/workbench/io-lighting.ts session.lighting.conditionalScenes.replace",
-      "src/workbench/io-try-out.ts session.lighting.setState",
     ]);
   });
 

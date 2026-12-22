@@ -11,7 +11,6 @@ function legacy(bundle: Pick<ConnectedBundle, "caps" | "sceneStatus" | "runtimeC
     // Added with the device settings (ADR 0056): the bundles here are not split.
     splitHalves: 0,
     sceneCapacity: bundle.sceneStatus?.capacity ?? null,
-    tryOutCapacity: null,
     sceneStyleCapacity: null,
     conditionalSceneCapacity: bundle.runtimeConditionalStatus?.capacity ?? null,
     scenesSupported: bundle.sceneStatus !== null,

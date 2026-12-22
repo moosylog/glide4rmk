@@ -11,7 +11,6 @@ import type {
   LightingExtensionNameKind,
   LightingExtensionParam,
   LightingOutputModeState,
-  LightingOverlayCell,
   LightingPageRequest,
   LightingPredicate,
   LightingRuntimeConditionalSceneStatus,
@@ -46,7 +45,6 @@ import {
   readLightingAdvancedRuntimeConditionalScenes,
   readLightingExtensionNames,
   readLightingExtensionParams,
-  readLightingOverlay,
   readLightingRules,
   readLightingRuntimeConditionalScenes,
   readLightingRuntimeConditionalStatus,
@@ -77,15 +75,6 @@ export function lightingOps(link: LightingLink, run: <T>(operation: () => Promis
     outputMode: () => run(() => readOutputMode(link)),
     setWakeLayers: (layers) => run(() => setLightingWakeLayers(link, layers)),
     topology: () => run(() => readTopology(link)),
-    replaceOverlay: (cells) => run(() => replaceOverlayCells(link, cells)),
-    clearOverlay: () =>
-      run(() =>
-        withRevisionRetry(
-          () => client.get_lighting_state(),
-          (expected_revision) => client.clear_lighting_overlay({ expected_revision }),
-        ),
-      ),
-    readOverlay: () => run(() => readLightingOverlay(client)),
     setState: (state) =>
       run(() =>
         withRevisionRetry(
@@ -211,24 +200,6 @@ export async function readPages<T>(
     items.push(...page.items);
   }
   return items;
-}
-
-export async function replaceOverlayCells(link: LightingLink, cells: LightingOverlayCell[]): Promise<LightingState> {
-  const caps = await link.lightingCapabilities();
-  const state = await link.client.get_lighting_state();
-  return replaceInChunks(
-    {
-      begin: (expected_revision, cell_count) =>
-        link.client.begin_lighting_overlay_replace({ expected_revision, cell_count }),
-      put: (transaction_id, offset, chunk) =>
-        link.client.put_lighting_overlay_chunk({ transaction_id, offset, cells: chunk }),
-      commit: (transaction_id) => link.client.commit_lighting_overlay_replace({ transaction_id }),
-      abort: (transaction_id) => link.client.abort_lighting_overlay_replace({ transaction_id }),
-    },
-    state.revision,
-    cells,
-    caps.overlay_chunk_capacity,
-  );
 }
 
 export async function readSceneStatus(link: LightingLink): Promise<LightingSceneStatus> {

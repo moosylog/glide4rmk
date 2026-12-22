@@ -10,7 +10,6 @@ const none: FactSource = {
   image: { pointing: null },
   lightingState: null,
   lightingOutputMode: null,
-  overlayReadSupported: false,
   programCapacity: null,
   caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 0, macro_space_size: 0, macros_writable: false, max_forks: 0, ble_enabled: false, num_ble_profiles: 0, max_combos: 0, max_combo_keys: 0, is_split: false, num_split_peripherals: 0, storage_enabled: false, bulk_transfer_supported: false },
   morseProfileCapacity: 0,
@@ -31,8 +30,6 @@ describe("firmwareFactsOf", () => {
       extensionEffects: false,
       pointing: false,
       outputMode: false,
-      overlay: false,
-      overlaySlots: null,
       programBytes: null,
       morseSlots: 0,
       morsePatterns: 0,
@@ -76,12 +73,6 @@ describe("firmwareFactsOf", () => {
     expect(firmwareFactsOf({ ...none, lightingState: {}, lightingOutputMode: {} }).outputMode).toBe(true);
   });
 
-  it("offers the overlay only when the lighting subsystem answered its read", () => {
-    expect(firmwareFactsOf({ ...none, lightingState: {}, overlayReadSupported: true }).overlay).toBe(true);
-    expect(firmwareFactsOf({ ...none, lightingState: {} }).overlay).toBe(false);
-    expect(firmwareFactsOf({ ...none, overlayReadSupported: true }).overlay).toBe(false);
-  });
-
   it("offers effect programs only with the extension effects that run them", () => {
     expect(firmwareFactsOf({ ...none, lightingExtension: {}, programCapacity: 1024 }).programBytes).toBe(1024);
     expect(firmwareFactsOf({ ...none, programCapacity: 1024 }).programBytes).toBeNull();
@@ -120,8 +111,6 @@ describe("resolveCapabilities", () => {
       extensionEffects: true,
       pointing: true,
       outputMode: true,
-      overlay: true,
-      overlaySlots: 64,
       programBytes: 1024,
       morseSlots: 32,
       morsePatterns: 8,
@@ -144,12 +133,11 @@ describe("resolveCapabilities", () => {
     expect(set.get("lighting.state")).toEqual({ id: "lighting.state", reach: "device", readOnly: false });
     expect(set.has("lighting.extension")).toBe(true);
     expect(set.has("lighting.output")).toBe(true);
-    expect(set.get("lighting.overlay")).toEqual({ id: "lighting.overlay", slots: 64, reach: "device", readOnly: false });
     expect(set.get("lighting.program")).toEqual({ id: "lighting.program", bytes: 1024, reach: "device", readOnly: false });
     expect(set.has("pointing")).toBe(true);
     expect(set.get("keys.doubleTap")).toEqual({ id: "keys.doubleTap", slots: 32, reach: "device", readOnly: false });
     expect(set.get("behaviors.morse")).toEqual({ id: "behaviors.morse", slots: 32, perSlot: 8, reach: "device", readOnly: false });
-    expect(set.list()).toHaveLength(11);
+    expect(set.list()).toHaveLength(10);
   });
 
   it("offers what the rules can test from the firmware's feature bits, only with a rule table", () => {

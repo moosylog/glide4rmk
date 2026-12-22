@@ -13,7 +13,6 @@ import type {
   LightingExtensionParam,
   LightingLayerPolicy,
   LightingOutputModeState,
-  LightingOverlayCell,
   LightingSceneCell,
   LightingState,
 } from "./wire";
@@ -44,8 +43,6 @@ export interface LightingReports {
   conditionalScenes: LightingConditionalSceneCell[];
   /** How the compiled scenes combine; null without layer scenes. */
   compiledPolicy: LightingLayerPolicy | null;
-  /** The overlay as last known on the keyboard, keyed by LED id. */
-  overlay: Record<number, LightingOverlayCell>;
 }
 
 export interface Reports {
@@ -53,11 +50,10 @@ export interface Reports {
   device: DeviceReports;
 }
 
-/** A lighting read: the state and overlay always; the rest where the keyboard has it. */
+/** A lighting read: the state always; the rest where the keyboard has it. */
 export interface LightingRead {
   state: LightingState;
   outputMode?: LightingOutputModeState | null;
-  overlay: LightingOverlayCell[];
   /** Present only when the keyboard keeps layer scenes. */
   scenes?: LightingSceneCell[];
   /** Present only when the keyboard has a lighting extension. */

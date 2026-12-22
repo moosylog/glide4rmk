@@ -2,7 +2,7 @@
 // 64): every source that lights the selected key on the layer shown, top first
 // (model/lighting/compositor.ts, keySources), each with the action that removes
 // it from this key or turns it off: this key's status lights (set_rules without
-// them), its try-out light (the overlay, outside the draft), its light on the
+// them), its light on the
 // layer (clear_scene_cells on that key; status lights stay), and the effect and
 // the background, which go off on every key (as the Overview turns them off).
 // What the firmware has built in says so and has no action.
@@ -24,7 +24,6 @@ import { extensionOf, layerMetadataOf, lightingStateOf } from "../../workbench/w
 const SOURCE_NAMES = {
   status: "rgb.status",
   builtInStatus: "rgb.builtInStatus",
-  tryOut: "rgb.tryOut",
   layer: "rgb.layers",
   builtInLayer: "rgb.builtInLayer",
   background: "rgb.background",
@@ -58,7 +57,6 @@ export function WhyLit({ led, layer, brief }: { led: number; layer: number; brie
   const sources = keySources(led, layer, {
     rules,
     builtInRules: state.reports.lighting.conditionalScenes,
-    overlay: state.reports.lighting.overlay,
     scenes: state.want.scenes,
     compiledScenes: state.reports.lighting.compiledScenes,
     effectOn: (extension?.state.value ?? 0) > 0,
@@ -85,13 +83,6 @@ export function WhyLit({ led, layer, brief }: { led: number; layer: number; brie
         };
         return button("Remove", () => void remove());
       }
-      case "tryOut": {
-        const clear = () => {
-          io.tryOut([], [led]);
-          removed(term("rgb.tryOut"), "keyboard");
-        };
-        return button("Clear", clear);
-      }
       case "layer": {
         const what = term("rgb.layers");
         const remove = async () => {
@@ -117,8 +108,6 @@ export function WhyLit({ led, layer, brief }: { led: number; layer: number; brie
         return <Row kind={source.kind} name={term("rgb.status")} line={term("rgb.keyStatusLine", { count: source.count })} action={action} />;
       case "builtInStatus":
         return <Row kind={source.kind} name={term("rgb.builtInStatus")} line={term("rgb.compiled", { count: source.count })} />;
-      case "tryOut":
-        return <Row kind={source.kind} name={term("rgb.tryOut")} line={term("rgb.keyTryOutLine")} swatch={effectColor(source.effect)} action={action} />;
       case "layer":
         return <Row kind={source.kind} name={term("rgb.layers")} line={term("rgb.keyLayerLine", { layer: name })} swatch={effectColor(source.effect)} action={action} />;
       case "builtInLayer":

@@ -4,8 +4,7 @@
 // and reads it back. A `session.…set…(` call anywhere else would skip all of
 // that, so this guard finds them in every non-test file outside `session/`,
 // `sync/` (the write path itself), `test/` and the generated vendor
-// client. Two parts write directly, each only its own kind: the try-out lights, the keyboard's
-// overlay, never stored, so not part of what you want (io-try-out.ts); and the
+// client. One part writes directly, only its own kind: the
 // device settings, `session.device`, which no layout keeps (io-device.ts, ADR
 // 0056). No baseline: there are none left.
 //
@@ -16,15 +15,14 @@ import type { Violation } from "./boundaries";
 export const LIVE_WRITE_RULE = "io-writes-only-through-the-write-path";
 
 export const LIVE_WRITE_WHY =
-  "Change what you want (draft, or commitValues/commitImage in workbench/apply.ts); Send's path writes the keyboard. Only try-out lights write the overlay directly, and only io-device.ts writes session.device (ADR 0056).";
+  "Change what you want (draft, or commitValues/commitImage in workbench/apply.ts); Send's path writes the keyboard. Only io-device.ts writes session.device (ADR 0056).";
 
 /** A session call whose last name is a write: set…, replace…, clear…, write…, delete…, remove…, add…, forget…. */
 const SESSION_WRITE = /\bsession\.((?:[\w$]+\.)*)((?:set|replace|clear|write|delete|remove|add|forget)[\w$]*)\s*\(/g;
 
-/** The parts that may skip the path, each for its own kind of write only:
- *  try-out lights on the overlay, and device settings (ADR 0056). */
+/** The one part that may skip the path, for its own kind of write only:
+ *  device settings (ADR 0056). */
 const DIRECT: Readonly<Record<string, (call: string) => boolean>> = {
-  "src/workbench/io-try-out.ts": (call) => call === "lighting.replaceOverlay" || call === "lighting.clearOverlay",
   "src/workbench/io-device.ts": (call) => call.startsWith("device."),
 };
 

@@ -129,7 +129,6 @@ class MockSession implements RynkSession {
     this.lightingEngine = new MockLighting(spec, {
       emit: (event) => this.emit(event),
       activeLayers: () => this.activeLayers,
-      closed: () => this.closed,
     });
     // Firmware built without lighting answers every lighting call "unsupported".
     this.lighting = spec.capabilities.lighting_enabled ? this.lightingEngine.ops : absentSurface(this.lightingEngine.ops, "lighting");
@@ -289,7 +288,6 @@ class MockSession implements RynkSession {
   async close(): Promise<void> {
     this.closed = true;
     clearInterval(this.batteryTimer);
-    this.lightingEngine.close();
     if (this.matrixTimer !== null) clearInterval(this.matrixTimer);
     this.matrixTimer = null;
   }

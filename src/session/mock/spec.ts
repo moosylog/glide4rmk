@@ -98,7 +98,7 @@ export interface BoardSpec {
   /** Immutable conditional rules and controls compiled from keyboard.toml. */
   conditionalScenes?: LightingConditionalSceneCell[];
   lightingControls?: LightingControls;
-  /** Try-out (overlay) lights held at once; omit for one per LED. */
+  /** Overlay cells the firmware holds at once, as it reports; omit for one per LED. */
   overlayCapacity?: number;
   /** Max cells in the mutable ordered conditional table; 0/absent simulates
    *  firmware without RUNTIME_CONDITIONAL_SCENES. */

@@ -65,15 +65,15 @@ describe("compositeScenes", () => {
     { layer: 2, led_id: 3, effect: solid(30) },
   ];
 
-  it("EffectiveOnly composites only the effective layer (+ overlay)", () => {
-    const out = compositeScenes([], scenes, {}, [0, 2], 0, null, "EffectiveOnly");
+  it("EffectiveOnly composites only the effective layer", () => {
+    const out = compositeScenes([], scenes, [0, 2], 0, null, "EffectiveOnly");
     expect(out.get(1)).toEqual({ effect: solid(20), source: "runtime-effective" });
     expect(out.get(3)).toEqual({ effect: solid(30), source: "runtime-effective" });
     expect(out.size).toBe(2);
   });
 
   it("ActiveStack adds the default floor beneath the effective layer", () => {
-    const out = compositeScenes([], scenes, {}, [0, 2], 0, null, "ActiveStack");
+    const out = compositeScenes([], scenes, [0, 2], 0, null, "ActiveStack");
     // led 1 present on both layers → effective wins.
     expect(out.get(1)).toEqual({ effect: solid(20), source: "runtime-effective" });
     expect(out.get(3)).toEqual({ effect: solid(30), source: "runtime-effective" });
@@ -81,7 +81,7 @@ describe("compositeScenes", () => {
 
   it("ActiveStack keeps a floor-only cell when the effective layer lacks it", () => {
     const floorOnly: LightingSceneCell[] = [{ layer: 0, led_id: 9, effect: solid(10) }];
-    const out = compositeScenes([], floorOnly, {}, [0, 2], 0, null, "ActiveStack");
+    const out = compositeScenes([], floorOnly, [0, 2], 0, null, "ActiveStack");
     expect(out.get(9)).toEqual({ effect: solid(10), source: "runtime-default" });
   });
 
@@ -91,25 +91,12 @@ describe("compositeScenes", () => {
       { layer: 2, led_id: 2, effect: solid(6) },
     ];
     const runtime: LightingSceneCell[] = [{ layer: 2, led_id: 1, effect: solid(50) }];
-    const out = compositeScenes(compiled, runtime, {}, [0, 2], 0, "ActiveStack", "EffectiveOnly");
+    const out = compositeScenes(compiled, runtime, [0, 2], 0, "ActiveStack", "EffectiveOnly");
     expect(out.get(1)).toEqual({ effect: solid(50), source: "runtime-effective" });
     expect(out.get(2)).toEqual({ effect: solid(6), source: "compiled-effective" });
   });
 
-  it("overlay sits on top of everything", () => {
-    const out = compositeScenes(
-      [],
-      scenes,
-      { 1: { led_id: 1, effect: solid(99), ttl_ms: undefined } },
-      [0, 2],
-      0,
-      null,
-      "ActiveStack",
-    );
-    expect(out.get(1)).toEqual({ effect: solid(99), source: "overlay" });
-  });
-
-  it("applies matching conditional status after the host overlay", () => {
+  it("applies matching conditional status over the layer's lights", () => {
     const conditional: LightingConditionalSceneCell[] = [
       {
         conditions: {
@@ -124,7 +111,6 @@ describe("compositeScenes", () => {
     const out = compositeScenes(
       [],
       scenes,
-      { 1: { led_id: 1, effect: solid(99), ttl_ms: undefined } },
       [0, 2],
       0,
       null,
@@ -165,7 +151,6 @@ describe("compositeScenes", () => {
     const out = compositeScenes(
       [],
       [],
-      {},
       [0, 2],
       0,
       null,
@@ -183,7 +168,7 @@ describe("compositeScenes", () => {
       { layer: 1, led_id: 1, effect: solid(20) },
       { layer: 2, led_id: 2, effect: solid(30) },
     ];
-    const out = compositeScenes([], all, {}, [0, 1, 2], 0, null, "ActiveStack");
+    const out = compositeScenes([], all, [0, 1, 2], 0, null, "ActiveStack");
     expect(out.get(1)).toEqual({ effect: solid(20), source: "runtime-active" });
     expect(out.get(2)).toEqual({ effect: solid(30), source: "runtime-effective" });
   });
@@ -198,10 +183,10 @@ describe("compositeScenes", () => {
       { layer: 4, led_id: 1, effect: cyan },
     ];
 
-    const layer4 = compositeScenes(compiled, [], {}, [0, 3, 4], 0, "ActiveStack", null);
+    const layer4 = compositeScenes(compiled, [], [0, 3, 4], 0, "ActiveStack", null);
     expect(layer4.get(1)).toEqual({ effect: cyan, source: "compiled-effective" });
 
-    const layer3 = compositeScenes(compiled, [], {}, [0, 3], 0, "ActiveStack", null);
+    const layer3 = compositeScenes(compiled, [], [0, 3], 0, "ActiveStack", null);
     expect(layer3.get(1)).toEqual({ effect: red, source: "compiled-effective" });
   });
 
@@ -210,7 +195,7 @@ describe("compositeScenes", () => {
       { layer: 0, led_id: 1, effect: solid(10) },
       { layer: 1, led_id: 1, effect: solid(20) },
     ];
-    const out = compositeScenes([], all, {}, [0, 1], 1, null, "ActiveStack");
+    const out = compositeScenes([], all, [0, 1], 1, null, "ActiveStack");
     expect(out.get(1)).toEqual({ effect: solid(10), source: "runtime-active" });
   });
 });
@@ -229,7 +214,7 @@ describe("compositeScenes: the keyboard's own condition rules", () => {
   });
   const usb: NonNullable<DeviceReports["connection"]> = { usb: "Configured", ble: [{ state: "Advertising", bonded: false }], selected: 0, preferred: "Usb" };
   const compiledOnLed1: LightingConditionalSceneCell = { conditions: { layer: undefined, battery: undefined, output_mode: undefined }, led_id: 1, effect: solid(10) };
-  const composite = (rules: RuleTable | null) => compositeScenes([], [], {}, [0], 0, null, null, [compiledOnLed1], new Map(), null, rules);
+  const composite = (rules: RuleTable | null) => compositeScenes([], [], [0], 0, null, null, [compiledOnLed1], new Map(), null, rules);
 
   it("lights an editable rule that matches, after the compiled ones, as the firmware composes them", () => {
     const out = composite(table([rule(1, 20), rule(2, 30)]));
@@ -283,7 +268,7 @@ describe("compositeScenes: the keyboard's own condition rules", () => {
 });
 
 describe("keySources: why a key is lit", () => {
-  const none: KeySourceParts = { rules: [], builtInRules: [], overlay: {}, scenes: [], compiledScenes: [], effectOn: false, backgroundOn: false };
+  const none: KeySourceParts = { rules: [], builtInRules: [], scenes: [], compiledScenes: [], effectOn: false, backgroundOn: false };
   const cell = (layer: number, led_id: number, r = 9): LightingSceneCell => ({ layer, led_id, effect: solid(r) });
   const rule = (led_id: number) => ({ cell: { led_id, effect: solid(1), conditions: {} } }) as unknown as RuntimeLightingRule;
 
@@ -295,7 +280,6 @@ describe("keySources: why a key is lit", () => {
     const parts: KeySourceParts = {
       rules: [rule(4), rule(4), rule(5)],
       builtInRules: [{ led_id: 4 }],
-      overlay: { 4: { effect: solid(2) } },
       scenes: [cell(1, 4, 3), cell(0, 4, 7)],
       compiledScenes: [cell(1, 4, 5)],
       effectOn: true,
@@ -304,7 +288,6 @@ describe("keySources: why a key is lit", () => {
     expect(keySources(4, 1, parts)).toEqual([
       { kind: "status", count: 2 },
       { kind: "builtInStatus", count: 1 },
-      { kind: "tryOut", effect: solid(2) },
       { kind: "layer", layer: 1, effect: solid(3) },
       { kind: "builtInLayer", layer: 1, effect: solid(5) },
       { kind: "effect" },

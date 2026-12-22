@@ -13,12 +13,6 @@ export function paramEffects(base: number, overlay: number | undefined): number[
   return overlay === undefined || overlay === base ? [base] : [base, overlay];
 }
 
-export function cellsToRecord(cells: LightingOverlayCell[]): Record<number, LightingOverlayCell> {
-  const out: Record<number, LightingOverlayCell> = {};
-  for (const cell of cells) out[cell.led_id] = cell;
-  return out;
-}
-
 /** One layer's stored scene cells, as an overlay-shaped draft (scenes have no
  *  TTL, so the ttl_ms slot is always empty). This is a layer draft's baseline. */
 export function layerSceneCells(

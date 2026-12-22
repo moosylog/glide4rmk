@@ -42,7 +42,6 @@ async function withSession(
   }
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe.each(boards)("%s topology", (_name, spec) => {
   const { topology, capabilities, layout } = spec;
@@ -161,61 +160,6 @@ describe("keymap", () => {
         complete: true,
       });
       expect(events).toContainEqual({ LayerChange: 1 });
-    });
-  });
-});
-
-describe("lighting overlay", () => {
-  const cellFor = (led_id: number, ttl_ms?: number) => ({
-    led_id,
-    effect: { Solid: { color: { r: 255, g: 64, b: 0 } } },
-    ttl_ms,
-  });
-
-  it("round-trips replace/read/clear with revision bumps and pushes", async () => {
-    await withSession(glove80Board, async (session) => {
-      const events: TopicEvent[] = [];
-      session.onTopic((event) => events.push(event));
-
-      const initial = await session.lighting.state();
-      expect(initial.overlay_len).toBe(0);
-      expect(initial.background.enabled).toBe(false);
-
-      const replaced = await session.lighting.replaceOverlay([cellFor(0), cellFor(41)]);
-      expect(replaced.overlay_len).toBe(2);
-      expect(replaced.revision).toBeGreaterThan(initial.revision);
-
-      const readBack = await session.lighting.readOverlay();
-      expect(readBack.map((cell) => cell.led_id).sort((a, b) => a - b)).toEqual([0, 41]);
-      expect(readBack[0].effect).toEqual(cellFor(0).effect);
-
-      const cleared = await session.lighting.clearOverlay();
-      expect(cleared.overlay_len).toBe(0);
-      expect(cleared.revision).toBeGreaterThan(replaced.revision);
-      expect(await session.lighting.readOverlay()).toEqual([]);
-
-      expect(events.filter((event) => "LightingChange" in event).length).toBe(2);
-    });
-  });
-
-  it("rejects unknown LEDs and zero TTLs", async () => {
-    await withSession(ortho60Board, async (session) => {
-      await expect(session.lighting.replaceOverlay([cellFor(999)])).rejects.toThrow(/unknown LED/);
-      await expect(session.lighting.replaceOverlay([cellFor(0, 0)])).rejects.toThrow(/TTL/);
-    });
-  });
-
-  it("expires TTL cells and announces the change", async () => {
-    await withSession(ortho60Board, async (session) => {
-      const events: TopicEvent[] = [];
-      session.onTopic((event) => events.push(event));
-      const replaced = await session.lighting.replaceOverlay([cellFor(3, 30), cellFor(4)]);
-      expect(replaced.overlay_len).toBe(2);
-      await sleep(120);
-      const remaining = await session.lighting.readOverlay();
-      expect(remaining.map((cell) => cell.led_id)).toEqual([4]);
-      expect((await session.lighting.state()).overlay_len).toBe(1);
-      expect(events.filter((event) => "LightingChange" in event).length).toBe(2);
     });
   });
 });
@@ -1298,7 +1242,6 @@ describe("firmware built without lighting or Bluetooth", () => {
     ["lighting.capabilities", (session) => session.lighting.capabilities()],
     ["lighting.state", (session) => session.lighting.state()],
     ["lighting.topology", (session) => session.lighting.topology()],
-    ["lighting.clearOverlay", (session) => session.lighting.clearOverlay()],
     ["lighting.scenes.sceneStatus", (session) => session.lighting.scenes.sceneStatus()],
     ["lighting.conditionalScenes.status", (session) => session.lighting.conditionalScenes.status()],
   ];
@@ -1438,9 +1381,6 @@ describe("storage reset", () => {
       background: { enabled: true, hue: 2, saturation: 3, value: 4, speed: 5, mode: "Breathe" },
     });
     await session.lighting.setWakeLayers(0);
-    await session.lighting.replaceOverlay([
-      { led_id: glove80Board.topology.leds[0].id, effect: { Solid: { color: { r: 1, g: 2, b: 3 } } }, ttl_ms: undefined },
-    ]);
     await session.lighting.scenes.replaceScenes([]);
     await session.lighting.conditionalScenes.replace([]);
     await session.lighting.setExtensionState({ effect: 4, palette: 1, value: 2, speed: 3 });

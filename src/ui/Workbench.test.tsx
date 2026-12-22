@@ -40,7 +40,7 @@ describe("the workbench", () => {
     // What the first workbench was doing when it went away.
     openProperties("studio");
     openFlows("Looks & lighting");
-    lightView.setTryingOut(true);
+    lightView.setBoard(true);
     hoveredBehavior.enter({ id: "macros:0", places: [] });
     const stores = workbenchStores();
     expect(stores.length).toBeGreaterThanOrEqual(6);
@@ -51,7 +51,7 @@ describe("the workbench", () => {
     draw();
     for (const { store, initial } of stores) expect(store.get()).toBe(initial);
     expect(flowsStartCategory()).toBeNull();
-    expect(lightView.get().tryingOut).toBe(false);
+    expect(lightView.get().board).toBe(false);
     expect(hoveredBehavior.get()).toBeNull();
     expect(earlierDraft.get()).toBeNull();
   });

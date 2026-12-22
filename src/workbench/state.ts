@@ -6,8 +6,6 @@
 import type {
   ComboDefinition,
   Fork,
-  LightingOverlayCell,
-  LightingState,
   Morse,
 } from "../model/wire";
 
@@ -49,8 +47,8 @@ export interface WorkbenchState {
    *  (ADR 0028) and the key groups the person marked (ADR 0057). */
   notes: LayoutNotes;
   /** How this workbench reaches the keyboard (model/link-state.ts): Draft or
-   *  Live (ADR 0010), set only by `io.setLive`; what is busy (`busyOf`); the
-   *  try-out lights (`tryOutOf`). Never drafted or sent. */
+   *  Live (ADR 0010), set only by `io.setLive`; what is busy (`busyOf`).
+   *  Never drafted or sent. */
   link: Link;
   /** What the screen shows (`View`): the only part a screen dispatches. */
   view: View;
@@ -98,11 +96,6 @@ export type WorkbenchAction =
    *  items whose drafted value the read takes too (a pointing reload, which
    *  drops its draft). */
   | { type: "read"; values: Array<{ item: SyncItem; value: unknown }>; wrote?: SyncItem[]; replaces?: SyncItem[] }
-  /** Try-out lights: changed here, sent (the overlay now holds `cells`), cleared, or not sent. */
-  | { type: "tryOutSet"; cells: LightingOverlayCell[]; erase: number[] }
-  | { type: "tryOutSent"; state: LightingState; cells: LightingOverlayCell[] }
-  | { type: "tryOutCleared"; state: LightingState }
-  | { type: "tryOutFailed"; error: string }
   | { type: "hoverLeds"; leds: number[] | null }
   /** What is being written, how far it has got, and why a write failed
    *  (model/busy-state.ts, `started`/`finished`): the flags that changed; no step. */

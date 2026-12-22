@@ -22,7 +22,6 @@ import { useWorkbench } from "../state";
 import { useUnwritten } from "../saved-file";
 import { stagedBetween } from "../../model/lighting/compare";
 
-import { effectAnim } from "../lighting/decor";
 import { decorationAt } from "../../model/decorations";
 import { keyLook } from "../keyface/keyLook";
 import { RowMenu, type MenuEntry } from "../RowMenu";
@@ -46,9 +45,8 @@ import { LightsBar } from "../lighting/LightsBar";
 import { lightsDiffer, lightsShown } from "../../workbench/lights-shown";
 import { cx, Segmented } from "../kit";
 import { beginStroke } from "../draft/useHistory";
-import { shownColor, type KeyLight } from "../../model/lighting/key-light";
+import type { KeyLight } from "../../model/lighting/key-light";
 import { useKeyLights } from "./useKeyLights";
-import { cssEmissiveRgb } from "../../model/lighting/color";
 import { useKeyClipboard } from "./useKeyClipboard";
 import { usePadsOnCanvas } from "../pointing/usePadsOnCanvas";
 import { TouchpadWindow } from "../pointing/TouchpadWindow";
@@ -105,7 +103,7 @@ export function KeymapCenter() {
   const shownLights = useMemo(
     () => (lightsBoard ? lightsShown(state, { ...asked, source, unapplied: light.onKeyboard ? undefined : light.unapplied }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lightsBoard, source, state.want, state.base, state.reports, state.link.tryOut, state.view.uiLayer, light.preview, light.unapplied, light.onKeyboard],
+    [lightsBoard, source, state.want, state.base, state.reports, state.view.uiLayer, light.preview, light.unapplied, light.onKeyboard],
   );
   const differs = lightsBoard && lightsDiffer(state, asked);
   const chosen = useKeySelection(light.selecting ? "many" : null);
@@ -172,7 +170,6 @@ export function KeymapCenter() {
       lifted,
       special: highlightSpecial && action !== undefined ? specialKind(action, face) : undefined,
       appearance,
-      ...(light.open ? { lit: litKey(key) } : null),
       staged:
         stagedBinding ||
         (key.ledId !== undefined && (sceneStaged?.has(key.ledId) ?? false)),
@@ -183,16 +180,6 @@ export function KeymapCenter() {
   const paintKey = (key: KeyView, brush: KeyLight) => {
     if (key.ledId !== undefined) lights.paint(brush, key.ledId);
   };
-
-  /** A key on the lit board: its LED's colour (a lock light lit, a battery above its level) and
-   *  effect; while trying out, its try-out light over its stored one. */
-  function litKey(key: KeyView): KeyDecor["lit"] {
-    if (key.ledId === undefined) return {};
-    const shown = lights.shownOf(key.ledId);
-    const color = shownColor(shown);
-    const effect = lights.shown.get(key.ledId);
-    return { led: color ? cssEmissiveRgb(color) : undefined, anim: shown.kind === "color" && effect ? effectAnim(effect) : undefined };
-  }
 
   // The keys Copy in a key's menu takes: the selection when the key is in it, else the key.
   const copiedWith = (key: KeyView) => {

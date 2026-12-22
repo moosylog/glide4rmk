@@ -13,7 +13,6 @@ import type {
   LightingControls,
   LightingExtension,
   LightingExtensionLayers,
-  LightingOverlayCell,
   LightingOutputModeState,
   LightingRuntimeConditionalSceneStatus,
   LightingSceneCell,
@@ -82,8 +81,6 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
   let lightingCaps: LightingCapabilities | null = null;
   let lightingState: LightingState | null = null;
   let lightingOutputMode: LightingOutputModeState | null = null;
-  let overlay: LightingOverlayCell[] = [];
-  let overlayReadSupported = true;
   let sceneStatus: LightingSceneStatus | null = null;
   let sceneStyleStatus: LightingSceneStyleStatus | null = null;
   let compiledSceneStatus: LightingCompiledSceneStatus | null = null;
@@ -110,12 +107,6 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
       session.lighting.outputMode(),
       null,
     );
-    try {
-      overlay = await session.lighting.readOverlay();
-    } catch (error) {
-      if (isUnsupportedError(error)) overlayReadSupported = false;
-      else incompleteReads.push(`lighting overlay: ${errorMessage(error)}`);
-    }
     // Firmware without layer scenes falls back to browser-local presets.
     try {
       const status = await session.lighting.scenes.sceneStatus();
@@ -289,7 +280,6 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     protocol,
     build,
     lightingCaps,
-    overlayReadSupported,
     pointingReadError: failed.pointing ?? null,
     pointingCapabilities,
     currentLayer,
@@ -302,7 +292,6 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     splitTransport,
     lightingState,
     lightingOutputMode,
-    overlay,
     sceneStatus,
     sceneStyleStatus,
     compiledSceneStatus,

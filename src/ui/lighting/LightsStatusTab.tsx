@@ -9,7 +9,6 @@ import { statusLightLeds, statusLightOf } from "../../model/lighting/status-ligh
 import { KeyLightFields, showsLabel, StatusShows } from "../keymap/KeyLightFields";
 import { PaintTools } from "../keymap/PaintTools";
 import { useLightChoice } from "../keymap/useLightChoice";
-import { useTryOut } from "../keymap/useTryOut";
 import { TrashIcon } from "../icons";
 import { Button, SectionLabel } from "../kit";
 import { layerName } from "../layer-names";
@@ -30,7 +29,6 @@ export function LightsStatusTab({ ledId }: { ledId?: number }) {
   const { lights, leds, current, count, unusable, hint, choose, onTyping } = useLightChoice(ledId);
   const capabilities = useCapabilities();
   const status = current.kind !== "color" && current.kind !== "off" && current.kind !== "below" ? current : null;
-  const tryOut = useTryOut();
   const { offered } = usePreviewConditions();
   const layer = state.view.uiLayer;
   const name = layerName(layerMetadataOf(state), layer);
@@ -48,9 +46,8 @@ export function LightsStatusTab({ ledId }: { ledId?: number }) {
 
   return (
     <div className="flex flex-col gap-4" data-lights-status>
-      {tryOut.on && <p className="text-small text-warn">{term("lights.tryingOut")}</p>}
       {lights.writable && <p className="text-small text-mute">{term("lights.statusHint")}</p>}
-      {lights.writable && lights.statusLights && !tryOut.on && (
+      {lights.writable && lights.statusLights && (
         <div className="flex flex-col gap-3" data-status-shows>
           <div className="flex flex-wrap items-center gap-2">
             <PaintTools light={status} />
@@ -84,7 +81,7 @@ export function LightsStatusTab({ ledId }: { ledId?: number }) {
                 <span className="min-w-0 flex-1 truncate text-ink">{keyPlaceName(key)}</span>
                 <span className="shrink-0 text-mute">{showsLabel(light, term)}</span>
               </button>
-              {lights.writable && !tryOut.on && (
+              {lights.writable && (
                 <Button variant="ghost" className="px-2 py-1" title={term("lights.statusRemove", { key: keyPlaceName(key) })} aria-label={term("lights.statusRemove", { key: keyPlaceName(key) })} onClick={() => void remove(led)}>
                   <TrashIcon size={12} />
                 </Button>

@@ -47,7 +47,6 @@ import type {
   LightingExtensionParam,
   LightingExtensionState,
   LightingMutableState,
-  LightingOverlayCell,
   LightingOutputModeState,
   LightingLayerPolicy,
   LightingProgramStatus,
@@ -142,10 +141,6 @@ export interface LightingOps {
   /** Durably replace the ordinary layers that temporarily wake lighting. */
   setWakeLayers(layers: number): Promise<LightingOutputModeState>;
   topology(): Promise<LightingTopology>;
-  /** Atomically replace the whole overlay (wraps the chunked transaction). */
-  replaceOverlay(cells: LightingOverlayCell[]): Promise<LightingState>;
-  clearOverlay(): Promise<LightingState>;
-  readOverlay(): Promise<LightingOverlayCell[]>;
   /** Mutate background/output state; revision handshake is the backend's job. */
   setState(state: LightingMutableState): Promise<LightingState>;
   /** Extension discovery: firmware-provided name-list sizes plus live state.

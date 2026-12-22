@@ -20,7 +20,7 @@ import { workbenchStores } from "./workbench-store";
 function leaveStoresBusy() {
   openProperties("studio");
   openFlows("Looks & lighting");
-  lightView.setTryingOut(true);
+  lightView.setBoard(true);
   hoveredBehavior.enter({ id: "macros:0", places: [] });
   const stores = workbenchStores();
   for (const { store } of stores) store.set(Symbol("left over"));

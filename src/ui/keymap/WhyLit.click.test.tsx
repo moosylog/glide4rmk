@@ -30,7 +30,6 @@ const lastToast = () => getMessages().toasts.at(-1)?.text;
 
 async function open(board: BoardSpec, led: number, mode: "live" | "draft" = "live") {
   const session = memorySession(board, "mock");
-  await session.lighting.replaceOverlay([{ led_id: led, effect: red, ttl_ms: undefined }]);
   const page = await mountWorkbench(
     <>
       <WhyLit led={led} layer={0} />
@@ -44,7 +43,7 @@ async function open(board: BoardSpec, led: number, mode: "live" | "draft" = "liv
   await page.run(() =>
     page.bench.io.setLightingState({ output_enabled: lights.output_enabled, output_brightness: lights.output_brightness, background: { ...lights.background, enabled: true } }),
   );
-  await page.until(() => kinds(page).includes("background") && kinds(page).includes("tryOut"), "every source listed");
+  await page.until(() => kinds(page).includes("background"), "every source listed");
   return page;
 }
 
@@ -53,16 +52,12 @@ describe.each(BOARDS)("why the key is lit, on the %s", (_, board, led) => {
     const page = await open(board, led);
     const listed = kinds(page);
     const effect = extensionOf(page.state()) !== null && extensionOf(page.state())!.state.value > 0;
-    expect(listed.filter((kind) => !kind!.startsWith("builtIn"))).toEqual(["status", "tryOut", "layer", ...(effect ? ["effect"] : []), "background"]);
+    expect(listed.filter((kind) => !kind!.startsWith("builtIn"))).toEqual(["status", "layer", ...(effect ? ["effect"] : []), "background"]);
 
     await remove(page, "status");
     await page.until(() => !kinds(page).includes("status"), "the status light gone");
     expect(page.state().want.runtimeConditionalScenes.some((rule) => rule.cell.led_id === led)).toBe(false);
     expect(lastToast()).toBe(termFor("rgb.keyCleared", "technical", { what: termFor("rgb.status", "technical"), where: "on the keyboard" }));
-
-    await remove(page, "tryOut");
-    await page.until(() => !kinds(page).includes("tryOut"), "the try-out light gone");
-    expect((await page.bench.session.lighting.readOverlay()).some((cell) => cell.led_id === led)).toBe(false);
 
     await remove(page, "layer");
     await page.until(() => !kinds(page).includes("layer"), "the layer light gone");

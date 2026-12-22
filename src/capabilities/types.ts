@@ -21,7 +21,6 @@ export type CapabilityId =
   | "lighting.extension"
   | "lighting.output"
   /** Lights put on the keyboard at once and never stored (the overlay). */
-  | "lighting.overlay"
   /** An uploaded effect program the extension's Custom effect runs; `bytes` is the largest it takes. */
   | "lighting.program"
   | "pointing"

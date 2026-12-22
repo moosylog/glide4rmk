@@ -15,7 +15,6 @@ import { memorySession, type BoardSpec } from "../session/mock/board";
 import { glove80Board } from "../session/mock/glove80";
 import { offlineBoard } from "../session/offline/board";
 import { mountWorkbench, type Mounted } from "../test/mount";
-import { ConnectionChip } from "./draft/ConnectionChip";
 import { DraftKeeper } from "./draft/DraftKeeper";
 import { WhyLit } from "./keymap/WhyLit";
 import { MessageHost } from "./messages/MessageHost";
@@ -31,17 +30,13 @@ const BOARDS: Array<[string, BoardSpec, number]> = [
 ];
 
 const sources = (page: Mounted) => [...page.page.querySelectorAll("[data-key-source]")].map((row) => row.getAttribute("data-key-source"));
-const within = (page: Mounted, scope: string, text: string) =>
-  [...page.page.querySelectorAll<HTMLElement>(`${scope} button`)].find((button) => button.textContent?.trim() === text)!;
 
-/** The key lit by every source: a status light, a try-out light, a light on layer 0, the effect and the background. */
+/** The key lit by every source: a status light, a light on layer 0, the effect and the background. */
 async function litEverywhere(board: BoardSpec, led: number) {
   const session = memorySession(board, "mock");
-  await session.lighting.replaceOverlay([{ led_id: led, effect: red, ttl_ms: undefined }]);
   const page = await mountWorkbench(
     <>
       <DraftKeeper />
-      <ConnectionChip />
       <LayerLightsSection />
       <ConditionalRulesPanel />
       <LightsEffects />
@@ -58,7 +53,7 @@ async function litEverywhere(board: BoardSpec, led: number) {
   );
   const extension = extensionOf(page.state())!;
   if (extension.state.value === 0) await page.run(() => page.bench.io.setExtensionState({ ...extension.state, value: 128 }, []));
-  await page.until(() => ["status", "tryOut", "layer", "effect", "background"].every((kind) => sources(page).includes(kind)), "every source on the key");
+  await page.until(() => ["status", "layer", "effect", "background"].every((kind) => sources(page).includes(kind)), "every source on the key");
   return page;
 }
 
@@ -82,10 +77,6 @@ describe.each(BOARDS)("every light removed from its own screen, on the %s", (_, 
     }
     await page.until(() => page.state().base.runtimeConditionalScenes.length === 0, "no status lights on the keyboard");
 
-    // Tried-out lights: the connection chip's Clear.
-    await page.click(within(page, "[data-try-out-left]", "Clear"));
-    await page.until(() => Object.keys(page.state().reports.lighting.overlay).length === 0, "no try-out lights");
-
     // The effect: the Effects tab's switch.
     await page.click(page.page.querySelector('[role="switch"]')!);
     await page.until(() => extensionOf(page.state())?.state.value === 0, "the effect off");
@@ -99,7 +90,6 @@ describe.each(BOARDS)("every light removed from its own screen, on the %s", (_, 
     const lighting = page.bench.session.lighting;
     expect(await lighting.scenes.readScenes()).toEqual([]);
     expect(await lighting.conditionalScenes.read()).toEqual([]);
-    expect(await lighting.readOverlay()).toEqual([]);
     expect((await lighting.extension()).state.value).toBe(0);
     expect((await lighting.state()).background.enabled).toBe(false);
   });

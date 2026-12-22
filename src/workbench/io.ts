@@ -3,9 +3,9 @@
 // what you want and go through the one write path: in Draft the commit waits for
 // Send, in Live it is sent at once (ADR 0055). Paint, the rules and pointing
 // being edited, and dropping or restoring the draft change what you want only,
-// judged by Guard as a key is (io-drafts, `judgedEdit` in guard-io). Try-out lights and device settings are never drafted (io-try-out,
-// io-device, ADR 0056). Its parts are by job (io-keys, io-layers, io-lighting,
-// io-settings, io-import, io-try-out, io-drafts, io-device); this file is the
+// judged by Guard as a key is (io-drafts, `judgedEdit` in guard-io). Device settings are never drafted (io-device,
+// ADR 0056). Its parts are by job (io-keys, io-layers, io-lighting,
+// io-settings, io-import, io-drafts, io-device); this file is the
 // contract and puts them together.
 
 import type { MarkedKeyGroups } from "../model/boards/marked-groups";
@@ -40,7 +40,6 @@ import type { Flow } from "../operations/flows";
 import { keyIo } from "./io-keys";
 import { layerIo } from "./io-layers";
 import { lightingIo } from "./io-lighting";
-import { tryOutIo } from "./io-try-out";
 import { settingsIo } from "./io-settings";
 import { deviceIo, type SplitLatencyResult } from "./io-device";
 import { realtimeWriter, type RealtimeWriter } from "./realtime";
@@ -118,14 +117,6 @@ export interface WorkbenchIo {
   /** Read one effect's generic parameter list. Firmware without the parameter
    *  surface records an empty list, which renders as no parameter controls. */
   loadExtensionParams(effect: number): void;
-  /** Try-out lights (the overlay): never stored, outside the draft and Undo.
-   *  Changes reach the keyboard after a short pause, so a Paint stroke is one write.
-   *  Answers how many keys got no light because the keyboard's overlay is full. */
-  tryOut(cells: LightingOverlayCell[], erase: number[]): number;
-  /** Takes every try-out light off the keyboard. */
-  clearTryOut(): Promise<IoWriteResult>;
-  /** Stores the try-out lights on `layer` as one change and one Undo step, then clears them. */
-  keepTryOut(layer: number): Promise<IoWriteResult>;
   /* Edits of what you want that are not operations (io-drafts): each is judged by
    * Guard as a key is, and refused while Send runs. */
   /** A Paint stroke opens (pointer down) and closes (pointer up): its edits are one Undo step. */
@@ -198,8 +189,6 @@ export interface IoFeatures {
   /** The peripheral halves beside the central one; 0 on a board that is not split. */
   splitHalves: number;
   sceneCapacity: number | null;
-  /** Try-out lights the keyboard holds at once; null when it does not say. */
-  tryOutCapacity: number | null;
   sceneStyleCapacity: number | null;
   conditionalSceneCapacity: number | null;
   scenesSupported: boolean;
@@ -218,7 +207,6 @@ export const NO_IO_FEATURES: IoFeatures = {
   bleProfiles: 0,
   splitHalves: 0,
   sceneCapacity: null,
-  tryOutCapacity: null,
   sceneStyleCapacity: null,
   conditionalSceneCapacity: null,
   scenesSupported: false,
@@ -239,7 +227,6 @@ export function ioFeaturesFor(bundle: ConnectedBundle): IoFeatures {
     bleProfiles: bleProfilesOf(capabilities),
     splitHalves: capabilities.get("split")?.slots ?? 0,
     sceneCapacity: capabilities.get("lighting.scenes")?.slots ?? null,
-    tryOutCapacity: capabilities.get("lighting.overlay")?.slots ?? null,
     sceneStyleCapacity: capabilities.get("lighting.scenes")?.styles ?? null,
     conditionalSceneCapacity: capabilities.get("lighting.rules")?.slots ?? null,
     scenesSupported: capabilities.has("lighting.scenes"),
@@ -317,7 +304,6 @@ export function makeIo(
     ...keyIo(context),
     ...layerIo(context),
     ...lightingIo(context),
-    ...tryOutIo(context),
     ...draftIo(context),
     ...settingsIo(context),
     ...deviceIo(context),

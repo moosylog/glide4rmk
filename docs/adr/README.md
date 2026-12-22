@@ -40,7 +40,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0021](0021-keys-by-whole-rows.md) | Keys are written by whole rows | Accepted |
 | [0022](0022-base-basis-and-lives-own-send.md) | The base is the last read; what a draft was based on; Live's own send | Accepted |
 | [0023](0023-a-file-import-is-a-commit.md) | A file import is a commit | Accepted; amended by 0047, 0079 |
-| [0024](0024-lighting-tools-on-the-keymap.md) | Lighting tools on the keymap | Accepted |
+| [0024](0024-lighting-tools-on-the-keymap.md) | Lighting tools on the keymap | Accepted; amended by 0111 |
 | [0025](0025-flows.md) | Flows: jq over a description, operations out | Accepted |
 | [0026](0026-key-editor-behavior-and-timing.md) | The key editor names the behavior, edits its timing, and shows a fork's double tap | Accepted |
 | [0027](0027-flows-know-the-board.md) | Flows know the board: key groups, a jq library, needs_keys | Accepted |
@@ -71,7 +71,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0052](0052-one-profile-editor.md) | One profile editor | Accepted |
 | [0053](0053-one-answer-for-how-a-behavior-is-used.md) | One answer for how a behavior is used | Accepted; amended by 0061 |
 | [0054](0054-what-a-screen-offers.md) | What a screen offers: capabilities, then `offer()` | Accepted |
-| [0055](0055-live-edits-are-commits.md) | Live's single edits are commits | Accepted |
+| [0055](0055-live-edits-are-commits.md) | Live's single edits are commits | Accepted; amended by 0111 |
 | [0056](0056-device-settings-skip-the-draft.md) | Device settings skip the draft | Accepted |
 | [0057](0057-key-groups-the-person-marks.md) | Key groups the person marks are kept in the layout | Accepted |
 | [0058](0058-what-you-want-is-stored.md) | What you want is stored: `state.want` is a `KeyboardImage` | Accepted |
@@ -118,7 +118,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0100](0100-lights-are-one-panel.md) | Lights are one panel on the board | Accepted |
 | [0101](0101-a-status-light-is-set-on-the-key.md) | A status light is set on the key | Accepted |
 | [0102](0102-the-keys-view-shows-no-lights.md) | The Keys view shows no lights | Accepted |
-| [0103](0103-one-gate-lighting-waits-in-the-draft.md) | One gate: lighting waits in the draft | Accepted |
+| [0103](0103-one-gate-lighting-waits-in-the-draft.md) | One gate: lighting waits in the draft | Accepted; amended by 0111 |
 | [0104](0104-a-file-remembers-what-was-saved.md) | A file asks before unsaved changes are lost | Accepted |
 | [0105](0105-the-start-screen-has-one-connect-keyboard.md) | The start screen has one Connect keyboard | Accepted |
 | [0106](0106-friendly-is-the-default-voice.md) | Friendly is the default voice | Accepted |
@@ -126,4 +126,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0108](0108-phone-tools-in-one-menu.md) | A phone keeps Undo and Save in view, the rest in one menu | Accepted |
 | [0109](0109-the-lights-panel-has-three-tabs.md) | The Lights panel has three tabs, named for what is in them | Accepted |
 | [0110](0110-reconnect-finds-the-keyboard-again.md) | Reconnect finds the keyboard again | Accepted |
+| [0111](0111-try-out-is-removed.md) | Try out is removed: nothing lights the keyboard past Draft | Accepted |
 <!-- /adr-index -->

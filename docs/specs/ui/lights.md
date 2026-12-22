@@ -23,7 +23,7 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 | The panel and its tabs; opening it at one of them | `src/ui/lighting/LightsEditor.tsx`, `openLights.ts` |
 | Lights and brightness | `src/ui/lighting/LightsPanel.tsx`, `Slider.tsx` |
 | **Effects**: the effect, its colours and speed; the second effect (closed until opened), effect settings, RGB Studio, the background ([rgb-effects.md](rgb-effects.md)) | `LightsEffectsTab.tsx` |
-| **Key colors**: the clicked key's colour, Paint and Select; under it Try out and each layer's lights ([rgb-layer-lights.md](rgb-layer-lights.md)) | `LightsKeyTab.tsx` |
+| **Key colors**: the clicked key's colour, Paint and Select; under it each layer's lights ([rgb-layer-lights.md](rgb-layer-lights.md)) | `LightsKeyTab.tsx` |
 | **Status**: what the chosen keys show, "Show as if", the status lights set; the rules and built-in lights closed at the bottom ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx` |
 | What Key colors and Status share: the keys chosen and giving them a light | `src/ui/keymap/useLightChoice.ts` |
 | Turning the effect and the background off ("Why is this key lit?") | `src/ui/lighting/useLightActions.ts` |

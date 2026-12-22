@@ -1,8 +1,8 @@
 # 0103. One gate: lighting waits in the draft
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0111
 
-**History:** Amends ADR 0019 (its lighting exception is gone).
+**History:** Amends ADR 0019 (its lighting exception is gone). Amended by ADR 0111: Try out is removed.
 
 ## Context
 

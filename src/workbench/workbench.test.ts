@@ -101,45 +101,10 @@ describe("layer lighting drafts", () => {
     s = reducer(s, paintAction(s, 0, [], [9]));
     s = reducer(s, paintAction(s, 1, [cell(8, 8)]));
 
-    s = reducer(s, { type: "reported", part: { kind: "lighting", state: LIGHTING, overlay: [], scenes: [{ layer: 0, led_id: 4, effect: solid(4) }] } });
+    s = reducer(s, { type: "reported", part: { kind: "lighting", state: LIGHTING, scenes: [{ layer: 0, led_id: 4, effect: solid(4) }] } });
 
     expect(lightingDraftFor(s, 0)).toEqual({ 4: cell(4, 4) });
     expect(lightingDraftFor(s, 1)).toEqual({ 8: cell(8, 8) });
-  });
-});
-
-describe("try-out lights", () => {
-  const lit = (led: number, r: number, ttl?: number) => ({ led_id: led, effect: solid(r), ttl_ms: ttl });
-
-  it("change only the try-out lights: never the draft, what you want or the history", () => {
-    const before = baseState({ reports: { lighting: { overlay: { 1: lit(1, 1) } } }, link: { tryOut: { 1: lit(1, 1) } } });
-    const s = reducer(before, { type: "tryOutSet", cells: [lit(2, 2, 5000)], erase: [1] });
-    expect(s.link.tryOut).toEqual({ 2: lit(2, 2, 5000) });
-    expect(s.reports.lighting.overlay).toBe(before.reports.lighting.overlay);
-    expect(s.want).toEqual(before.want);
-    expect(draftEditCount(s)).toBe(0);
-    expect(s.history).toBe(before.history);
-  });
-
-  it("follow the keyboard while nothing waits to be sent, whatever time a light has left", () => {
-    let s = baseState({ reports: { lighting: { overlay: { 1: lit(1, 1, 5000) } } }, link: { tryOut: { 1: lit(1, 1, 5000) } } });
-    s = reducer(s, { type: "reported", part: { kind: "lighting", state: LIGHTING, overlay: [lit(1, 1, 3200)] } });
-    expect(s.link.tryOut).toEqual({ 1: lit(1, 1, 3200) });
-    // The light ran out on the keyboard.
-    s = reducer(s, { type: "reported", part: { kind: "lighting", state: LIGHTING, overlay: [] } });
-    expect(s.link.tryOut).toEqual({});
-  });
-
-  it("keep a change still waiting to be sent through a read of the keyboard", () => {
-    let s = baseState();
-    s = reducer(s, { type: "tryOutSet", cells: [lit(2, 2)], erase: [] });
-    s = reducer(s, { type: "reported", part: { kind: "lighting", state: LIGHTING, overlay: [] } });
-    expect(s.link.tryOut).toEqual({ 2: lit(2, 2) });
-    s = reducer(s, { type: "tryOutSent", state: LIGHTING, cells: [lit(2, 2)] });
-    expect(s.reports.lighting.overlay).toEqual(s.link.tryOut);
-    s = reducer(s, { type: "tryOutCleared", state: LIGHTING });
-    expect(s.reports.lighting.overlay).toEqual({});
-    expect(s.link.tryOut).toEqual({});
   });
 });
 
@@ -181,7 +146,7 @@ describe("conditional rule tables", () => {
     // Clean draft (matches what is on the device) follows the push.
     const clean = reducer(
       baseState({ want: { runtimeConditionalScenes: stored } }),
-      { type: "reported", part: { kind: "lighting", state: LIGHTING, overlay: [], runtimeConditional: pushed } },
+      { type: "reported", part: { kind: "lighting", state: LIGHTING, runtimeConditional: pushed } },
     );
     expect(clean.base.runtimeConditionalScenes).toEqual(pushed);
     expect(clean.want.runtimeConditionalScenes).toEqual(pushed);
@@ -191,7 +156,7 @@ describe("conditional rule tables", () => {
     const staged = [rule(1, 1), rule(9, 9)];
     const dirty = reducer(
       baseState({ base: { runtimeConditionalScenes: stored }, want: { runtimeConditionalScenes: staged } }),
-      { type: "reported", part: { kind: "lighting", state: LIGHTING, overlay: [], runtimeConditional: pushed } },
+      { type: "reported", part: { kind: "lighting", state: LIGHTING, runtimeConditional: pushed } },
     );
     expect(dirty.base.runtimeConditionalScenes).toEqual(pushed);
     expect(dirty.basedOn).toEqual([{ item: { kind: "rules" }, value: stored }]);
@@ -202,7 +167,7 @@ describe("conditional rule tables", () => {
     const stored = [rule(1, 1)];
     const next = reducer(
       baseState({ want: { runtimeConditionalScenes: stored } }),
-      { type: "reported", part: { kind: "lighting", state: LIGHTING, overlay: [] } },
+      { type: "reported", part: { kind: "lighting", state: LIGHTING } },
     );
     expect(next.base.runtimeConditionalScenes).toEqual(stored);
     expect(next.want.runtimeConditionalScenes).toEqual(stored);

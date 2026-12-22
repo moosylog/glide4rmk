@@ -26,10 +26,6 @@ export interface FirmwareFacts {
   pointing: boolean;
   /** The three-state lighting output policy and its live state. */
   outputMode: boolean;
-  /** Lights that are shown and never stored: the overlay. */
-  overlay: boolean;
-  /** Lights the overlay holds at once; null when the firmware does not say. */
-  overlaySlots: number | null;
   /** Largest effect program the extension's Custom effect runs; null when the firmware runs none. */
   programBytes: number | null;
   /** Entries in the morse (tap-dance) table; 0 when the firmware has none. */
@@ -73,8 +69,6 @@ export interface FactSource {
   image: { pointing: unknown };
   lightingState: unknown;
   lightingOutputMode: unknown;
-  /** Whether the firmware answered the overlay read. */
-  overlayReadSupported: boolean;
   /** Largest effect program the firmware takes; null when it runs none. */
   programCapacity: number | null;
   caps: {
@@ -113,8 +107,6 @@ export function firmwareFactsOf(source: FactSource): FirmwareFacts {
     extensionEffects: source.lightingExtension !== null,
     pointing: source.image.pointing !== null,
     outputMode: source.lightingState !== null && source.lightingOutputMode !== null,
-    overlay: source.lightingState !== null && source.overlayReadSupported,
-    overlaySlots: source.lightingCaps?.overlay_capacity || null,
     programBytes: source.lightingExtension !== null ? (source.programCapacity ?? null) : null,
     morseSlots: source.caps.max_morses,
     morsePatterns: source.caps.max_patterns_per_key,
@@ -163,9 +155,6 @@ export function resolveCapabilities(facts: FirmwareFacts): CapabilitySet {
   }
   if (facts.outputMode) {
     add({ id: "lighting.output", reach: "device", readOnly: false });
-  }
-  if (facts.overlay) {
-    add({ id: "lighting.overlay", ...(facts.overlaySlots !== null ? { slots: facts.overlaySlots } : {}), reach: "device", readOnly: false });
   }
   if (facts.programBytes !== null) {
     add({ id: "lighting.program", bytes: facts.programBytes, reach: "device", readOnly: false });

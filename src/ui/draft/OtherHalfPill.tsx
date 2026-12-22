@@ -2,7 +2,7 @@
 // other half still shows its old lights, or is not linked, as the keyboard
 // last said (state.device.otherHalf, checked by the send; workbench/draft/other-half.ts).
 // On a phone it is a warning sign and Check again, its words in the title, as
-// the try-out chip (TryOutPill.tsx) does, so the 390 px bar keeps it whole.
+// the other chips there do, so the 390 px bar keeps it whole.
 
 import { useState } from "react";
 import { useWorkbench } from "../state";

@@ -38,7 +38,6 @@ export function lightingIo(context: IoContext): LightingIo {
       Promise.all([
         session.lighting.state(),
         session.lighting.outputMode().catch(() => getState().reports.lighting.outputMode),
-        session.lighting.readOverlay().catch(() => Object.values(getState().reports.lighting.overlay)),
         features.scenesSupported
           ? session.lighting.scenes.readScenes().catch(() => getState().base.scenes)
           : Promise.resolve(undefined),
@@ -57,7 +56,6 @@ export function lightingIo(context: IoContext): LightingIo {
         ([
           lightingState,
           outputMode,
-          overlay,
           scenes,
           extension,
           extensionLayers,
@@ -65,7 +63,7 @@ export function lightingIo(context: IoContext): LightingIo {
         ]) =>
           dispatch({
             type: "reported",
-            part: { kind: "lighting", state: lightingState, outputMode, overlay, scenes, extension, extensionLayers, runtimeConditional },
+            part: { kind: "lighting", state: lightingState, outputMode, scenes, extension, extensionLayers, runtimeConditional },
           }),
         () => {},
       );

@@ -135,13 +135,12 @@ describe("the Lights panel's Effects tab", () => {
     expect(stored()).toBe(before);
   });
 
-  it("keep Lights and brightness beside every tab, and offer Try out on a keyboard only", async () => {
+  it("keep Lights and brightness beside every tab", async () => {
     const page = await lit({ board: glove80Board, mode: "draft" });
     for (const tab of [/Effects $/, /Status $/, /Key colors/]) {
       await page.click(page.button(tab));
       expect(page.shows("Brightness")).toBe(true);
     }
-    expect(page.shows("Try out")).toBe(true);
   });
 });
 

@@ -14,9 +14,6 @@ import type {
   LightingExtension,
   LightingExtensionNameKind,
   LightingExtensionParam,
-  LightingOverlayCell,
-  LightingOverlayPage,
-  LightingOverlayPageRequest,
   LightingRuntimeConditionalScenePageRequest,
   LightingRuntimeConditionalScenesPage,
   LightingRuntimeConditionalSceneStatus,
@@ -90,10 +87,6 @@ interface LightingRuleClient {
   get_lighting_rules(request: LightingRuntimeConditionalScenePageRequest): Promise<LightingRulesPage>;
 }
 
-interface OverlayReadClient {
-  get_lighting_state(): Promise<LightingState>;
-  get_lighting_overlay(request: LightingOverlayPageRequest): Promise<LightingOverlayPage>;
-}
 
 /** A table whose pages are pinned to a lighting-state revision reported by a
  *  status endpoint: scenes and both runtime conditional tables share this
@@ -242,53 +235,6 @@ export async function readPinnedTable<Cell>(
       return cells;
     },
     { attempts, transient: true },
-  );
-}
-
-/** Read one coherent overlay snapshot, retrying if mutation or TTL expiry
- * invalidates the pinned lighting-state revision between pages. */
-export async function readLightingOverlay(
-  client: OverlayReadClient,
-  attempts = READ_ATTEMPTS,
-): Promise<LightingOverlayCell[]> {
-  return retryOnDrift(
-    "lighting overlay",
-    async () => {
-      const state = await client.get_lighting_state();
-      const cells: LightingOverlayCell[] = [];
-      let offset = 0;
-      let firstPage = true;
-      // Request one page even for an empty overlay. Besides returning the
-      // empty snapshot, this probes endpoint support on older firmware.
-      while (firstPage || offset < state.overlay_len) {
-        firstPage = false;
-        const page = await client.get_lighting_overlay({ revision: state.revision, offset });
-        if (page.revision !== state.revision || page.total_count !== state.overlay_len) {
-          throw new Error(
-            `overlay page disagrees with pinned state ` +
-              `(revision ${state.revision}, count ${state.overlay_len})`,
-          );
-        }
-        if (offset >= state.overlay_len) {
-          if (page.items.length !== 0) {
-            throw new Error("empty overlay snapshot returned unexpected cells");
-          }
-          break;
-        }
-        if (page.items.length === 0 || offset + page.items.length > state.overlay_len) {
-          throw new Error(`overlay page stalled or exceeded count at cell ${offset}`);
-        }
-        cells.push(...page.items);
-        offset = cells.length;
-      }
-      if (cells.length !== state.overlay_len) {
-        throw new Error(
-          `overlay pagination ended at ${cells.length} of ${state.overlay_len} cells`,
-        );
-      }
-      return cells;
-    },
-    { attempts },
   );
 }
 

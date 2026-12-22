@@ -133,7 +133,7 @@ export function testBundle(given: DeepPartial<ConnectedBundle> = {}): ConnectedB
 }
 
 /** The workbench state for a test: the bundle opened, with `state` on top. The
- *  lighting and device reports, the link, the view (its busy flags and try-out lights) and the layout notes merge their fields, so a test names only
+ *  lighting and device reports, the link, the view (its busy flags) and the layout notes merge their fields, so a test names only
  *  the ones it needs. What you want is the opened image with the parts the
  *  lighting reports given hold, and the test's `want` on top. What the keyboard
  *  holds is what you want, with the parts of `base` the test gives on top: a
@@ -156,7 +156,6 @@ export function testState(parts: TestStateParts = {}): WorkbenchState {
       ...initial.link,
       ...overrides?.link,
       busy: { ...initial.link.busy, ...overrides?.link?.busy },
-      tryOut: { ...initial.link.tryOut, ...overrides?.link?.tryOut },
     },
     notes: { ...initial.notes, ...overrides?.notes },
     view: { ...initial.view, ...overrides?.view },

@@ -1,6 +1,6 @@
 # 0055. Live's single edits are commits
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0111
 
 ## Context
 

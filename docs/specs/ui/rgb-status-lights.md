@@ -34,7 +34,7 @@ Lights that follow a condition (a lock, the battery, a connection, a layer), ADR
 ## States
 
 - **Status setups** only on a board whose setups are Flows (`lighting.statusSetups`).
-- **Shows** and the list need the rule table (`lighting.rules`); Shows is not offered while trying out. A battery bar is offered with several keys chosen.
+- **Shows** and the list need the rule table (`lighting.rules`). A battery bar is offered with several keys chosen.
 - **The rules**: add, reorder, edit, remove; "waits for Send" while they are in the draft. On a connected keyboard, matching rules preview as `active` from the keyboard's live reports (including maintenance mode and automatic split-link state when the firmware reports them).
 - **Built-in lights** where the firmware has compiled scenes or rules (`lighting.compiled`): counted, grouped, never editable.
 - **With nothing set** the list says so.

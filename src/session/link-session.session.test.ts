@@ -3,7 +3,6 @@ import type {
   DeviceCapabilities,
   KeyAction,
   LightingCapabilities,
-  LightingOverlayCell,
   LightingState,
   MacroOp,
   RynkClient,
@@ -31,8 +30,6 @@ const lightingCaps = (features: number) =>
 
 const lightingState = (revision: number) => ({ revision, overlay_len: 0 }) as LightingState;
 
-const effect = { Solid: { color: { r: 1, g: 2, b: 3 } } };
-const cell = (led_id: number): LightingOverlayCell => ({ led_id, effect, ttl_ms: undefined });
 
 /** A wasm client stand-in: every method is a spy, `next_topic` parks until
  *  the link is ended, and unlisted methods reject so a test cannot pass by
@@ -303,35 +300,6 @@ describe("LinkSession", () => {
 
     await expect(session.lighting.setExtensionState({} as never)).rejects.toThrow("InvalidEffect");
     expect(spies.set_lighting_extension_state).toHaveBeenCalledTimes(1);
-    await session.close();
-  });
-
-  it("stages a replacement in chunks and aborts the transaction when a chunk fails", async () => {
-    const { session, spies } = harness({
-      get_lighting_capabilities: async () => lightingCaps(0),
-      get_lighting_state: async () => lightingState(7),
-      begin_lighting_overlay_replace: async () => ({ id: 42, cell_count: 3 }),
-      put_lighting_overlay_chunk: async ({ offset }: { offset: number }) => {
-        if (offset > 0) throw new Error("chunk rejected");
-      },
-      commit_lighting_overlay_replace: async () => lightingState(8),
-      abort_lighting_overlay_replace: async () => undefined,
-    });
-
-    await expect(
-      session.lighting.replaceOverlay([cell(1), cell(2), cell(3)]),
-    ).rejects.toThrow("chunk rejected");
-    expect(spies.begin_lighting_overlay_replace).toHaveBeenCalledWith({
-      expected_revision: 7,
-      cell_count: 3,
-    });
-    expect(spies.put_lighting_overlay_chunk).toHaveBeenNthCalledWith(1, {
-      transaction_id: 42,
-      offset: 0,
-      cells: [cell(1), cell(2)],
-    });
-    expect(spies.commit_lighting_overlay_replace).not.toHaveBeenCalled();
-    expect(spies.abort_lighting_overlay_replace).toHaveBeenCalledWith({ transaction_id: 42 });
     await session.close();
   });
 

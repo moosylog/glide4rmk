@@ -188,7 +188,6 @@ export function LiveMode() {
       compositeScenes(
         state.reports.lighting.compiledScenes,
         state.base.scenes,
-        state.reports.lighting.overlay,
         device.activeLayers,
         state.want.defaultLayer,
         state.reports.lighting.compiledPolicy,
@@ -208,7 +207,6 @@ export function LiveMode() {
     [
       state.reports.lighting.compiledScenes,
       state.base.scenes,
-      state.reports.lighting.overlay,
       device.activeLayers,
       state.want.defaultLayer,
       state.reports.lighting.compiledPolicy,

@@ -8,7 +8,6 @@ import { compositeScenes, type LitCell } from "../model/lighting/compositor";
 import { previewReports, type PreviewCondition } from "../model/lighting/preview-conditions";
 import { maskHasLayer } from "../model/lighting/wake-layers";
 import { same } from "../model/deep-equal";
-import { tryOutOf } from "../model/link-state";
 import type { WorkbenchState } from "./state";
 
 /** What runs in the two effect slots. */
@@ -76,7 +75,6 @@ export function lightsShown(state: WorkbenchState, { layer, source, preview = NO
   const cells = compositeScenes(
     reports.compiledScenes,
     image.scenes,
-    source === "want" ? tryOutOf(state) : reports.overlay,
     activeLayers,
     under,
     reports.compiledPolicy,

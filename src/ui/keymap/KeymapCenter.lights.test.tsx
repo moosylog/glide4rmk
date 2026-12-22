@@ -5,17 +5,12 @@ import type { Selection } from "../../model/view-types";
 import type { LightingSceneCell } from "../../model/wire";
 import { WorkbenchContext } from "../state";
 
-import { LightsLayerTools } from "../lighting/LightsKeyTab";
 import { KeymapCenter } from "./KeymapCenter";
 import { openBundle } from "../../workbench/open";
 import { initialWorkbenchState } from "../../workbench";
 import { mockProvider } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";
 import { effectColor } from "../lighting/decor";
-
-function LayerTools() {
-  return <LightsLayerTools />;
-}
 
 const compiledScenes: LightingSceneCell[] = [
   { layer: 0, led_id: 4, effect: { Solid: { color: { r: 0, g: 200, b: 0 } } } },
@@ -56,19 +51,5 @@ describe("firmware lights without a runtime table", () => {
     } finally {
       await session.close();
     }
-  });
-});
-
-describe("try out (not saved)", () => {
-  const draw = (kind: "webhid" | "offline", overlayReadSupported: boolean) =>
-    renderInWorkbench(<LayerTools />, {
-      bundle: { info: { serial_number: "test" }, lightingState: { revision: 1, output_enabled: true, output_brightness: 200, background: { enabled: false, hue: 0, saturation: 0, value: 0, speed: 0, mode: "Solid" }, overlay_len: 0 }, sceneStatus: { capacity: 100 }, overlayReadSupported, session: { kind } },
-      state: { want: { scenes: [] }, view: { uiLayer: 0 }, reports: { lighting: { compiledScenes } } },
-    });
-
-  it("is offered for a connected keyboard with an overlay, never without one or in a file", () => {
-    expect(draw("webhid", true)).toContain("Try out (not saved)");
-    expect(draw("webhid", false)).not.toContain("Try out (not saved)");
-    expect(draw("offline", true)).not.toContain("Try out (not saved)");
   });
 });

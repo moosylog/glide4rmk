@@ -27,4 +27,4 @@ A test that checks a pause (Live's own send after 600 ms, the kept draft 400 ms 
 
 ## Kept true by
 
-`src/test/mount.click.test.tsx`, `src/ui/draft/DraftKeeper.click.test.tsx`, `src/workbench/io-try-out.test.ts`
+`src/test/mount.click.test.tsx`, `src/ui/draft/DraftKeeper.click.test.tsx`
