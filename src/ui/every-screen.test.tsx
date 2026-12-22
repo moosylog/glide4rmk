@@ -131,9 +131,9 @@ describe.each([...BOARDS, ...PROFILE_BOARDS])("%s", (_board, spec) => {
         expect(selectedSection(html)).toBe(shown !== "keymap" && shownArea.sections.length > 1 ? termFor(sectionTerm(shown), wording) : null);
       });
 
-      it("offers the lights on the keymap only where the board has them", () => {
+      it("offers the light tabs only where the board has lights", () => {
         const html = drawWorkbench(bundle, "keymap");
-        expect(html.includes(">Lights</button>")).toBe(spec.capabilities.lighting_enabled);
+        expect(html.includes("RGB effects")).toBe(spec.capabilities.lighting_enabled);
       });
 
       it("draws the Layout properties tabs and the Lights panel it offers", () => {

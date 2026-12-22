@@ -121,6 +121,15 @@ export function MoreIcon(props: IconProps) {
 }
 
 /** A small downward chevron, for split buttons and menus. */
+/** A wide, flat triangle pointing up or down: there is more that way. */
+export function WideTriangleIcon({ up }: { up?: boolean }) {
+  return (
+    <svg width={44} height={12} viewBox="0 0 44 12" fill="currentColor" aria-hidden>
+      <path d={up ? "M22 0 44 12H0z" : "M22 12 0 0h44z"} />
+    </svg>
+  );
+}
+
 export function ChevronDownIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

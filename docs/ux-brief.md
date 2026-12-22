@@ -45,7 +45,7 @@ The top bar has buttons only for the areas that open over the keymap (Device, In
 | Library | Import and export, board transfer, backups | none | always |
 | Insights | Live, health check | `live.*` for Live | Live when connected |
 
-A plain-RMK board shows Layout, Behaviors (without lighting), Device, Library and Insights. An RGB board adds the board's Keys \| Lights switch. The area list comes from the capability set, never from a hard-coded list.
+A plain-RMK board shows Layout, Behaviors (without lighting), Device, Library and Insights. An RGB board adds the RGB effects, RGB keys and RGB status keys tabs. The area list comes from the capability set, never from a hard-coded list.
 
 ## 5. Flows to design first
 
@@ -87,7 +87,7 @@ Build on what exists rather than replace it.
 | --- | --- | --- | --- | --- |
 | Layout | yes | yes | yes, touch layout | yes |
 | Behaviors | the surfaces the board has | same | yes | yes |
-| Keys \| Lights and the Lights panel | hidden | shown | shown | shown |
+| The RGB tabs and the Lights panel | hidden | shown | shown | shown |
 | Device | connection and info | plus lighting output | Bluetooth only, USB explained | plus firmware update |
 | Library | file import and export | same | same | same |
 | Insights | health check | plus lighting findings | none | plus Live |

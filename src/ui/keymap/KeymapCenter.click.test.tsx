@@ -273,16 +273,16 @@ describe("the board under Lights", () => {
 
   it("shows what the keyboard shows on an opened file, effects included", async () => {
     const page = await mountWorkbench(<KeymapCenter />, { fixture: "plain", mode: "live" });
-    await page.click(page.button(/^Lights $/));
+    await page.run(() => lightView.choose("all"));
     await page.until(() => glows(page) > 0, "the effect on the keys");
     expect(page.shows("Screen colors and timing differ a little from the keyboard's lights.")).toBe(true);
-    await page.click(page.button(/^Keys $/));
+    await page.run(() => lightView.choose("pick"));
     expect(page.shows("Screen colors and timing differ a little from the keyboard's lights.")).toBe(false);
   });
 
   it("keeps selecting, and shows your changes before they are sent", async () => {
     const page = await open("draft");
-    await page.click(page.button(/^Lights $/));
+    await page.run(() => lightView.choose("all"));
     await page.click(page.canvasKey(0, 1));
     expect(chosen(page)).toEqual([place(0, 1)]);
     const lighting = page.state().want.lightingState!;

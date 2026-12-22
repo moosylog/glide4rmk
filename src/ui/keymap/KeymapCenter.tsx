@@ -44,7 +44,7 @@ import { useLightsBoard } from "../lighting/useLightsBoard";
 import { LightsBar } from "../lighting/LightsBar";
 import { LitKeysSwitch } from "../lighting/LitKeysSwitch";
 import { lightsShown } from "../../workbench/lights-shown";
-import { cx, Segmented } from "../kit";
+import { cx } from "../kit";
 import { beginStroke } from "../draft/useHistory";
 import type { KeyLight } from "../../model/lighting/key-light";
 import { useKeyLights } from "./useKeyLights";
@@ -97,7 +97,7 @@ export function KeymapCenter() {
   const pointing = capabilities.has("pointing");
   const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.notes.modules, pointing), [bundle.boardProfile, state.notes.modules, pointing]);
   // Under Lights the board shows the open tab's lights (workbench/lights-shown.ts).
-  const { hasLights, lightsBoard } = useLightsBoard();
+  const { lightsBoard } = useLightsBoard();
   const shownLights = useMemo(
     () => (lightsBoard ? lightsShown(state, { layer: state.view.uiLayer, tab: light.tab, unapplied: light.unapplied }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -113,7 +113,7 @@ export function KeymapCenter() {
     else moves.keyboardStep(key, event);
   };
   const lights = useKeyLights();
-  // Lights are seen and set under Lights only: the Keys view shows none.
+  // Lights are seen and set on the light tabs only: the key tabs show none.
   const sceneStaged = useMemo(
     () =>
       light.open ? stagedBetween(lightingDraftFor(state, state.view.uiLayer), lightingBaseFor(state, state.view.uiLayer)) : null,
@@ -318,20 +318,6 @@ export function KeymapCenter() {
           <>
             {hovered && !drag && !lightsBoard && <KeyHoverCard keyView={hovered} />}
             {lightsBoard && <LitKeysSwitch />}
-            {hasLights && (
-              <div title={term("lights.screenNote")}>
-                <Segmented
-                  layout="fit"
-                  className="h-9 bg-raised shadow-2xl"
-                  items={[
-                    { value: "keys", label: term("lights.keys") },
-                    { value: "lights", label: term("lights.lights") },
-                  ]}
-                  value={light.board ? "lights" : "keys"}
-                  onChange={(value) => lightView.setBoard(value === "lights")}
-                />
-              </div>
-            )}
           </>
         }
       >

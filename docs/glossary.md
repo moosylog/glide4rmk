@@ -23,9 +23,9 @@ One word, one meaning. Code, docs and screens use these terms. The app's own wor
 - **Wire type:** a data shape defined by the protocol package. Screens must not use them.
 - **Domain type:** a data shape defined by the app's own model.
 - **Baseline (ratchet):** the recorded set of known boundary violations; it may only shrink.
-- **Key light** (RMK voice: Key lighting): each key's own light, per layer: Off, a Color, Layer below (Friendly: No colour) or a Status light. Set on the Lights panel's Key tab or with Paint (ADR 0102). Never "key colours"; no longer "RGB Lighting", which named four places.
+- **Key light** (RMK voice: Key lighting): each key's own light, per layer: Off, a Color, Layer below (Friendly: No colour) or a Status light. Set on the RGB status keys tab, the RGB keys tab or with Paint (ADR 0102). Never "key colours"; no longer "RGB Lighting", which named four places.
 - **The RGB tabs:** Layout properties' lighting tabs, one source or job each (ADR 0068): RGB Overview (All lights), Layer scenes (Layer colours), Lighting rules (Status lights), RGB Effects (Effects) and RGB Studio.
-- **Status light:** a key's light that shows the keyboard's state: a lock, a battery level, a Bluetooth profile, USB, whether RGB effects are on, or the lighting policy. Set on the key, on the Lights panel's Key tab (ADR 0101); it lives in the firmware's rule table (ADR 0035).
+- **Status light:** a key's light that shows the keyboard's state: a lock, a battery level, a Bluetooth profile, USB, whether RGB effects are on, or the lighting policy. Set on the key, on the RGB status keys tab (ADR 0101); it lives in the firmware's rule table (ADR 0035).
 - **RGB Effects:** the firmware's effects across the whole keyboard (effect, palette, speed), chosen from a gallery of cards; "Over it" is a second effect drawn over the first, where the firmware has one.
 - **Paint:** the Key tab's brush: click or drag over keys to give them the tab's light; one Undo step per stroke.
 - **Select (several keys):** more than one key selected on the keymap (⌘ or Ctrl with a click, Shift with a click, or the Key tab's Select). A light chosen reaches them all; everything for one key acts on the last selected (ADR 0024).

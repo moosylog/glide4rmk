@@ -1,11 +1,11 @@
-// The panel under the board under Lights, in the key editor's own shape
-// (EditorPanel): what is chosen on the left, the icon tabs, the choices on the
-// right. Lights on or off and their brightness sit at the left on every tab.
-// Effects is what plays over the whole board, Key colors gives keys their light,
-// Status is what follows the keyboard's state. The board shows what is picked before it is applied.
+// The panel under the board while a light tab is open, in the key editor's own
+// shape (EditorPanel): what is chosen on the left, the row of tabs and the
+// choices on the right. Lights on or off and their brightness sit at the left on every tab.
+// RGB effects is what plays over the whole board, RGB keys gives keys their
+// light, RGB status keys is what follows the keyboard's state. The board shows what is picked before it is applied.
 // While the panel is open, Paint and Select work on the board.
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { keyPlaceName } from "../../model/key-address";
 import { selectedKeys } from "../../model/key-selection";
 import { layerName } from "../layer-names";
@@ -25,7 +25,7 @@ import { LightsKeyTab, LightsLayerTools } from "./LightsKeyTab";
 import { LightsPanel } from "./LightsPanel";
 import { LightsStatusTab } from "./LightsStatusTab";
 import { useEscape } from "./useEscape";
-import { useCapabilities } from "../use-capabilities";
+import { useEditorTabs } from "./useEditorTabs";
 
 /** Puts what a dragged effect slider shows on the board. */
 function useShownPick(fx: EffectsDraft) {
@@ -42,20 +42,10 @@ export function LightsEditor({ size }: { size: number }) {
   const fx = useEffectsDraft();
   useShownPick(fx);
   const showLights = useCallback((lights: { on: boolean; brightness: number } | undefined) => lightView.setUnapplied({ lights }), []);
-  const capabilities = useCapabilities();
-  const status = capabilities.has("lighting.rules") || capabilities.has("lighting.compiled");
-  const effects = fx.draft !== null || capabilities.has("lighting.state") || capabilities.has("lighting.program");
   const otherHalf = state.reports.device.otherHalf;
-  const tabs: readonly EditorTab[] = [...(effects ? (["all"] as const) : []), "key", ...(status ? (["status"] as const) : [])];
+  const tabs = useEditorTabs();
   const view = useLightView();
   const tab: EditorTab = tabs.includes(view.tab) ? view.tab : "key";
-  const setTab = useCallback((next: EditorTab) => {
-    // Paint keeps to its tab: a status light is painted on Status, a color on Key colors.
-    const brush = lightView.get().brush;
-    const shows = brush !== null && brush.kind !== "color" && brush.kind !== "off" && brush.kind !== "below";
-    if (brush && next !== "all" && shows !== (next === "status")) lightView.setBrush(null);
-    lightView.setTab(next as LightsTab);
-  }, []);
 
   // The board follows the tab shown, which is not the stored one where it is not offered.
   useEffect(() => {
@@ -74,9 +64,11 @@ export function LightsEditor({ size }: { size: number }) {
   const name = layerName(layerMetadataOf(state), layer);
   // A key clicked on Effects opens Key colors, where its light is set; Status stays.
   const selected = selection ? `${selection.row}:${selection.col}` : null;
+  const wasSelected = useRef(selected);
   useEffect(() => {
-    const tab = lightView.get().tab;
-    if (selected !== null && tab === "all") lightView.setTab("key");
+    if (selected === wasSelected.current) return;
+    wasSelected.current = selected;
+    if (selected !== null && lightView.get().tab === "all") lightView.setTab("key");
   }, [selected]);
 
   // The way back to the whole keyboard: no key chosen, no Paint or Select, Effects.
@@ -120,7 +112,7 @@ export function LightsEditor({ size }: { size: number }) {
   );
 
   return (
-    <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={setTab}>
+    <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={lightView.choose}>
       {/* One compact column, however wide the window: no switch or row runs across it. */}
       <div className="flex w-full max-w-3xl flex-col">
       {tab === "all" && <LightsEffectsTab fx={fx} />}

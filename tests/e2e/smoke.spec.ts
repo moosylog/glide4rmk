@@ -55,13 +55,13 @@ for (const [file, keys] of [
   });
 }
 
-// Lights on a phone: the panel goes under the board, so neither covers the
+// The light tabs on a phone: the panel goes under the board, so neither covers the
 // other and the Preview row sits above the keys.
 test("Lights on a phone: nothing covers the board or the panel", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Demo: Glove80" }).click();
-  await page.getByRole("button", { name: "Lights", exact: true }).click();
+  await page.getByRole("tab", { name: "RGB effects" }).click();
 
   const board = page.locator(".canvas-well");
   const panel = page.locator("section").filter({ has: page.getByRole("tablist") });

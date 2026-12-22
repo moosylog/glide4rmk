@@ -1,8 +1,8 @@
 # 0109. The Lights panel has three tabs, named for what is in them
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0113
 
-**History:** Amends ADR 0100 and 0101.
+**History:** Amends ADR 0100 and 0101. Amended by ADR 0113: one list of tabs; no Keys | Lights switch.
 
 ## Context
 

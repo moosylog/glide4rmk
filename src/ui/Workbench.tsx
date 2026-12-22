@@ -54,6 +54,8 @@ function SectionLoading() {
 }
 import { LIBRARY_ORDER } from "./behaviors/library";
 import { ResizeHandle, usePaneSize } from "./panes";
+import { KEY_TABS } from "./keymap/editorTabs";
+import { useEditorTabs } from "./lighting/useEditorTabs";
 import { browserStorage, SETTING_KEYS } from "./settings";
 import { InspectorShell, cx } from "./kit";
 import { historyShortcut } from "../model/history";
@@ -128,7 +130,13 @@ export function KeymapScreen() {
   // On a narrow screen the editor goes under the board and the page scrolls:
   // squeezed into one screen, the panel would cover the board and lose its heading.
   const stacked = "max-lg:flex-none";
-  const heightPane = usePaneSize(SETTING_KEYS.keyEditorHeight, 310, 180, 640);
+  // With the light tabs the column of tabs is seven high: the panel starts tall
+  // enough for all of it, where the window leaves the board its room. Lower than
+  // that, the column scrolls (keymap/TabColumn.tsx).
+  const lit = useEditorTabs().length > KEY_TABS.length;
+  const windowHeight = typeof window === "undefined" ? 0 : window.innerHeight;
+  const tall = lit ? Math.max(310, Math.min(488, windowHeight - 372)) : 310;
+  const heightPane = usePaneSize(SETTING_KEYS.keyEditorHeight, tall, 180, 640);
   const widthPane = usePaneSize(SETTING_KEYS.keyEditorWidth, 480, 360, 760);
   const codeDockPane = usePaneSize(SETTING_KEYS.codeDockWidth, 380, 260, 720);
   const editorPane = beside ? widthPane : heightPane;

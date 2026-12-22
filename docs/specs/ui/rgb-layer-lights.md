@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Every layer's own key lights, under the Lights panel's Key colors tab ([lights.md](lights.md), ADR 0068, 0100), with what can be done to them one layer at a time (clear, copy to another layer, edit on the keys), the budget all layers share, and how layers light up.
+Every layer's own key lights, under the Lights panel's RGB keys tab ([lights.md](lights.md), ADR 0068, 0100), with what can be done to them one layer at a time (clear, copy to another layer, edit on the keys), the budget all layers share, and how layers light up.
 
 ## Diagram
 

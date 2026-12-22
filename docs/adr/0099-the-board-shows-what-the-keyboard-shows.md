@@ -1,8 +1,8 @@
 # 0099. The board shows what the keyboard shows
 
-**Status:** Accepted; amended by 0112
+**Status:** Accepted; amended by 0112, 0113
 
-**History:** Amends ADR 0016 and 0068. Amended by ADR 0112: the board shows your changes and only the open tab's lights.
+**History:** Amends ADR 0016 and 0068. Amended by ADR 0112: the board shows your changes and only the open tab's lights. Amended by ADR 0113: one list of tabs; no Keys | Lights switch.
 
 ## Context
 

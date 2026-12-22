@@ -1,8 +1,8 @@
 # 0102. The Keys view shows no lights
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0113
 
-**History:** Amends ADR 0016 and 0100.
+**History:** Amends ADR 0016 and 0100. Amended by ADR 0113: one list of tabs; no Keys | Lights switch.
 
 ## Context
 

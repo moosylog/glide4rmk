@@ -22,14 +22,13 @@ const colour = { Solid: { color: { r: 239, g: 68, b: 68 } } };
 async function lit(options: Parameters<typeof mountWorkbench>[1]) {
   const page = await mountWorkbench(screen, options);
   await page.dispatch({ type: "show", layer: 0 });
-  await page.click(page.button(/^Lights $/));
+  await page.click(page.button(/RGB effects/));
   return page;
 }
 
-describe("the Lights panel's Key colors tab", () => {
-  it("replaces the key editor under Lights and gives the clicked key a colour, on an opened file", async () => {
+describe("the Lights panel's RGB keys tab", () => {
+  it("replaces the key editor on a light tab and gives the clicked key a colour, on an opened file", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });
-    expect(page.shows("Pick Key")).toBe(false);
     await page.click(page.canvasKey(0, 0));
     await page.click(page.button("#EF4444"));
     expect(cells(page).map((cell) => cell.effect)).toEqual([colour]);
@@ -38,15 +37,15 @@ describe("the Lights panel's Key colors tab", () => {
     expect(cells(page)[0].effect).toHaveProperty("Blink");
     await page.click(page.button(/^(No colour|Layer below) $/));
     expect(cells(page)).toEqual([]);
-    await page.click(page.button(/^Keys $/));
+    await page.click(page.button(/Pick Key/));
     expect(page.shows("Pick Key")).toBe(true);
   });
 
-  it("leaves the Keys view without any light: no colour, tab, button or menu swatch", async () => {
+  it("leaves the key tabs' board without any light: no colour, tab, button or menu swatch", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });
     await page.click(page.canvasKey(0, 0));
     await page.click(page.button("#EF4444"));
-    await page.click(page.button(/^Keys $/));
+    await page.click(page.button(/Pick Key/));
     expect(page.page.innerHTML).not.toContain("rgb(239 68 68)");
     expect(page.shows("Key lighting") || page.shows("Key light")).toBe(false);
     expect(page.page.querySelector('[aria-label="Hide lights"], [aria-label="Show lights"]')).toBeNull();
@@ -68,6 +67,26 @@ describe("the Lights panel's Key colors tab", () => {
   });
 });
 
+describe("one list of tabs", () => {
+  const open = (page: Mounted) => page.page.querySelector('[role="tab"][aria-selected="true"]')!.textContent;
+
+  it("keeps the tab you click with a key chosen, and the lights card to the light tabs", async () => {
+    const page = await mountWorkbench(screen, { board: glove80Board, mode: "draft" });
+    await page.dispatch({ type: "show", layer: 0 });
+    expect([...page.page.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual([
+      "Pick Key", "Switch Layer", "Other Behaviors", "Key appearance", "RGB effects", "RGB keys", "RGB status keys",
+    ]);
+    expect(page.page.querySelector('[role="switch"]')).toBeNull();
+    await page.click(page.canvasKey(0, 0));
+    await page.click(page.button(/RGB effects/));
+    expect(open(page)).toBe("RGB effects");
+    expect(page.shows("Brightness")).toBe(true);
+    await page.click(page.button(/Switch Layer/));
+    expect(open(page)).toBe("Switch Layer");
+    expect(page.page.querySelector('[role="switch"]')).toBeNull();
+  });
+});
+
 describe("the way back to the whole keyboard", () => {
   const onAll = (page: Mounted) => page.page.querySelector('[role="tab"][aria-selected="true"]')!.textContent;
 
@@ -79,30 +98,30 @@ describe("the way back to the whole keyboard", () => {
   ])("is %s", async (_name, leave) => {
     const page = await lit({ board: glove80Board, mode: "draft" });
     await page.click(page.canvasKey(0, 0));
-    expect(onAll(page)).toBe("Key colors");
+    expect(onAll(page)).toBe("RGB keys");
     await page.click(page.canvasKey(0, 1));
     expect(page.state().view.selection).toMatchObject({ row: 0, col: 1 });
     await leave(page);
     expect(page.state().view.selection).toBeNull();
-    expect(onAll(page)).toBe("Effects");
+    expect(onAll(page)).toBe("RGB effects");
     expect(page.page.querySelector("[data-lights-back]")).toBeNull();
   });
 
-  it("shows the chosen key's card on Key colors and Status, not on Effects", async () => {
+  it("shows the chosen key's card on RGB keys and RGB status keys, not on RGB effects", async () => {
     const page = await lit({ board: glove80Board, mode: "draft" });
     await page.click(page.canvasKey(0, 0));
     const card = () => page.page.querySelector('[aria-label="Done with this key"]');
     expect(card()).not.toBeNull();
-    await page.click(page.button(/Status $/));
+    await page.click(page.button(/RGB status keys/));
     expect(card()).not.toBeNull();
-    await page.click(page.button(/Effects $/));
+    await page.click(page.button(/RGB effects/));
     expect(card()).toBeNull();
     expect(page.page.querySelector("[data-lights-back]")).toBeNull();
     expect(page.state().view.selection).not.toBeNull();
   });
 });
 
-describe("the Lights panel's Effects tab", () => {
+describe("the Lights panel's RGB effects tab", () => {
   it("store an effect and a second effect as they are picked, on an opened file, with no Apply", async () => {
     const page = await lit({ fixture: "plain", mode: "draft" });
     const before = page.state().want.extension?.effect;
@@ -137,7 +156,7 @@ describe("the Lights panel's Effects tab", () => {
 
   it("keep Lights and brightness beside every tab", async () => {
     const page = await lit({ board: glove80Board, mode: "draft" });
-    for (const tab of [/Effects $/, /Status $/, /Key colors/]) {
+    for (const tab of [/RGB effects/, /RGB status keys/, /RGB keys/]) {
       await page.click(page.button(tab));
       expect(page.shows("Brightness")).toBe(true);
     }
@@ -169,29 +188,29 @@ describe("lights switched off", () => {
 describe("status lights", () => {
   const row = (page: Mounted) => page.page.querySelector<HTMLElement>("[data-status-row]");
 
-  it("are set on the clicked key, listed on Status and removed there, on an opened file", async () => {
+  it("are set on the clicked key, listed on RGB status keys and removed there, on an opened file", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });
-    await page.click(page.button(/Status $/));
+    await page.click(page.button(/RGB status keys/));
     expect(page.shows("Click a key, then choose what it shows")).toBe(true);
     await page.click(page.canvasKey(0, 0));
     await page.click(page.button(/^Caps Lock $/));
     expect(page.state().want.runtimeConditionalScenes.length).toBeGreaterThan(0);
     expect(page.button(/^Caps Lock $/).getAttribute("aria-pressed")).toBe("true");
     await page.click(page.button(/^Num Lock $/));
-    await page.click(page.button(/Status $/));
+    await page.click(page.button(/RGB status keys/));
     expect(row(page)?.textContent).toContain("Num Lock");
     await page.click(page.button(/Remove the status light of/));
     expect(page.state().want.runtimeConditionalScenes).toEqual([]);
     expect(row(page)).toBeNull();
   });
 
-  it("stay on Status when a key or a row is clicked, with the rules closed at the bottom", async () => {
+  it("stay on RGB status keys when a key or a row is clicked, with the rules closed at the bottom", async () => {
     const page = await lit({ board: { ...glove80Board, seedRuntimeConditionalScenes: [] }, mode: "draft" });
-    await page.click(page.button(/Status $/));
+    await page.click(page.button(/RGB status keys/));
     await page.click(page.canvasKey(0, 1));
     await page.click(page.button(/^USB $/));
     await page.click(page.button(/Done with this key/));
-    await page.click(page.button(/Status $/));
+    await page.click(page.button(/RGB status keys/));
     await page.click(row(page)!);
     expect(page.page.querySelector("[data-lights-status]")).not.toBeNull();
     expect(page.button(/^USB $/).getAttribute("aria-pressed")).toBe("true");

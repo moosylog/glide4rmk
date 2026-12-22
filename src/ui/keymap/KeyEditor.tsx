@@ -4,14 +4,14 @@
 // of its own, written by model/key-slots' plan, or the fork that makes it).
 // The gear on a slot opens the key's timing (TimingPanel).
 // The tabs fill the active slot: Pick Key, Switch Layer, Other Behaviors (your
-// macros and tap patterns, one-shot modifiers); lights are set under Lights.
+// macros and tap patterns, one-shot modifiers); the light tabs beside them are the Lights panel's.
 // With several keys selected it edits the
 // last one.
 // As in GLIDE, it follows the selection: another key (clicked, moved to by
 // keyboard, or on another layer) or another slot opens the tab its value
 // belongs to, with that value's tile bordered and scrolled to (pickCurrent.ts).
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Action, KeyAction } from "../../model/action-types";
 
 import { keyFace } from "../keyface/keyFace";
@@ -36,7 +36,9 @@ import {
 
 import { OtherBehaviors } from "./OtherBehaviors";
 import { EditorHeading, EditorPanel, EditorPrompt } from "./EditorPanel";
-import { KEY_TABS, type EditorTab } from "./editorTabs";
+import type { EditorTab, KeyTab } from "./editorTabs";
+import { lightView, useLightView } from "./lightView";
+import { useEditorTabs } from "../lighting/useEditorTabs";
 
 import { PickKey } from "./PickKey";
 import { layerChoice, slotValue, tabFor } from "./pickCurrent";
@@ -58,7 +60,9 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   const capabilities = useCapabilities();
   const term = useTerms();
   const unwritten = useUnwritten();
-  const [tab, setTab] = useState<EditorTab>("pick");
+  const { keyTab: tab } = useLightView();
+  // Arrived by a click on a tab: it stays, rather than the tab of the value.
+  const [arrived] = useState(() => lightView.get().chosen);
   const [slot, setSlot] = useState<Slot>("tap");
   const [timingOpen, setTimingOpen] = useState(false);
   const selection = state.view.selection?.type === "key" ? state.view.selection : null;
@@ -74,15 +78,18 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   }, [selectionId]);
   // Another key or slot opens the tab its value is picked in.
   const follow = selectionId === null ? undefined : `${selectionId}:${slot}`;
+  const followed = useRef(arrived ? follow : undefined);
   useEffect(() => {
-    if (follow !== undefined) setTab(tabFor(value, slot));
+    if (follow !== undefined && follow !== followed.current) lightView.setKeyTab(tabFor(value, slot) as KeyTab);
+    followed.current = follow;
     // Only what is edited moves the tab, never the value changing under a pick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [follow]);
+  useEffect(() => lightView.clearChosen(), []);
   const uses = useMemo(() => morseUses(state.want.layers), [state.want.layers]);
 
-  const tabs = KEY_TABS;
-  if (!selection || action === null || slots === null) return <IdleKeyEditor size={size} tabs={tabs} tab={tab} onTab={setTab} />;
+  const tabs = useEditorTabs();
+  if (!selection || action === null || slots === null) return <IdleKeyEditor size={size} tabs={tabs} tab={tab} onTab={lightView.choose} />;
 
   const { row, col } = selection;
   const layer = state.view.uiLayer;
@@ -125,7 +132,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
     if (kind === "HoldTap") {
       void put("hold", { LayerOn: target } as Action);
       setSlot("tap");
-      setTab("pick");
+      lightView.setKeyTab("pick");
       return;
     }
     void fill({ [kind]: target } as unknown as Action);
@@ -195,7 +202,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   );
 
   return (
-    <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={setTab}>
+    <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={lightView.choose}>
       {tab === "pick" && <PickKey onPick={fill} disabled={false} current={value} follow={follow} />}
       {tab === "layer" && <SwitchLayer key={follow} onPick={pickLayer} disabled={false} current={layerChoice(value, slot)} />}
       {tab === "behaviors" && <OtherBehaviors onPick={fill} current={action} />}
