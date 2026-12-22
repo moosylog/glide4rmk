@@ -7,6 +7,10 @@ import type { Term } from "./terms";
 export const KEYMAP_TERMS = {
   // Side panel & top bar drawer (ui/sidepanel/, ui/TopBar.tsx)
   "layers.heading": { technical: "Layers", friendly: "Layers" },
+  "layers.add": { technical: "+ Add layer", friendly: "+ Add layer" },
+  "layers.full": { technical: "All {max} layers are in use", friendly: "All {max} layers are in use" },
+  "layers.busy": { technical: "Wait for the layer change in progress", friendly: "Wait for the layer change in progress" },
+  "layers.notAdded": { technical: "No layer was added: {why}", friendly: "No layer was added: {why}" },
   // Under a layer row that cannot be reached (workbench/usage.ts' layerReach).
   "layers.reachNothing": { technical: "Nothing activates this layer", friendly: "No key turns this layer on" },
   "layers.reachFrom": {

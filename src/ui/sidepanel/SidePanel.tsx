@@ -1,5 +1,5 @@
 // The left side panel, as in GLIDE: the keymap's contents as lists. Layers
-// (pick one, and from its ⋮ menu or a right-click: rename, copy, paste, move,
+// (add one with the button under them, AddLayer.tsx; pick one, and from its ⋮ menu or a right-click: rename, copy, paste, move,
 // delete; Ctrl/⌘-click picks several to copy, Ctrl/⌘ C and V in the list copy
 // and paste) and Combos (ComboList.tsx; a row opens Focus Mode), and
 // under them the way into the Behavior Library (behaviors/BehaviorLibrary.tsx).
@@ -19,6 +19,7 @@ import { cx } from "../kit";
 import { GripIcon, MoreIcon } from "../icons";
 import { RowMenu, useRowMenu, type MenuEntry } from "../RowMenu";
 import { ComboList } from "./ComboList";
+import { AddLayer } from "./AddLayer";
 import { useComboFocus } from "../keymap/useComboFocus";
 import { BehaviorLibrary, LibraryEntry } from "../behaviors/BehaviorLibrary";
 import type { LibraryKind } from "../behaviors/library";
@@ -130,7 +131,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
   const block = !structureSupported
     ? "This keyboard cannot change its layers yet"
     : busy.layerBusy
-      ? "Wait for the layer change in progress"
+      ? term("layers.busy")
       : !inDraft(state) && pointingDraftDirty(state)
         ? "Wait for the pointing changes to reach the keyboard"
         : null;
@@ -246,6 +247,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
             >
               <input
                 autoFocus
+                onFocus={(event) => event.target.select()}
                 value={name}
                 maxLength={32}
                 aria-label="Layer name"
@@ -338,6 +340,13 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
         />
       )}
       {details !== null && <LayerDetails layer={details} onClose={() => setDetails(null)} />}
+      <AddLayer
+        onAdded={(layer, added) => {
+          pick.clear();
+          setName(added);
+          setRenaming(layer);
+        }}
+      />
       <ListPaste kind="layers" onPaste={paste} blocked={block ?? noRoom} />
       {busy.layerError && (
         <p role="alert" className="mt-1 px-1 text-small leading-relaxed text-danger">
