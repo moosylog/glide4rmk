@@ -50,7 +50,7 @@ Buttons take the width of their content. The open tab is one column of at most 4
 
 - **Offered** on a keyboard or file with any lighting, with LEDs or without.
 - **The effect cards** play with the palette and speed picked, at once, stored or not.
-- **Dark keys | Light keys** (Settings, "Keys under Lights") picks the keycaps the board is drawn with, dark unless changed; kept in the browser.
+- **Keycaps: Dark caps | Light caps** (beside the board while a light tab is open) picks the keycaps the board is drawn with, dark unless changed; kept in the browser.
 - Brightness and speed read as percentages; a strip beside the palette's name shows its colors (`PaletteStrip.tsx`).
 - **On the board** (Status tab): every status light set on the layer is lit, in its on color (a battery light: the color above its level).
 - **Saving**: there is no Apply. A pick is stored at once, a slider when it is let go (`Slider.tsx`): in Draft it waits for Send, in Live it goes to the keyboard (ADR 0103).

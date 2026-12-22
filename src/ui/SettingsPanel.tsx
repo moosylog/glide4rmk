@@ -200,16 +200,6 @@ export function SettingsBody({ onCode }: { onCode: () => void }) {
             ]}
           />
         </Setting>
-        <Setting label={term("settings.litKeys")}>
-          <PreferenceChoices
-            label={term("settings.litKeys")}
-            setting={PREFERENCES.litKeys}
-            options={[
-              { value: "dark", label: term("lights.darkKeys") },
-              { value: "light", label: term("lights.lightKeys") },
-            ]}
-          />
-        </Setting>
         <Setting
           label="Terminology"
           info="Friendly: plain words, like Tap patterns. RMK: RMK's and Rynk's own terms, like Morse. A screen's Friendly | RMK pill changes it until you close the keyboard."

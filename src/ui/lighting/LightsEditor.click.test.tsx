@@ -145,13 +145,14 @@ describe("the Lights panel's Effects tab", () => {
 });
 
 describe("dark and light keys", () => {
-  it("draws the Lights board with dark keys until light ones are picked in Settings", async () => {
+  it("draws the Lights board with dark caps until Light caps is picked beside it", async () => {
     const page = await lit({ fixture: "plain", mode: "draft" });
     const cap = () => page.canvasKey(0, 0).querySelector(".key-cap")!.getAttribute("fill");
     expect(cap()).toBe("var(--color-pom-dark)");
-    await page.run(() => PREFERENCES.litKeys.set("light"));
+    await page.click(page.button("Light caps"));
     expect(cap()).toBe("var(--color-pom)");
-    await page.run(() => PREFERENCES.litKeys.set("dark"));
+    await page.click(page.button("Dark caps"));
+    expect(PREFERENCES.litKeys.get()).toBe("dark");
   });
 });
 
