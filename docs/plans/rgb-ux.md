@@ -46,10 +46,22 @@ What is confusing:
 
 > **A Keys | Lights switch on the board. Under Lights the board shows what the keyboard shows, and the panel under it holds everything about light.**
 
-Two rules come first:
+Three rules come first:
 
 - **For someone who has never seen a firmware word.** Pictures and the board explain; text does not. A screen has at most one line of help.
 - **Only lighting changes.** The top bar, the layer list, the canvas and the key editor stay where they are and work as they do.
+- **Nothing that looks new.** Lights is built from the parts the app already draws. No new window, pop-up, button shape, tab style or colour. Where a part is missing, the plan changes, not the app's look.
+
+| Needed for | The part the app has |
+|---|---|
+| Keys \| Lights | `Segmented`, as in the Friendly \| RMK pill |
+| The panel's tabs | the key editor's icon tabs |
+| Buttons, headings | `Button`, `SectionLabel` (`src/ui/kit.tsx`) |
+| Steady / Blink / Breathe | `Segmented` |
+| Colours | the swatches of `src/ui/lighting/ColorChoice.tsx` |
+| Effect cards | the cards of `src/ui/properties/EffectGallery.tsx`; playing is new inside the same card |
+| Putting an effect on the keyboard | `ApplyBar` with today's words |
+| Questions and notes | `askConfirm`, `showToast` |
 
 ```
  top bar, unchanged (Import, Save, Device, Draft, Check layout, Flows …)
