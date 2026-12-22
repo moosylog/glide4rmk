@@ -11,11 +11,41 @@ import { layerName } from "../layer-names";
 import { useWorkbench } from "../state";
 import { Button } from "../kit";
 import { CloseIcon, SpinnerIcon } from "../icons";
-import type { DraftGroup } from "../../workbench/draft/changes";
+import { keyChanges, type DraftGroup } from "../../workbench/draft/changes";
+import type { KeyAction } from "../../model/action-types";
+import { keyAtPosition, keyPlaceName } from "../../model/key-address";
+import { useKeyText } from "../useKeyText";
 import type { LayerStructure } from "../../model/layer-structure";
 import { useDraft } from "./useDraft";
 import { useTerms, type TermLookup } from "../terms";
 import { layerMetadataOf } from "../../workbench/wanted";
+
+/** How many keys of a group are spelled out; the rest are counted. */
+const SHOWN = 4;
+
+/** A keys group key by key: where it is, then what it does now and after Send. */
+function KeyChanges({ group }: { group: DraftGroup }) {
+  const { bundle, state } = useWorkbench();
+  const keyText = useKeyText();
+  const term = useTerms();
+  const cols = bundle.caps.num_cols;
+  const changes = keyChanges(state, group);
+  const words = (before: KeyAction, after: KeyAction) => {
+    const [a, b] = [keyText.glyph(before).text, keyText.glyph(after).text];
+    // The legend where it tells the two apart, else the sentence.
+    return a && b && a !== b ? `${a} → ${b}` : `${keyText.describe(before)} → ${keyText.describe(after)}`;
+  };
+  return (
+    <ul className="text-small text-mute">
+      {changes.slice(0, SHOWN).map(({ offset, before, after }) => (
+        <li key={offset} data-testid="review-change">
+          {keyPlaceName(keyAtPosition(bundle.model.keys, { row: Math.floor(offset / cols), col: offset % cols }))}: <span className="text-ink">{words(before, after)}</span>
+        </li>
+      ))}
+      {changes.length > SHOWN && <li>{term("review.moreKeys", { count: changes.length - SHOWN })}</li>}
+    </ul>
+  );
+}
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const quoted = (names: readonly string[]) => names.map((name) => `“${name}”`).join(", ");
@@ -132,6 +162,7 @@ export function ReviewWindow({ onClose }: { onClose: () => void }) {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-ui font-semibold text-ink">{text.title}</span>
                     <span className="block text-small text-mute">{text.count}</span>
+                    <KeyChanges group={group} />
                   </span>
                   <button
                     type="button"

@@ -59,3 +59,5 @@ Groups appear only for what the keyboard has (encoders, lighting, pointing); a f
 ## Tests
 
 `src/ui/draft/ConnectionChip.test.tsx` (the sending words), `Send.click.test.tsx` (and the message when the keyboard stops answering), `ReviewWindow.click.test.tsx` (discarding a layer move), `DraftKeeper.click.test.tsx`; `src/workbench/keeping.test.ts`, `later.test.ts`, `draft/send.test.ts`, `changes.test.ts`, `layer-change.test.ts`.
+
+A keys group spells out its first four keys as "place: old → new" (the legends, or the key in a sentence where the legends read the same) and counts the rest.

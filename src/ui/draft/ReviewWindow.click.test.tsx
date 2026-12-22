@@ -120,3 +120,13 @@ describe("Review & send: the window", () => {
     expect(window_(page)).toBeNull();
   });
 });
+
+describe("Review & send: the keys", () => {
+  it("says what each changed key does now and after Send", async () => {
+    const page = await mountWorkbench(<ConnectionChip />, { board: glove80Board, mode: "draft" });
+    await page.run(() => page.bench.io.writeKeys([{ layer: 0, row: 0, col: 0, action: { Single: { Key: { Hid: "Z" } } } as KeyAction }]));
+    await page.click(page.button("Review & send"));
+    const [line] = [...page.page.ownerDocument.querySelectorAll('[data-testid="review-change"]')];
+    expect(line.textContent).toMatch(/^Left hand · row \d, column \d: .+ → Z$/);
+  });
+});

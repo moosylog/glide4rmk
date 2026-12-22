@@ -115,6 +115,16 @@ export function groupItems(state: WorkbenchState, group: DraftGroup): SyncItem[]
     .filter((item) => (rewritten.has(itemKey(item)) ? isLayerChange : parts.some((part) => sameGroup(groupOf(item), part))));
 }
 
+/** The keys of one keys group, each as the keyboard has it and as you want it. */
+export function keyChanges(state: WorkbenchState, group: DraftGroup): Array<{ offset: number; before: KeyAction; after: KeyAction }> {
+  if (group.area !== "keys") return [];
+  return groupItems(state, group).flatMap((item) =>
+    item.kind === "key"
+      ? [{ offset: item.offset, before: valueAt(state.base, item) as KeyAction, after: valueAt(state.want, item) as KeyAction }]
+      : [],
+  );
+}
+
 /** What a discard of one group of the review window sets, item by item (ADR 0062).
  *  - Without a layer change: each of its items goes back to what the keyboard holds.
  *  - The layer change itself: it goes whole. Its items go back to the keyboard's, and
