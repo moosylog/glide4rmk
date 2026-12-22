@@ -120,4 +120,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0102](0102-the-keys-view-shows-no-lights.md) | The Keys view shows no lights | Accepted |
 | [0103](0103-one-gate-lighting-waits-in-the-draft.md) | One gate: lighting waits in the draft | Accepted |
 | [0104](0104-a-file-remembers-what-was-saved.md) | A file asks before unsaved changes are lost | Accepted |
+| [0105](0105-the-start-screen-has-one-connect-keyboard.md) | The start screen has one Connect keyboard | Accepted |
 <!-- /adr-index -->

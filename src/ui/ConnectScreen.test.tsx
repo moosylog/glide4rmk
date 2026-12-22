@@ -21,16 +21,18 @@ function screen(providers: SessionProvider[] | null) {
 }
 
 describe("connect screen", () => {
-  it("shows the ways that work here as cards, before working on a file", () => {
-    const html = screen([provider("native", "USB (native)", false), provider("webhid", "USB (WebHID)", true)]);
-    expect(html).toContain("USB (WebHID) description");
-    expect(html.indexOf("USB (WebHID)")).toBeLessThan(html.indexOf("Or work on a file"));
+  it("starts with one Connect keyboard card in plain words, before working on a file", () => {
+    const html = screen([provider("native", "USB (native)", false), provider("webhid", "USB (WebHID)", true), provider("webserial", "USB (Web Serial)", true)]);
+    expect(html).toContain("Connect keyboard");
+    expect(html).toContain("More ways to connect");
+    expect(html.indexOf("Connect keyboard")).toBeLessThan(html.indexOf("Or work on a file"));
+    // The browser's own names are not what a first visit reads, and the rest waits under More.
+    expect(html).not.toMatch(/WebHID|Web Serial|Rynk|desktop app/);
   });
 
-  it("lists the ways that cannot work here with what they need, not as cards", () => {
-    const html = screen([provider("native", "USB (native)", false), provider("webhid", "USB (WebHID)", true)]);
-    expect(html).toContain("USB (native) needs the GLIDE4RMK desktop app");
-    expect(html).not.toContain("USB (native) description");
+  it("says, when nothing connects first, what each way needs", () => {
+    const html = screen([provider("native", "USB (native)", false), provider("webhid", "USB (WebHID)", false)]);
+    expect(html).toContain("USB cable needs Chrome or Edge on a computer");
   });
 
   it("says what to do when nothing can reach a keyboard", () => {

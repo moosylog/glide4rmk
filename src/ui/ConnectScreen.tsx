@@ -1,6 +1,8 @@
-// First impression: the connect screen. The ways of connecting that work here
-// come first, one card each; those that cannot work in this browser are listed
-// in one line with what they need; then working on a file without a keyboard.
+// First impression: the connect screen. One "Connect keyboard" card, for the
+// first way of connecting that works here (the registry's order); every other
+// way is under "More ways to connect", with those that cannot work in this
+// browser listed in one line with what they need. Then working on a file
+// without a keyboard. A simulated board keeps its own card.
 
 import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
@@ -11,15 +13,16 @@ import {
   BluetoothIcon,
   FlaskIcon,
   ChevronRightIcon,
+  ChevronDownIcon,
   SpinnerIcon,
   WarningIcon,
   FileConfigIcon,
   LinkIcon,
 } from "./icons";
-import { cx } from "./kit";
+import { Button, cx } from "./kit";
 import { UNAVAILABLE_REASON } from "./session-labels";
 import { NEW_LAYOUT_BOARDS } from "../config/document-board";
-import { useTerms } from "./terms";
+import { useTerms, type TermId } from "./terms";
 import type { LayoutSource } from "./transfer-actions";
 import { UrlImportDialog } from "./UrlImportDialog";
 import type { MoErgoBoard } from "../model/boards/transfer";
@@ -45,12 +48,24 @@ function ProviderGlyph({ kind }: { kind: SessionProvider["kind"] }) {
   );
 }
 
+/** What each way of connecting is called here, and what to do for it. */
+const WAYS: Partial<Record<SessionProvider["kind"], { name: TermId; hint: TermId }>> = {
+  native: { name: "connect.usb", hint: "connect.usbHint" },
+  webhid: { name: "connect.usb", hint: "connect.usbHint" },
+  webserial: { name: "connect.usbOther", hint: "connect.usbOtherHint" },
+  nativeble: { name: "connect.bluetooth", hint: "connect.bluetoothHint" },
+  webbluetooth: { name: "connect.bluetooth", hint: "connect.bluetoothHint" },
+};
+
 function ProviderCard({
   provider,
   attempt,
   onConnect,
   disabled,
+  primary = false,
 }: {
+  /** The one card a first visit starts with: named for what it does. */
+  primary?: boolean;
   provider: SessionProvider;
   attempt: ConnectAttempt | null;
   onConnect: (targetId?: string) => void;
@@ -61,6 +76,10 @@ function ProviderCard({
   const selecting = attempt?.status === "selecting";
   const error = attempt?.status === "error" ? (attempt.message ?? "Connection failed") : null;
   const clickable = available && !disabled;
+  const term = useTerms();
+  const way = WAYS[provider.kind];
+  const title = primary ? term("connect.keyboard") : way ? term(way.name) : provider.title;
+  const description = way ? term(way.hint) : provider.description;
 
   return (
     <div>
@@ -80,14 +99,14 @@ function ProviderCard({
           <ProviderGlyph kind={provider.kind} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 text-title font-semibold text-ink">
-              {provider.title}
+              {title}
               {provider.kind === "mock" && (
                 <span className="rounded-full border border-line px-2 py-px text-caption font-medium uppercase tracking-wider text-faint">
                   simulated
                 </span>
               )}
             </div>
-            <div className="mt-0.5 text-body leading-snug text-mute">{provider.description}</div>
+            <div className="mt-0.5 text-body leading-snug text-mute">{description}</div>
           </div>
           <div className="shrink-0 text-faint transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-accent">
             {connecting ? <SpinnerIcon size={18} className="text-accent" /> : <ChevronRightIcon size={18} />}
@@ -170,7 +189,43 @@ export function ConnectScreen({
   const busy = connecting || offlineBusy;
   const indexed = (providers ?? []).map((provider, index) => ({ provider, index }));
   const usable = indexed.filter(({ provider }) => provider.available());
-  const unusable = indexed.filter(({ provider }) => !provider.available());
+  const primary = usable.find(({ provider }) => provider.kind !== "mock");
+  const others = usable.filter((entry) => entry !== primary && entry.provider.kind !== "mock");
+  const simulated = usable.filter(({ provider }) => provider.kind === "mock");
+  // One line for each way that cannot work: none for a cable or radio that works some other way,
+  // and the browser's own reason (listed last) over the desktop app's.
+  const nameOf = (provider: SessionProvider) => {
+    const way = WAYS[provider.kind];
+    return way ? term(way.name) : provider.title;
+  };
+  const works = new Set(usable.map(({ provider }) => nameOf(provider)));
+  const unusable = [
+    ...new Map(
+      indexed.flatMap(({ provider }) => (provider.available() || works.has(nameOf(provider)) ? [] : [[nameOf(provider), provider] as const])),
+    ),
+  ];
+  const [more, setMore] = useState(false);
+  // An attempt under "More" keeps it open, so its message is seen.
+  const showMore = more || others.some(({ index }) => attempt?.providerIndex === index);
+  const card = ({ provider, index }: (typeof indexed)[number], first = false) => (
+    <ProviderCard
+      key={`${provider.kind}:${provider.title}`}
+      provider={provider}
+      primary={first}
+      attempt={attempt?.providerIndex === index ? attempt : null}
+      disabled={busy}
+      onConnect={(targetId) => onConnect(index, targetId)}
+    />
+  );
+  const cannot = unusable.length > 0 && (
+    <ul className="flex flex-col gap-1 px-1 text-small text-faint" aria-label="Not available here">
+      {unusable.map(([name, provider]) => (
+        <li key={name}>
+          {name} {UNAVAILABLE_REASON[provider.kind] ?? "is not available here"}
+        </li>
+      ))}
+    </ul>
+  );
   const openFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -202,7 +257,7 @@ export function ConnectScreen({
           <h1 className="text-display font-semibold leading-none tracking-[-0.02em] text-ink">
             GLIDE4RMK
           </h1>
-          <p className="mt-2.5 text-ui text-mute">Set up your RMK keyboard</p>
+          <p className="mt-2.5 text-ui text-mute">{term("connect.subtitle")}</p>
         </div>
 
         {notice && (
@@ -228,28 +283,24 @@ export function ConnectScreen({
               Loading…
             </div>
           )}
-          {usable.map(({ provider, index }) => (
-            <ProviderCard
-              key={`${provider.kind}:${provider.title}`}
-              provider={provider}
-              attempt={attempt?.providerIndex === index ? attempt : null}
-              disabled={busy}
-              onConnect={(targetId) => onConnect(index, targetId)}
-            />
-          ))}
+          {primary && card(primary, true)}
+          {simulated.map((entry) => card(entry))}
           {providers !== null && usable.length === 0 && (
             <div className="rounded-2xl border border-line-soft bg-panel px-5 py-6 text-center text-ui text-mute">
               This browser cannot reach a keyboard. Open it in Chrome or Edge on a computer, or work on a file below.
             </div>
           )}
-          {unusable.length > 0 && (
-            <ul className="flex flex-col gap-1 px-1 text-small text-faint" aria-label="Not available here">
-              {unusable.map(({ provider }) => (
-                <li key={`${provider.kind}:${provider.title}`}>
-                  {provider.title} {UNAVAILABLE_REASON[provider.kind] ?? "is not available here"}
-                </li>
-              ))}
-            </ul>
+          {/* With no way that works, the reasons are the point: they are not folded away. */}
+          {!primary && cannot}
+          {primary && (others.length > 0 || cannot) && (
+            <>
+              <Button variant="ghost" className="self-center text-small text-mute" aria-expanded={showMore} onClick={() => setMore(!showMore)}>
+                {term("connect.more")}
+                <ChevronDownIcon size={11} className={cx("transition-transform", showMore && "rotate-180")} />
+              </Button>
+              {showMore && others.map((entry) => card(entry))}
+              {showMore && cannot}
+            </>
           )}
         </div>
 

@@ -16,6 +16,7 @@ import { SETTING_KEYS, createSetting } from "./settings";
 import { createWorkbenchStore } from "./workbench-store";
 import { LIGHTING_TERMS } from "./terms-lighting";
 import { CHECK_TERMS } from "./terms-check";
+import { CONNECT_TERMS } from "./terms-connect";
 import { DEVICE_TERMS } from "./terms-device";
 import { KEYMAP_TERMS } from "./terms-keymap";
 import { POINTING_TERMS } from "./terms-pointing";
@@ -41,6 +42,7 @@ export interface Term {
 export const TERMS = {
   ...LIGHTING_TERMS,
   ...CHECK_TERMS,
+  ...CONNECT_TERMS,
   ...DEVICE_TERMS,
   ...KEYMAP_TERMS,
   ...POINTING_TERMS,
