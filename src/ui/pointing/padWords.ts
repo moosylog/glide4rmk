@@ -15,8 +15,6 @@ export const SPEED_WORDS = ["Very slow", "Slow", "A bit slower", "Normal", "A bi
 
 export function usePadWords() {
   const term = useTerms();
-  /** A mode's name in the window's row: RMK's, in both voices. */
-  const modeName = (kind: PointingModeKind): string => kind;
   /** What a mode does, in a few words, as GLIDE's: "Moves the pointer · slow · tap = right click". */
   const summary = (mode: PointingMode): string => {
     const { step } = pointingSummary(mode);
@@ -26,9 +24,9 @@ export function usePadWords() {
     if (tap.kind === "button" && tap.button !== null && tap.button !== "left") parts.push(term("pad.tapIs", { button: term(`pad.button.${tap.button}`).toLowerCase() }));
     return parts.join(" · ");
   };
-  /** The word inside the pad on the canvas, under its icon. */
+  /** A mode's word: inside the pad on the keyboard and on its choice in the window. */
   const word = (kind: PointingModeKind): string => (kind === "Scroll" || kind === "Drag" ? kind : term(`pad.word.${kind}` as TermId));
-  return { term, modeName, summary, word };
+  return { term, summary, word };
 }
 
 /** A pad's name, as the board's profile places it, else its device number. */

@@ -25,7 +25,7 @@ import {
   swapPointingDevices,
 } from "../../model/pointing";
 import { CloseIcon, SpinnerIcon, WarningIcon } from "../icons";
-import { Button } from "../kit";
+import { Button, cx } from "../kit";
 import { useBusy, useWorkbench } from "../state";
 import { useKeyText } from "../useKeyText";
 import { LayerRail } from "./LayerRail";
@@ -50,7 +50,8 @@ export function TouchpadWindow() {
 }
 
 /** The window's frame: the pad's icon, name and summary, its ×, the body. */
-function Frame({ label, summary, children }: { label: string; summary?: string; children: ReactNode }) {
+/** `tall`: a fixed height, so the choices stay put while the mode changes what is under them. */
+function Frame({ label, summary, tall, children }: { label: string; summary?: string; tall?: boolean; children: ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-well/80 p-4 backdrop-blur-md" onPointerDown={closeTouchpad}>
       <div
@@ -58,7 +59,7 @@ function Frame({ label, summary, children }: { label: string; summary?: string; 
         aria-label={label}
         data-testid="touchpad-window"
         onPointerDown={(event) => event.stopPropagation()}
-        className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-2xl"
+        className={cx("flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-2xl", tall && "h-[42rem]")}
       >
         <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-4 sm:px-6">
           <PadIcon className="size-5 shrink-0 text-accent" />
@@ -167,7 +168,7 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
   }
 
   return (
-    <Frame label={label} summary={mode ? (selected === null ? summary(mode) : term("pad.layerSummary", { layer: layerName(selected), summary: summary(mode) })) : undefined}>
+    <Frame label={label} tall={configured} summary={mode ? (selected === null ? summary(mode) : term("pad.layerSummary", { layer: layerName(selected), summary: summary(mode) })) : undefined}>
       {body}
       {configured && other !== null && (
         <div className="flex shrink-0 items-center border-t border-line px-4 py-3 sm:px-6">

@@ -8,7 +8,7 @@
 import type { PointingMode } from "../../model/action-types";
 import { pointingModeKind, type PointingModeKind } from "../../model/pointing";
 import { hiddenPointingSettings, pointingFlips, pointingKeys, pointingRowKind, switchPointingKind } from "../../model/pointing-settings";
-import { SectionLabel, cx } from "../kit";
+import { cx } from "../kit";
 import type { TermId } from "../terms";
 import { useKeyText } from "../useKeyText";
 import { useInfo } from "./Info";
@@ -26,11 +26,11 @@ export interface OfferedModes {
   tapButtons: boolean;
 }
 
-/** GLIDE's choice: a row of buttons in a well, the chosen one filled with the accent; each with its mode's icon. */
-function ModeChoice({ kinds, value, onPick }: { kinds: PointingModeKind[]; value: PointingModeKind; onPick: (kind: PointingModeKind) => void }) {
-  const { modeName } = usePadWords();
+/** GLIDE's choice: the modes in a well, the chosen one filled with the accent; each its icon over the word the pad on the keyboard says. */
+function ModeChoice({ kinds, value, label, onPick }: { kinds: PointingModeKind[]; value: PointingModeKind; label: string; onPick: (kind: PointingModeKind) => void }) {
+  const { word } = usePadWords();
   return (
-    <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-raised p-1">
+    <div role="group" aria-label={label} className="grid shrink-0 grid-cols-4 gap-1 rounded-xl border border-line bg-raised p-1 sm:grid-cols-7">
       {kinds.map((kind) => (
         <button
           key={kind}
@@ -39,20 +39,28 @@ function ModeChoice({ kinds, value, onPick }: { kinds: PointingModeKind[]; value
           aria-pressed={kind === value}
           onClick={() => onPick(kind)}
           className={cx(
-            "flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-body font-semibold transition-colors duration-120",
+            "flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-center text-small font-semibold transition-colors duration-120",
             kind === value ? "bg-accent-fill text-on-accent shadow-sm" : "text-mute hover:bg-hover hover:text-ink",
           )}
         >
-          <ModeIcon kind={kind} className="size-4 shrink-0" />
-          {modeName(kind)}
+          <ModeIcon kind={kind} className="size-6 shrink-0" />
+          {word(kind)}
         </button>
       ))}
     </div>
   );
 }
 
+function ResetIcon() {
+  return (
+    <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 12a8 8 0 1 0 2.5-5.800M6 2v5h5" />
+    </svg>
+  );
+}
+
 /** The mode as a moving picture, its steps where it has them, and its sentence on the (i). */
-function ModePicture({ mode }: { mode: PointingMode }) {
+function ModePicture({ mode, onReset }: { mode: PointingMode; onReset: () => void }) {
   const { term } = usePadWords();
   const keyText = useKeyText();
   const kind = pointingRowKind(mode);
@@ -63,7 +71,7 @@ function ModePicture({ mode }: { mode: PointingMode }) {
   const steps = kind === "Drag" ? (["grab", "drag", "drop"] as const) : kind === "Press" ? (["hold", "drag", "release"] as const) : null;
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <PadDemo kind={kind} flips={pointingFlips(mode)} keys={keys} label={says} className="h-24 w-auto max-w-full shrink" />
         {steps && (
           <ol className="flex flex-col gap-1 text-small font-semibold text-ink" data-testid="pad-steps">
@@ -77,7 +85,19 @@ function ModePicture({ mode }: { mode: PointingMode }) {
             ))}
           </ol>
         )}
-        <span className="ml-auto">{info.button}</span>
+        <span className="ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            data-testid="pad-reset"
+            title={term("pad.resetTitle")}
+            onClick={onReset}
+            className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-small font-semibold text-mute hover:bg-hover hover:text-ink"
+          >
+            <ResetIcon />
+            {term("pad.reset")}
+          </button>
+          {info.button}
+        </span>
       </div>
       {info.note}
       <p data-testid="pad-explain" className="sr-only">
@@ -97,20 +117,8 @@ export function ModeEditor({ mode, offered, onChange, onReset }: { mode: Pointin
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-3">
-          <SectionLabel>{term("pad.does")}</SectionLabel>
-          <button
-            type="button"
-            data-testid="pad-reset"
-            title={term("pad.resetTitle")}
-            onClick={onReset}
-            className="cursor-pointer text-small font-semibold text-mute underline underline-offset-2 hover:text-ink"
-          >
-            {term("pad.reset")}
-          </button>
-        </div>
-        <ModeChoice kinds={offered.row} value={row} onPick={pick} />
-        <ModePicture key={row} mode={mode} />
+        <ModeChoice kinds={offered.row} value={row} label={term("pad.does")} onPick={pick} />
+        <ModePicture key={row} mode={mode} onReset={onReset} />
       </div>
 
       {/* The same sections for every mode, as GLIDE's Move and Scroll: motion on the left, the tap on the right. */}

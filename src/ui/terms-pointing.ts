@@ -34,7 +34,7 @@ export const POINTING_TERMS = {
   "pad.step.drop": { technical: "Tap to drop", friendly: "Tap to drop" },
   "pad.step.hold": { technical: "Touch to hold", friendly: "Touch to hold" },
   "pad.step.release": { technical: "Lift to let go", friendly: "Lift to let go" },
-  // The word inside the pad on the canvas, under its icon (GLIDE's Move, Scroll). Scroll and Drag are RMK's word in both voices.
+  // The word inside the pad on the canvas and on the mode's choice (GLIDE's Move, Scroll). Scroll and Drag are RMK's word in both voices.
   "pad.word.Cursor": { technical: "Cursor", friendly: "Pointer" },
   "pad.word.Sniper": { technical: "Sniper", friendly: "Precise" },
   "pad.word.Caret": { technical: "Caret", friendly: "Arrows" },
@@ -85,7 +85,7 @@ export const POINTING_TERMS = {
   "pad.result.scroll": { technical: "the page", friendly: "the page" },
   "pad.result.keys": { technical: "the key", friendly: "the key" },
   // GLIDE's Reset to default and Swap with the other touchpad.
-  "pad.reset": { technical: "Reset to default", friendly: "Reset to default" },
+  "pad.reset": { technical: "Reset to Cursor", friendly: "Reset to pointer" },
   "pad.resetTitle": { technical: "Plain settings: move the pointer at normal speed. Undo brings the old ones back.", friendly: "Plain settings: move the pointer at normal speed. Undo brings the old ones back." },
   "pad.swap": { technical: "Swap with {other}", friendly: "Swap with {other}" },
   "pad.swapTitle": { technical: "Swap all settings between the two touchpads, for example to use the {other} as your main pointer", friendly: "Swap all settings between the two touchpads, for example to use the {other} as your main pointer" },
