@@ -9,7 +9,7 @@ import { memorySession } from "../../session/mock/board";
 import { mountWorkbench } from "../../test/mount";
 import { compileStudioProgram } from "../../model/lighting/program-compile";
 import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../../model/lighting/studio";
-import { lightingStateOf } from "../../workbench/wanted";
+import { extensionLayersOf, lightingStateOf } from "../../workbench/wanted";
 import { termFor } from "../terms";
 import { LightsEffects } from "../../test/lights";
 import { usePropertiesTab } from "../properties/store";
@@ -81,5 +81,23 @@ describe("an effect with a color of its own", () => {
     // The simulated board starts on Rain, which has a "Rain hue".
     await page.until(() => page.shows("has its own color setting"), "the note");
     expect(page.shows("Rain hue")).toBe(true);
+  });
+});
+
+describe("the second effect", () => {
+  it.each(["live", "draft"] as const)("is picked and set to None again, in %s", async (mode) => {
+    const page = await mountWorkbench(<LightsEffects />, { board: memorySession(glove80Board, "mock"), mode });
+    const slot = () => page.page.querySelector<HTMLElement>("[data-second-effect]")!;
+    const card = (name: string) => [...slot().querySelectorAll("button")].find((each) => each.textContent === name)!;
+    const picked = () => extensionLayersOf(page.state())?.overlay;
+    await page.click([...slot().querySelectorAll("button")].find((each) => each.textContent !== "None")!);
+    await page.until(() => picked() !== undefined, "a second effect");
+    await page.click(card("None"));
+    await page.until(() => picked() === undefined, "no second effect");
+    if (mode !== "live") return;
+    // The keyboard answers after the screen: ask it until it has the change.
+    const onBoard = async () => (await page.bench.session.lighting.extensionLayers()).overlay;
+    for (let tries = 0; tries < 250 && (await onBoard()) !== undefined; tries++) await page.wait(20);
+    expect(await onBoard()).toBeUndefined();
   });
 });

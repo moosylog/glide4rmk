@@ -75,9 +75,10 @@ export function useEffectsDraft() {
   });
   const effects = bundle.extensionEffectNames;
 
-  const commit = (next: LightingExtensionState | null, params: ExtensionParamWrite[] = [], second = overlayDraft) => {
+  /** `second` null empties the second slot; left out, it stays as it is. */
+  const commit = (next: LightingExtensionState | null, params: ExtensionParamWrite[] = [], second: number | null | undefined = overlayDraft) => {
     setSliding(null);
-    if (next) void io.setExtensionState({ ...next }, params, second);
+    if (next) void io.setExtensionState({ ...next }, params, second ?? undefined);
   };
 
   return {
@@ -88,7 +89,7 @@ export function useEffectsDraft() {
     /** A slider on its way: shown, not stored. */
     slide: (next: LightingExtensionState) => setSliding({ state: next }),
     overlayDraft,
-    setOverlayDraft: (second: number | undefined) => commit(device, [], second),
+    setOverlayDraft: (second: number | undefined) => commit(device, [], second ?? null),
     hasOverlaySlot: extensionLayers !== null,
     blocks,
     effects,
