@@ -105,7 +105,7 @@ export function KeymapCenter() {
   const source = light.onKeyboard && !light.brush && !light.selecting && bundle.session.kind !== "offline" ? "base" : "want";
   const asked = { layer: state.view.uiLayer, preview: light.preview };
   const shownLights = useMemo(
-    () => (lightsBoard ? lightsShown(state, { ...asked, source }) : null),
+    () => (lightsBoard ? lightsShown(state, { ...asked, source, unapplied: light.onKeyboard ? undefined : light.unapplied }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lightsBoard, source, state.want, state.base, state.reports, state.link.tryOut, state.view.uiLayer, light.preview],
   );

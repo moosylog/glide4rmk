@@ -12,6 +12,7 @@ import { ledsOf, selectedKeys } from "../../model/key-selection";
 import { useLightView, lightView } from "../keymap/lightView";
 import { PaintTools } from "../keymap/PaintTools";
 import { useKeyLights } from "../keymap/useKeyLights";
+import { useTryOut } from "../keymap/useTryOut";
 import { WhyLit } from "../keymap/WhyLit";
 import { Button, Segmented } from "../kit";
 import { showToast } from "../messages/store";
@@ -35,6 +36,7 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
   const term = useTerms();
   const view = useLightView();
   const lights = useKeyLights();
+  const tryOut = useTryOut();
   const [more, setMore] = useState(false);
 
   const keys = selectedKeys(state.view.selection);
@@ -62,6 +64,7 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
       <div className="flex flex-wrap items-center gap-2">
         <PaintTools light={colour ?? (current.kind === "off" ? current : { kind: "color", color: LED_PRESETS[0], effect: "Solid", timing: DEFAULT_TIMING })} />
         {hint && <span className="text-small text-accent">{term(hint)}</span>}
+        {tryOut.on && <span className="text-small text-warn">{term("lights.tryingOut")}</span>}
       </div>
       <fieldset disabled={unusable} className={unusable ? "flex min-w-0 flex-col gap-3 opacity-50" : "flex min-w-0 flex-col gap-3"}>
         {more ? (
@@ -98,7 +101,7 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
           <Button variant={chosen("off") ? "primary" : "outline"} aria-pressed={chosen("off")} className="px-2.5 py-1 text-small" onClick={() => void choose({ kind: "off" })}>
             {term("keyLight.off")}
           </Button>
-          <Button variant={chosen("below") ? "primary" : "outline"} aria-pressed={chosen("below")} className="px-2.5 py-1 text-small" onClick={() => void choose({ kind: "below" })}>
+          <Button variant={chosen("below") ? "primary" : "outline"} aria-pressed={chosen("below")} className="px-2.5 py-1 text-small" disabled={tryOut.on} onClick={() => void choose({ kind: "below" })}>
             {term("keyLight.below")}
           </Button>
         </div>

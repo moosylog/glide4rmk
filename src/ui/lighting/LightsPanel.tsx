@@ -4,7 +4,7 @@
 // says (ADR 0019); nothing is written while you drag.
 
 import { useApplyLabel } from "../draft/useApplyLabel";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useBusy, useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
 import { ApplyBar } from "../kit";
@@ -13,7 +13,8 @@ import { Slider } from "./BackgroundPanel";
 import { useTerms } from "../terms";
 import { lightingStateOf, outputModeOf } from "../../workbench/wanted";
 
-export function LightsPanel() {
+/** `onDraft` hears the switch and brightness while they differ from the keyboard's. */
+export function LightsPanel({ onDraft }: { onDraft?: (draft: { on: boolean; brightness: number } | undefined) => void }) {
   const { state, io } = useWorkbench();
   const term = useTerms();
   const applyLabel = useApplyLabel("controls");
@@ -24,6 +25,8 @@ export function LightsPanel() {
     [device],
   );
   const { draft, setDraft, dirty, reset } = useDeviceDraft(stored);
+  const pending = dirty ? (draft ?? undefined) : undefined;
+  useEffect(() => onDraft?.(pending), [pending, onDraft]);
   if (!device || !draft) return null;
 
   return (

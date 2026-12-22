@@ -50,3 +50,28 @@ describe("the Lights panel's Key tab", () => {
     expect(cells(page)).toHaveLength(3);
   });
 });
+
+describe("the Lights panel's All and Advanced tabs", () => {
+  it("apply an effect and a second effect picked on an opened file", async () => {
+    const page = await lit({ fixture: "plain", mode: "live" });
+    const before = page.state().want.extension?.effect;
+    await page.click(page.button(/^Flow/));
+    expect(page.state().want.extension?.effect).toBe(before);
+    await page.click(page.button(/Advanced/));
+    await page.click(page.button(/^Reactive/));
+    await page.click(page.button(/^Apply to the layout/));
+    expect(page.state().want.extension?.effect).not.toBe(before);
+    expect(page.state().want.extensionOverlay).toBeDefined();
+    await page.click(page.button(/All/));
+    expect(page.shows("Flow + Reactive")).toBe(true);
+  });
+
+  it("keep Lights and brightness beside every tab, and offer Try out on a keyboard only", async () => {
+    const page = await lit({ board: glove80Board, mode: "draft" });
+    for (const tab of [/All/, /Key /, /Advanced/]) {
+      await page.click(page.button(tab));
+      expect(page.shows("Brightness")).toBe(true);
+    }
+    expect(page.shows("Try out")).toBe(true);
+  });
+});

@@ -314,6 +314,9 @@ export const LIGHTING_TERMS = {
   "lights.note.fileTyping": { technical: "Shows this app's effects. Click a key to press it.", friendly: "Shows this app's effects. Click a key to press it." },
   "lights.note.typing": { technical: "Click a key to press it.", friendly: "Click a key to press it." },
   // The panel under the board under Lights (ui/lighting/LightsEditor.tsx).
+  "lights.effectSettings": { technical: "Effect settings", friendly: "Effect settings" },
+  "lights.effectBrightness": { technical: "Effect brightness", friendly: "Effect brightness" },
+  "lights.tryingOut": { technical: "Try out is on: these lights are not saved.", friendly: "Try out is on: these lights are not saved." },
   "lights.tab.key": { technical: "Key", friendly: "Key" },
   "lights.several": { technical: "{count} keys", friendly: "{count} keys" },
   "lights.pickKey": { technical: "Click a key to give it a light.", friendly: "Click a key to give it a light." },

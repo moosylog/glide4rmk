@@ -9,6 +9,7 @@
 
 import type { KeyLight } from "../../model/lighting/key-light";
 import type { PreviewCondition } from "../../model/lighting/preview-conditions";
+import type { Unapplied } from "../../workbench/lights-shown";
 import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
 
 export interface LightView {
@@ -28,6 +29,8 @@ export interface LightView {
   onKeyboard: boolean;
   /** Conditions pretended on the Lights board ("Preview: Battery low"). */
   preview: ReadonlySet<PreviewCondition>;
+  /** What the Lights panel has picked and not applied yet. */
+  unapplied: Unapplied;
 }
 
 const CLOSED: LightView = {
@@ -39,6 +42,7 @@ const CLOSED: LightView = {
   board: false,
   onKeyboard: false,
   preview: new Set(),
+  unapplied: {},
 };
 /** Ends with the workbench: the next keyboard starts closed, with trying out off. */
 const store = createWorkbenchStore(CLOSED);
@@ -60,6 +64,7 @@ export const lightView = {
     if (!preview.delete(condition)) preview.add(condition);
     change({ preview });
   },
+  setUnapplied: (part: Unapplied) => change({ unapplied: { ...store.get().unapplied, ...part } }),
   setTryingOut: (tryingOut: boolean) => change({ tryingOut }),
   setLifetime: (lifetimeMs: number | null) => change({ lifetimeMs }),
   setBrush: (brush: KeyLight | null) => change({ brush, selecting: brush ? false : store.get().selecting }),

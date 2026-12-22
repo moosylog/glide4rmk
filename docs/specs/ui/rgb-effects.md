@@ -26,6 +26,7 @@ The fourth lighting tab of Layout properties (ADR 0016, 0068): the firmware's ef
 | Part | Files |
 |---|---|
 | The tab | `src/ui/properties/EffectsSection.tsx` |
+| The same choices under the board (All and Advanced) | `src/ui/lighting/LightsAllTab.tsx`, `LightsAdvancedTab.tsx`, `src/ui/properties/EffectParts.tsx` (shared with the tab) |
 | The effects, staged and applied in one go | `src/ui/properties/useEffectsDraft.ts`, `src/ui/properties/EffectGallery.tsx` |
 | The background, staged and applied on its own | `src/ui/lighting/BackgroundPanel.tsx` |
 | What RGB Studio's Run left running | the effect named Custom (`PROGRAM_EFFECT`, `src/model/lighting/program-format.ts`) with a program in what you want |

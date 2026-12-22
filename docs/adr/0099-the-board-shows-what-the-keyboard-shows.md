@@ -13,6 +13,7 @@ No screen showed the whole result of the lights: the board drew stored key light
 - **A Keys | Lights switch on the board** (`Segmented`, beside the sun button). Keys is the board as before. Under Lights every key is drawn as the lit board draws it, coloured by `lightColors`: the effects from the firmware's own code (ADR 0098), everything above them from `compositeScenes`, then brightness.
 - **The same canvas and the same handlers** (`ui/lighting/LitCanvas.tsx`): only the decoration changes, so Paint, Select, the key menu and moving keys work as they do. A press on a key also plays as a key press.
 - **What it shows is the layer picked in the list, over the default layer.** A layer below the default one is shown as if it were the base.
+- **An effect or brightness picked in the Lights panel plays on the board before it is applied**; the panel's button then writes it.
 - **It reads what you want.** While that looks different from what the keyboard holds, "On the keyboard now" shows the other (`workbench/lights-shown.ts`). Not on a file.
 - **Conditions are pretended only when asked**, with a button for each one the lights in use ask about (`model/lighting/preview-conditions.ts`).
 - **One line at most** says what the board cannot show: lights off, Custom without a program, a keyboard whose effect list differs from the app's, or that a file's effects are the app's.

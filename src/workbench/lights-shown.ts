@@ -34,7 +34,14 @@ export interface LightsShown {
   effects: EffectsShown | null;
 }
 
+/** Picked in the Lights panel and not yet applied: the board shows it. */
+export interface Unapplied {
+  effects?: Partial<EffectsShown>;
+  lights?: { on: boolean; brightness: number };
+}
+
 export interface LightsAsked {
+  unapplied?: Unapplied;
   layer: number;
   /** "want": with your changes; "base": on the keyboard now. */
   source: "want" | "base";
@@ -43,7 +50,7 @@ export interface LightsAsked {
 
 const NOTHING: ReadonlySet<PreviewCondition> = new Set();
 
-export function lightsShown(state: WorkbenchState, { layer, source, preview = NOTHING }: LightsAsked): LightsShown {
+export function lightsShown(state: WorkbenchState, { layer, source, preview = NOTHING, unapplied }: LightsAsked): LightsShown {
   const image = state[source];
   const reports = state.reports.lighting;
   const device = previewReports(state.reports.device, preview, image.runtimeConditionalScenes);
@@ -51,7 +58,9 @@ export function lightsShown(state: WorkbenchState, { layer, source, preview = NO
   const under = Math.min(image.defaultLayer, layer);
   const activeLayers = [under, layer];
   const waking = activeLayers.some((each) => maskHasLayer(image.wakeLayers, each));
-  const lighting = image.lightingState ?? reports.state;
+  const stored = image.lightingState ?? reports.state;
+  const picked = unapplied?.lights;
+  const lighting = stored && picked ? { ...stored, output_enabled: picked.on, output_brightness: picked.brightness } : stored;
   const extension = reports.extension ? (image.extension ?? reports.extension.state) : null;
   const overlay = reports.extensionLayers ? (image.extensionOverlay ?? null) : null;
   const effects: EffectsShown | null = extension && {
@@ -62,6 +71,7 @@ export function lightsShown(state: WorkbenchState, { layer, source, preview = NO
       return effect === null || !values ? [] : [{ effect, values }];
     }),
     program: image.program ?? [],
+    ...unapplied?.effects,
   };
   const cells = compositeScenes(
     reports.compiledScenes,

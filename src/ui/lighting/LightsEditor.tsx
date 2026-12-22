@@ -1,13 +1,15 @@
 // The panel under the board under Lights, in the key editor's own shape
 // (EditorPanel): what is chosen on the left, the icon tabs, the choices on the
-// right. Its Key tab gives the clicked key its light. While it is open, Paint
-// and Select work on the board.
+// right. Lights on or off and their brightness sit at the left on every tab.
+// All is the effect over the whole board, Key gives the clicked key its light,
+// Advanced holds the rest. The board shows what is picked before it is applied.
+// While the panel is open, Paint and Select work on the board.
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { keyAddressLabel, keyPlaceName } from "../../model/key-address";
 import { selectedKeys } from "../../model/key-selection";
 import { layerName } from "../layer-names";
-import { EditorHeading, EditorPanel, EditorPrompt } from "../keymap/EditorPanel";
+import { EditorHeading, EditorPanel } from "../keymap/EditorPanel";
 import type { EditorTab } from "../keymap/editorTabs";
 import { lightView } from "../keymap/lightView";
 import { keyFace } from "../keyface/keyFace";
@@ -15,15 +17,31 @@ import { useFaceContext } from "../keyface/useFaceContext";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import { layerMetadataOf } from "../../workbench/wanted";
+import { useEffectsDraft, type EffectsDraft } from "../properties/useEffectsDraft";
+import { EffectsApply } from "./EffectsApply";
+import { LightsAdvancedTab } from "./LightsAdvancedTab";
+import { LightsAllTab } from "./LightsAllTab";
 import { LightsKeyTab } from "./LightsKeyTab";
+import { LightsPanel } from "./LightsPanel";
 
-const TABS: readonly EditorTab[] = ["key"];
+/** Puts the effects picked and not applied on the board. */
+function useShownPick(fx: EffectsDraft) {
+  const { draft, dirty } = fx;
+  const overlay = fx.hasOverlaySlot ? (fx.overlayDraft ?? null) : null;
+  const effects = dirty && draft ? JSON.stringify({ ...draft, overlay, params: fx.blocks.map(({ effect, values }) => ({ effect, values })) }) : null;
+  useEffect(() => lightView.setUnapplied({ effects: effects === null ? undefined : JSON.parse(effects) }), [effects]);
+}
 
 export function LightsEditor({ size }: { size: number }) {
   const { bundle, state, dispatch } = useWorkbench();
   const term = useTerms();
   const face = useFaceContext();
-  const [tab, setTab] = useState<EditorTab>("key");
+  const fx = useEffectsDraft();
+  useShownPick(fx);
+  const showLights = useCallback((lights: { on: boolean; brightness: number } | undefined) => lightView.setUnapplied({ lights }), []);
+  const tabs: readonly EditorTab[] = fx.draft ? ["all", "key", "advanced"] : ["key", "advanced"];
+  const [picked, setTab] = useState<EditorTab>("all");
+  const tab = tabs.includes(picked) ? picked : "key";
 
   useEffect(() => {
     lightView.setOpen(true);
@@ -35,8 +53,13 @@ export function LightsEditor({ size }: { size: number }) {
   const key = selection ? bundle.model.keys.find((each) => each.row === selection.row && each.col === selection.col) : undefined;
   const several = selectedKeys(state.view.selection).length;
   const name = layerName(layerMetadataOf(state), layer);
+  // Another key opens its tab, as the key editor follows the selection.
+  const selected = selection ? `${selection.row}:${selection.col}` : null;
+  useEffect(() => {
+    if (selected !== null) setTab((open) => (open === "all" ? "key" : open));
+  }, [selected]);
 
-  const side =
+  const chosen =
     selection && key ? (
       <EditorHeading
         glyph={keyFace(state.want.layers[layer]?.[key.row * bundle.caps.num_cols + key.col] ?? "No", state.want.morse, face)}
@@ -45,13 +68,20 @@ export function LightsEditor({ size }: { size: number }) {
         onDone={() => dispatch({ type: "select", selection: null })}
         doneLabel={term("lights.doneKey")}
       />
-    ) : (
-      <EditorPrompt>{term("lights.pickKey")}</EditorPrompt>
-    );
+    ) : null;
+  const side = (
+    <>
+      <LightsPanel onDraft={showLights} />
+      {chosen}
+    </>
+  );
 
   return (
-    <EditorPanel size={size} side={side} tabs={TABS} tab={tab} onTab={setTab}>
-      <LightsKeyTab ledId={key?.ledId} />
+    <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={setTab}>
+      {tab === "all" && <LightsAllTab fx={fx} />}
+      {tab === "key" && <LightsKeyTab ledId={key?.ledId} />}
+      {tab === "advanced" && <LightsAdvancedTab fx={fx} />}
+      <EffectsApply fx={fx} />
     </EditorPanel>
   );
 }
