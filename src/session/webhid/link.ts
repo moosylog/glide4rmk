@@ -29,20 +29,54 @@ export async function requestRynkDevice(): Promise<HIDDevice> {
   return device;
 }
 
+/** Opening usually takes milliseconds; Windows can leave it hanging. */
+export const OPEN_TIMEOUT_MS = 5_000;
+
 export async function openRynkHidDevice(device: HIDDevice): Promise<HIDDevice> {
-  if (!device.opened) await device.open();
+  if (device.opened) return device;
+  const opening = device.open();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let gaveUp = false;
+  // An open that succeeds after the limit is closed again.
+  opening.then(() => (gaveUp ? device.close() : undefined)).catch(() => undefined);
+  try {
+    await Promise.race([
+      opening,
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => {
+          gaveUp = true;
+          reject(new Error(`The keyboard did not open within ${OPEN_TIMEOUT_MS / 1000} seconds`));
+        }, OPEN_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
   return device;
 }
 
+/** How to retire the link that holds a device, when another takes it over. */
+const holders = new WeakMap<HIDDevice, () => void>();
+
 export function hidByteLink(device: HIDDevice): RynkByteLink {
+  // A canceled attempt may still be on this device: it must neither talk
+  // over the new link nor close the device under it.
+  holders.get(device)?.();
+  let replaced = false;
   const buffer = new RynkFrameBuffer();
   const onReport = (event: HIDInputReportEvent) => {
     buffer.push(new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength));
   };
   device.addEventListener("inputreport", onReport);
+  holders.set(device, () => {
+    replaced = true;
+    buffer.end();
+    device.removeEventListener("inputreport", onReport);
+  });
   return {
     label: device.productName || "Rynk (WebHID)",
     async send(bytes) {
+      if (replaced) throw new Error("Session is closed");
       for (const report of toReports(bytes)) {
         await device.sendReport(0, report);
       }
@@ -51,7 +85,7 @@ export function hidByteLink(device: HIDDevice): RynkByteLink {
     async close() {
       buffer.end();
       device.removeEventListener("inputreport", onReport);
-      await device.close().catch(() => undefined);
+      if (!replaced) await device.close().catch(() => undefined);
     },
     end: () => buffer.end(),
   };

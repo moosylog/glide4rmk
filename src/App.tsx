@@ -9,6 +9,7 @@ import type { RynkSession, SessionProvider, SessionTarget } from "./session/type
 import type { ConnectAttempt } from "./ui/ConnectScreen";
 import { ConnectScreen } from "./ui/ConnectScreen";
 import { SpinnerIcon } from "./ui/icons";
+import { ReconnectStatus } from "./ui/ReconnectStatus";
 import type { LayoutSource } from "./ui/transfer-actions";
 import { setLink } from "./ui/draft/link";
 import type { ConnectedBundle } from "./session/bundle";
@@ -51,14 +52,17 @@ export default function App() {
   const [reconnectAttempt, setReconnectAttempt] = useState<{ attempt: number; total: number } | null>(
     null,
   );
+  const [reconnectError, setReconnectError] = useState<string | null>(null);
   const bundleRef = useRef<ConnectedBundle | null>(null);
   const providerIndexRef = useRef<number | null>(null);
   const recoveryRef = useRef<Recovery | null>(null);
+  const cancelRef = useRef(() => {});
 
   const stopRecovery = useCallback(() => {
     recoveryRef.current?.stop();
     recoveryRef.current = null;
     setReconnectAttempt(null);
+    setReconnectError(null);
   }, []);
 
   useEffect(() => {
@@ -191,6 +195,11 @@ export default function App() {
       setReconnectAttempt({ attempt: 0, total: RECONNECT_DELAYS_MS.length });
       setNotice(null);
 
+      // The chip's Reconnect. Nothing is awaited: the chooser needs the click.
+      const reconnect = () => {
+        setReconnectError(null);
+        recovery.reconnect();
+      };
       const recovery = createRecovery(provider, droppedSession, {
         load: async (session) => (await loadOpenBundle())(session),
         onAttempt: (attempt, total) => setReconnectAttempt({ attempt, total }),
@@ -199,11 +208,16 @@ export default function App() {
           // Keep working without the keyboard: the workbench stays in Draft and
           // offers Reconnect (ADR 0012).
           setReconnectAttempt(null);
-          setLink({ lost: true, reconnect: () => recovery.reconnect() });
-          setAttempt({ providerIndex, status: "error", message: errorMessage(error) });
+          setLink({ lost: true, reconnect });
+          setReconnectError(errorMessage(error));
         },
       });
       recoveryRef.current = recovery;
+      cancelRef.current = () => {
+        recovery.cancel();
+        setReconnectAttempt(null);
+        setLink({ lost: true, reconnect });
+      };
       recovery.start();
     },
     [adopt, providers],
@@ -221,23 +235,12 @@ export default function App() {
             onUnexpectedDisconnect={unexpectedDisconnect}
           />
         </Suspense>
-        {reconnectAttempt && (
-          <div
-            className="absolute inset-0 z-50 flex items-center justify-center bg-bg/72 backdrop-blur-[2px]"
-            role="status"
-            aria-live="assertive"
-          >
-            <div className="flex min-w-72 flex-col items-center rounded-2xl border border-line bg-panel px-8 py-7 shadow-2xl">
-              <SpinnerIcon size={24} className="text-accent" />
-              <div className="mt-4 text-title font-semibold text-ink">Reconnecting to keyboard…</div>
-              <div className="mt-1 text-body text-mute">
-                {reconnectAttempt.attempt > 0
-                  ? `Attempt ${reconnectAttempt.attempt} of ${reconnectAttempt.total}`
-                  : "Preparing connection recovery"}
-              </div>
-            </div>
-          </div>
-        )}
+        <ReconnectStatus
+          attempt={reconnectAttempt}
+          error={reconnectError}
+          onCancel={() => cancelRef.current()}
+          onDismiss={() => setReconnectError(null)}
+        />
       </div>
     );
   }

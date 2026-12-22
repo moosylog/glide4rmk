@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RYNK_USAGE, RYNK_USAGE_PAGES } from "../rynk-link";
-import { requestRynkDevice } from "./link";
+import { hidByteLink, OPEN_TIMEOUT_MS, openRynkHidDevice, requestRynkDevice } from "./link";
 
 function device(
   name: string,
@@ -38,5 +38,39 @@ describe("WebHID device chooser", () => {
     };
 
     await expect(requestRynkDevice()).rejects.toThrow("No Rynk device chosen");
+  });
+});
+
+describe("WebHID open and take-over", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("gives up on an open that hangs and closes it if it succeeds later", async () => {
+    vi.useFakeTimers();
+    let finish = () => {};
+    const close = vi.fn(() => Promise.resolve());
+    const stuck = { opened: false, open: () => new Promise<void>((done) => (finish = done)), close } as unknown as HIDDevice;
+
+    const failed = expect(openRynkHidDevice(stuck)).rejects.toThrow("did not open");
+    await vi.advanceTimersByTimeAsync(OPEN_TIMEOUT_MS);
+    await failed;
+
+    finish();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a replaced link from talking or closing the device", async () => {
+    const close = vi.fn(() => Promise.resolve());
+    const sendReport = vi.fn(() => Promise.resolve());
+    const shared = { close, sendReport, addEventListener: () => {}, removeEventListener: () => {} } as unknown as HIDDevice;
+    const old = hidByteLink(shared);
+    const current = hidByteLink(shared);
+
+    await expect(old.send(new Uint8Array([1]))).rejects.toThrow("closed");
+    await old.close();
+    expect(close).not.toHaveBeenCalled();
+    expect(sendReport).not.toHaveBeenCalled();
+    await current.close();
+    expect(close).toHaveBeenCalledOnce();
   });
 });

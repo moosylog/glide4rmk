@@ -19,7 +19,10 @@ export interface Recovery {
   start(): void;
   /** The user's Reconnect. Call it straight from the click: it may open the chooser. */
   reconnect(): void;
-  /** Gives up; a session that still arrives is closed, never handed over. */
+  /** The user's Cancel: ends the attempts and the listening; Reconnect works
+   * again. A session that still arrives is closed, never handed over. */
+  cancel(): void;
+  /** Cancel for good. */
   stop(): void;
 }
 
@@ -32,15 +35,31 @@ export function createRecovery<T>(
   let stopped = false;
   let running = false;
   let returned = false;
+  /** Moves on when a run is canceled, so its late result is told apart. */
+  let generation = 0;
+  let inFlight: RynkSession | null = null;
   let unwatch: (() => void) | undefined;
+
+  const cancel = () => {
+    generation++;
+    running = false;
+    unwatch?.();
+    unwatch = undefined;
+    // Ends a load in progress at once.
+    void inFlight?.close().catch(() => {});
+    inFlight = null;
+  };
 
   const stop = () => {
     stopped = true;
-    unwatch?.();
-    unwatch = undefined;
+    cancel();
   };
 
   const run = async (open: () => Promise<RynkSession>, delaysMs: readonly number[]) => {
+    const mine = generation;
+    const assertWanted = () => {
+      if (mine !== generation) throw new Error("Reconnect canceled");
+    };
     running = true;
     returned = false;
     try {
@@ -49,7 +68,11 @@ export function createRecovery<T>(
           let session: RynkSession | null = null;
           try {
             session = await open();
-            return { session, value: await hooks.load(session) };
+            assertWanted();
+            inFlight = session;
+            const value = await hooks.load(session);
+            assertWanted();
+            return { session, value };
           } catch (error) {
             sessionLog.event(`reconnect failed: ${errorMessage(error)}`);
             await session?.close().catch(() => {});
@@ -60,19 +83,21 @@ export function createRecovery<T>(
           delaysMs,
           wait: hooks.wait,
           onAttempt: (attempt, total) => {
-            if (stopped) throw new Error("Reconnect canceled");
+            assertWanted();
             hooks.onAttempt?.(attempt, total);
           },
         },
       );
-      if (stopped) {
+      if (mine !== generation) {
         await loaded.session.close().catch(() => {});
         return;
       }
+      inFlight = null;
       stop();
       hooks.onRecovered(loaded.value);
     } catch (error) {
-      if (stopped) return;
+      if (mine !== generation) return;
+      inFlight = null;
       // It came back while the last attempt was failing: one more round.
       if (returned) return void run(() => provider.reconnect(), delays);
       running = false;
@@ -81,22 +106,30 @@ export function createRecovery<T>(
   };
 
   const retry = () => void run(() => provider.reconnect(), delays);
+  const listen = () => {
+    unwatch ??= provider.awaitReturn?.(() => {
+      if (running) returned = true;
+      else retry();
+    });
+  };
 
   return {
     start() {
       running = true;
-      unwatch = provider.awaitReturn?.(() => {
-        if (running) returned = true;
-        else retry();
+      listen();
+      const mine = generation;
+      void dropped.close().catch(() => {}).then(() => {
+        if (mine === generation) retry();
       });
-      void dropped.close().catch(() => {}).then(retry);
     },
     reconnect() {
       if (stopped || running) return;
+      listen();
       // The chooser needs the click: nothing is awaited before connect().
       if (provider.needsChoice?.()) void run(() => provider.connect(), [0]);
       else retry();
     },
+    cancel,
     stop,
   };
 }

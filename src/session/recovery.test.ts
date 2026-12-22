@@ -52,4 +52,26 @@ describe("recovery", () => {
     expect(provider.connect).toHaveBeenCalledOnce();
     await vi.waitFor(() => expect(hooks.onRecovered).toHaveBeenCalled());
   });
+
+  it("closes what arrives after Cancel, and can reconnect again", async () => {
+    let arrive = (_: RynkSession) => {};
+    const reconnect = vi.fn(() => new Promise<RynkSession>((done) => (arrive = done)));
+    const { hooks, recovery, unwatch } = setup({ reconnect });
+    recovery.start();
+    await vi.waitFor(() => expect(reconnect).toHaveBeenCalled());
+
+    recovery.cancel();
+    const late = session();
+    arrive(late);
+    await vi.waitFor(() => expect(late.close).toHaveBeenCalled());
+    expect(unwatch).toHaveBeenCalled();
+    expect(hooks.load).not.toHaveBeenCalled();
+    expect(hooks.onRecovered).not.toHaveBeenCalled();
+    expect(hooks.onFailed).not.toHaveBeenCalled();
+
+    recovery.reconnect();
+    const next = session();
+    arrive(next);
+    await vi.waitFor(() => expect(hooks.onRecovered).toHaveBeenCalledWith(next));
+  });
 });

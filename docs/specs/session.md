@@ -26,7 +26,7 @@ that value on the next save.
 
 A session remembers that its link dropped (`disconnected`) and tells a handler that registers afterwards; opening a bundle fails when the link closed partway, so the retry runs again. Sessions that cannot drop (files, simulated boards) leave it out.
 
-`src/session/recovery.ts` (ADR 0110) retries (`reconnect.ts`), then waits. A provider that can tell that its keyboard is back (`awaitReturn`) reconnects by itself; the workbench meanwhile stays in Draft with a Reconnect button. WebHID finds the keyboard among the granted devices on every attempt; when it cannot settle on one, Reconnect opens the browser's chooser.
+`src/session/recovery.ts` (ADR 0110) retries (`reconnect.ts`), then waits. A provider that can tell that its keyboard is back (`awaitReturn`) reconnects by itself; the workbench meanwhile stays in Draft with a Reconnect button. The overlay shows the attempts and has Cancel; a failure's reason shows over the workbench (`src/ui/ReconnectStatus.tsx`). WebHID gives an open 5 s, and a newer link on the same device retires the older one. WebHID finds the keyboard among the granted devices on every attempt; when it cannot settle on one, Reconnect opens the browser's chooser.
 
 ## Checking a keyboard
 

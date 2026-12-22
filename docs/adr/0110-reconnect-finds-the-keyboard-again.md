@@ -11,6 +11,7 @@ USB reconnect often failed on Windows. The WebHID backend kept the `HIDDevice` i
 - WebHID asks `getDevices()` on every attempt and matches vendor ID, product ID, name and the Rynk usage.
 - It never guesses: with several matches, or when two alike were there at connect, the user chooses (the very same object is still taken). WebHID shows no serial number, so nothing else tells them apart.
 - `session/recovery.ts` owns what follows a drop: the retries, then waiting for the provider's `awaitReturn` or the user's Reconnect. When the provider says `needsChoice`, that click opens the chooser before anything is awaited.
+- Nothing hangs unseen: opening the device has a time limit, the overlay has Cancel (a late session is closed), and the reason for a failure shows in the workbench.
 - Screens see only the session interface. Both provider methods are optional; Web Serial, Bluetooth and the apps keep their behaviour.
 
 ## Consequences
