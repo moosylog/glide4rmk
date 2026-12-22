@@ -272,7 +272,7 @@
           pname = "rynkbench";
           version = "0.0.0";
           src = self;
-          npmDepsHash = "sha256-9N8spFPUJCjPsH9TS5EQyJ8Lxveczxqsp7xf+kQlGhY=";
+          npmDepsHash = "sha256-6u8BvLpL0FCB6nxnhC3sXu4o9+duXSAmmq9vWcx2kL4=";
 
           preBuild = ''
             rm -rf src/vendor/rynk-wasm src/vendor/moergo-config-wasm src/vendor/effects-wasm
