@@ -3,6 +3,8 @@
 // they are RMK's shapes; a second protocol changes this file, not the screens.
 
 export type {
+  /** The background: on or off, its colour, speed and mode. */
+  LightingBackgroundState,
   /** How the background colour shows: steady or breathing. */
   LightingBackgroundMode,
   BleState,

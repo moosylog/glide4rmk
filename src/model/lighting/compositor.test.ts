@@ -10,7 +10,17 @@ import type {
   LightingSceneCell,
 } from "../lighting-types";
 import type { RuntimeLightingRule } from "../../session/types";
-import { compositeScenes, effectiveAction, keySources, type KeySourceParts, type RuleTable } from "./compositor";
+import {
+  compositeScenes,
+  effectiveAction,
+  keySources,
+  lightColors,
+  outputLevel,
+  sampleEffect,
+  type KeySourceParts,
+  type LightStack,
+  type RuleTable,
+} from "./compositor";
 
 function solid(r: number): LightingEffect {
   return { Solid: { color: { r, g: 0, b: 0 } } };
@@ -301,5 +311,63 @@ describe("keySources: why a key is lit", () => {
       { kind: "background" },
     ]);
     expect(keySources(5, 2, parts)).toEqual([{ kind: "status", count: 1 }, { kind: "effect" }, { kind: "background" }]);
+  });
+});
+
+const color = (r: number, g: number, b: number) => ({ r, g, b });
+
+describe("sampleEffect", () => {
+  it("blinks for the duty's share of each period, and always at 0 or 100 duty", () => {
+    const blink = (duty: number) => ({ Blink: { color: color(10, 20, 30), period_ms: 100, phase_ms: 0, duty } });
+    expect(sampleEffect(blink(25), 24)).toEqual(color(10, 20, 30));
+    expect(sampleEffect(blink(25), 25)).toEqual(color(0, 0, 0));
+    expect(sampleEffect(blink(25), 100)).toEqual(color(10, 20, 30));
+    expect(sampleEffect(blink(100), 99)).toEqual(color(10, 20, 30));
+    expect(sampleEffect(blink(0), 0)).toEqual(color(0, 0, 0));
+  });
+
+  it("breathes up and down in steps, shifted by the phase", () => {
+    const breathe = (phase_ms: number) => ({ Breathe: { color: color(200, 100, 0), period_ms: 1000, phase_ms, step_ms: 100 } });
+    expect(sampleEffect(breathe(0), 0)).toEqual(color(0, 0, 0));
+    expect(sampleEffect(breathe(0), 250)).toEqual(color(80, 40, 0));
+    expect(sampleEffect(breathe(0), 299)).toEqual(color(80, 40, 0));
+    expect(sampleEffect(breathe(0), 500)).toEqual(color(200, 100, 0));
+    expect(sampleEffect(breathe(500), 0)).toEqual(color(200, 100, 0));
+  });
+});
+
+describe("lightColors", () => {
+  const background = { enabled: true, hue: 0, saturation: 0, value: 40, speed: 128, mode: "Solid" as const };
+  const cells: LightStack["cells"] = new Map([[7, { effect: { Solid: { color: color(0, 0, 255) } }, source: "rule" }]]);
+  const stack: LightStack = { ledIds: [3, 7], background, effects: null, cells, brightness: 255 };
+  const at = (parts: Partial<LightStack>) => [...lightColors({ ...stack, ...parts }, 0)];
+
+  it("shows key lights over the background", () => {
+    expect(at({})).toEqual([
+      [3, color(40, 40, 40)],
+      [7, color(0, 0, 255)],
+    ]);
+  });
+
+  it("covers the background with the effects on every LED, dark ones too", () => {
+    expect(at({ effects: Uint8Array.from([0, 0, 0, 9, 9, 9]) })).toEqual([
+      [3, color(0, 0, 0)],
+      [7, color(0, 0, 255)],
+    ]);
+  });
+
+  it("dims everything by the brightness, and lights off shows nothing", () => {
+    const effects = Uint8Array.from([255, 128, 1, 0, 0, 0]);
+    expect(at({ effects, brightness: 128 })[0][1]).toEqual(color(128, 64, 0));
+    expect(at({ effects, brightness: outputLevel({ output_enabled: false, output_brightness: 200 }) })).toEqual([
+      [3, color(0, 0, 0)],
+      [7, color(0, 0, 0)],
+    ]);
+  });
+
+  it("colours the background as the firmware does", () => {
+    const blue = { ...background, hue: 170, saturation: 255, value: 255 };
+    expect(at({ background: blue })[0][1]).toEqual(color(0, 9, 255));
+    expect(at({ background: { ...background, enabled: false } })[0][1]).toEqual(color(0, 0, 0));
   });
 });
