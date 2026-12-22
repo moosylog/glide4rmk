@@ -43,6 +43,8 @@ export interface KeyDecor {
    *  LED's effect is. No `led`: an unlit cap. */
   lit?: {
     led?: string;
+    /** Light (POM) keycaps rather than dark ones. */
+    pale?: boolean;
     anim?: KeyDecor["fillAnim"];
   };
   /** Bump to replay the paint pop animation. */

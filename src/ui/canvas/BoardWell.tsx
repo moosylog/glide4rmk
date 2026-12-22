@@ -137,8 +137,8 @@ export function BoardWell({
               <div className="pointer-events-auto max-w-full">{top}</div>
             </div>
           )}
-          {/* The board fits what the row above leaves (and the tools below, on a narrow screen). */}
-          <div className="relative min-h-0 flex-1 max-lg:mb-12" style={{ containerType: "size" }}>
+          {/* The board fits between the row above and the tools below, so neither covers a key. */}
+          <div className="relative mb-12 min-h-0 flex-1" style={{ containerType: "size" }}>
             {board}
           </div>
         </>

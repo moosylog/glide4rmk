@@ -39,6 +39,7 @@ const DEFAULTS = {
   keyEditorSide: "bottom",
   sidePanelSide: "left",
   realtimeLighting: true,
+  litKeys: "dark",
   assistant: false,
 } as const;
 
@@ -54,6 +55,8 @@ export const PREFERENCES = {
   sidePanelSide: createSetting(SETTING_KEYS.sidePanelSide, oneOf(["left", "right"] as const, DEFAULTS.sidePanelSide)),
   /** Apply sends lights, brightness and effects straight to the keyboard, in Draft too (ADR 0019). */
   realtimeLighting: createSetting(SETTING_KEYS.realtimeLighting, onOff(DEFAULTS.realtimeLighting)),
+  /** The keys under Lights: dark ones show their light best, light ones are MoErgo's POM keycaps. */
+  litKeys: createSetting<"dark" | "light">(SETTING_KEYS.litKeys, oneOf(["dark", "light"] as const, DEFAULTS.litKeys)),
   /** The app's tools are offered to a WebMCP assistant (ui/webmcp.ts, ADR 0090). Off until turned on. */
   assistant: createSetting(SETTING_KEYS.assistant, onOff(DEFAULTS.assistant)),
 } as const;

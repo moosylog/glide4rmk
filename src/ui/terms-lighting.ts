@@ -255,6 +255,8 @@ export const LIGHTING_TERMS = {
   "lights.keys": { technical: "Keys", friendly: "Keys" },
   "lights.lights": { technical: "Lights", friendly: "Lights" },
   "lights.screenNote": { technical: "Screen colours and timing differ a little from the keyboard's lights.", friendly: "Screen colours and timing differ a little from the keyboard's lights." },
+  "lights.darkKeys": { technical: "Dark keys", friendly: "Dark keys" },
+  "lights.lightKeys": { technical: "Light keys", friendly: "Light keys" },
   "lights.withChanges": { technical: "With your changes", friendly: "With your changes" },
   "lights.onKeyboard": { technical: "On the keyboard now", friendly: "On the keyboard now" },
   "lights.preview": { technical: "Show as if", friendly: "Show as if" },

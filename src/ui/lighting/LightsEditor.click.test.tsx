@@ -2,6 +2,7 @@
 // The panel under the board under Lights, clicked: a key gets a light, Paint
 // gives it to others, and it works on an opened file with no keyboard.
 
+import { PREFERENCES } from "../preferences";
 import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
@@ -122,6 +123,18 @@ describe("Show as if", () => {
     await page.click(page.canvasKey(0, 0));
     await page.click(page.button(/^Num Lock $/));
     expect(page.shows("Only a picture: nothing on the keyboard changes.")).toBe(true);
+  });
+});
+
+describe("dark and light keys", () => {
+  it("draws the Lights board with dark keys until light ones are picked, and remembers it", async () => {
+    const page = await lit({ fixture: "plain", mode: "draft" });
+    const cap = () => page.canvasKey(0, 0).querySelector(".key-cap")!.getAttribute("fill");
+    expect(cap()).toBe("var(--color-pom-dark)");
+    await page.click(page.button(/^Light keys $/));
+    expect(cap()).toBe("var(--color-pom)");
+    expect(PREFERENCES.litKeys.get()).toBe("light");
+    PREFERENCES.litKeys.set("dark");
   });
 });
 

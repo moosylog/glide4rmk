@@ -54,8 +54,11 @@
      legend readable on a lit (coloured) key. */
   --color-cap-sheen: oklch(100% 0 0 / 0.08);
   --color-legend-halo: oklch(0% 0 0 / 0.72);
-  /* The real board under its lights (GLIDE's lit view): MoErgo's POM keycaps,
-     grey in a dim room, with their grey legends. */
+  /* The real board under its lights (GLIDE's lit view), with dark keycaps,
+     or with MoErgo's POM ones, grey in a dim room with their grey legends. */
+  --color-pom-dark: oklch(28% 0.004 110);
+  --color-pom-dark-edge: oklch(43% 0.006 110);
+  --color-pom-dark-ink: oklch(78% 0.006 110);
   --color-pom: oklch(81% 0.008 110);
   --color-pom-edge: oklch(66% 0.008 110);
   --color-pom-ink: oklch(42% 0.006 110);

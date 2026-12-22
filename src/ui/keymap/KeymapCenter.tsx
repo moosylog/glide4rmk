@@ -41,6 +41,7 @@ import { lightView, useLightView } from "./lightView";
 import { LitCanvas } from "../lighting/LitCanvas";
 import { useLightsBoard } from "../lighting/useLightsBoard";
 import { LightsBar } from "../lighting/LightsBar";
+import { LitKeysSwitch } from "../lighting/LitKeysSwitch";
 import { lightsDiffer, lightsShown } from "../../workbench/lights-shown";
 import { cx, Segmented } from "../kit";
 import { beginStroke } from "../draft/useHistory";
@@ -328,6 +329,7 @@ export function KeymapCenter() {
         tools={
           <>
             {hovered && !drag && !lightsBoard && <KeyHoverCard keyView={hovered} />}
+            {lightsBoard && <LitKeysSwitch />}
             {hasLights && (
               <div title={term("lights.screenNote")}>
                 <Segmented

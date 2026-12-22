@@ -5,16 +5,18 @@
 import { KeyboardCanvas, type KeyboardCanvasProps } from "../KeyboardCanvas";
 import type { LightsShown } from "../../workbench/lights-shown";
 import { ledCss } from "../../model/lighting/color";
+import { PREFERENCES, usePreference } from "../preferences";
 import { useBoardLights } from "./useBoardLights";
 
 export function LitCanvas({ shown, decorFor, onKeyPointerDown, onKeyKeyboardActivate, ...canvas }: KeyboardCanvasProps & { shown: LightsShown }) {
   const { colors, hit } = useBoardLights(shown);
+  const pale = usePreference(PREFERENCES.litKeys) === "light";
   return (
     <KeyboardCanvas
       {...canvas}
       decorFor={(key) => {
         const color = key.ledId === undefined ? undefined : colors.get(key.ledId);
-        return { ...decorFor(key), fill: undefined, fillAnim: undefined, lit: { led: color && ledCss(color) } };
+        return { ...decorFor(key), fill: undefined, fillAnim: undefined, lit: { led: color && ledCss(color), pale } };
       }}
       onKeyPointerDown={(key, event) => {
         if (key.ledId !== undefined) hit(key.ledId);

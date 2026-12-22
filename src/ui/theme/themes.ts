@@ -226,7 +226,7 @@ function readableOn(c: string, bg: string, min: number): string {
 export type ThemeTokens = Record<string, string>;
 
 /** MoErgo's POM keycaps as they really are under their lights (the lit view): the same in every theme. */
-const POM = { pom: "oklch(81% 0.008 110)", "pom-edge": "oklch(66% 0.008 110)", "pom-ink": "oklch(42% 0.006 110)" };
+const POM = { pom: "oklch(81% 0.008 110)", "pom-edge": "oklch(66% 0.008 110)", "pom-ink": "oklch(42% 0.006 110)", "pom-dark": "oklch(28% 0.004 110)", "pom-dark-edge": "oklch(43% 0.006 110)", "pom-dark-ink": "oklch(78% 0.006 110)" };
 
 /** The ink on a key the layout gave its own colour (ADR 0094): dark on a light colour, light on a dark one, in every theme. */
 const DECORATION_INK = { "ink-on-light": "oklch(22% 0.01 110)", "ink-on-dark": "oklch(97% 0.005 110)" };
