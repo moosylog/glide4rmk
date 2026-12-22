@@ -70,8 +70,10 @@ describe("the Go60's touchpads", () => {
     await page.until(() => pointingModeKind(modeOn(page, null)) === "Cursor", "tap = left click again");
     await page.click(testId(page, "pad-mode-Scroll")!);
     expect(testId(page, "pad-button-left")!.getAttribute("aria-pressed")).toBe("true");
-    expect(testId(page, "pad-button-right")!.hasAttribute("disabled")).toBe(true);
-    expect(testId(page, "pad-tap-fixed")!.textContent).toBe(termFor("pad.tap.fixed", "technical"));
+    // The other buttons are not offered where they cannot be chosen; the (i) says why.
+    expect(testId(page, "pad-button-right")).toBeNull();
+    expect(testId(page, "pad-tap-fixed")!.textContent).toBe(termFor("pad.tap.fixedShort", "technical"));
+    expect(testId(page, "pad-tap")!.textContent).toContain(termFor("pad.tap.fixed", "technical"));
     await page.click(testId(page, "pad-mode-Cursor")!);
 
     // Speed and direction, in GLIDE's words; never a divisor unless asked.

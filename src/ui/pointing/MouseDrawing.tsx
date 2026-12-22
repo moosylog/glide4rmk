@@ -1,7 +1,10 @@
-// GLIDE's mouse, seen from above (GLIDE's ui/touchpadModal.jsx): the button a
-// touchpad uses lights up in the accent colour. Big and clickable in the
-// window's button choice, small in each choice and inside the pad on the
-// canvas. Styles: `.mouse-*` in src/index.css.
+// GLIDE's mouse, seen from above (GLIDE's ui/touchpadModal.jsx): the picture
+// for any pointing device, since each acts as a mouse to the computer. The
+// button in use lights up in the accent colour. Big and clickable in the
+// window's button choice, moving in the mode's picture (PadDemo.tsx), small
+// inside the pad on the canvas. The thumb buttons and wheel are drawn wider
+// than GLIDE's, so they are easier to see and hit. Styles: `.mouse-*` in
+// src/index.css.
 
 import type { MouseButton } from "../../model/pointing-settings";
 
@@ -9,9 +12,9 @@ const BODY = "M80 8 C130 8 150 50 150 112 L150 160 C150 212 120 234 80 234 C40 2
 const PARTS: Record<MouseButton, string> = {
   left: "M78 12 C38 14 16 50 14 104 L78 104 Z",
   right: "M82 12 C122 14 144 50 146 104 L82 104 Z",
-  middle: "M72 40 a8 8 0 0 1 16 0 v26 a8 8 0 0 1 -16 0 Z",
-  forward: "M1 118 a7 7 0 0 1 14 0 v24 a7 7 0 0 1 -14 0 Z",
-  back: "M1 156 a7 7 0 0 1 14 0 v24 a7 7 0 0 1 -14 0 Z",
+  middle: "M68 36 a12 12 0 0 1 24 0 v34 a12 12 0 0 1 -24 0 Z",
+  forward: "M2 116 a12 12 0 0 1 24 0 v18 a12 12 0 0 1 -24 0 Z",
+  back: "M2 166 a12 12 0 0 1 24 0 v18 a12 12 0 0 1 -24 0 Z",
 };
 
 /** The drawing's own size, for placing it inside another SVG. */

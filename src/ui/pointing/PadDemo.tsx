@@ -1,18 +1,22 @@
-// What a mode does, shown rather than said: a round pad with a finger on it
-// and, beside it, what happens on the computer. The finger and its result move
-// together (`.pad-demo-*` in src/index.css); the frame it rests on, and the
-// one "reduce motion" shows, already tells the story: where the finger came
-// from (the dashed trail) and what moved. Directions follow the flips. The
-// words for it are the picture's name and, on the (i), its sentence.
+// What a mode does, shown rather than said: a mouse, as any pointing device
+// is to the computer, and beside it what happens on screen. The mouse and its
+// result move together (`.pad-demo-*` in src/index.css); the frame it rests
+// on, and the one "reduce motion" shows, already tells the story: where each
+// came from (the dashed trail) and what moved. Directions follow the flips.
+// The words for it are the picture's name and, on the (i), its sentence.
 
 import type { CSSProperties, ReactNode } from "react";
 import type { PointingModeKind } from "../../model/pointing";
+import type { MouseButton } from "../../model/pointing-settings";
 import { ModeIconPaths } from "./ModeIcon";
+import { MOUSE_VIEWBOX, MouseParts } from "./MouseDrawing";
 
 export interface DemoMode {
   kind: PointingModeKind;
   /** Whether the mode is reversed left–right (x) and up–down (y). */
   flips: { x: boolean; y: boolean };
+  /** The button Drag or Press holds. */
+  button?: MouseButton | "none" | null;
   /** Keypad's keys, as their keycaps read. */
   keys?: { up: string; down: string; left: string; right: string };
 }
@@ -32,14 +36,16 @@ function Trail({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: num
   return <path d={`M${x1} ${y1}L${x2} ${y2}`} fill="none" stroke="var(--color-mute)" strokeWidth={2} strokeDasharray="3 4" strokeLinecap="round" />;
 }
 
-/** The finger on the pad, resting where its stroke ends. */
-function Finger({ x, y, dx, dy }: { x: number; y: number; dx: number; dy: number }) {
+/** The mouse, resting where its movement ends, the button or wheel in use lit. */
+function Mouse({ x, y, dx, dy, lit, children }: { x: number; y: number; dx: number; dy: number; lit?: MouseButton | "none" | null; children?: ReactNode }) {
   return (
     <>
       <Trail x1={x - dx} y1={y - dy} x2={x} y2={y} />
       <Move x={-dx} y={-dy}>
-        <circle cx={x} cy={y} r={9} fill="var(--color-accent)" fillOpacity={0.35} />
-        <circle cx={x} cy={y} r={5} fill="var(--color-accent)" />
+        <svg x={x - 18} y={y - 27} width={36} height={54} viewBox={MOUSE_VIEWBOX} className="pad-mouse" style={{ color: "var(--color-ink)" }}>
+          <MouseParts selected={lit ?? "none"} />
+        </svg>
+        {children}
       </Move>
     </>
   );
@@ -58,19 +64,19 @@ function Item({ x, y, ghost }: { x: number; y: number; ghost?: boolean }) {
 function Tap({ x, y }: { x: number; y: number }) {
   return (
     <g className="pad-demo-tap" fill="none" stroke="var(--color-accent)" strokeWidth={1.6}>
-      <circle cx={x} cy={y} r={13} />
-      <circle cx={x} cy={y} r={17} strokeOpacity={0.45} />
+      <circle cx={x} cy={y} r={9} />
+      <circle cx={x} cy={y} r={13} strokeOpacity={0.45} />
     </g>
   );
 }
 
-function scene({ kind, flips, keys }: DemoMode): ReactNode {
+function scene({ kind, flips, keys, button }: DemoMode): ReactNode {
   const sx = flips.x ? -1 : 1;
   const sy = flips.y ? -1 : 1;
   if (kind === "Scroll") {
     return (
       <>
-        <Finger x={44} y={30} dx={0} dy={-34} />
+        <Mouse x={46} y={38} dx={0} dy={-22} lit="middle" />
         <svg x={112} y={10} width={82} height={76} viewBox="0 0 82 76">
           <Move x={0} y={26 * sy}>
             {[-20, -7, 6, 19, 32, 45, 58, 71, 84].map((y, i) => (
@@ -86,7 +92,7 @@ function scene({ kind, flips, keys }: DemoMode): ReactNode {
     const at = flips.x ? 130 : 178;
     return (
       <>
-        <Finger x={64} y={48} dx={40} dy={0} />
+        <Mouse x={62} y={48} dx={32} dy={0} />
         {[0, 1, 2, 3].map((i) => (
           <rect key={i} x={121 + i * 17} y={40} width={11} height={16} rx={2} fill="var(--color-faint)" />
         ))}
@@ -101,7 +107,7 @@ function scene({ kind, flips, keys }: DemoMode): ReactNode {
     const at = { up: [153, 20], left: [125, 48], down: [153, 76], right: [181, 48] } as const;
     return (
       <>
-        <Finger x={44} y={28} dx={0} dy={-32} />
+        <Mouse x={46} y={36} dx={0} dy={-24} />
         {(Object.keys(at) as Array<keyof typeof at>).map((side) => (
           <g key={side} className={side === lit ? "pad-demo-lit" : undefined}>
             <rect x={at[side][0] - 13} y={at[side][1] - 12} width={26} height={24} rx={4} fill={side === lit ? "var(--color-accent-fill)" : "var(--color-raised)"} stroke="var(--color-line-strong)" />
@@ -118,8 +124,9 @@ function scene({ kind, flips, keys }: DemoMode): ReactNode {
     const y = 48 - 10 * sy;
     return (
       <>
-        <Finger x={62} y={38} dx={34} dy={-20} />
-        {kind === "Drag" ? <Tap x={28} y={58} /> : <circle cx={62} cy={38} r={14} fill="none" stroke="var(--color-accent)" strokeWidth={2.5} />}
+        {kind === "Drag" && <Tap x={25} y={44} />}
+        {/* Press holds the button all the way; Drag holds it after its click. */}
+        <Mouse x={60} y={38} dx={28} dy={-18} lit={button ?? "left"} />
         <Item x={x - 40 * sx} y={y + 20 * sy} ghost />
         <Move x={-40 * sx} y={20 * sy}>
           <Item x={x} y={y} />
@@ -134,7 +141,7 @@ function scene({ kind, flips, keys }: DemoMode): ReactNode {
   const y = 48 - 14 * reach * sy;
   return (
     <>
-      <Finger x={64} y={34} dx={40} dy={-28} />
+      <Mouse x={62} y={38} dx={30} dy={-20} />
       {kind === "Sniper" && (
         <svg x={x - 18} y={y - 18} width={36} height={36} viewBox="0 0 24 24" fill="none" stroke="var(--color-faint)" strokeWidth={1.2}>
           <ModeIconPaths kind={kind} />
@@ -151,8 +158,7 @@ function scene({ kind, flips, keys }: DemoMode): ReactNode {
 export function PadDemo({ label, className, ...mode }: DemoMode & { label: string; className?: string }) {
   return (
     <svg data-testid="pad-demo" data-mode={mode.kind} viewBox="0 0 204 96" role="img" aria-label={label} className={className}>
-      {/* The pad, a keycap as on the keyboard; the screen, what the computer shows. */}
-      <circle cx={44} cy={48} r={42} fill="var(--color-well)" stroke="var(--color-line-strong)" strokeWidth={2} />
+      {/* The screen: what the computer shows. */}
       <rect x={108} y={6} width={90} height={84} rx={8} fill="var(--color-well)" stroke="var(--color-line)" strokeWidth={2} />
       {scene(mode)}
     </svg>

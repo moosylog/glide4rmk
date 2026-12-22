@@ -1,9 +1,9 @@
 // "When you tap the pad", for every mode, as GLIDE has it beside both Move and
 // Scroll: what a tap does in this mode (model/pointing-settings.ts,
-// `pointingTap`). Cursor's button is chosen on the mouse; Scroll's and
-// Sniper's is the pad's own click, shown, with why it cannot be changed;
-// Keypad's tap presses a key; Drag's grabs, with the button held while
-// dragging; in Press touching holds the button; Caret's does nothing.
+// `pointingTap`), under a picture of a tapping finger. Cursor's button is
+// chosen on mouse tiles; Scroll's and Sniper's is the pad's own click, shown
+// locked; Keypad's tap presses a key; Drag and Press choose the button held
+// (their picture, ModeEditor.tsx, shows the gesture); Caret's does nothing.
 
 import { useState } from "react";
 import type { PointingMode } from "../../model/action-types";
@@ -11,8 +11,19 @@ import { pointingButton, pointingTap, withPointingButton, withPointingKey, withP
 import { PickKeycode } from "../keymap/PickKey";
 import { SectionLabel, cx } from "../kit";
 import { useKeyText } from "../useKeyText";
-import { ButtonPicker } from "./ButtonPicker";
+import { ButtonPicker, type Fixed } from "./ButtonPicker";
 import { usePadWords } from "./padWords";
+
+/** A fingertip touching: what "tap" looks like. */
+function TapIcon() {
+  return (
+    <svg className="size-6 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" fill="currentColor" />
+      <circle cx="12" cy="12" r="7" />
+      <path d="M12 1.5v1M12 21.5v1M1.5 12h1M21.5 12h1" />
+    </svg>
+  );
+}
 
 export function TapField({ mode, tapButtons, onChange }: { mode: PointingMode; tapButtons: boolean; onChange: (mode: PointingMode) => void }) {
   const { term } = usePadWords();
@@ -20,26 +31,34 @@ export function TapField({ mode, tapButtons, onChange }: { mode: PointingMode; t
   const [picking, setPicking] = useState(false);
   const tap = pointingTap(mode);
   const held = pointingButton(mode);
+  const holds = tap.kind === "drag" || tap.kind === "press";
+  const title = tap.kind === "drag" ? term("pad.button.Drag") : tap.kind === "press" ? term("pad.button.Press") : term("pad.tap");
   let body;
   if (tap.kind === "button") {
-    const fixed = !tap.choosable ? term("pad.tap.fixed") : !tapButtons ? term("pad.tap.noRemap") : null;
-    body = <ButtonPicker value={tap.button} allowsNone={tap.choosable} fixed={fixed} onPick={(button) => onChange(withPointingTapButton(mode, button))} />;
+    // Firmware without CursorRemap locks every mode, Cursor included: say that first.
+    const fixed: Fixed | null = !tapButtons
+      ? { says: term("pad.tap.noRemapShort"), why: term("pad.tap.noRemap") }
+      : !tap.choosable
+        ? { says: term("pad.tap.fixedShort"), why: term("pad.tap.fixed") }
+        : null;
+    body = <ButtonPicker value={tap.button} allowsNone={tap.choosable} fixed={fixed} label={title} onPick={(button) => onChange(withPointingTapButton(mode, button))} />;
   } else if (tap.kind === "key") {
+    const name = tap.code === "No" ? term("pad.key.nothing") : keyText.label({ Key: { Hid: tap.code } });
     body = (
       <div className="flex flex-col gap-2">
-        <p className="text-small text-mute">{term("pad.tap.key")}</p>
         <button
           type="button"
           data-testid="pad-key-keycode_tap"
           aria-expanded={picking}
+          aria-label={term("pad.key.named", { key: term("pad.key.keycode_tap"), code: name })}
+          title={term("pad.tap.key")}
           onClick={() => setPicking(!picking)}
           className={cx(
-            "flex h-14 w-28 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border bg-raised px-1 shadow-sm hover:border-line-strong",
+            "flex h-14 w-28 cursor-pointer items-center justify-center rounded-lg border bg-raised px-1 shadow-sm hover:border-line-strong",
             picking ? "border-accent" : "border-line",
           )}
         >
-          <span className="max-w-full truncate font-mono text-ui font-semibold text-ink">{tap.code === "No" ? term("pad.key.nothing") : keyText.label({ Key: { Hid: tap.code } })}</span>
-          <span className="text-caption text-faint">{term("pad.key.keycode_tap")}</span>
+          <span className="max-w-full truncate font-mono text-ui font-semibold text-ink">{name}</span>
         </button>
         {picking && (
           <div className="rounded-lg border border-line-soft bg-well p-2 [&_.overflow-x-auto]:shrink-0">
@@ -53,24 +72,21 @@ export function TapField({ mode, tapButtons, onChange }: { mode: PointingMode; t
         )}
       </div>
     );
+  } else if (holds) {
+    body = held && <ButtonPicker value={held.button} allowsNone={false} label={title} onPick={(button) => onChange(withPointingButton(mode, button))} />;
   } else {
     body = (
-      <div className="flex flex-col gap-3">
-        <p data-testid="pad-tap-says" className="text-small text-mute">
-          {term(`pad.tap.${tap.kind}`)}
-        </p>
-        {held && (
-          <>
-            <SectionLabel>{term(tap.kind === "drag" ? "pad.button.Drag" : "pad.button.Press")}</SectionLabel>
-            <ButtonPicker value={held.button} allowsNone={false} onPick={(button) => onChange(withPointingButton(mode, button))} />
-          </>
-        )}
-      </div>
+      <p data-testid="pad-tap-says" className="text-small text-mute">
+        {term("pad.tap.nothing")}
+      </p>
     );
   }
   return (
     <div className="flex min-w-0 flex-col gap-2" data-testid="pad-tap">
-      <SectionLabel>{term("pad.tap")}</SectionLabel>
+      <div className="flex items-center gap-2">
+        {!holds && <TapIcon />}
+        <SectionLabel>{title}</SectionLabel>
+      </div>
       {body}
     </div>
   );

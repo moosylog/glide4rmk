@@ -7,7 +7,7 @@
 
 import type { PointingMode } from "../../model/action-types";
 import { pointingModeKind, type PointingModeKind } from "../../model/pointing";
-import { hiddenPointingSettings, pointingFlips, pointingKeys, pointingRowKind, switchPointingKind } from "../../model/pointing-settings";
+import { hiddenPointingSettings, pointingButton, pointingFlips, pointingKeys, pointingRowKind, switchPointingKind } from "../../model/pointing-settings";
 import { cx } from "../kit";
 import type { TermId } from "../terms";
 import { useKeyText } from "../useKeyText";
@@ -72,7 +72,7 @@ function ModePicture({ mode, onReset }: { mode: PointingMode; onReset: () => voi
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
-        <PadDemo kind={kind} flips={pointingFlips(mode)} keys={keys} label={says} className="h-24 w-auto max-w-full shrink" />
+        <PadDemo kind={kind} flips={pointingFlips(mode)} keys={keys} button={pointingButton(mode)?.button} label={says} className="h-24 w-auto max-w-full shrink" />
         {steps && (
           <ol className="flex flex-col gap-1 text-small font-semibold text-ink" data-testid="pad-steps">
             {steps.map((step, index) => (
