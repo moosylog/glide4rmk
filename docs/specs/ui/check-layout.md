@@ -7,7 +7,7 @@ One list of everything that looks wrong in what you want (`state.want`) — brok
 ## Diagram
 
 ```
-Top bar, right:  [⚙]  [🛡 Check layout (4)]  [📦 Flows]
+Top bar, right:  [⚙]  [🛡 Check (4)]  [📦 Flows]
 
 Check my layout window
 +---------------------------------------------------------------+

@@ -1,6 +1,6 @@
 # 0006. Two voices for the app's own words, from one table
 
-**Status:** Accepted; extended by 0040
+**Status:** Accepted; amended by 0040, 0106
 
 **History:** Accepted (decided with the project owner: both a friendly and a technical wording mode). Which voice is the default is open; the first build keeps today's technical wording. Extended by 0040: a guard on every screen, and a Friendly | RMK pill.
 

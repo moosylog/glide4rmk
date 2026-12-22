@@ -9,7 +9,7 @@ describe("Settings", () => {
   afterEach(() => resetPreferences());
 
   it("shows GLIDE's sections and choices, without the custom-behaviour question", () => {
-    const html = renderToStaticMarkup(<SettingsBody />);
+    const html = renderToStaticMarkup(<SettingsBody onCode={() => {}} />);
     for (const text of ["Look", "Your computer", "Screen", "Highlight special keys", "Terminology", "Show shifted characters", "Key editor", "Layers panel", "Reset settings to default"])
       expect(html).toContain(text);
     expect(html).not.toMatch(/convert custom behaviors/i);
@@ -17,7 +17,7 @@ describe("Settings", () => {
 
   it("offers every theme as a card, the chosen one pressed", () => {
     setTheme("oat");
-    const html = renderToStaticMarkup(<SettingsBody />);
+    const html = renderToStaticMarkup(<SettingsBody onCode={() => {}} />);
     for (const theme of themeList()) expect(html).toContain(`>${theme.name}</button>`);
     expect(html).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*Oat<\/button>/);
     expect(THEME_IDS).toHaveLength(6);
@@ -25,7 +25,7 @@ describe("Settings", () => {
 
   it("marks the stored choices", () => {
     PREFERENCES.keyEditorSide.set("right");
-    const html = renderToStaticMarkup(<SettingsBody />);
+    const html = renderToStaticMarkup(<SettingsBody onCode={() => {}} />);
     expect(html).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*Side<\/button>/);
   });
 

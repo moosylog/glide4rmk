@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyView } from "../../model/keyboard";
 import { planKeyDrop, type KeyPlace } from "../../model/key-moves";
-import { keyAddressLabel } from "../../model/key-address";
+import { keyPlaceName } from "../../model/key-address";
 
 import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
@@ -81,8 +81,8 @@ export function useKeyMoves() {
     const writes = planKeyDrop(actionAt, source, destination, copy);
     if (writes.length === 0) return;
     const text = copy
-      ? `Copied ${legend(source)} to ${keyAddressLabel(destination)}`
-      : `Swapped ${legend(source)} (${keyAddressLabel(source)}) and ${legend(destination)} (${keyAddressLabel(destination)})`;
+      ? `Copied ${legend(source)} to ${keyPlaceName(destination)}`
+      : `Swapped ${legend(source)} (${keyPlaceName(source)}) and ${legend(destination)} (${keyPlaceName(destination)})`;
     dispatch({ type: "select", selection: { type: "key", row: destination.row, col: destination.col } });
     const result = await io.writeKeys(writes.map(({ place, action }) => ({ layer, row: place.row, col: place.col, action })));
     if (!result.ok) return result.guarded ? undefined : showToast(`Not finished: ${result.message}`, { tone: "danger" });

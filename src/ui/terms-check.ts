@@ -3,7 +3,7 @@
 
 export const CHECK_TERMS = {
   "check.title": { technical: "Check my layout", friendly: "Check my layout" },
-  "check.buttonLabel": { technical: "Check layout", friendly: "Check layout" },
+  "check.buttonLabel": { technical: "Check", friendly: "Check" },
   "check.allGood": {
     technical: "Everything looks good: no problems found.",
     friendly: "Everything looks good: no problems found.",

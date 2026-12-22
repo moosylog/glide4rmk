@@ -9,10 +9,11 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useWorkbench } from "../state";
+import { useDevice, useWorkbench } from "../state";
+import { useCapability } from "../use-capabilities";
 import { sessionKindLabel } from "../session-labels";
 import { cx } from "../kit";
-import { ChevronDownIcon, SpinnerIcon } from "../icons";
+import { BatteryGlyph, ChevronDownIcon, SpinnerIcon } from "../icons";
 import { useEarlierDraft, useRestoreEarlier } from "./earlier";
 import { OtherHalfPill } from "./OtherHalfPill";
 import { TryOutPill } from "./TryOutPill";
@@ -28,6 +29,23 @@ const MODES: Array<{ live: boolean; term: TermId; text: string }> = [
   { live: false, term: "send.draft", text: "Changes stay here until you send them. Best for several changes at once." },
   { live: true, term: "send.live", text: "Each change goes to the keyboard as you make it." },
 ];
+
+function BatteryReadout() {
+  const term = useTerms();
+  const { battery } = useDevice();
+  const split = useCapability("split") !== undefined;
+  const available = battery !== "Unavailable" ? battery.Available : null;
+  const level = available?.level ?? null;
+  return (
+    <div
+      className="mt-1 flex items-center gap-2 text-small text-mute"
+      title={available ? `${split ? "Central half · " : ""}${available.charge_state}` : "Battery status unavailable"}
+    >
+      <BatteryGlyph level={level} charging={available?.charge_state === "Charging"} />
+      {term("device.battery")} <span className="tnum">{level != null ? `${level}%` : available ? "—" : "n/a"}</span>
+    </div>
+  );
+}
 
 function ModeMenu({ at, onClose }: { at: DOMRect; onClose: () => void }) {
   const { bundle, io } = useWorkbench();
@@ -46,6 +64,7 @@ function ModeMenu({ at, onClose }: { at: DOMRect; onClose: () => void }) {
         <div>
           <div className="text-ui font-semibold text-ink">Connected to {bundle.info.product_name || "the keyboard"}</div>
           <div className="text-small text-mute">{sessionKindLabel(bundle.session.kind, term)}</div>
+          <BatteryReadout />
         </div>
         <div role="radiogroup" aria-label="When changes go to the keyboard" className="flex flex-col gap-2">
           {MODES.map((mode) => {

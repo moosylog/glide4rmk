@@ -22,7 +22,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0003](0003-derived-graph-and-policy.md) | Entities are stored, the graph is derived, one policy engine decides | Accepted |
 | [0004](0004-own-model-rmk-first.md) | A neutral model of our own; the first release is RMK only | Accepted |
 | [0005](0005-themes.md) | Dark and light themes under one set of token names | Accepted; replaced in part by 0014 |
-| [0006](0006-wording.md) | Two voices for the app's own words, from one table | Accepted; extended by 0040 |
+| [0006](0006-wording.md) | Two voices for the app's own words, from one table | Accepted; amended by 0040, 0106 |
 | [0007](0007-areas-and-type-scale.md) | Six areas, named type sizes | Accepted; replaced in part by 0008 |
 | [0008](0008-glide-main-screen.md) | GLIDE's main screen and look | Accepted |
 | [0009](0009-key-slots-on-rmk.md) | GLIDE's key slots on RMK bindings | Accepted |
@@ -56,7 +56,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0037](0037-board-facts-in-one-place.md) | Board facts in one place | Accepted; amended by 0038 |
 | [0038](0038-magic-layer-found-by-name.md) | The Magic layer is found by its name | Accepted |
 | [0039](0039-a-combo-on-the-layers-chosen.md) | A combo is one combo, on the layers chosen | Accepted |
-| [0040](0040-wording-on-every-screen.md) | The app's words on every screen, and a Friendly \| RMK pill | Accepted |
+| [0040](0040-wording-on-every-screen.md) | The app's words on every screen, and a Friendly \| RMK pill | Accepted; amended by 0106 |
 | [0041](0041-key-details.md) | Key details: one report, three views | Accepted |
 | [0042](0042-pasted-behaviors-keep-their-references.md) | Pasted behaviors keep their references | Accepted |
 | [0043](0043-pasted-keys-keep-their-shape-and-what-they-use.md) | Pasted keys keep their shape and what they use | Accepted |
@@ -121,4 +121,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0103](0103-one-gate-lighting-waits-in-the-draft.md) | One gate: lighting waits in the draft | Accepted |
 | [0104](0104-a-file-remembers-what-was-saved.md) | A file asks before unsaved changes are lost | Accepted |
 | [0105](0105-the-start-screen-has-one-connect-keyboard.md) | The start screen has one Connect keyboard | Accepted |
+| [0106](0106-friendly-is-the-default-voice.md) | Friendly is the default voice | Accepted |
 <!-- /adr-index -->

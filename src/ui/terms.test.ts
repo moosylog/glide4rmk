@@ -10,8 +10,8 @@ describe("terms", () => {
     }
   });
 
-  it("keeps the RMK and Rynk words as the technical voice and the default", () => {
-    expect(DEFAULT_WORDING).toBe("technical");
+  it("keeps the RMK and Rynk words as the technical voice, with Friendly the default", () => {
+    expect(DEFAULT_WORDING).toBe("friendly");
     const technical: Record<string, string> = {
       "section.keymap": "Keymap",
       "section.combos": "Combos",
@@ -54,7 +54,7 @@ describe("terms", () => {
   it("falls back to the default for anything that is not a voice", () => {
     expect(normalizeWording("friendly")).toBe("friendly");
     expect(normalizeWording("technical")).toBe("technical");
-    expect(normalizeWording("pirate")).toBe("technical");
-    expect(normalizeWording(undefined)).toBe("technical");
+    expect(normalizeWording("pirate")).toBe("friendly");
+    expect(normalizeWording(undefined)).toBe("friendly");
   });
 });

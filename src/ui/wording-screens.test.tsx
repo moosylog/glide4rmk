@@ -86,7 +86,7 @@ describe.each(VOICES)("in the %s voice", (voice) => {
 
   it("Settings keeps showing the saved default, whatever a pill chose", () => {
     speak(voice);
-    const html = renderToStaticMarkup(<SettingsBody />);
+    const html = renderToStaticMarkup(<SettingsBody onCode={() => {}} />);
     expect(getWording()).toBe(voice);
     expect(html).toMatch(new RegExp(`aria-pressed="true"[^>]*>${getSavedWording() === "friendly" ? "Friendly" : "RMK"}<|aria-checked="true"[^>]*>${getSavedWording() === "friendly" ? "Friendly" : "RMK"}<`));
   });

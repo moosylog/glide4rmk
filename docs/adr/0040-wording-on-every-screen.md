@@ -1,6 +1,6 @@
 # 0040. The app's words on every screen, and a Friendly | RMK pill
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0106
 
 **History:** Accepted. Extends ADR 0006. Which voice is the default is still open.
 

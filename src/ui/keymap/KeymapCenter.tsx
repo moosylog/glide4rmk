@@ -15,7 +15,7 @@ import { keyFace, specialKind } from "../keyface/keyFace";
 import { PREFERENCES, detectOs, usePreference } from "../preferences";
 import { appShortcut } from "../keyface/modifiers";
 import { useFaceContext } from "../keyface/useFaceContext";
-import { keyAddressLabel } from "../../model/key-address";
+import { keyPlaceName } from "../../model/key-address";
 
 import { lightingBaseFor, lightingDraftFor } from "../../workbench";
 import { useWorkbench } from "../state";
@@ -211,7 +211,7 @@ export function KeymapCenter() {
         ? []
         : [{ heading: term("keyLight.color") }, { key: "light", content: <KeyMenuLight led={led} lights={lights} onPicked={() => setKeyMenu(null)} /> }, "-"];
     return [
-      { heading: `${keyAddressLabel(key)} · ${keyText.describe(bound)}` },
+      { heading: `${keyPlaceName(key)} · ${keyText.describe(bound)}` },
       ...light,
       { id: "copy", label: copying > 1 ? term("clip.copyMany", { count: copying }) : term("clip.copyOne"), hint: appShortcut("C", detectOs()) },
       held && held.kind !== "keys"
@@ -362,7 +362,7 @@ export function KeymapCenter() {
         <RowMenu
           x={keyMenu.x}
           y={keyMenu.y}
-          label={`Key ${keyAddressLabel(keyMenu.key)}`}
+          label={keyPlaceName(keyMenu.key)}
           width={250}
           items={keyMenuItems(keyMenu.key)}
           onClose={() => setKeyMenu(null)}

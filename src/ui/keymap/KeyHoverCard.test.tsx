@@ -25,7 +25,7 @@ function card(binding: KeyAction, combos: Array<{ Positions: { positions: Array<
 describe("key hover card", () => {
   it("names the key and says what a plain key does", () => {
     const html = card({ Single: { Key: { Hid: "A" } } } as unknown as KeyAction);
-    expect(html).toContain("LH-C5R1");
+    expect(html).toContain("Left hand · row 1, column 5");
     expect(html).toContain("Key · A");
   });
 

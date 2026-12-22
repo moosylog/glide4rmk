@@ -3,21 +3,17 @@
 // batch, live status, display settings and Close.
 
 import { lazy, Suspense, useMemo } from "react";
-import type { BatteryStatus } from "../model/device-state";
 import { checkLayout, layoutCheckInputOf } from "../workbench/layout-check";
-import { useDevice, useWorkbench } from "./state";
+import { useWorkbench } from "./state";
 import { useSharedDocumentTransfer } from "./transfer-actions";
 import { openProperties, usePropertiesTab } from "./properties/store";
 
 const LayoutProperties = lazy(() =>
   import("./properties/LayoutProperties").then((m) => ({ default: m.LayoutProperties })),
 );
-import { Chip, Button, cx } from "./kit";
-import { useCapability } from "./use-capabilities";
+import { Button, cx } from "./kit";
 import {
   SlidersIcon,
-  BatteryGlyph,
-  CodeIcon,
   CombinatorIcon,
   DeviceIcon,
   FlowsIcon,
@@ -32,7 +28,6 @@ import {
 import { openCheckLayout, useCheckLayoutOpen } from "./check/store";
 import { openFlows, useFlowsOpen } from "./flows/store";
 import { WhatYouWantButton } from "./want/WhatYouWantButton";
-import { toggleCodeDock, useCodeDockOpen } from "./keymap/codeDockStore";
 import { FileMenus, FileReport } from "./FileMenus";
 import { useTerms } from "./terms";
 import { layerName } from "./layer-names";
@@ -42,27 +37,6 @@ import { SettingsPanel } from "./SettingsPanel";
 import { appShortcut } from "./keyface/modifiers";
 import { detectOs } from "./preferences";
 import { layerMetadataOf } from "../workbench/wanted";
-
-function BatteryReadout({ battery, split }: { battery: BatteryStatus; split: boolean }) {
-  const available = battery !== "Unavailable" ? battery.Available : null;
-  const level = available?.level ?? null;
-  const charging = available?.charge_state === "Charging";
-  return (
-    <div
-      className="flex items-center gap-2"
-      title={
-        available
-          ? `${split ? "Central half · " : ""}${available.charge_state}${level != null ? ` · ${level}%` : ""}`
-          : "Battery status unavailable"
-      }
-    >
-      <BatteryGlyph level={level} charging={charging} />
-      <span className="tnum text-body text-mute">
-        {level != null ? `${level}%` : available ? "—" : "n/a"}
-      </span>
-    </div>
-  );
-}
 
 const AREA_ICON: Record<AreaId, typeof KeymapIcon> = {
   layout: KeymapIcon,
@@ -117,14 +91,9 @@ export function TopBar({
   const host = detectOs();
   const term = useTerms();
   const { bundle, state, history } = useWorkbench();
-  const device = useDevice();
   const offline = bundle.session.kind === "offline";
   const { workspaceName, closeFile } = useSharedDocumentTransfer();
-  const split = useCapability("split") !== undefined;
   const propertiesOpen = usePropertiesTab() !== null;
-  const activeLabel = [...new Set([state.want.defaultLayer, ...device.activeLayers])]
-    .sort((a, b) => a - b)
-    .join(" | ");
 
   return (
     // From sm up the bar wraps onto a second row when it does not fit, so no button is cut off.
@@ -205,22 +174,9 @@ export function TopBar({
           </Button>
         </div>
 
-        <div
-          key={activeLabel}
-          className="animate-pop max-sm:hidden sm:order-1"
-          title={`Active layers: ${activeLabel}. Default layer: ${state.want.defaultLayer}.`}
-        >
-          <Chip tone="accent" className="tnum">
-            <span className="size-1.5 rounded-full bg-accent" />
-            {activeLabel}
-          </Chip>
-        </div>
-
         <div className="flex shrink-0 items-center gap-3 max-sm:gap-2 sm:order-1 sm:ml-auto">
-          {!offline && <BatteryReadout battery={device.battery} split={split} />}
           <div className="h-6 w-px bg-line-soft" />
-          <CodeDockButton onKeymap={onKeymap} />
-          <SettingsPanel />
+          <SettingsPanel onKeymap={onKeymap} />
           <CheckLayoutButton />
           <FlowsButton />
           {offline && (
@@ -302,7 +258,7 @@ function CheckLayoutButton() {
       )}
     >
       <ShieldIcon size={15} className={cx("shrink-0", iconTone)} />
-      <span className="max-[1679px]:hidden">{term("check.buttonLabel")}</span>
+      <span className="max-xl:hidden">{term("check.buttonLabel")}</span>
       {counts.total > 0 && (
         <span
           data-testid="check-layout-count"
@@ -341,30 +297,6 @@ function FlowsButton() {
     >
       <FlowsIcon size={16} className="shrink-0 text-accent" />
       <span className="max-sm:hidden">Flows</span>
-    </button>
-  );
-}
-
-/** Toggles the read-only code dock beside the canvas. */
-function CodeDockButton({ onKeymap }: { onKeymap: () => void }) {
-  const open = useCodeDockOpen();
-  const term = useTerms();
-  return (
-    <button
-      type="button"
-      data-testid="code-dock-toggle"
-      onClick={() => {
-        if (toggleCodeDock()) onKeymap();
-      }}
-      aria-pressed={open}
-      aria-label={term("codeDock.title")}
-      title={term("codeDock.toggle")}
-      className={cx(
-        "flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150",
-        open ? "bg-raised text-accent" : "text-mute hover:bg-hover hover:text-ink",
-      )}
-    >
-      <CodeIcon size={17} />
     </button>
   );
 }

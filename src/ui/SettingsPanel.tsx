@@ -20,7 +20,8 @@ import { PREFERENCES, detectOs, resetPreferences, usePreference, type Os } from 
 import { modifierLook } from "./keyface/modifiers";
 import type { Setting as Stored } from "./settings";
 import { Button, cx } from "./kit";
-import { CloseIcon, GearIcon, InfoIcon } from "./icons";
+import { CloseIcon, CodeIcon, GearIcon, InfoIcon } from "./icons";
+import { toggleCodeDock, useCodeDockOpen } from "./keymap/codeDockStore";
 
 const OS_NAMES: Record<Os, string> = { mac: "Mac", win: "Windows", linux: "Linux" };
 
@@ -174,7 +175,7 @@ function ThemeChoice() {
   );
 }
 
-export function SettingsBody() {
+export function SettingsBody({ onCode }: { onCode: () => void }) {
   const wording = useSavedWording();
   const term = useTerms();
   const localeId = useSyncExternalStore(subscribeLocale, getLocaleId, getLocaleId);
@@ -283,6 +284,7 @@ export function SettingsBody() {
           />
         </Setting>
       </Section>
+      <CodeDockButton onClick={onCode} />
       <button
         type="button"
         onClick={resetPreferences}
@@ -295,8 +297,20 @@ export function SettingsBody() {
   );
 }
 
+/** Shows or hides the read-only code dock beside the board. */
+function CodeDockButton({ onClick }: { onClick: () => void }) {
+  const open = useCodeDockOpen();
+  const term = useTerms();
+  return (
+    <Button data-testid="code-dock-toggle" aria-pressed={open} title={term("codeDock.toggle")} onClick={onClick} className="self-start">
+      <CodeIcon size={15} />
+      {term("codeDock.title")}
+    </Button>
+  );
+}
+
 /** The top bar's Settings button and the panel it opens. */
-export function SettingsPanel() {
+export function SettingsPanel({ onKeymap }: { onKeymap: () => void }) {
   const [open, setOpen] = useState(false);
   const panelRight = usePreference(PREFERENCES.sidePanelSide) === "right";
 
@@ -346,7 +360,12 @@ export function SettingsPanel() {
                   <CloseIcon size={18} />
                 </button>
               </div>
-              <SettingsBody />
+              <SettingsBody
+                onCode={() => {
+                  if (toggleCodeDock()) onKeymap();
+                  setOpen(false);
+                }}
+              />
             </aside>
           </>,
           document.body,

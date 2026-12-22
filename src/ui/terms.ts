@@ -25,7 +25,7 @@ import { WANT_TERMS } from "./terms-want";
 
 export type Wording = "technical" | "friendly";
 
-export const DEFAULT_WORDING: Wording = "technical";
+export const DEFAULT_WORDING: Wording = "friendly";
 
 /** The two voices, as Settings and the pill name them. */
 export const WORDING_CHOICES: ReadonlyArray<{ value: Wording; label: string; title: string }> = [

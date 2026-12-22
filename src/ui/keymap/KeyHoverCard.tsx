@@ -6,7 +6,7 @@ import type { KeyView } from "../../model/keyboard";
 import { comboIsPositions, samePosition } from "../../model/combos";
 import { slotsOf } from "../../model/key-slots";
 
-import { keyAddressLabel } from "../../model/key-address";
+import { keyPlaceName } from "../../model/key-address";
 import { useWorkbench } from "../state";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
@@ -37,7 +37,7 @@ export function KeyHoverCard({ keyView }: { keyView: KeyView }) {
       aria-hidden
       className="pointer-events-none flex min-h-9 max-w-[32rem] flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line-strong bg-raised px-3 py-1.5 shadow-2xl max-sm:hidden"
     >
-      <span className="font-mono text-small font-semibold text-mute">{keyAddressLabel(keyView)}</span>
+      <span className="text-small font-semibold text-mute">{keyPlaceName(keyView)}</span>
       {slots.kind === "slots" && (slots.hold !== null || slots.doubleTap !== null) ? (
         <>
           <Part word={term("slot.tap")} text={keyText.describeAction(slots.tap)} />

@@ -8,7 +8,7 @@ import { actionThrough, comboHasKey } from "../../model/combos";
 import { BoardWell, KeyboardCanvas, type KeyDecor } from "../KeyboardCanvas";
 import { Button } from "../kit";
 import { WarningIcon } from "../icons";
-import { keyAddressLabel } from "../../model/key-address";
+import { keyPlaceName } from "../../model/key-address";
 
 import { useWorkbench } from "../state";
 import type { ComboFocus } from "./useComboFocus";
@@ -77,7 +77,7 @@ export function ComboFocusCanvas({ focus }: { focus: ComboFocus }) {
     const inCombo = comboHasKey(focus.combo, key, action);
     return {
       fill: inCombo ? "var(--color-accent-fill)" : undefined,
-      ariaLabel: `${keyAddressLabel(key)}: ${keyText.describe(action)}. ${
+      ariaLabel: `${keyPlaceName(key)}: ${keyText.describe(action)}. ${
         inCombo ? "In the combo; press Enter to take it out." : "Press Enter to add it to the combo."
       }`,
       ariaKeyShortcuts: "Enter Space Escape",

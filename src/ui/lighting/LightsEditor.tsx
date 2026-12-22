@@ -6,7 +6,7 @@
 // While the panel is open, Paint and Select work on the board.
 
 import { useCallback, useEffect } from "react";
-import { keyAddressLabel, keyPlaceName } from "../../model/key-address";
+import { keyPlaceName } from "../../model/key-address";
 import { selectedKeys } from "../../model/key-selection";
 import { layerName } from "../layer-names";
 import { EditorHeading, EditorPanel } from "../keymap/EditorPanel";
@@ -84,7 +84,7 @@ export function LightsEditor({ size }: { size: number }) {
       <EditorHeading
         glyph={keyFace(state.want.layers[layer]?.[key.row * bundle.caps.num_cols + key.col] ?? "No", state.want.morse, face)}
         title={several > 1 ? term("lights.several", { count: several }) : keyPlaceName(key)}
-        detail={several > 1 ? name : `Key ${keyAddressLabel(key).replace("-", " ")} · ${name}`}
+        detail={name}
         onDone={back}
         doneLabel={term("lights.doneKey")}
       />

@@ -20,7 +20,7 @@ describe("the theme editor", () => {
   });
 
   it("makes a theme, undoes a change, warns about a colour, saves and wears it, then deletes it", async () => {
-    const page = await mountWorkbench(<SettingsBody />, { fixture: "plain", board: { lighting: false, pointing: false }, mode: "draft" });
+    const page = await mountWorkbench(<SettingsBody onCode={() => {}} />, { fixture: "plain", board: { lighting: false, pointing: false }, mode: "draft" });
     await page.click(page.button("Make your own theme"));
     expect(page.shows("Every text and key colour reads well.")).toBe(true);
     const colours = () => [...page.page.querySelectorAll<HTMLInputElement>('input[type="color"]')];
@@ -49,7 +49,7 @@ describe("the theme editor", () => {
   });
 
   it("will not save a theme without a name", async () => {
-    const page = await mountWorkbench(<SettingsBody />, { fixture: "plain", board: { lighting: false, pointing: false }, mode: "draft" });
+    const page = await mountWorkbench(<SettingsBody onCode={() => {}} />, { fixture: "plain", board: { lighting: false, pointing: false }, mode: "draft" });
     await page.click(page.button("Make your own theme"));
     await page.run(() => setValue(page.page.querySelector<HTMLInputElement>('input[maxlength="40"]')!, " "));
     expect(page.button("Save theme").getAttribute("aria-disabled")).toBe("true");

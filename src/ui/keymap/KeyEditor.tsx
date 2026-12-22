@@ -16,7 +16,7 @@ import type { Action, KeyAction } from "../../model/action-types";
 
 import { keyFace } from "../keyface/keyFace";
 import { useFaceContext } from "../keyface/useFaceContext";
-import { keyAddressLabel, keyPlaceName } from "../../model/key-address";
+import { keyPlaceName } from "../../model/key-address";
 import { useUnwritten } from "../saved-file";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
@@ -142,7 +142,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
       <EditorHeading
         glyph={glyph}
         title={keyPlaceName(addressable)}
-        detail={`Key ${keyAddressLabel(addressable).replace("-", " ")}${others > 0 ? ` · ${term("keys.more", { count: others })}` : ""}`}
+        detail={others > 0 ? term("keys.more", { count: others }) : ""}
         onDone={() => dispatch({ type: "select", selection: null })}
         doneLabel={term("lights.doneKey")}
       />
@@ -185,7 +185,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
           row={row}
           col={col}
           action={action}
-          keyName={keyAddressLabel(addressable)}
+          keyName={keyPlaceName(addressable)}
           onClose={() => setTimingOpen(false)}
         />
       )}

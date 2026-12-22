@@ -25,7 +25,11 @@ function KeymapWithBar() {
 const dock = (page: Mounted) => page.page.querySelector('[data-testid="code-dock"]');
 const dockText = (page: Mounted) => page.page.querySelector('[data-testid="code-dock-text"]')?.textContent ?? "";
 const dockLayer = (page: Mounted) => page.page.querySelector('[data-testid="code-dock-layer"]')?.textContent ?? "";
-const toggleButton = (page: Mounted) => page.page.querySelector<HTMLButtonElement>('[data-testid="code-dock-toggle"]')!;
+/** Opens Settings and presses its layout file button, which closes the panel. */
+async function toggleDock(page: Mounted) {
+  await page.click(page.page.querySelector<HTMLButtonElement>('button[aria-label="Settings"]')!);
+  await page.click(document.querySelector<HTMLButtonElement>('[data-testid="code-dock-toggle"]')!);
+}
 
 afterEach(() => {
   setWording("technical");
@@ -36,17 +40,14 @@ describe("read-only code dock", () => {
   it("toggles open and closed from the top bar, and closes from its own close button", async () => {
     const page = await mountWorkbench(<KeymapWithBar />, { fixture: "tailorkey", mode: "draft" });
     expect(dock(page)).toBeNull();
-    expect(toggleButton(page).getAttribute("aria-pressed")).toBe("false");
 
-    await page.click(toggleButton(page));
+    await toggleDock(page);
     expect(dock(page)).not.toBeNull();
-    expect(toggleButton(page).getAttribute("aria-pressed")).toBe("true");
 
-    await page.click(toggleButton(page));
+    await toggleDock(page);
     expect(dock(page)).toBeNull();
-    expect(toggleButton(page).getAttribute("aria-pressed")).toBe("false");
 
-    await page.click(toggleButton(page));
+    await toggleDock(page);
     expect(dock(page)).not.toBeNull();
     const closeBtn = page.page.querySelector<HTMLButtonElement>('button[aria-label="Close TOML code dock"]')!;
     await page.click(closeBtn);
@@ -58,7 +59,7 @@ describe("read-only code dock", () => {
     const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     const page = await mountWorkbench(<KeymapWithBar />, { fixture: "tailorkey", mode: "draft" });
     await page.dispatch({ type: "show", layer: 0 });
-    await page.click(toggleButton(page));
+    await toggleDock(page);
 
     await page.until(() => dockText(page).includes("MT(KC_A,LGui,HRM_pinky_v1_TK)"), "layer 0 TOML");
     expect(dockLayer(page)).toBe("Base");
@@ -88,7 +89,7 @@ describe("read-only code dock", () => {
 
   it("resizes with its separator handle and resets on double-click", async () => {
     const page = await mountWorkbench(<KeymapWithBar />, { fixture: "tailorkey", mode: "draft" });
-    await page.click(toggleButton(page));
+    await toggleDock(page);
     const separator = page.page.querySelector<HTMLElement>('[role="separator"][aria-label="Code dock width"]')!;
     expect(separator).not.toBeNull();
     const initial = Number(separator.getAttribute("aria-valuenow"));
@@ -104,7 +105,7 @@ describe("read-only code dock", () => {
   it("falls back to Rynk notation on a board without layout files and updates when switching layers", async () => {
     const page = await mountWorkbench(<KeymapWithBar />, { board: plain36Board, mode: "draft" });
     await page.dispatch({ type: "show", layer: 0 });
-    await page.click(toggleButton(page));
+    await toggleDock(page);
 
     expect(page.page.querySelector('[data-testid="code-dock-fallback"]')).not.toBeNull();
     expect(dockLayer(page)).toBe("Base");
@@ -119,8 +120,7 @@ describe("read-only code dock", () => {
   it("follows the friendly voice when switched", async () => {
     setWording("friendly");
     const page = await mountWorkbench(<KeymapWithBar />, { fixture: "tailorkey", mode: "draft" });
-    expect(toggleButton(page).getAttribute("aria-label")).toBe("Layout file");
-    await page.click(toggleButton(page));
+    await toggleDock(page);
     expect(dock(page)?.getAttribute("aria-label")).toBe("Layout file");
     expect(page.page.querySelector('button[aria-label="Close layout file dock"]')).not.toBeNull();
     await page.unmount();

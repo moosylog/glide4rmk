@@ -4,7 +4,7 @@ import { HID_CODES, NOT_KEYS } from "../../model/hid-codes";
 import { allBehaviorTiles, behaviorEntries, behaviorTiles, layerTiles, narrowTo, listsGroup, pickKeyGroups, plainKey, searchesGroup, searchTiles, type TileGroup } from "./pickKey";
 
 const us = LOCALES[0];
-const groups = pickKeyGroups(us, { userActions: [{ id: 3, label: "Board light toggle", hint: "" }] });
+const groups = pickKeyGroups(us, { wording: "technical", userActions: [{ id: 3, label: "Board light toggle", hint: "" }] });
 const group = (id: string) => groups.main.find((g) => g.id === id)!;
 
 describe("pick key", () => {
