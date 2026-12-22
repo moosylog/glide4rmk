@@ -103,8 +103,8 @@ export const LIGHTING_TERMS = {
   // The effects across the keyboard and the background under them (ADR 0068).
   "rgb.overlay": { technical: "Overlay effect", friendly: "Second effect on top" },
   // The effect picker's groups and notes (model/lighting/effect-kinds.ts).
-  "rgb.kind.moving": { technical: "Moves on its own", friendly: "Moves on its own" },
-  "rgb.kind.typing": { technical: "Answers typing", friendly: "Answers typing" },
+  "rgb.kind.moving": { technical: "Continuous effects", friendly: "Continuous effects" },
+  "rgb.kind.typing": { technical: "Effects on key press", friendly: "Effects on key press" },
   "rgb.kind.other": { technical: "Other effects", friendly: "Other effects" },
   "rgb.hides": { technical: "{second} can hide most of {first}.", friendly: "{second} can hide most of {first}." },
   "rgb.customMissing": { technical: "Custom is not in this keyboard's firmware.", friendly: "Custom is not in this keyboard's firmware." },

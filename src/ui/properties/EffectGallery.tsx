@@ -1,12 +1,12 @@
 // The firmware's effects as a gallery of cards for one slot (the effect, or
-// the second effect on top): wrapping grids of buttons under "Moves on its
-// own", "Answers typing" and "Other" (model/lighting/effect-kinds.ts), the one
+// the second effect on top): wrapping grids of buttons under
+// "Continuous effects", "Effects on key press" and "Other effects" (model/lighting/effect-kinds.ts), the one
 // filling the slot pressed. Names are the firmware's own; the number is in the tooltip. A
 // firmware without Custom shows its card greyed, saying so. Each card plays its
 // effect (EffectPreview.tsx).
 
 import { useId } from "react";
-import { Button, cx } from "../kit";
+import { Button, cx, SectionLabel } from "../kit";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 import { groupedEffects } from "../../model/lighting/effect-kinds";
 import { useTerms } from "../terms";
@@ -82,7 +82,7 @@ export function EffectGallery({ label, names, value, onPick, empty, missingCusto
       )}
       {groups.map(({ kind, effects }) => (
         <div key={kind} className="flex flex-col gap-1" data-effect-kind={kind}>
-          <span className="text-caption text-faint">{term(`rgb.kind.${kind}`)}</span>
+          <SectionLabel>{term(`rgb.kind.${kind}`)}</SectionLabel>
           <div className={GRID}>
             {effects.map(({ name, index }) => (
               <EffectCard

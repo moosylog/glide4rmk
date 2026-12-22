@@ -10,8 +10,8 @@ The firmware's effects across the whole keyboard, and the background under every
  All                                   Advanced
  [ Effect        Flow + Reactive (o) ]  Second effect on top [(•) None] [Flow] …
  Palette [Amber v]   Speed ----o----    Effect brightness ----o----
- Moves on its own  [Gradient] [Flow] …  <the picked effects' own settings> [Defaults]
- Answers typing    [Reactive] …         [Show in RGB Studio (experimental) →]
+ CONTINUOUS EFFECTS    [Gradient] [Flow] …  <the picked effects' own settings> [Defaults]
+ EFFECTS ON KEY PRESS  [Reactive] …     [Show in RGB Studio (experimental) →]
                                         Background ●  [Solid|Breathe] Hue …
 ```
 

@@ -144,7 +144,7 @@ describe("the effect picker", () => {
   it("groups the cards, and warns only when the second effect can hide the first", async () => {
     await onBoard(glove80Board, (bundle) => {
       const html = draw(bundle);
-      for (const heading of ["Moves on its own", "Answers typing", "Other effects"]) expect(html).toContain(`>${heading}</span>`);
+      for (const heading of ["Continuous effects", "Effects on key press", "Other effects"]) expect(html).toContain(`>${heading}</div>`);
       expect(html).not.toContain("data-effect-hides");
       expect(html).not.toContain("not in this keyboard");
       const report = initialWorkbenchState(bundle).reports.lighting.extensionLayers!;
