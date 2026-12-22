@@ -1,4 +1,4 @@
-# Layer lights
+# Layer colours (Layer scenes)
 
 ## Purpose
 

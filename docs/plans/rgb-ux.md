@@ -249,7 +249,6 @@ One commit each; the old places stay until the step that replaces them. Each is 
 
 | # | Step | Files | Tests |
 |---|---|---|---|
-| 1 | Plain names | `src/ui/terms-lighting.ts`, `src/ui/terms.ts` | `src/ui/rgb-names.click.test.tsx`, `src/ui/terms.test.ts` |
 | 2 | Effect frames: the firmware's effect crate as WebAssembly, pinned to the firmware's revision, with its `program` feature for Custom. The flake pins a firmware without Custom, so move that pin first | `flake.nix`, `scripts/setup-session.sh`, CI's WASM release | golden frames against the crate |
 | 3 | One pure function from state and time to each LED's colour | `src/model/lighting/compositor.ts` | `src/model/lighting/compositor.test.ts` |
 | 4 | Keys \| Lights on the board, the true board, read-only, the previews and "On the keyboard now" | `src/ui/keymap/KeymapCenter.tsx`, `src/ui/canvas/keys.tsx` | `src/ui/keymap/KeymapCenter.click.test.tsx` |

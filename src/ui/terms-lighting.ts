@@ -50,14 +50,14 @@ export const LIGHTING_TERMS = {
     friendly: "Pasted the lights of {count} keys on {layer}; what they do is unchanged.",
   },
   // The connection chip, when the keyboard still shows try-out lights (the overlay) while Try out is off.
-  "tryOut.leftover": { technical: "Try-out lights on", friendly: "Tried-out lights still on" },
+  "tryOut.leftover": { technical: "Try-out lights on", friendly: "Try-out lights still on" },
   "tryOut.leftoverWhy": {
     technical: "The keyboard shows try-out lights from earlier, over the stored lights, so clearing a layer does not reach them. They go at a restart, or with Clear.",
     friendly: "Lights you tried out earlier still show, over your saved lights, so clearing a layer won't remove them. They go when the keyboard restarts, or with Clear.",
   },
   "tryOut.clearFailed": {
     technical: "The try-out lights are still on: the keyboard did not clear the overlay.",
-    friendly: "The tried-out lights are still on: the keyboard didn't clear them.",
+    friendly: "The try-out lights are still on: the keyboard didn't clear them.",
   },
   "send.storing": {
     technical: "The keyboard is storing {total} scene cells…",
@@ -69,9 +69,9 @@ export const LIGHTING_TERMS = {
   "rgb.sources": { technical: "Light sources", friendly: "What's lit" },
   "rgb.status": { technical: "Lighting rules", friendly: "Status lights" },
   "rgb.statusLine": { technical: "{rules} rules on {keys} LEDs", friendly: "On {keys} keys" },
-  "rgb.tryOut": { technical: "Overlay", friendly: "Tried-out lights" },
+  "rgb.tryOut": { technical: "Overlay", friendly: "Try-out lights" },
   "rgb.tryOutLine": { technical: "{keys} LEDs, until a restart", friendly: "On {keys} keys, until the keyboard restarts" },
-  "rgb.layers": { technical: "Layer scenes", friendly: "Layer lights" },
+  "rgb.layers": { technical: "Layer scenes", friendly: "Layer colours" },
   "rgb.layersLine": { technical: "{used} scene cells: {layers}", friendly: "On {layers}" },
   "rgb.withOverlay": { technical: "{effect}, overlay effect {overlay}", friendly: "{effect}, {overlay} on top" },
   "rgb.compiled": { technical: "{count} compiled, read-only", friendly: "{count} built in, always there" },
@@ -156,7 +156,7 @@ export const LIGHTING_TERMS = {
   "rgb.keyLight": { technical: "Key lighting", friendly: "Key light" },
   "rgb.keyLightMore": { technical: "and {count} more for Key lighting", friendly: "and {count} more for Key light" },
   "rgb.controls": { technical: "RGB settings", friendly: "Lights and effects" },
-  "rgb.layersOn": { technical: "Layer scenes on {layer}", friendly: "Layer lights on {layer}" },
+  "rgb.layersOn": { technical: "Layer scenes on {layer}", friendly: "Layer colours on {layer}" },
   // "Why is this key lit?" in the Key lighting tab (ADR 0068): what lights the selected key, top first.
   "rgb.why": { technical: "Light sources on this LED", friendly: "Why is this key lit?" },
   "rgb.whyHelp": {
@@ -237,7 +237,7 @@ export const LIGHTING_TERMS = {
   "keyLight.offDesc": { technical: "The LED stays dark.", friendly: "This key stays unlit." },
   "keyLight.color": { technical: "Color", friendly: "Color" },
   "keyLight.colorDesc": { technical: "One color on this LED.", friendly: "One color you pick." },
-  "keyLight.below": { technical: "Layer below", friendly: "Layer below" },
+  "keyLight.below": { technical: "Layer below", friendly: "No colour" },
   "keyLight.belowDesc": { technical: "Falls through to the scene cell below.", friendly: "Shows what the layer below lights." },
   "keyLight.status": { technical: "Status light", friendly: "Status light" },
   "keyLight.statusDesc": {

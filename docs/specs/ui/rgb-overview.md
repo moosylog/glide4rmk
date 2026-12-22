@@ -12,8 +12,8 @@ The first lighting tab of Layout properties (ADR 0068): the keyboard's one Light
 | Brightness  -------o----  180                  |
 | WHAT'S LIT                                     |
 | Status lights ›    On 4 keys          [Clear…] |
-| Tried-out lights   None                        |
-| Layer lights ›     On Base (30)       [Clear…] |
+| Try-out lights     None                        |
+| Layer colours ›    On Base (30)       [Clear…] |
 | Effect ›           Rainbow, Sparkle on top [Turn off] |
 | Background › ●     Solid              [Turn off] |
 | WHAT THE KEYBOARD HOLDS                        |

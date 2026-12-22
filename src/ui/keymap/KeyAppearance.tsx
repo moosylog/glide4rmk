@@ -9,6 +9,7 @@ import { iconData } from "../keyface/keyIconData";
 import { searchPictures } from "../keyface/pictures";
 import { Button, cx, TextInput } from "../kit";
 import { useWorkbench } from "../state";
+import { useTerms } from "../terms";
 
 /** One picture, small, in the text colour. */
 function PictureThumb({ name }: { name: string }) {
@@ -31,6 +32,7 @@ function PictureThumb({ name }: { name: string }) {
 }
 
 export function KeyAppearance() {
+  const term = useTerms();
   const { bundle, state, io } = useWorkbench();
   const selection = state.view.selection?.type === "key" ? state.view.selection : null;
   const layer = state.view.uiLayer;
@@ -75,7 +77,7 @@ export function KeyAppearance() {
           className="size-6 cursor-pointer rounded border border-line bg-well p-0"
         />
         <Button variant="ghost" disabled={!given?.background} onClick={() => change({ background: "" })}>
-          No colour
+          {term("appearance.noColour")}
         </Button>
       </div>
       <label className="flex flex-col gap-1 text-small text-mute">

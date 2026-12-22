@@ -60,7 +60,7 @@ export const WANT_TERMS = {
   "want.lights": both("Change the lights"),
   "want.lights.tip": both("RGB Overview switches the lights on or off and shows what is lit; a key's own colour is set in the key editor."),
   "want.layer-lights": both("Light each layer its own way"),
-  "want.layer-lights.tip": both("Layer lights clears, copies or edits each layer's lights."),
+  "want.layer-lights.tip": { technical: "Layer lights clears, copies or edits each layer's lights.", friendly: "Layer colours clears, copies or edits each layer's lights." },
   "want.status-lights": both("Show the battery, Caps Lock or the connection on the lights"),
   "want.status-lights.tip": both("Status lights has the ready-made setups and your own rules."),
   "want.effects": both("Run a lighting effect"),
