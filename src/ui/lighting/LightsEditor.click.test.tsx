@@ -29,6 +29,7 @@ async function lit(options: Parameters<typeof mountWorkbench>[1]) {
 describe("the Lights panel's RGB keys tab", () => {
   it("replaces the key editor on a light tab and gives the clicked key a colour, on an opened file", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });
+    await page.click(page.button(/RGB keys/));
     await page.click(page.canvasKey(0, 0));
     await page.click(page.button("#EF4444"));
     expect(cells(page).map((cell) => cell.effect)).toEqual([colour]);
@@ -43,6 +44,7 @@ describe("the Lights panel's RGB keys tab", () => {
 
   it("leaves the key tabs' board without any light: no colour, tab, button or menu swatch", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });
+    await page.click(page.button(/RGB keys/));
     await page.click(page.canvasKey(0, 0));
     await page.click(page.button("#EF4444"));
     await page.click(page.button(/Pick Key/));
@@ -58,6 +60,7 @@ describe("the Lights panel's RGB keys tab", () => {
 
   it("paints other keys with the key's light", async () => {
     const page = await lit({ board: { ...glove80Board, seedScenes: [] }, mode: "draft" });
+    await page.click(page.button(/RGB keys/));
     await page.click(page.canvasKey(0, 0));
     await page.click(page.button("#EF4444"));
     await page.click(page.button(/Paint/));
@@ -97,6 +100,7 @@ describe("the way back to the whole keyboard", () => {
     ["the empty board", (page: Mounted) => page.click(page.canvasKey(0, 0).closest("svg")!)],
   ])("is %s", async (_name, leave) => {
     const page = await lit({ board: glove80Board, mode: "draft" });
+    await page.click(page.button(/RGB keys/));
     await page.click(page.canvasKey(0, 0));
     expect(onAll(page)).toBe("RGB keys");
     await page.click(page.canvasKey(0, 1));
@@ -109,6 +113,7 @@ describe("the way back to the whole keyboard", () => {
 
   it("shows the chosen key's card on RGB keys and RGB status keys, not on RGB effects", async () => {
     const page = await lit({ board: glove80Board, mode: "draft" });
+    await page.click(page.button(/RGB keys/));
     await page.click(page.canvasKey(0, 0));
     const card = () => page.page.querySelector('[aria-label="Done with this key"]');
     expect(card()).not.toBeNull();
@@ -122,6 +127,13 @@ describe("the way back to the whole keyboard", () => {
 });
 
 describe("the Lights panel's RGB effects tab", () => {
+  it("takes a click on a key as a key press: no key is chosen and the tab stays", async () => {
+    const page = await lit({ board: glove80Board, mode: "draft" });
+    await page.click(page.canvasKey(0, 0));
+    expect(page.state().view.selection).toBeNull();
+    expect(page.page.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toBe("RGB effects");
+  });
+
   it("store an effect and a second effect as they are picked, on an opened file, with no Apply", async () => {
     const page = await lit({ fixture: "plain", mode: "draft" });
     const before = page.state().want.extension?.effect;

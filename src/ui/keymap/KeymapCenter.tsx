@@ -103,6 +103,7 @@ export function KeymapCenter() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lightsBoard, state.want, state.reports, state.view.uiLayer, light.tab, light.unapplied],
   );
+  const playing = lightsBoard && light.tab === "all";
   const chosen = useKeySelection(light.selecting ? "many" : null);
   useArrowKeys();
 
@@ -242,6 +243,8 @@ export function KeymapCenter() {
     },
     onKeyHover: setHovered,
     onKeyPointerDown: (key, event) => {
+      // On RGB effects a click is a key press for the effect (LitCanvas), no more.
+      if (playing) return;
       moves.cancelKeyboardMove();
       // A secondary click opens the quick menu, which selects for itself.
       if (chosen.press(key, event) || chosen.secondary(event)) return;
@@ -254,10 +257,12 @@ export function KeymapCenter() {
       if (!(event.buttons & 1) || chosen.cross(key)) return;
       if (light.brush) paintKey(key, light.brush);
     },
-    onKeyKeyboardActivate: keyboardActivateKey,
+    onKeyKeyboardActivate: (key, event) => {
+      if (!playing || event.key !== "Enter") keyboardActivateKey(key, event);
+    },
     onKeyFocus: moves.keyboardFocus,
     onKeyDragChange: moves.dragChange,
-    keyDraggable: () => !light.brush && !chosen.dragSelects(),
+    keyDraggable: () => !playing && !light.brush && !chosen.dragSelects(),
     onKeyDrop: moves.dragDrop,
     onEncoderPointerDown: (enc) => {
       dispatch({ type: "select", selection: { type: "encoder", id: enc.id } });

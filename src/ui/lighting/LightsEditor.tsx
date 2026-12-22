@@ -5,7 +5,7 @@
 // light, RGB status keys is what follows the keyboard's state. The board shows what is picked before it is applied.
 // While the panel is open, Paint and Select work on the board.
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect } from "react";
 import { keyPlaceName } from "../../model/key-address";
 import { selectedKeys } from "../../model/key-selection";
 import { layerName } from "../layer-names";
@@ -62,15 +62,6 @@ export function LightsEditor({ size }: { size: number }) {
   const key = selection ? bundle.model.keys.find((each) => each.row === selection.row && each.col === selection.col) : undefined;
   const several = selectedKeys(state.view.selection).length;
   const name = layerName(layerMetadataOf(state), layer);
-  // A key clicked on Effects opens Key colors, where its light is set; Status stays.
-  const selected = selection ? `${selection.row}:${selection.col}` : null;
-  const wasSelected = useRef(selected);
-  useEffect(() => {
-    if (selected === wasSelected.current) return;
-    wasSelected.current = selected;
-    if (selected !== null && lightView.get().tab === "all") lightView.setTab("key");
-  }, [selected]);
-
   // The way back to the whole keyboard: no key chosen, no Paint or Select, Effects.
   const back = useCallback(() => {
     lightView.setBrush(null);

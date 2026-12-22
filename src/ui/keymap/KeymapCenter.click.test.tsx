@@ -282,7 +282,7 @@ describe("the board under Lights", () => {
 
   it("keeps selecting, and shows your changes before they are sent", async () => {
     const page = await open("draft");
-    await page.run(() => lightView.choose("all"));
+    await page.run(() => lightView.choose("key"));
     await page.click(page.canvasKey(0, 1));
     expect(chosen(page)).toEqual([place(0, 1)]);
     const lighting = page.state().want.lightingState!;

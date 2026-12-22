@@ -34,7 +34,8 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 
 ## Where you are, and the way back
 
-- A click on a key chooses it: on RGB keys and RGB status keys the panel's left column names it and its layer (not on RGB effects, which is about the whole keyboard), the board outlines it, and another click (or an arrow key) moves to another. A choice is stored as it is made, so moving loses nothing.
+- On RGB effects a click (or Enter) on a key presses it: the running effects that answer typing play it, and the tab stays. No key is chosen there.
+- On RGB keys and RGB status keys a click on a key chooses it: the panel's left column names it and its layer, the board outlines it, and another click (or an arrow key) moves to another. A choice is stored as it is made, so moving loses nothing.
 - **Back to the whole keyboard**: the "← Whole keyboard" button, the ×, Escape (`src/ui/lighting/useEscape.ts`) and a click on the empty board. Each drops the selection, ends Paint and Select and shows RGB effects. While Paint is on, a drag that starts off the keys stays a stroke.
 - With a light tab open the board shows no key hover card: it is about what keys do.
 - While an effect runs, a line above the board says screen colors and timing differ a little from the keyboard's lights. "Click a key to press it" joins it on RGB effects only.
@@ -60,7 +61,6 @@ Buttons take the width of their content. The open tab is one column of at most 4
 - **Saving**: there is no Apply. A pick is stored at once, a slider when it is let go (`Slider.tsx`): in Draft it waits for Send, in Live it goes to the keyboard (ADR 0103).
 - **Off** keeps a key unlit; **No color** takes the key's light away, so the effect shows through (each says so on hover). The key menu's struck-through swatch is Off.
 - **Off is off**: with Lights off the board lights nothing, with the effects off no effect plays on the board or on the effect cards, at once and whatever is clicked after.
-- **The clicked key** opens RGB keys from RGB effects; on RGB status keys it stays.
 - **Paint** belongs to its tab: a brush with a status light ends on RGB keys, one with a colour ends on RGB status keys.
 - **The other half** says here when it is behind (ADR 0064).
 
