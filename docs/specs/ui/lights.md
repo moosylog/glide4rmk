@@ -43,15 +43,16 @@ Buttons take the width of their content. The open tab is one column of at most 4
 ## Narrow screens
 
 - Below the `lg` width the panel goes under the board and the page scrolls (`src/ui/Workbench.tsx`), so the panel never covers the board; Keys and combos do the same ([keymap.md](keymap.md)).
-- The Preview row and the help line take their own row of the canvas, and the board fits what is left (`topTakesRoom`, `src/ui/canvas/BoardWell.tsx`), so no button sits on a key.
+- The help line takes its own row of the canvas, and the board fits what is left (`topTakesRoom`, `src/ui/canvas/BoardWell.tsx`), so no button sits on a key.
 - All's palette and speed share a row only when the tab is wide enough.
 
 ## States
 
 - **Offered** on a keyboard or file with any lighting, with LEDs or without.
 - **The effect cards** play with the palette and speed picked, at once, stored or not.
-- **Dark keys | Light keys** (beside Keys | Lights) picks the keycaps the board is drawn with, dark unless changed; kept in the browser.
-- **Show as if** (over the board) pretends Caps, Num or Scroll Lock is on, a low or charging battery, USB or Bluetooth: only the picture changes, and the line under it says so.
+- **Dark keys | Light keys** (Settings, "Keys under Lights") picks the keycaps the board is drawn with, dark unless changed; kept in the browser.
+- Brightness and speed read as percentages; a strip beside the palette's name shows its colors (`PaletteStrip.tsx`).
+- **Show as if** (on the Status tab) pretends Caps, Num or Scroll Lock is on, a low or charging battery, USB or Bluetooth: only the picture changes, and the line under it says so.
 - **Saving**: there is no Apply. A pick is stored at once, a slider when it is let go (`Slider.tsx`): in Draft it waits for Send, in Live it goes to the keyboard (ADR 0103).
 - **Off is off**: with Lights off the board lights nothing, with the effects off no effect plays on the board or on the effect cards, at once and whatever is clicked after.
 - **The clicked key** opens the Key tab from All and from Status; Advanced stays.

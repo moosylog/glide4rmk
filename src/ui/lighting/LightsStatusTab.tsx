@@ -17,6 +17,8 @@ import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import { layerMetadataOf } from "../../workbench/wanted";
+import { ShowAsIf } from "./ShowAsIf";
+import { usePreviewConditions } from "./usePreviewConditions";
 import { StatusSetupsInFlows } from "./StatusSetupsInFlows";
 
 export function LightsStatusTab() {
@@ -24,6 +26,7 @@ export function LightsStatusTab() {
   const term = useTerms();
   const lights = useKeyLights();
   const tryOut = useTryOut();
+  const { offered } = usePreviewConditions();
   const layer = state.view.uiLayer;
   const name = layerName(layerMetadataOf(state), layer);
   const rules = state.want.runtimeConditionalScenes;
@@ -42,6 +45,7 @@ export function LightsStatusTab() {
     <div className="flex flex-col gap-4" data-lights-status>
       {tryOut.on && <p className="text-small text-warn">{term("lights.tryingOut")}</p>}
       {lights.writable && <p className="text-small text-mute">{term("lights.statusHint")}</p>}
+      <ShowAsIf conditions={offered} />
       <div>
         <SectionLabel>{term("lights.statusOn", { layer: name })}</SectionLabel>
         {set.length === 0 && <p className="mt-1 text-small text-faint">{term("lights.statusNone", { layer: name })}</p>}

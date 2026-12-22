@@ -43,7 +43,6 @@ import { lightView, useLightView } from "./lightView";
 import { LitCanvas } from "../lighting/LitCanvas";
 import { useLightsBoard } from "../lighting/useLightsBoard";
 import { LightsBar } from "../lighting/LightsBar";
-import { LitKeysSwitch } from "../lighting/LitKeysSwitch";
 import { lightsDiffer, lightsShown } from "../../workbench/lights-shown";
 import { cx, Segmented } from "../kit";
 import { beginStroke } from "../draft/useHistory";
@@ -300,7 +299,7 @@ export function KeymapCenter() {
     <div
       className={cx(
         "relative flex min-h-0 flex-1 flex-col",
-        // Under Lights the board shares its canvas with the Preview row, so it is given more.
+        // Under Lights the board shares its canvas with the line above it, so it is given more.
         // A set height on narrow screens, where the page scrolls: the drawing needs one.
         lightsBoard ? "max-lg:h-[420px]" : "max-lg:h-[380px] max-sm:h-[290px]",
         "max-lg:flex-none",
@@ -334,7 +333,6 @@ export function KeymapCenter() {
         tools={
           <>
             {hovered && !drag && !lightsBoard && <KeyHoverCard keyView={hovered} />}
-            {lightsBoard && <LitKeysSwitch />}
             {hasLights && (
               <div title={term("lights.screenNote")}>
                 <Segmented

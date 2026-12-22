@@ -259,6 +259,7 @@ export const LIGHTING_TERMS = {
   "lights.lightKeys": { technical: "Light keys", friendly: "Light keys" },
   "lights.withChanges": { technical: "With your changes", friendly: "With your changes" },
   "lights.onKeyboard": { technical: "On the keyboard now", friendly: "On the keyboard now" },
+  "settings.litKeys": { technical: "Keys under Lights", friendly: "Keys under Lights" },
   "lights.preview": { technical: "Show as if", friendly: "Show as if" },
   "lights.note.pretend": { technical: "Only a picture: nothing on the keyboard changes.", friendly: "Only a picture: nothing on the keyboard changes." },
   "lights.note.pretendUnused": { technical: "Only a picture. No light shows this yet.", friendly: "Only a picture. No light shows this yet." },

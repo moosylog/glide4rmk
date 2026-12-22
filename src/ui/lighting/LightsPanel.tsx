@@ -42,6 +42,7 @@ export function LightsPanel({ onDraft }: { onDraft?: (draft: { on: boolean; brig
       ) : null}
       <Slider
         label={term("rgb.brightness")}
+        percent
         value={sliding ?? device.output_brightness}
         disabled={!on}
         onChange={setSliding}

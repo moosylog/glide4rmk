@@ -4,6 +4,7 @@
 import { same } from "../../model/deep-equal";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 import { Slider } from "../lighting/Slider";
+import { PaletteStrip } from "../lighting/PaletteStrip";
 import { Button } from "../kit";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
@@ -21,7 +22,8 @@ export function PaletteSelect({ names, value, onChange }: {
   const term = useTerms();
   return (
     <label className="flex items-center justify-between gap-3 text-body text-mute">
-      {term("rgb.palette")}
+      <span className="whitespace-nowrap">{term("rgb.palette")}</span>
+      <PaletteStrip name={names[value] ?? ""} />
       <select
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}

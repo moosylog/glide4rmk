@@ -1,7 +1,7 @@
 // The firmware's effects as a gallery of cards for one slot (the effect, or
 // the second effect on top): wrapping grids of buttons under "Moves on its
 // own", "Answers typing" and "Other" (model/lighting/effect-kinds.ts), the one
-// filling the slot pressed. Names and numbers are the firmware's own. A
+// filling the slot pressed. Names are the firmware's own; the number is in the tooltip. A
 // firmware without Custom shows its card greyed, saying so. Each card plays its
 // effect (EffectPreview.tsx).
 
@@ -44,7 +44,6 @@ function EffectCard({ name, number, chosen, onPick, note, disabled, play }: {
           <span className="block truncate text-body font-semibold">{name}</span>
           {note && <span className="block truncate text-caption text-warn">{note}</span>}
         </span>
-        {number !== undefined && <span className="tnum shrink-0 text-caption text-faint">#{number}</span>}
       </span>
       {number !== undefined && <EffectPreview name={name} play={play} />}
     </button>

@@ -137,6 +137,8 @@ describe("the Lights panel's All and Advanced tabs", () => {
 describe("Show as if", () => {
   it("offers the locks before any light uses them, and says it is only a picture, on an opened file", async () => {
     const page = await lit({ fixture: "plain", mode: "draft" });
+    expect(page.shows("Show as if")).toBe(false);
+    await page.click(page.button("Status"));
     expect(page.shows("Show as if")).toBe(true);
     await page.click(page.button(/^Num Lock on $/));
     expect(page.shows("Only a picture. No light shows this yet.")).toBe(true);
@@ -147,14 +149,13 @@ describe("Show as if", () => {
 });
 
 describe("dark and light keys", () => {
-  it("draws the Lights board with dark keys until light ones are picked, and remembers it", async () => {
+  it("draws the Lights board with dark keys until light ones are picked in Settings", async () => {
     const page = await lit({ fixture: "plain", mode: "draft" });
     const cap = () => page.canvasKey(0, 0).querySelector(".key-cap")!.getAttribute("fill");
     expect(cap()).toBe("var(--color-pom-dark)");
-    await page.click(page.button(/^Light keys $/));
+    await page.run(() => PREFERENCES.litKeys.set("light"));
     expect(cap()).toBe("var(--color-pom)");
-    expect(PREFERENCES.litKeys.get()).toBe("light");
-    PREFERENCES.litKeys.set("dark");
+    await page.run(() => PREFERENCES.litKeys.set("dark"));
   });
 });
 

@@ -52,7 +52,7 @@ export function LightsAdvancedTab({ fx }: { fx: EffectsDraft }) {
           )}
           <StudioLine picked={[second]} />
           <SectionLabel>{term("lights.effectSettings")}</SectionLabel>
-          <Slider label={term("lights.effectBrightness")} min={1} value={draft.value} onChange={(value) => fx.slide({ ...draft, value })} onRelease={(value) => setDraft({ ...draft, value })} />
+          <Slider label={term("lights.effectBrightness")} percent min={1} value={draft.value} onChange={(value) => fx.slide({ ...draft, value })} onRelease={(value) => setDraft({ ...draft, value })} />
           <EffectSettings fx={fx} />
         </fieldset>
       )}

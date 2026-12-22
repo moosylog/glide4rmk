@@ -14,6 +14,7 @@ export function Slider({
   track,
   min = 0,
   max = 255,
+  percent,
 }: {
   label: string;
   value: number;
@@ -27,6 +28,8 @@ export function Slider({
   /** Range bounds; wire values are 0–255 unless the device says otherwise. */
   min?: number;
   max?: number;
+  /** Show the value as a share of `max`, for brightness and speed. */
+  percent?: boolean;
 }) {
   const holding = useRef(false);
   const dragged = useRef<number | null>(null);
@@ -72,7 +75,9 @@ export function Slider({
           className={cx("relative w-full accent-(--color-accent)", track && "opacity-90")}
         />
       </span>
-      <span className="tnum w-8 shrink-0 text-right text-small text-faint">{value}</span>
+      <span className="tnum w-9 shrink-0 text-right text-small text-faint">
+        {percent ? `${value === 0 ? 0 : Math.max(1, Math.round((value / max) * 100))}%` : value}
+      </span>
     </label>
   );
 }

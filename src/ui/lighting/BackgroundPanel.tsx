@@ -85,7 +85,7 @@ export function BackgroundPanel() {
               track={`linear-gradient(to right, black, ${wireHsvCss(bg.hue, bg.saturation, 255)})`}
             />
             {bg.mode !== "Solid" && (
-              <Slider label="Speed" value={bg.speed} {...slide("speed")} />
+              <Slider label="Speed" percent value={bg.speed} {...slide("speed")} />
             )}
           </>
         )}

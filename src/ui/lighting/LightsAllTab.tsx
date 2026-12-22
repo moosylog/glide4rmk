@@ -33,7 +33,7 @@ export function LightsAllTab({ fx }: { fx: EffectsDraft }) {
         <div className="@container">
           <div className="grid gap-x-6 gap-y-2 @md:grid-cols-2">
             {fx.palettes.length > 0 && <PaletteSelect names={fx.palettes} value={draft.palette} onChange={(palette) => setDraft({ ...draft, palette })} />}
-            <Slider label="Speed" value={draft.speed} onChange={(speed) => fx.slide({ ...draft, speed })} onRelease={(speed) => setDraft({ ...draft, speed })} />
+            <Slider label="Speed" percent value={draft.speed} onChange={(speed) => fx.slide({ ...draft, speed })} onRelease={(speed) => setDraft({ ...draft, speed })} />
           </div>
         </div>
         {/* A running effect with a hue of its own says so here: the palette alone does not color it. */}
