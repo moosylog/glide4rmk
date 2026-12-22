@@ -4,6 +4,18 @@
 
 Puts an effect from [RGB Studio](https://moosylog.github.io/rgb_studio/) on the keyboard (ADR 0050): run as it is, compiled to the firmware's effect program, where the keyboard has a Custom effect that runs one; or fitted to one layer's stored key lights (scene cells), moving or still. A tab of Layout properties.
 
+## Experimental
+
+Custom RGB from RGB Studio does not work very well yet and is marked **Experimental** wherever a person meets it:
+
+| Where | What it says |
+|---|---|
+| The tab's name and its heading | an "Experimental" tag |
+| Top of the tab | "Experimental: an effect may look different from RGB Studio or be refused; without the Custom effect it can only breathe or stay still." (Friendly: "Experimental: your effect may look different here than in RGB Studio, or not work at all; on some keyboards it can only breathe or stay still.") |
+| "What do you want to do?" | the answer's title ends "(experimental)" and its tip says so |
+| RGB Effects | the Custom card says "Experimental"; the line about what Run left running links "Show in RGB Studio (experimental)" |
+| The Custom effect's name elsewhere (RGB Effects' switch, RGB Overview, "why is this key lit?", Insights) | "Custom (experimental)" (`src/ui/lighting/effectLabel.ts`) |
+
 ## Diagram
 
 ```

@@ -10,6 +10,7 @@ import { useWorkbench } from "../state";
 import { useCapabilities, useCapability } from "../use-capabilities";
 import { useTerms } from "../terms";
 import { askConfirm, showToast } from "../messages/store";
+import { effectLabel } from "../lighting/effectLabel";
 import { LightsPanel } from "../lighting/LightsPanel";
 import { wireHsvCss } from "../lighting/decor";
 import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
@@ -150,7 +151,7 @@ export function OverviewSection() {
 
   if (capabilities.has("lighting.extension") && extension) {
     const effects = bundle.extensionEffectNames;
-    const nameOf = (index: number) => effects[index] ?? `Effect ${index}`;
+    const nameOf = (index: number) => effectLabel(term, effects[index] ?? `Effect ${index}`);
     const on = extension.state.value > 0;
     const effect = nameOf(extension.state.effect);
     sources.push(

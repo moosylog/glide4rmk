@@ -20,6 +20,7 @@ import { LockIndicators } from "./LockIndicators";
 import { useMatrixPoll } from "../matrix-poll";
 import { layersInMask } from "../../model/lighting/wake-layers";
 import { effectAnim, effectColor } from "../lighting/decor";
+import { effectLabel } from "../lighting/effectLabel";
 import { useTextContext } from "../useKeyText";
 import { layerRef } from "../labels";
 import { useTerms } from "../terms";
@@ -385,8 +386,7 @@ export function LiveMode() {
                 {extension && (
                   <>
                     <Row label="Extension effect">
-                      {bundle.extensionEffectNames[extension.state.effect] ??
-                        `#${extension.state.effect}`}
+                      {effectLabel(term, bundle.extensionEffectNames[extension.state.effect] ?? `#${extension.state.effect}`)}
                     </Row>
                     <Row label="Extension palette">
                       {bundle.extensionPaletteNames[extension.state.palette] ??

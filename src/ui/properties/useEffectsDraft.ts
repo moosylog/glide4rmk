@@ -14,6 +14,8 @@ import type { ExtensionParamWrite } from "../../workbench";
 import { paramEffects } from "../../workbench";
 import { useBusy, useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
+import { effectLabel } from "../lighting/effectLabel";
+import { useTerms } from "../terms";
 import { SETTING_KEYS, readSetting, writeSetting } from "../settings";
 import { same } from "../../model/deep-equal";
 import { extensionLayersOf, extensionOf, extensionParamsOf } from "../../workbench/wanted";
@@ -39,6 +41,7 @@ export function rememberEffectsOn(serial: string, value: number): void {
 export function useEffectsDraft() {
   const { bundle, state, io } = useWorkbench();
   const { lightingBusy, lightingError } = useBusy();
+  const term = useTerms();
   const extension = extensionOf(state);
   const extensionLayers = extensionLayersOf(state);
 
@@ -133,7 +136,7 @@ export function useEffectsDraft() {
     blocks,
     effects,
     palettes: bundle.extensionPaletteNames,
-    effectName: (index: number | undefined) => (index === undefined ? "None" : (effects[index] ?? `Effect ${index}`)),
+    effectName: (index: number | undefined) => (index === undefined ? "None" : effectLabel(term, effects[index] ?? `Effect ${index}`)),
     /** Effects render while their value is above zero. */
     on: (draft?.value ?? 0) > 0,
     setOn(on: boolean) {

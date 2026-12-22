@@ -61,6 +61,11 @@ const TABS: { id: PropertiesTab; name: string | TermId; help: string | TermId }[
   { id: "insights", name: "Insights", help: "What the keyboard is doing now: its active layers, lights and keys, as it reports them." },
 ];
 
+function ExperimentalTag() {
+  const term = useTerms();
+  return <span className="ml-2 rounded-full border border-current px-1.5 align-middle text-caption font-medium">{term("studio.experimental")}</span>;
+}
+
 export function LayoutProperties() {
   const tab = usePropertiesTab();
   const unsavedTimings = useUnsavedTimings();
@@ -121,6 +126,7 @@ export function LayoutProperties() {
                 )}
               >
                 {entry.name}
+                {entry.id === "studio" && <ExperimentalTag />}
                 {entry.id === "options" && unsavedTimings && (
                   <span role="img" aria-label="Unsaved timings" className="ml-2 inline-block size-1.5 rounded-full bg-warn align-middle" />
                 )}
@@ -129,8 +135,12 @@ export function LayoutProperties() {
           </nav>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6">
             <div className="mb-4">
-              <h4 className="text-ui font-semibold text-ink">{current.name}</h4>
+              <h4 className="text-ui font-semibold text-ink">
+                {current.name}
+                {current.id === "studio" && <ExperimentalTag />}
+              </h4>
               <p className="mt-0.5 text-body leading-relaxed text-mute">{current.help}</p>
+              {current.id === "studio" && <p className="mt-1 text-body leading-relaxed text-warn">{term("studio.expect")}</p>}
               {(current.id === "overview" || current.id === "effects") && (
                 <button
                   type="button"

@@ -143,7 +143,7 @@ export const LIGHTING_TERMS = {
     technical: "Custom will run the effect program RGB Studio put in the draft ({bytes} bytes): press Send.",
     friendly: "The effect from RGB Studio runs once you press Send.",
   },
-  "rgb.openStudio": { technical: "Show in RGB Studio", friendly: "Show in RGB Studio" },
+  "rgb.openStudio": { technical: "Show in RGB Studio (experimental)", friendly: "Show in RGB Studio (experimental)" },
   // The same names elsewhere (ADR 0068): the key editor's tab, the sun menu, Review & send and Undo.
   "rgb.keyLight": { technical: "Key lighting", friendly: "Key light" },
   "rgb.keyLightMore": { technical: "and {count} more for Key lighting", friendly: "and {count} more for Key light" },
@@ -171,6 +171,13 @@ export const LIGHTING_TERMS = {
   "rgb.inDraft": { technical: "in the draft: press Send", friendly: "in the draft: press Send" },
   "rgb.inFile": { technical: "in the layout", friendly: "in the layout" },
   // RGB Studio (Layout properties, ADR 0050): an effect run as the firmware's effect program, or fitted to a layer's key lights.
+  // Custom RGB from RGB Studio is marked Experimental wherever a person meets it.
+  "studio.experimental": { technical: "Experimental", friendly: "Experimental" },
+  "studio.experimentalName": { technical: "{name} (experimental)", friendly: "{name} (experimental)" },
+  "studio.expect": {
+    technical: "Experimental: an effect may look different from RGB Studio or be refused; without the Custom effect it can only breathe or stay still.",
+    friendly: "Experimental: your effect may look different here than in RGB Studio, or not work at all; on some keyboards it can only breathe or stay still.",
+  },
   "studio.program": { technical: "Effect program", friendly: "Run on keyboard" },
   "studio.moving": { technical: "Breathe cells", friendly: "Moving" },
   "studio.still": { technical: "Solid cells", friendly: "Still frame" },

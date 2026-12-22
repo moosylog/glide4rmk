@@ -14,6 +14,7 @@ import { useTerms } from "../terms";
 import { showToast } from "../messages/store";
 import { layerName } from "../layer-names";
 import { effectColor, wireHsvCss } from "../lighting/decor";
+import { effectLabel } from "../lighting/effectLabel";
 import { useLightActions } from "../lighting/useLightActions";
 import { whereItWent } from "../lighting/whereItGoes";
 import type { ChangeDestination } from "../../workbench";
@@ -106,7 +107,7 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
           <Row
             kind={source.kind}
             name={term("rgb.effect")}
-            line={bundle.extensionEffectNames[extension?.state.effect ?? -1] ?? term("rgb.effect")}
+            line={effectLabel(term, bundle.extensionEffectNames[extension?.state.effect ?? -1] ?? term("rgb.effect"))}
             action={button("Turn off", actions.turnOffEffect, term("rgb.everyKey"))}
           />
         );

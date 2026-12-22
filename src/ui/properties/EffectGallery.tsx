@@ -4,9 +4,13 @@
 
 import { useId } from "react";
 import { cx } from "../kit";
+import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
+import { useTerms } from "../terms";
 
-function EffectCard({ name, number, chosen, onPick }: {
+function EffectCard({ name, number, chosen, onPick, note }: {
   name: string;
+  /** A short word under the name, such as that the effect is experimental. */
+  note?: string;
   /** The firmware's number for the effect; none on the card that empties the slot. */
   number?: number;
   chosen: boolean;
@@ -26,7 +30,10 @@ function EffectCard({ name, number, chosen, onPick }: {
       <span className={cx("flex size-3 shrink-0 items-center justify-center rounded-full border", chosen ? "border-accent" : "border-mute")}>
         {chosen && <span className="size-1.5 rounded-full bg-accent" />}
       </span>
-      <span className="min-w-0 flex-1 truncate text-body font-semibold">{name}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-body font-semibold">{name}</span>
+        {note && <span className="block truncate text-caption text-warn">{note}</span>}
+      </span>
       {number !== undefined && <span className="tnum shrink-0 text-caption text-faint">#{number}</span>}
     </button>
   );
@@ -42,6 +49,7 @@ export function EffectGallery({ label, names, value, onPick, empty }: {
   empty?: { name: string; onPick: () => void };
 }) {
   const heading = useId();
+  const term = useTerms();
   if (names.length === 0) return null;
   return (
     <div role="group" aria-labelledby={heading} className="flex flex-col gap-1.5">
@@ -51,7 +59,14 @@ export function EffectGallery({ label, names, value, onPick, empty }: {
       <div className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1.5">
         {empty && <EffectCard name={empty.name} chosen={value === undefined} onPick={empty.onPick} />}
         {names.map((name, index) => (
-          <EffectCard key={index} name={name} number={index} chosen={value === index} onPick={() => onPick(index)} />
+          <EffectCard
+            key={index}
+            name={name}
+            note={name === PROGRAM_EFFECT ? term("studio.experimental") : undefined}
+            number={index}
+            chosen={value === index}
+            onPick={() => onPick(index)}
+          />
         ))}
       </div>
     </div>

@@ -65,8 +65,8 @@ export const WANT_TERMS = {
   "want.status-lights.tip": both("Status lights has the ready-made setups and your own rules."),
   "want.effects": both("Run a lighting effect"),
   "want.effects.tip": both("RGB Effects has the effects, and the one on top."),
-  "want.studio": both("Run your own effect from RGB Studio"),
-  "want.studio.tip": both("RGB Studio runs an effect on the keyboard or puts it on a layer."),
+  "want.studio": both("Run your own effect from RGB Studio (experimental)"),
+  "want.studio.tip": both("RGB Studio runs an effect on the keyboard or puts it on a layer. It is experimental: an effect may look different or not work."),
   "want.touchpad": both("Set up {pad}"),
   "want.touchpad.tip": both("Choose what moving your finger does: move the pointer, scroll, press arrow keys …, everywhere or on one layer."),
 } as const satisfies Record<string, Term>;

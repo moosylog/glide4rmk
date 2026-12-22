@@ -7,7 +7,7 @@ import { failed, type Operation } from "./types";
 
 export const runEffectProgram: Operation<{ program: readonly number[]; effect: number }> = {
   name: "run_effect_program",
-  description: "Loads an effect program in place of the keyboard's one, and makes the effect that runs it the keyboard's effect.",
+  description: "Loads an effect program in place of the keyboard's one, and makes the effect that runs it the keyboard's effect. Custom RGB from RGB Studio is experimental.",
   input: object({
     program: about(list(integer(0, 255)), "The program's bytes."),
     effect: about(integer(0), "The effect that runs it (Custom), by its index."),

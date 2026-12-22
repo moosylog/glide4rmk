@@ -10,7 +10,7 @@ The fourth lighting tab of Layout properties (ADR 0016, 0068): the firmware's ef
 +--------------------------------------------------------------+
 | [ Effects                       Custom             (o) ]     |
 | Effect   [Gradient] [Flow] … [(•) Custom]                    |
-| | The effect from RGB Studio is running.  Show in RGB Studio → |
+| | The effect from RGB Studio is running.  Show in RGB Studio (experimental) → |
 | Effect on top   [(•) None] [Gradient] …                      |
 | Palette  [Afterburn ▾]   Bright ----o----   Speed ----o----   |
 | <the picked effects' own settings>                 [Defaults] |
@@ -32,7 +32,8 @@ The fourth lighting tab of Layout properties (ADR 0016, 0068): the firmware's ef
 ## States
 
 - **Effects** where the firmware has them (`lighting.extension`): the switch (value 0 is off), the effect, the effect on top with None where the firmware has a second slot, palette, brightness, speed, each picked effect's settings. Greyed out while off.
-- **The Studio line** while the effect is Custom and a program is loaded: it runs (Live, or sent), or waits for Send (in the draft). "Show in RGB Studio →" opens that tab.
+- **Experimental**: the Custom card says so, and the Custom effect's name reads "Custom (experimental)" ([rgb-studio.md](rgb-studio.md)).
+- **The Studio line** while the effect is Custom and a program is loaded: it runs (Live, or sent), or waits for Send (in the draft). "Show in RGB Studio (experimental) →" opens that tab.
 - **Background** where the keyboard has `lighting.state`: alone on a keyboard without effects (the simulated Ortho 60).
 - **Not offered** on a keyboard without lights (the plain 36).
 
