@@ -18,10 +18,9 @@ const TABS: Record<EditorTab, { label: string | TermId; Icon: (props: { size?: n
   layer: { label: "Switch Layer", Icon: MenuIcon },
   behaviors: { label: "Other Behaviors", Icon: SlidersIcon },
   appearance: { label: "editor.tab.appearance", Icon: BrushIcon },
-  all: { label: "All", Icon: LightingIcon },
+  all: { label: "lights.tab.effects", Icon: LightingIcon },
   key: { label: "lights.tab.key", Icon: KeymapIcon },
   status: { label: "Status", Icon: BoltIcon },
-  advanced: { label: "Advanced", Icon: SlidersIcon },
 };
 
 /** The editor's parts stacked, as on a narrow screen and beside the keyboard. */

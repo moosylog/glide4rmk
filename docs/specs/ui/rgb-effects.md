@@ -7,28 +7,30 @@ The firmware's effects across the whole keyboard, and the background under every
 ## Diagram
 
 ```
- All                                   Advanced
- [ Effect        Flow + Reactive (o) ]  Second effect on top [(•) None] [Flow] …
- Palette [Amber v]   Speed ----o----    Effect brightness ----o----
- CONTINUOUS EFFECTS    [Gradient] [Flow] …  <the picked effects' own settings> [Defaults]
- EFFECTS ON KEY PRESS  [Reactive] …     [Show in RGB Studio (experimental) →]
-                                        Background ●  [Solid|Breathe] Hue …
+ Effects
+ [ Effect        Flow + Reactive (o) ]
+ Palette [Amber v]   Speed ----o----
+ CONTINUOUS EFFECTS    [Gradient] [Flow] …
+ EFFECTS ON KEY PRESS  [Reactive] …
+ ▸ Second effect
+ EFFECT SETTINGS   Effect brightness ----o----  <the picked effects' own settings> [Defaults]
+ [Show in RGB Studio (experimental) →]
+ Background ●  [Solid|Breathe] Hue …
 ```
 
 ## Parts
 
 | Part | Files |
 |---|---|
-| The switch, palette, speed and effect | `src/ui/lighting/LightsAllTab.tsx` |
-| The second effect, each effect's settings, the background | `src/ui/lighting/LightsAdvancedTab.tsx`, `src/ui/properties/EffectParts.tsx` |
+| The switch, palette, speed, both effects, their settings | `src/ui/lighting/LightsEffectsTab.tsx`, `src/ui/properties/EffectParts.tsx` |
 | The effects, each pick stored at once (ADR 0103) | `src/ui/properties/useEffectsDraft.ts`, `src/ui/properties/EffectGallery.tsx` |
 | The background | `src/ui/lighting/BackgroundPanel.tsx` |
 | What RGB Studio's Run left running | the effect named Custom (`PROGRAM_EFFECT`, `src/model/lighting/program-format.ts`) with a program in what you want |
 
 ## States
 
-- **Effects** where the firmware has them (`lighting.extension`): the switch (value 0 is off), the effect, the effect on top with None where the firmware has a second slot, palette, brightness, speed, each picked effect's settings. Greyed out while off.
-- **Groups:** the cards of each gallery are under **Moves on its own**, **Answers typing** and **Other effects** (Custom, and any name the app does not know): `groupedEffects`, `src/model/lighting/effect-kinds.ts`.
+- **Effects** where the firmware has them (`lighting.extension`): the switch (value 0 is off), the effect, the second effect with None where the firmware has a second slot (closed until opened, "Plays on top of the first."), palette, brightness, speed, each picked effect's settings. Greyed out while off.
+- **Groups:** the cards of each gallery are under **Continuous effects**, **Effects on key press** and **Other effects** (Custom, and any name the app does not know): `groupedEffects`, `src/model/lighting/effect-kinds.ts`.
 - **Two effects:** the switch reads "Flow + Reactive". A second effect that moves on its own, Rain excepted, shows "{second} can hide most of {first}."; it never blocks.
 - **Custom** without an uploaded program says "nothing uploaded yet". On firmware without Custom its card is greyed, with "Custom is not in this keyboard's firmware." and **Open RGB Studio**.
 - **Experimental**: the Custom card says so, and the Custom effect's name reads "Custom (experimental)" ([rgb-studio.md](rgb-studio.md)).
@@ -39,7 +41,7 @@ The firmware's effects across the whole keyboard, and the background under every
 ## Messages
 
 - The Studio line: RMK "Custom runs the effect program RGB Studio loaded ({N} bytes)." / "Custom will run the effect program RGB Studio put in the draft ({N} bytes): press Send."; Friendly "The effect from RGB Studio is running on the keyboard." / "The effect from RGB Studio runs once you press Send."
-- The effect on top: RMK "Overlay effect", Friendly "Second effect on top".
+- The second effect is "Second effect" in both voices.
 
 ## Tests
 

@@ -2,21 +2,22 @@
 
 ## Purpose
 
-Lights that follow a condition (a lock, the battery, a connection, a layer), ADR 0068, 0101. A key's status light is set on the Lights panel's Key tab, under "Shows"; the Status tab lists them ([lights.md](lights.md)). The rule table and what the firmware lights on its own are under Advanced.
+Lights that follow a condition (a lock, the battery, a connection, a layer), ADR 0068, 0101. A key's status light is set on the Lights panel's Status tab, under "Shows", and listed there ([lights.md](lights.md)). The rule table and what the firmware lights on its own are closed at the bottom of the tab.
 
 ## Diagram
 
 ```
 +--------------------------------------------------------------+
-| Key:     [colours …]  Off  No colour                         |
+| Status:  Click a key, then choose what it shows …            |
+|          [ Select ] [ Paint ]                                |
 |          Shows  Caps Lock  Num Lock  Scroll Lock  Battery …  |
 |          When on ●●●   When off ⊘●●                          |
-+--------------------------------------------------------------+
-| Status:  Click a key, then choose what it shows …            |
+|          Show as if: …                                       |
 |          STATUS LIGHTS ON BASE                               |
 |          ● Left hand · row 2, column 4        Caps Lock   🗑 |
 |          [ Status lights for your Glove80, in Flows ]        |
-|          [ Other rules, under Advanced → ]                   |
+|          ▸ Status light rules                                |
+|          ▸ Built-in lights                                   |
 +--------------------------------------------------------------+
 ```
 
@@ -24,11 +25,11 @@ Lights that follow a condition (a lock, the battery, a connection, a layer), ADR
 
 | Part | Files |
 |---|---|
-| What a key shows, and its fields | `src/ui/keymap/KeyLightFields.tsx`, `src/ui/lighting/LightsKeyTab.tsx` |
+| What a key shows, and its fields | `src/ui/keymap/KeyLightFields.tsx`, `src/ui/lighting/LightsStatusTab.tsx` |
 | The list on the Status tab | `src/ui/lighting/LightsStatusTab.tsx` |
 | Status setups in Flows (MoErgo boards) | `src/ui/lighting/StatusSetupsInFlows.tsx` |
-| The rules you set, under Advanced (in the draft until Send) | `src/ui/lighting/ConditionalRulesPanel.tsx`, `src/ui/lighting/rules/` |
-| The firmware's own lights, read-only, under Advanced | `src/ui/lighting/FirmwareRulesPanel.tsx`, `src/model/lighting/firmware-rules.ts` |
+| The rules you set, closed at the bottom of Status (in the draft until Send) | `src/ui/lighting/ConditionalRulesPanel.tsx`, `src/ui/lighting/rules/` |
+| The firmware's own lights, read-only, closed at the bottom of Status | `src/ui/lighting/FirmwareRulesPanel.tsx`, `src/model/lighting/firmware-rules.ts` |
 
 ## States
 

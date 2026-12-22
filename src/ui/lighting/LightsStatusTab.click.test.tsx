@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Status lights set on a key (the Key tab's "Shows"), clicked: lights that show
+// Status lights set on a key (the Status tab's "Shows"), clicked: lights that show
 // the keyboard's own state (ADR 0035): several keys made a battery bar, filling up the column
 // whatever order they were chosen in, and RGB effects and the lighting policy
 // on the boards that have them.
@@ -10,14 +10,14 @@ import { mountWorkbench } from "../../test/mount";
 import { batteryBarRules } from "../../model/lighting/status-presets";
 import { statusLightOf } from "../../model/lighting/status-light";
 import { KeymapCenter } from "../keymap/KeymapCenter";
-import { LightsKeyTab } from "./LightsKeyTab";
+import { LightsStatusTab } from "./LightsStatusTab";
 
 /** The keymap and the tab for the last key chosen, on the base layer of the simulated Glove80. */
 async function open(lead: number) {
   const page = await mountWorkbench(
     <>
       <KeymapCenter />
-      <LightsKeyTab ledId={lead} />
+      <LightsStatusTab ledId={lead} />
     </>,
     { board: { ...glove80Board, seedScenes: [] }, mode: "draft" },
   );
@@ -25,7 +25,7 @@ async function open(lead: number) {
   return page;
 }
 
-describe("status lights on the Key tab", () => {
+describe("status lights on the Status tab", () => {
   it("make several keys a battery bar, filling up the column, as one change", async () => {
     // The left outer column, rows 2 to 4 (LEDs 35, 36, 37), chosen top down.
     const page = await open(37);

@@ -1,13 +1,18 @@
-// The Lights panel's All tab: the effect over the whole board, its colours and
-// speed. With a second effect set (under Advanced) the switch names both.
+// The Lights panel's Effects tab: the effect over the whole board, its colours
+// and speed; the second effect on top, closed until opened; each effect's own
+// settings, RGB Studio and the background.
 
+import { canHideBelow } from "../../model/lighting/effect-kinds";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
+import { Button, SectionLabel } from "../kit";
 import { BigSwitch } from "../properties/BigSwitch";
 import { EffectGallery } from "../properties/EffectGallery";
-import { PaletteSelect, StudioLine } from "../properties/EffectParts";
+import { EffectSettings, PaletteSelect, StudioLine, useStudioLine } from "../properties/EffectParts";
 import { openProperties } from "../properties/store";
 import type { EffectsDraft } from "../properties/useEffectsDraft";
 import { useTerms } from "../terms";
+import { useCapabilities } from "../use-capabilities";
+import { BackgroundPanel } from "./BackgroundPanel";
 import { Slider } from "./Slider";
 import { useWorkbench } from "../state";
 import { lightingStateOf } from "../../workbench/wanted";
@@ -15,14 +20,34 @@ import { lightingStateOf } from "../../workbench/wanted";
 /** A firmware setting that picks a color, by its advertised name ("Rain hue"). */
 const isHue = (param: { name: string }) => /\bhue$/i.test(param.name);
 
-export function LightsAllTab({ fx }: { fx: EffectsDraft }) {
+export function LightsEffectsTab({ fx }: { fx: EffectsDraft }) {
   const term = useTerms();
   const { draft, setDraft } = fx;
   // With the lights off, no effect plays, on the board or on the cards.
   const dark = lightingStateOf(useWorkbench().state)?.output_enabled === false;
-  if (!draft) return null;
+  const capabilities = useCapabilities();
   const second = fx.hasOverlaySlot ? fx.overlayDraft : undefined;
+  const studioShown = useStudioLine([draft?.effect, second]);
+  const studio = capabilities.has("lighting.program") && !studioShown && (
+    <Button variant="outline" className="self-start px-2.5 py-1 text-small" onClick={() => openProperties("studio")}>
+      {term("rgb.openStudio")} →
+    </Button>
+  );
+  const background = capabilities.has("lighting.state") && (
+    <div className="border-t border-line-soft pt-4" data-background>
+      <BackgroundPanel />
+    </div>
+  );
+  if (!draft) {
+    return (
+      <div className="flex flex-col gap-3">
+        {studio}
+        {background}
+      </div>
+    );
+  }
   const running = second === undefined ? fx.effectName(draft.effect) : `${fx.effectName(draft.effect)} + ${fx.effectName(second)}`;
+  const hides = second !== undefined && second !== draft.effect && canHideBelow(fx.effects[second] ?? "");
   const missingCustom = fx.effects.includes(PROGRAM_EFFECT) ? undefined : { onStudio: () => openProperties("studio") };
 
   return (
@@ -58,8 +83,33 @@ export function LightsAllTab({ fx }: { fx: EffectsDraft }) {
           ) : null,
         )}
         <EffectGallery play={{ palette: draft.palette, speed: draft.speed, off: !fx.on || dark }} label={term("rgb.effect")} names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} missingCustom={missingCustom} />
-        <StudioLine picked={[draft.effect]} />
+        {fx.hasOverlaySlot && (
+          <details className="rounded-lg border border-line-soft bg-well px-3 py-2" data-second-effect>
+            <summary className="cursor-pointer text-small font-semibold text-mute">{term("rgb.overlay")}</summary>
+            <div className="mt-2">
+              <EffectGallery
+                play={{ palette: draft.palette, speed: draft.speed, off: !fx.on || dark }}
+                label={term("rgb.overlayLine")}
+                names={fx.effects}
+                value={fx.overlayDraft}
+                onPick={fx.setOverlayDraft}
+                empty={{ name: "None", onPick: () => fx.setOverlayDraft(undefined) }}
+              />
+            </div>
+          </details>
+        )}
+        {hides && (
+          <p className="text-small text-warn" data-effect-hides>
+            {term("rgb.hides", { second: fx.effectName(second), first: fx.effectName(draft.effect) })}
+          </p>
+        )}
+        <StudioLine picked={[draft.effect, second]} />
+        <SectionLabel>{term("lights.effectSettings")}</SectionLabel>
+        <Slider label={term("lights.effectBrightness")} percent min={1} value={draft.value} onChange={(value) => fx.slide({ ...draft, value })} onRelease={(value) => setDraft({ ...draft, value })} />
+        <EffectSettings fx={fx} />
       </fieldset>
+      {studio}
+      {background}
     </div>
   );
 }

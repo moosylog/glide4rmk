@@ -101,7 +101,7 @@ describe("RGB Studio's Put on a layer", () => {
       const line = page.page.querySelector("[data-put-done]")!;
       expect(line.textContent).toContain(termFor("studio.put", "technical", { effect: "Sweep", layer, count, replaced }));
       await page.click(line.querySelector("button")!);
-      expect(lightView.get()).toMatchObject({ board: true, tab: "advanced" });
+      expect(lightView.get()).toMatchObject({ board: true, tab: "key" });
       const stored = await page.bench.session.lighting.scenes.readScenes();
       expect(stored.filter((cell) => cell.layer === page.state().view.uiLayer)).toHaveLength(count);
     });

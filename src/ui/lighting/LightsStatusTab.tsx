@@ -1,14 +1,14 @@
-// The Lights panel's Status tab: the status lights set on the layer shown, each
-// with its key and what it shows, and the ready-made setups in Flows. A status
-// light is set on the Key tab, as any light of a key; a click on a row chooses
-// its key, which opens that tab. The rules behind them are under Advanced.
+// The Lights panel's Status tab: what the chosen keys show of the keyboard's
+// state (Caps Lock, the battery …), "Show as if", the status lights set on the
+// layer shown and the ready-made setups in Flows. A click on a row chooses its
+// key. The rules behind them and the built-in lights are closed at the bottom.
 
 import { keyPlaceName } from "../../model/key-address";
 import { effectColor } from "./decor";
 import { statusLightLeds, statusLightOf } from "../../model/lighting/status-light";
-import { showsLabel } from "../keymap/KeyLightFields";
-import { lightView } from "../keymap/lightView";
-import { useKeyLights } from "../keymap/useKeyLights";
+import { KeyLightFields, showsLabel, StatusShows } from "../keymap/KeyLightFields";
+import { PaintTools } from "../keymap/PaintTools";
+import { useLightChoice } from "../keymap/useLightChoice";
 import { useTryOut } from "../keymap/useTryOut";
 import { TrashIcon } from "../icons";
 import { Button, SectionLabel } from "../kit";
@@ -16,15 +16,20 @@ import { layerName } from "../layer-names";
 import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
+import { useCapabilities } from "../use-capabilities";
 import { layerMetadataOf } from "../../workbench/wanted";
+import { ConditionalRulesPanel } from "./ConditionalRulesPanel";
+import { FirmwareRulesPanel } from "./FirmwareRulesPanel";
 import { ShowAsIf } from "./ShowAsIf";
 import { usePreviewConditions } from "./usePreviewConditions";
 import { StatusSetupsInFlows } from "./StatusSetupsInFlows";
 
-export function LightsStatusTab() {
+export function LightsStatusTab({ ledId }: { ledId?: number }) {
   const { bundle, state, dispatch } = useWorkbench();
   const term = useTerms();
-  const lights = useKeyLights();
+  const { lights, leds, current, count, unusable, hint, choose, onTyping } = useLightChoice(ledId);
+  const capabilities = useCapabilities();
+  const status = current.kind !== "color" && current.kind !== "off" && current.kind !== "below" ? current : null;
   const tryOut = useTryOut();
   const { offered } = usePreviewConditions();
   const layer = state.view.uiLayer;
@@ -45,6 +50,21 @@ export function LightsStatusTab() {
     <div className="flex flex-col gap-4" data-lights-status>
       {tryOut.on && <p className="text-small text-warn">{term("lights.tryingOut")}</p>}
       {lights.writable && <p className="text-small text-mute">{term("lights.statusHint")}</p>}
+      {lights.writable && lights.statusLights && !tryOut.on && (
+        <div className="flex flex-col gap-3" data-status-shows>
+          <div className="flex flex-wrap items-center gap-2">
+            <PaintTools light={status} />
+            {hint && hint !== "lights.pickKey" && <span className="text-small text-accent">{term(hint)}</span>}
+          </div>
+          <fieldset disabled={unusable} className={unusable ? "flex min-w-0 flex-col gap-3 opacity-50" : "flex min-w-0 flex-col gap-3"}>
+            {status ? (
+              <KeyLightFields key={`status:${layer}:${leds.join()}`} light={status} lights={lights} keys={count} onChange={choose} onTyping={onTyping} />
+            ) : (
+              <StatusShows light={null} lights={lights} keys={count} onChange={choose} />
+            )}
+          </fieldset>
+        </div>
+      )}
       <ShowAsIf conditions={offered} />
       <div>
         <SectionLabel>{term("lights.statusOn", { layer: name })}</SectionLabel>
@@ -56,10 +76,7 @@ export function LightsStatusTab() {
                 type="button"
                 data-status-row={led}
                 className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-line-soft bg-well px-3 py-1.5 text-left text-small hover:border-line-strong"
-                onClick={() => {
-                  lightView.setTab("key");
-                  dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } });
-                }}
+                onClick={() => dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } })}
               >
                 {(light.kind === "lock" || light.kind === "battery") && (
                   <span className="size-2.5 shrink-0 rounded-sm" style={{ background: effectColor({ Solid: { color: light.kind === "lock" ? light.on : light.above } }) }} />
@@ -77,11 +94,15 @@ export function LightsStatusTab() {
         </ul>
       </div>
       <StatusSetupsInFlows />
-      {rules.length > 0 && (
-        <Button variant="outline" className="self-start px-2.5 py-1 text-small" onClick={() => lightView.setTab("advanced")}>
-          {term("lights.statusRules")} →
-        </Button>
+      {capabilities.has("lighting.rules") && (
+        <details className="rounded-lg border border-line-soft bg-well px-3 py-2" data-rules>
+          <summary className="cursor-pointer text-small font-semibold text-mute">{term("rgb.statusRules")}</summary>
+          <div className="mt-2">
+            <ConditionalRulesPanel />
+          </div>
+        </details>
       )}
+      {capabilities.has("lighting.compiled") && <FirmwareRulesPanel />}
     </div>
   );
 }

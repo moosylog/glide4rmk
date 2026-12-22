@@ -39,15 +39,21 @@ export function PaletteSelect({ names, value, onChange }: {
   );
 }
 
-/** What Custom shows: RGB Studio's program, running or waiting for Send; or that there is none yet. */
-export function StudioLine({ picked }: { picked: ReadonlyArray<number | undefined> }) {
+/** Whether the line on Custom shows: while Custom is picked, and while a program is stored at all, so it can always be removed. */
+export function useStudioLine(picked: ReadonlyArray<number | undefined>): boolean {
   const { bundle, state } = useWorkbench();
-  const term = useTerms();
   const runsPrograms = useCapabilities().has("lighting.program");
   const custom = picked.some((effect) => effect !== undefined && bundle.extensionEffectNames[effect] === PROGRAM_EFFECT);
+  return runsPrograms && (custom || (state.want.program ?? []).length > 0);
+}
+
+/** What Custom shows: RGB Studio's program, running or waiting for Send; or that there is none yet. */
+export function StudioLine({ picked }: { picked: ReadonlyArray<number | undefined> }) {
+  const { state } = useWorkbench();
+  const term = useTerms();
+  const shown = useStudioLine(picked);
   const program = state.want.program ?? [];
-  // Shown while Custom is picked, and while a program is stored at all, so it can always be removed.
-  if (!runsPrograms || (!custom && program.length === 0)) return null;
+  if (!shown) return null;
   const waits = !same(program, state.base.program ?? []);
   const line = program.length === 0 ? term("rgb.studioEmpty") : term(waits ? "rgb.studioWaits" : "rgb.studioRuns", { bytes: program.length });
   return (

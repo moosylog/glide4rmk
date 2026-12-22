@@ -48,7 +48,7 @@ describe("the effects after RGB Studio's Run", () => {
   });
 });
 
-describe("the background under Advanced", () => {
+describe("the background on Effects", () => {
   it("is turned on by its box alone, on the keyboard", async () => {
     const page = await mountWorkbench(<LightsEffects />, { board: memorySession(glove80Board, "mock"), mode: "live" });
     const box = page.page.querySelector<HTMLInputElement>('[data-background] input[type="checkbox"]')!;

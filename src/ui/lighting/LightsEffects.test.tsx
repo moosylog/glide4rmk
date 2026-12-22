@@ -1,4 +1,4 @@
-// The Lights panel's effects (All and Advanced) on simulated boards: the
+// The Lights panel's effects (the Effects tab) on simulated boards: the
 // Effect switch first, then the firmware's own effects as cards (and those
 // of the effect on top), its palettes, what RGB Studio left running, and the
 // background under it all.
@@ -32,7 +32,7 @@ function draw(bundle: ConnectedBundle, state: DeepPartial<WorkbenchState> = {}):
 }
 
 const pack = glove80Board.extensionEffects!;
-const OVERLAY = termFor("rgb.overlay", "technical");
+const OVERLAY = termFor("rgb.overlayLine", "technical");
 
 /** The cards of the gallery under `label`: each effect's name, and whether it is pressed. */
 function cards(html: string, label: string): Array<{ name: string; pressed: boolean }> {
@@ -76,7 +76,9 @@ describe("the effects in the Lights panel", () => {
   it.each(VOICES)("names the effect on top in either voice (%s)", async (voice) => {
     speak(voice);
     await onBoard(glove80Board, (bundle) => {
-      expect(cards(draw(bundle), termFor("rgb.overlay", voice))[0]?.name).toBe("None");
+      const html = draw(bundle);
+      expect(html).toContain(`>${termFor("rgb.overlay", voice)}</summary>`);
+      expect(cards(html, termFor("rgb.overlayLine", voice))[0]?.name).toBe("None");
     });
   });
 

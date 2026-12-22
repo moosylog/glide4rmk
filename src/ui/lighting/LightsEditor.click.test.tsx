@@ -26,7 +26,7 @@ async function lit(options: Parameters<typeof mountWorkbench>[1]) {
   return page;
 }
 
-describe("the Lights panel's Key tab", () => {
+describe("the Lights panel's Key colors tab", () => {
   it("replaces the key editor under Lights and gives the clicked key a colour, on an opened file", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });
     expect(page.shows("Pick Key")).toBe(false);
@@ -79,27 +79,25 @@ describe("the way back to the whole keyboard", () => {
   ])("is %s", async (_name, leave) => {
     const page = await lit({ board: glove80Board, mode: "draft" });
     await page.click(page.canvasKey(0, 0));
-    expect(onAll(page)).toBe("Key");
+    expect(onAll(page)).toBe("Key colors");
     await page.click(page.canvasKey(0, 1));
     expect(page.state().view.selection).toMatchObject({ row: 0, col: 1 });
     await leave(page);
     expect(page.state().view.selection).toBeNull();
-    expect(onAll(page)).toBe("All");
+    expect(onAll(page)).toBe("Effects");
     expect(page.page.querySelector("[data-lights-back]")).toBeNull();
   });
 });
 
-describe("the Lights panel's All and Advanced tabs", () => {
+describe("the Lights panel's Effects tab", () => {
   it("store an effect and a second effect as they are picked, on an opened file, with no Apply", async () => {
     const page = await lit({ fixture: "plain", mode: "draft" });
     const before = page.state().want.extension?.effect;
     await page.click(page.button(/^Flow/));
     expect(page.state().want.extension?.effect).not.toBe(before);
-    await page.click(page.button(/Advanced/));
-    await page.click(page.button(/^Reactive/));
+    await page.click([...page.page.querySelectorAll<HTMLElement>("[data-second-effect] button")].find((each) => each.textContent?.startsWith("Reactive"))!);
     expect(page.state().want.extensionOverlay).toBeDefined();
     expect(page.shows("Apply to the layout")).toBe(false);
-    await page.click(page.button(/All/));
     expect(page.shows("Flow + Reactive")).toBe(true);
   });
 
@@ -126,7 +124,7 @@ describe("the Lights panel's All and Advanced tabs", () => {
 
   it("keep Lights and brightness beside every tab, and offer Try out on a keyboard only", async () => {
     const page = await lit({ board: glove80Board, mode: "draft" });
-    for (const tab of [/All/, /Key /, /Advanced/]) {
+    for (const tab of [/Effects $/, /Status $/, /Key colors/]) {
       await page.click(page.button(tab));
       expect(page.shows("Brightness")).toBe(true);
     }
@@ -188,16 +186,18 @@ describe("status lights", () => {
     expect(row(page)).toBeNull();
   });
 
-  it("open their key on the Key tab from the list, and keep the rule editor under Advanced", async () => {
+  it("stay on Status when a key or a row is clicked, with the rules closed at the bottom", async () => {
     const page = await lit({ board: { ...glove80Board, seedRuntimeConditionalScenes: [] }, mode: "draft" });
+    await page.click(page.button(/Status $/));
     await page.click(page.canvasKey(0, 1));
     await page.click(page.button(/^USB $/));
+    await page.click(page.button(/Done with this key/));
     await page.click(page.button(/Status $/));
-    expect(page.shows("Add status light") || page.shows("Add rule")).toBe(false);
     await page.click(row(page)!);
-    expect(page.page.querySelector("[data-lights-key]")).not.toBeNull();
+    expect(page.page.querySelector("[data-lights-status]")).not.toBeNull();
     expect(page.button(/^USB $/).getAttribute("aria-pressed")).toBe("true");
-    await page.click(page.button(/Advanced $/));
-    expect(page.page.querySelector("[data-rules]")?.textContent).toMatch(/Add (status light|rule)/);
+    const rules = page.page.querySelector<HTMLDetailsElement>("[data-rules]")!;
+    expect(rules.open).toBe(false);
+    expect(rules.textContent).toMatch(/Add (status light|rule)/);
   });
 });

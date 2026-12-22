@@ -166,7 +166,7 @@ function PutOnLayer({ studio }: { studio: Studio }) {
       {done && (
         <div className="flex flex-wrap items-center gap-x-2 rounded-lg border border-line-soft bg-well px-3 py-2 text-small text-mute" data-put-done>
           <span className="min-w-0 flex-1">{done}</span>
-          <button type="button" onClick={() => openLights(dispatch, "advanced")} className="cursor-pointer font-semibold text-accent hover:underline">
+          <button type="button" onClick={() => openLights(dispatch, "key")} className="cursor-pointer font-semibold text-accent hover:underline">
             {term("rgb.layers")} →
           </button>
         </div>

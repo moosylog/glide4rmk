@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Every layer's own key lights, under the Lights panel's Advanced tab ([lights.md](lights.md), ADR 0068, 0100), with what can be done to them one layer at a time (clear, copy to another layer, edit on the keys), the budget all layers share, and how layers light up.
+Every layer's own key lights, under the Lights panel's Key colors tab ([lights.md](lights.md), ADR 0068, 0100), with what can be done to them one layer at a time (clear, copy to another layer, edit on the keys), the budget all layers share, and how layers light up.
 
 ## Diagram
 
@@ -32,7 +32,7 @@ Every layer's own key lights, under the Lights panel's Advanced tab ([lights.md]
 ## States
 
 - **Each layer**, in order, with "{N} keys lit" (RMK: "{N} scene cells") or "No lights", and "{N} built in, always there" where the firmware has scenes of its own on it.
-- **Actions**: Edit on the keys on every layer: the Keymap shows that layer. Copy to… and Clear… only on a layer with lights. Copy to… lists the other layers; onto a layer that has lights it asks first ("Undo brings them back"). Clear… always asks. Status lights stay in both: they are removed on the Status tab or the Key tab.
+- **Actions**: Edit on the keys on every layer: the Keymap shows that layer. Copy to… and Clear… only on a layer with lights. Copy to… lists the other layers; onto a layer that has lights it asks first ("Undo brings them back"). Clear… always asks. Status lights stay in both: they are removed on the Status tab.
 - **Over the budget**: the line turns red and names either the layers to clear (cells over) or to reuse colours/effects (distinct styles over, when the firmware reports its style pool).
 - **Not offered** on a keyboard without `lighting.scenes`.
 

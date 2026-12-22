@@ -6,8 +6,8 @@ import type { CapabilityId } from "../capabilities";
 
 export type PropertiesTab = "details" | "options" | "studio" | "insights";
 
-/** The tabs of the Lights panel under the board (ui/lighting/LightsEditor.tsx). */
-export type LightsTab = "all" | "key" | "status" | "advanced";
+/** The tabs of the Lights panel under the board (ui/lighting/LightsEditor.tsx): Effects, Key colors, Status. */
+export type LightsTab = "all" | "key" | "status";
 
 /** Whether the keyboard has anything the Lights board and panel are for. */
 export const hasLighting = (has: (capability: CapabilityId) => boolean): boolean =>

@@ -71,7 +71,7 @@ const PLACES = {
   "layout-name": { go: { tab: "details" }, keywords: ["name", "rename", "layout name", "title", "key groups", "properties", "layout properties"] },
   "firmware-options": { go: { tab: "options" }, keywords: ["firmware options", "options", "debounce", "combo timeout", "settings", "keyboard wide", "timings"] },
   lights: { go: { lights: "all" }, needs: "lighting.state", keywords: ["lights", "light", "lighting", "rgb", "led", "leds", "color", "colour", "colors", "colours", "change the lights", "turn on lights", "turn off lights", "brightness", "underglow", "backlight"] },
-  "layer-lights": { go: { lights: "advanced" }, needs: "lighting.scenes", keywords: ["layer lights", "layer color", "layer colour", "light per layer", "layer lighting", "lights per layer"] },
+  "layer-lights": { go: { lights: "key" }, needs: "lighting.scenes", keywords: ["layer lights", "layer color", "layer colour", "light per layer", "layer lighting", "lights per layer"] },
   "status-lights": { go: { lights: "status" }, needs: "lighting.rules", keywords: ["status", "status lights", "battery light", "caps lock", "capslock", "indicator", "connection light", "bluetooth light"] },
   effects: { go: { lights: "all" }, needs: "lighting.extension", keywords: ["effect", "effects", "animation", "breathing", "rainbow", "wave", "reactive", "rgb effect"] },
   studio: { go: { tab: "studio" }, keywords: ["rgb studio", "studio", "custom effect", "own effect", "program"] },

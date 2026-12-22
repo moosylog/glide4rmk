@@ -10,8 +10,6 @@ import { openBundle } from "../../workbench/open";
 import { speak, VOICES } from "../../test/voices";
 import { termFor } from "../terms";
 import { LightsStatusTab } from "./LightsStatusTab";
-import { FirmwareRulesPanel } from "./FirmwareRulesPanel";
-import { ConditionalRulesPanel } from "./ConditionalRulesPanel";
 
 async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void): Promise<void> {
   const session = await mockProvider(spec).connect();
@@ -22,11 +20,7 @@ async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void):
   }
 }
 
-const draw = (bundle: ConnectedBundle) => renderInWorkbench(<>
-<LightsStatusTab />
-<ConditionalRulesPanel />
-<FirmwareRulesPanel />
-</>, { bundle, state: {} });
+const draw = (bundle: ConnectedBundle) => renderInWorkbench(<LightsStatusTab />, { bundle, state: {} });
 const html = (text: string) => text.replaceAll("'", "&#x27;");
 
 describe("status lights", () => {

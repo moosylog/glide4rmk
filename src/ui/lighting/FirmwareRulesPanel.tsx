@@ -1,4 +1,4 @@
-// The compiled, read-only half of the lighting story, under Lights, Advanced
+// The compiled, read-only half of the lighting story, closed at the bottom of Lights, Status
 // (ADR 0068): what keyboard.toml put on the board, grouped by rule, plus the
 // output-mode policy it ships with. Nothing here can be changed.
 
@@ -6,7 +6,6 @@ import { useCallback, useMemo } from "react";
 import { keyAddressWithLegend } from "../../model/key-address";
 import { layerName } from "../layer-names";
 import { useDevice, useWorkbench } from "../state";
-import { SectionLabel } from "../kit";
 import { effectColor } from "./decor";
 import { firmwareRuleGroups } from "../../model/lighting/firmware-rules";
 import { LIVE_VIEW, previewActiveLayers } from "../../model/lighting/preview";
@@ -74,8 +73,8 @@ export function FirmwareRulesPanel() {
   const wakeLayers = outputModeOf(state)?.wake_layers ?? lightingControlsOf(state).wake_layers;
   const wakeLayerList = layersInMask(wakeLayers, bundle.caps.num_layers);
   return (
-    <div>
-      <SectionLabel>{term("rgb.builtIn")}</SectionLabel>
+    <details className="rounded-lg border border-line-soft bg-well px-3 py-2" data-built-in>
+      <summary className="cursor-pointer text-small font-semibold text-mute">{term("rgb.builtIn")}</summary>
       <p className="mt-1 text-small leading-relaxed text-faint">{term("rgb.builtInLine", { total, active: activeCount })}</p>
       {(toggleAction !== undefined || wakeLayerList.length > 0) && (
         <p className="mt-1 text-small leading-relaxed text-mute">
@@ -132,6 +131,6 @@ export function FirmwareRulesPanel() {
           </div>
         </details>
       )}
-    </div>
+    </details>
   );
 }

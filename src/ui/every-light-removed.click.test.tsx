@@ -2,8 +2,8 @@
 // Every light can be removed (ADR 0068): on the simulated Glove80 and
 // the Go60, a key is lit by every source the person can set, then each source
 // is removed from where the Lights panel has it, in Live: the layer's lights
-// under Advanced, the status lights from Status, the try-out light from the
-// connection chip, the effect from All and the background under Advanced. Then
+// from Key colors, the status lights from Status, the try-out light from the
+// connection chip, the effect and the background from Effects. Then
 // "Why is this key lit?" lists only what the firmware has built in, and the
 // keyboard reads back none of them. (The key: keymap/WhyLit.click.test.tsx.)
 
@@ -86,7 +86,7 @@ describe.each(BOARDS)("every light removed from its own screen, on the %s", (_, 
     await page.click(within(page, "[data-try-out-left]", "Clear"));
     await page.until(() => Object.keys(page.state().reports.lighting.overlay).length === 0, "no try-out lights");
 
-    // The effect: the All tab's switch.
+    // The effect: the Effects tab's switch.
     await page.click(page.page.querySelector('[role="switch"]')!);
     await page.until(() => extensionOf(page.state())?.state.value === 0, "the effect off");
 

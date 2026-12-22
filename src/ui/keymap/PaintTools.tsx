@@ -1,5 +1,6 @@
-// Select and Paint, as the Lights panel's Key tab shows
+// Select and Paint, as the Lights panel's Key colors and Status tabs show
 // them: Paint makes `light` the brush; Select gathers keys for one choice.
+// With no light to paint with there is no Paint.
 
 import { BrushIcon, MarqueeIcon } from "../icons";
 import { cx } from "../kit";
@@ -15,7 +16,7 @@ const toolClass = (on: boolean) =>
     on ? "border-accent bg-accent-fill text-on-accent" : "border-line-strong text-ink hover:border-mute",
   );
 
-export function PaintTools({ light }: { light: KeyLight }) {
+export function PaintTools({ light }: { light: KeyLight | null }) {
   const view = useLightView();
   return (
     <>
@@ -28,14 +29,14 @@ export function PaintTools({ light }: { light: KeyLight }) {
       >
         <MarqueeIcon size={13} /> Select
       </button>
-      <button
+      {(light || view.brush) && <button
         type="button"
         aria-pressed={view.brush !== null}
         onClick={() => lightView.setBrush(view.brush ? null : light)}
         className={toolClass(view.brush !== null)}
       >
         <BrushIcon size={13} /> Paint
-      </button>
+      </button>}
     </>
   );
 }

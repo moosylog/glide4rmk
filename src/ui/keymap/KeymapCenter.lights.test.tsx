@@ -5,8 +5,7 @@ import type { Selection } from "../../model/view-types";
 import type { LightingSceneCell } from "../../model/wire";
 import { WorkbenchContext } from "../state";
 
-import { LightsAdvancedTab } from "../lighting/LightsAdvancedTab";
-import { useEffectsDraft } from "../properties/useEffectsDraft";
+import { LightsLayerTools } from "../lighting/LightsKeyTab";
 import { KeymapCenter } from "./KeymapCenter";
 import { openBundle } from "../../workbench/open";
 import { initialWorkbenchState } from "../../workbench";
@@ -14,8 +13,8 @@ import { mockProvider } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";
 import { effectColor } from "../lighting/decor";
 
-function LightsAdvanced() {
-  return <LightsAdvancedTab fx={useEffectsDraft()} />;
+function LayerTools() {
+  return <LightsLayerTools />;
 }
 
 const compiledScenes: LightingSceneCell[] = [
@@ -62,7 +61,7 @@ describe("firmware lights without a runtime table", () => {
 
 describe("try out (not saved)", () => {
   const draw = (kind: "webhid" | "offline", overlayReadSupported: boolean) =>
-    renderInWorkbench(<LightsAdvanced />, {
+    renderInWorkbench(<LayerTools />, {
       bundle: { info: { serial_number: "test" }, lightingState: { revision: 1, output_enabled: true, output_brightness: 200, background: { enabled: false, hue: 0, saturation: 0, value: 0, speed: 0, mode: "Solid" }, overlay_len: 0 }, sceneStatus: { capacity: 100 }, overlayReadSupported, session: { kind } },
       state: { want: { scenes: [] }, view: { uiLayer: 0 }, reports: { lighting: { compiledScenes } } },
     });

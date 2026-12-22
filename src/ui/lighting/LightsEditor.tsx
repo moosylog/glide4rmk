@@ -1,8 +1,8 @@
 // The panel under the board under Lights, in the key editor's own shape
 // (EditorPanel): what is chosen on the left, the icon tabs, the choices on the
 // right. Lights on or off and their brightness sit at the left on every tab.
-// All is the effect over the whole board, Key gives the clicked key its light,
-// Status is what follows the keyboard's state, Advanced holds the rest. The board shows what is picked before it is applied.
+// Effects is what plays over the whole board, Key colors gives keys their light,
+// Status is what follows the keyboard's state. The board shows what is picked before it is applied.
 // While the panel is open, Paint and Select work on the board.
 
 import { useCallback, useEffect } from "react";
@@ -20,9 +20,8 @@ import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { useEffectsDraft, type EffectsDraft } from "../properties/useEffectsDraft";
-import { LightsAdvancedTab } from "./LightsAdvancedTab";
-import { LightsAllTab } from "./LightsAllTab";
-import { LightsKeyTab } from "./LightsKeyTab";
+import { LightsEffectsTab } from "./LightsEffectsTab";
+import { LightsKeyTab, LightsLayerTools } from "./LightsKeyTab";
 import { LightsPanel } from "./LightsPanel";
 import { LightsStatusTab } from "./LightsStatusTab";
 import { useEscape } from "./useEscape";
@@ -47,12 +46,19 @@ export function LightsEditor({ size }: { size: number }) {
   const capabilities = useCapabilities();
   // Also where the lights in use ask about a condition: "Show as if" is on this tab.
   const { offered } = usePreviewConditions();
-  const status = capabilities.has("lighting.rules") || offered.length > 0;
+  const status = capabilities.has("lighting.rules") || capabilities.has("lighting.compiled") || offered.length > 0;
+  const effects = fx.draft !== null || capabilities.has("lighting.state") || capabilities.has("lighting.program");
   const otherHalf = state.reports.device.otherHalf;
-  const tabs: readonly EditorTab[] = [...(fx.draft ? (["all"] as const) : []), "key", ...(status ? (["status"] as const) : []), "advanced"];
+  const tabs: readonly EditorTab[] = [...(effects ? (["all"] as const) : []), "key", ...(status ? (["status"] as const) : [])];
   const view = useLightView();
   const tab: EditorTab = tabs.includes(view.tab) ? view.tab : "key";
-  const setTab = useCallback((next: EditorTab) => lightView.setTab(next as LightsTab), []);
+  const setTab = useCallback((next: EditorTab) => {
+    // Paint keeps to its tab: a status light is painted on Status, a color on Key colors.
+    const brush = lightView.get().brush;
+    const shows = brush !== null && brush.kind !== "color" && brush.kind !== "off" && brush.kind !== "below";
+    if (brush && next !== "all" && shows !== (next === "status")) lightView.setBrush(null);
+    lightView.setTab(next as LightsTab);
+  }, []);
 
   useEffect(() => {
     lightView.setOpen(true);
@@ -64,15 +70,14 @@ export function LightsEditor({ size }: { size: number }) {
   const key = selection ? bundle.model.keys.find((each) => each.row === selection.row && each.col === selection.col) : undefined;
   const several = selectedKeys(state.view.selection).length;
   const name = layerName(layerMetadataOf(state), layer);
-  // Another key opens its tab, as the key editor follows the selection; from All and
-  // from the list of status lights, the Key tab, where its light is set.
+  // A key clicked on Effects opens Key colors, where its light is set; Status stays.
   const selected = selection ? `${selection.row}:${selection.col}` : null;
   useEffect(() => {
     const tab = lightView.get().tab;
-    if (selected !== null && (tab === "all" || tab === "status")) lightView.setTab("key");
+    if (selected !== null && tab === "all") lightView.setTab("key");
   }, [selected]);
 
-  // The way back to the whole keyboard: no key chosen, no Paint or Select, All.
+  // The way back to the whole keyboard: no key chosen, no Paint or Select, Effects.
   const back = useCallback(() => {
     lightView.setBrush(null);
     lightView.setSelecting(false);
@@ -113,10 +118,14 @@ export function LightsEditor({ size }: { size: number }) {
     <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={setTab}>
       {/* One compact column, however wide the window: no switch or row runs across it. */}
       <div className="flex w-full max-w-3xl flex-col">
-      {tab === "all" && <LightsAllTab fx={fx} />}
-      {tab === "key" && <LightsKeyTab ledId={key?.ledId} />}
-      {tab === "status" && <LightsStatusTab />}
-      {tab === "advanced" && <LightsAdvancedTab fx={fx} />}
+      {tab === "all" && <LightsEffectsTab fx={fx} />}
+      {tab === "key" && (
+        <div className="flex flex-col gap-4">
+          <LightsKeyTab ledId={key?.ledId} />
+          <LightsLayerTools />
+        </div>
+      )}
+      {tab === "status" && <LightsStatusTab ledId={key?.ledId} />}
       {fx.error && <ErrorBanner message={fx.error} />}
       </div>
     </EditorPanel>
