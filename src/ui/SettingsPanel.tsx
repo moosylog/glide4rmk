@@ -21,6 +21,7 @@ import { modifierLook } from "./keyface/modifiers";
 import type { Setting as Stored } from "./settings";
 import { Button, cx } from "./kit";
 import { CloseIcon, CodeIcon, GearIcon, InfoIcon } from "./icons";
+import { setSettingsOpen, useSettingsOpen } from "./settings-open";
 import { toggleCodeDock, useCodeDockOpen } from "./keymap/codeDockStore";
 
 const OS_NAMES: Record<Os, string> = { mac: "Mac", win: "Windows", linux: "Linux" };
@@ -311,13 +312,14 @@ function CodeDockButton({ onClick }: { onClick: () => void }) {
 
 /** The top bar's Settings button and the panel it opens. */
 export function SettingsPanel({ onKeymap }: { onKeymap: () => void }) {
-  const [open, setOpen] = useState(false);
+  const open = useSettingsOpen();
+  const setOpen = setSettingsOpen;
   const panelRight = usePreference(PREFERENCES.sidePanelSide) === "right";
 
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) setOpen(false);
+      if (event.key === "Escape" && !event.defaultPrevented) setSettingsOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -327,7 +329,7 @@ export function SettingsPanel({ onKeymap }: { onKeymap: () => void }) {
     <>
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(!open)}
         aria-label="Settings"
         aria-expanded={open}
         title="Settings"

@@ -87,7 +87,7 @@ export function RowMenu({
         aria-label={label}
         onClick={(event) => event.stopPropagation()}
         style={{ left: pos.left, top: pos.top, width }}
-        className="fixed rounded-2xl border border-line-strong bg-panel py-1.5 shadow-2xl animate-fade-up"
+        className="fixed max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-2xl border border-line-strong bg-panel py-1.5 shadow-2xl animate-fade-up"
       >
         {items.map((item, index) => {
           if (item === "-") return <div key={index} className="my-1.5 border-t border-line" />;

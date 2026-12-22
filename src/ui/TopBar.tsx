@@ -20,9 +20,7 @@ import {
   KeymapIcon,
   MenuIcon,
   PowerIcon,
-  RedoIcon,
   ShieldIcon,
-  UndoIcon,
   Wordmark,
 } from "./icons";
 import { openCheckLayout, useCheckLayoutOpen } from "./check/store";
@@ -34,8 +32,9 @@ import { layerName } from "./layer-names";
 import type { Area, AreaId } from "./areas";
 import { ConnectionChip } from "./draft/ConnectionChip";
 import { SettingsPanel } from "./SettingsPanel";
-import { appShortcut } from "./keyface/modifiers";
-import { detectOs } from "./preferences";
+import { RedoButton, UndoButton } from "./HistoryButtons";
+import { PhoneTools } from "./PhoneTools";
+import { usePhone } from "./use-phone";
 import { layerMetadataOf } from "../workbench/wanted";
 
 const AREA_ICON: Record<AreaId, typeof KeymapIcon> = {
@@ -88,7 +87,7 @@ export function TopBar({
   /** Opens the side panel on a phone; absent where there is no panel. */
   onDrawer?: () => void;
 }) {
-  const host = detectOs();
+  const phone = usePhone();
   const term = useTerms();
   const { bundle, state, history } = useWorkbench();
   const offline = bundle.session.kind === "offline";
@@ -132,61 +131,42 @@ export function TopBar({
         </Suspense>
       )}
 
-      {/* On a phone the tools scroll sideways between the layer and the
-          keyboard's status, which stay in view; on wider screens this wrapper
-          is not there (contents) and the tools sit in the bar as before. */}
-      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto scroll-fade-x sm:contents">
-        <PropertiesButton className="sm:hidden" />
-        <FileMenus />
-        <div className="h-5 w-px shrink-0 bg-line max-sm:hidden" />
-        <ScreenNav areas={areas} current={current} onArea={onArea} />
+      {/* A phone keeps Undo and Save in view and puts the rest in a ⋮ menu. */}
+      {phone ? (
+        <PhoneTools areas={areas} onArea={onArea} onKeymap={onKeymap} />
+      ) : (
+        <div className="contents">
+          <FileMenus />
+          <div className="h-5 w-px shrink-0 bg-line" />
+          <ScreenNav areas={areas} current={current} onArea={onArea} />
 
-        <div className="flex-1" />
+          <div className="flex-1" />
 
-        {/* As in GLIDE: "What do you want to do?" left of Undo. */}
-        <WhatYouWantButton sections={areas.flatMap((area) => area.sections)} />
+          {/* As in GLIDE: "What do you want to do?" left of Undo. */}
+          <WhatYouWantButton sections={areas.flatMap((area) => area.sections)} />
 
-        <div
-          className="flex items-center gap-0.5"
-          title={term("history.covers")}
-        >
-          <Button
-            variant="ghost"
-            className="px-2"
-            disabled={!history.canUndo}
-            reason={history.phase !== "idle" ? "Wait for the keyboard to finish saving" : "Nothing to undo"}
-            onClick={() => void history.undo()}
-            aria-label="Undo"
-            title={`Undo ${history.undoLabel ?? "the last edit"} · ${appShortcut("Z", host)}`}
+          <div
+            className="flex items-center gap-0.5"
+            title={term("history.covers")}
           >
-            <UndoIcon size={15} />
-          </Button>
-          <Button
-            variant="ghost"
-            className="px-2"
-            disabled={!history.canRedo}
-            reason={history.phase !== "idle" ? "Wait for the keyboard to finish saving" : "Nothing to redo"}
-            onClick={() => void history.redo()}
-            aria-label="Redo"
-            title={`Redo ${history.redoLabel ?? "the last edit"} · ${appShortcut("Z", host, { shift: true })}${host === "mac" ? "" : ` or ${appShortcut("Y", host)}`}`}
-          >
-            <RedoIcon size={15} />
-          </Button>
-        </div>
+            <UndoButton />
+            <RedoButton />
+          </div>
 
-        <div className="flex shrink-0 items-center gap-3 max-sm:gap-2 sm:order-1 sm:ml-auto">
-          <div className="h-6 w-px bg-line-soft" />
-          <SettingsPanel onKeymap={onKeymap} />
-          <CheckLayoutButton />
-          <FlowsButton />
-          {offline && (
-            <Button variant="ghost" onClick={() => void closeFile()} title="Close file">
-              <PowerIcon size={15} />
-              Close
-            </Button>
-          )}
+          <div className="flex shrink-0 items-center gap-3 order-1 ml-auto">
+            <div className="h-6 w-px bg-line-soft" />
+            <SettingsPanel onKeymap={onKeymap} />
+            <CheckLayoutButton />
+            <FlowsButton />
+            {offline && (
+              <Button variant="ghost" onClick={() => void closeFile()} title="Close file">
+                <PowerIcon size={15} />
+                Close
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="flex shrink-0 items-center gap-3 max-sm:gap-2">
         <div className="h-6 w-px bg-line-soft max-sm:hidden" />

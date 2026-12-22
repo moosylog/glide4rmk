@@ -26,6 +26,7 @@ export const KEYMAP_TERMS = {
     technical: "Activated only from {where}, which nothing reaches",
     friendly: "Turned on only from {where}, which no key reaches",
   },
+  "topbar.more": { technical: "More", friendly: "More" },
   "sidepanel.title": { technical: "Layers and combos", friendly: "Layers and combos" },
 
   // Combos: side panel cards/list (ui/sidepanel/) and the combo editor (ui/keymap/ComboEditor.tsx)

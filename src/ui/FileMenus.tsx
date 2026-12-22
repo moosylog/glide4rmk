@@ -16,7 +16,7 @@ import { useTerms } from "./terms";
 import { PrintHost, printLayer, saveLayerPicture } from "./print/PrintHost";
 import { useKeyText } from "./useKeyText";
 import { cx } from "./kit";
-import { ChevronDownIcon, DownloadIcon, FolderIcon } from "./icons";
+import { ChevronDownIcon, DownloadIcon, FolderIcon, MoreIcon } from "./icons";
 
 const BAR_BUTTON =
   "flex cursor-pointer items-center gap-1.5 py-1.5 text-body font-semibold text-ink transition-all duration-150 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40";
@@ -51,7 +51,14 @@ function BarButton({
   );
 }
 
-export function FileMenus() {
+/** On a phone: Save stays in view, and one ⋮ menu holds Open, the other ways
+ *  to save and the bar's own items (PhoneTools.tsx). */
+export interface PhoneMenu {
+  items: MenuEntry[];
+  onAction: (id: string) => void;
+}
+
+export function FileMenus({ phone }: { phone?: PhoneMenu }) {
   const { bundle, history, state } = useWorkbench();
   const term = useTerms();
   const keyText = useKeyText();
@@ -62,18 +69,21 @@ export function FileMenus() {
   const [openMenu, setOpenMenu] = useState<{ x: number; y: number } | null>(null);
   const [saveMenu, setSaveMenu] = useState<{ x: number; y: number } | null>(null);
   const [urlDialogOpen, setUrlDialogOpen] = useState(false);
-  if (!documentTools) return null;
+  const [moreMenu, setMoreMenu] = useState<{ x: number; y: number } | null>(null);
+  // A keyboard without file tools still needs the phone's ⋮ menu.
+  if (!documentTools && !phone) return null;
 
   const offline = bundle.session.kind === "offline";
   const busy = phase !== null || history.phase !== "idle";
-  const [mainFormat] = documentTools.formats;
+  const formats = documentTools?.formats ?? [];
+  const [mainFormat] = formats;
   const openItems: MenuEntry[] = [
     { id: "file", label: term("urlImport.fromFile") },
     { id: "url", label: term("urlImport.fromLink"), hint: term("urlImport.fromLinkHint") },
   ];
   const items: MenuEntry[] = [
     { heading: "Save as" },
-    ...documentTools.formats.map((format) => ({
+    ...formats.map((format) => ({
       id: `format:${format}`,
       label: `${FORMAT_LABEL[format]} (.${FORMAT_EXTENSION[format]})`,
       hint: format === mainFormat ? "What Save writes" : undefined,
@@ -87,63 +97,117 @@ export function FileMenus() {
       : []),
   ];
 
+  const onOpenItem = (id: string) => {
+    if (id === "file") fileInput.current?.click();
+    else if (id === "url") setUrlDialogOpen(true);
+  };
+  const onSaveItem = (id: string) => {
+    if (id === "migrate") void previewMigration();
+    else if (id === "print") printLayer(state.view.uiLayer, keyText.layer(state.view.uiLayer));
+    else if (id === "picture") saveLayerPicture(state.view.uiLayer, keyText.layer(state.view.uiLayer));
+    else if (id.startsWith("format:")) {
+      const format = formats.find((candidate) => `format:${candidate}` === id);
+      if (format) void exportFile(format);
+    }
+  };
+
   return (
     <div className="flex items-center gap-1">
       <input
         ref={fileInput}
         type="file"
-        accept={documentTools.formats.map((format) => `.${FORMAT_EXTENSION[format]}`).join(",")}
+        accept={formats.map((format) => `.${FORMAT_EXTENSION[format]}`).join(",")}
         className="hidden"
         onChange={importFile}
       />
-      <div className="flex items-center">
+      {!phone && (
+        <div className="flex items-center">
+          <BarButton
+            title={offline ? "Open a layout file" : (documentTools?.importHint ?? "")}
+            disabled={busy}
+            rounded="rounded-l-xl pl-3 pr-1"
+            onClick={() => fileInput.current?.click()}
+          >
+            <FolderIcon size={15} />
+            <span className="max-sm:hidden">{phase === "importing" ? "Opening…" : offline ? "Open" : "Import"}</span>
+          </BarButton>
+          <BarButton
+            title={term(offline ? "urlImport.moreOpen" : "urlImport.moreImport")}
+            disabled={busy}
+            expanded={openMenu !== null}
+            rounded="rounded-r-xl px-1.5"
+            onClick={(event) => {
+              const box = event.currentTarget.getBoundingClientRect();
+              setSaveMenu(null);
+              setOpenMenu(openMenu ? null : { x: box.left - 20, y: box.bottom + 8 });
+            }}
+          >
+            <ChevronDownIcon size={12} className="opacity-60" />
+          </BarButton>
+        </div>
+      )}
+      {mainFormat && (
+        <div className="flex items-center">
+          <BarButton
+            title={`Save this layout as ${FORMAT_LABEL[mainFormat]} (.${FORMAT_EXTENSION[mainFormat]})`}
+            disabled={phase !== null}
+            rounded={phone ? "rounded-xl px-2" : "rounded-l-xl pl-3 pr-1"}
+            onClick={() => void exportFile(mainFormat)}
+          >
+            <DownloadIcon size={15} />
+            <span className="max-sm:hidden">{phase === "exporting" ? "Saving…" : "Save"}</span>
+          </BarButton>
+          {!phone && (
+            <BarButton
+              title="More ways to save"
+              disabled={phase !== null}
+              expanded={saveMenu !== null}
+              rounded="rounded-r-xl px-1.5"
+              onClick={(event) => {
+                const box = event.currentTarget.getBoundingClientRect();
+                setOpenMenu(null);
+                setSaveMenu(saveMenu ? null : { x: box.left - 60, y: box.bottom + 8 });
+              }}
+            >
+              <ChevronDownIcon size={12} className="opacity-60" />
+            </BarButton>
+          )}
+        </div>
+      )}
+      {phone && (
         <BarButton
-          title={offline ? "Open a layout file" : documentTools.importHint}
-          disabled={busy}
-          rounded="rounded-l-xl pl-3 pr-1"
-          onClick={() => fileInput.current?.click()}
-        >
-          <FolderIcon size={15} />
-          <span className="max-sm:hidden">{phase === "importing" ? "Opening…" : offline ? "Open" : "Import"}</span>
-        </BarButton>
-        <BarButton
-          title={term(offline ? "urlImport.moreOpen" : "urlImport.moreImport")}
-          disabled={busy}
-          expanded={openMenu !== null}
-          rounded="rounded-r-xl px-1.5"
+          title={term("topbar.more")}
+          expanded={moreMenu !== null}
+          rounded="rounded-xl px-2"
           onClick={(event) => {
             const box = event.currentTarget.getBoundingClientRect();
-            setSaveMenu(null);
-            setOpenMenu(openMenu ? null : { x: box.left - 20, y: box.bottom + 8 });
+            setMoreMenu(moreMenu ? null : { x: box.left - 120, y: box.bottom + 8 });
           }}
         >
-          <ChevronDownIcon size={12} className="opacity-60" />
+          <MoreIcon size={15} />
         </BarButton>
-      </div>
-      <div className="flex items-center">
-        <BarButton
-          title={`Save this layout as ${FORMAT_LABEL[mainFormat]} (.${FORMAT_EXTENSION[mainFormat]})`}
-          disabled={phase !== null}
-          rounded="rounded-l-xl pl-3 pr-1"
-          onClick={() => void exportFile(mainFormat)}
-        >
-          <DownloadIcon size={15} />
-          <span className="max-sm:hidden">{phase === "exporting" ? "Saving…" : "Save"}</span>
-        </BarButton>
-        <BarButton
-          title="More ways to save"
-          disabled={phase !== null}
-          expanded={saveMenu !== null}
-          rounded="rounded-r-xl px-1.5"
-          onClick={(event) => {
-            const box = event.currentTarget.getBoundingClientRect();
-            setOpenMenu(null);
-            setSaveMenu(saveMenu ? null : { x: box.left - 60, y: box.bottom + 8 });
+      )}
+      {moreMenu && phone && (
+        <RowMenu
+          x={moreMenu.x}
+          y={moreMenu.y}
+          width={272}
+          label={term("topbar.more")}
+          items={[
+            ...phone.items,
+            "-",
+            ...(documentTools
+              ? ([{ heading: offline ? "Open" : "Import" }, ...openItems, "-", ...items] as MenuEntry[])
+              : []),
+          ]}
+          onClose={() => setMoreMenu(null)}
+          onAction={(id) => {
+            if (id === "file" || id === "url") onOpenItem(id);
+            else if (id === "print" || id === "picture" || id === "migrate" || id.startsWith("format:")) onSaveItem(id);
+            else phone.onAction(id);
           }}
-        >
-          <ChevronDownIcon size={12} className="opacity-60" />
-        </BarButton>
-      </div>
+        />
+      )}
       {openMenu && (
         <RowMenu
           x={openMenu.x}
@@ -152,10 +216,7 @@ export function FileMenus() {
           label={offline ? "Open" : "Import"}
           items={openItems}
           onClose={() => setOpenMenu(null)}
-          onAction={(id) => {
-            if (id === "file") fileInput.current?.click();
-            else if (id === "url") setUrlDialogOpen(true);
-          }}
+          onAction={onOpenItem}
         />
       )}
       {saveMenu && (
@@ -166,15 +227,7 @@ export function FileMenus() {
           label="Save"
           items={items}
           onClose={() => setSaveMenu(null)}
-          onAction={(id) => {
-            if (id === "migrate") void previewMigration();
-            else if (id === "print") printLayer(state.view.uiLayer, keyText.layer(state.view.uiLayer));
-            else if (id === "picture") saveLayerPicture(state.view.uiLayer, keyText.layer(state.view.uiLayer));
-            else if (id.startsWith("format:")) {
-              const format = documentTools.formats.find((candidate) => `format:${candidate}` === id);
-              if (format) void exportFile(format);
-            }
-          }}
+          onAction={onSaveItem}
         />
       )}
       {urlDialogOpen && (

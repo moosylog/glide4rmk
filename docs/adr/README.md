@@ -123,4 +123,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0105](0105-the-start-screen-has-one-connect-keyboard.md) | The start screen has one Connect keyboard | Accepted |
 | [0106](0106-friendly-is-the-default-voice.md) | Friendly is the default voice | Accepted |
 | [0107](0107-the-board-is-one-tab-stop.md) | The board is one Tab stop | Accepted |
+| [0108](0108-phone-tools-in-one-menu.md) | A phone keeps Undo and Save in view, the rest in one menu | Accepted |
 <!-- /adr-index -->

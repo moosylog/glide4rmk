@@ -132,10 +132,13 @@ export function KeymapScreen() {
   const widthPane = usePaneSize(SETTING_KEYS.keyEditorWidth, 480, 360, 760);
   const codeDockPane = usePaneSize(SETTING_KEYS.codeDockWidth, 380, 260, 720);
   const editorPane = beside ? widthPane : heightPane;
+  // Below lg the page scrolls: the board stays put while the editor under it
+  // moves, where the window is tall enough to leave the editor room.
+  const pinned = !codeDockOpen && "[@media(max-width:1023px)_and_(min-height:700px)]:sticky [@media(max-width:1023px)_and_(min-height:700px)]:top-0 [@media(max-width:1023px)_and_(min-height:700px)]:z-10 max-lg:bg-well";
   return (
     <>
       <div className={cx("flex min-h-0 min-w-0 flex-1 flex-col", stacked, beside && "lg:flex-row")}>
-        <div className={cx("flex min-h-0 min-w-0 flex-1 max-lg:flex-col", stacked)}>
+        <div className={cx("flex min-h-0 min-w-0 flex-1 max-lg:flex-col", stacked, pinned)}>
           {combo ? <ComboFocusCanvas focus={combo} /> : <KeymapCenter />}
           {codeDockOpen && (
             <>
