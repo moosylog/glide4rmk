@@ -55,7 +55,7 @@ export function KeyPad({ mode, onChange }: { mode: PointingMode; onChange: (mode
         </div>
       </div>
       {open && (
-        <div className="rounded-lg border border-line-soft bg-well p-2">
+        <div className="rounded-lg border border-line-soft bg-well p-2 [&_.overflow-x-auto]:shrink-0">
           <div className="mb-1.5 text-small font-semibold text-mute">{term(`pad.key.${open}` as TermId)}</div>
           <PickKeycode
             onPick={(code) => {

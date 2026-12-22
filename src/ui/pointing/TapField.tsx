@@ -42,7 +42,7 @@ export function TapField({ mode, tapButtons, onChange }: { mode: PointingMode; t
           <span className="text-caption text-faint">{term("pad.key.keycode_tap")}</span>
         </button>
         {picking && (
-          <div className="rounded-lg border border-line-soft bg-well p-2">
+          <div className="rounded-lg border border-line-soft bg-well p-2 [&_.overflow-x-auto]:shrink-0">
             <PickKeycode
               onPick={(code) => {
                 onChange(withPointingKey(mode, "keycode_tap", code));
@@ -69,7 +69,7 @@ export function TapField({ mode, tapButtons, onChange }: { mode: PointingMode; t
     );
   }
   return (
-    <div className="flex flex-col gap-2" data-testid="pad-tap">
+    <div className="flex min-w-0 flex-col gap-2" data-testid="pad-tap">
       <SectionLabel>{term("pad.tap")}</SectionLabel>
       {body}
     </div>

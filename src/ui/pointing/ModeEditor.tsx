@@ -77,8 +77,8 @@ export function ModeEditor({ mode, offered, onChange, onReset }: { mode: Pointin
       </div>
 
       {/* The same sections for every mode, as GLIDE's Move and Scroll: motion on the left, the tap on the right. */}
-      <div className="grid items-start gap-x-8 gap-y-5 md:grid-cols-2">
-        <div className="flex flex-col gap-5">
+      <div className="grid grid-cols-1 items-start gap-x-8 gap-y-5 md:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-5">
           <SpeedField key={kind} mode={mode} onChange={onChange} />
           <DirectionField mode={mode} onChange={onChange} />
           <DirectionsField mode={mode} onChange={onChange} />
