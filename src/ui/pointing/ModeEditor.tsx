@@ -1,5 +1,5 @@
 // The right side of the touchpad window: what the pad does on the row chosen
-// in the rail, as GLIDE's row of choices, a line saying what that mode does,
+// in the rail, as GLIDE's row of choices, a picture of what that mode does,
 // and below it the same sections for every mode, as GLIDE has them for Move
 // and Scroll: speed and direction, and when you tap the pad. CursorRemap is
 // Cursor with its tap's button chosen. A mode change keeps what the two modes
@@ -7,12 +7,15 @@
 
 import type { PointingMode } from "../../model/action-types";
 import { pointingModeKind, type PointingModeKind } from "../../model/pointing";
-import { hiddenPointingSettings, pointingRowKind, switchPointingKind } from "../../model/pointing-settings";
+import { hiddenPointingSettings, pointingFlips, pointingKeys, pointingRowKind, switchPointingKind } from "../../model/pointing-settings";
 import { SectionLabel, cx } from "../kit";
 import type { TermId } from "../terms";
+import { useKeyText } from "../useKeyText";
+import { useInfo } from "./Info";
 import { KeyPad } from "./KeyPad";
 import { DirectionField, DirectionsField } from "./ModeFields";
 import { ModeIcon } from "./ModeIcon";
+import { PadDemo } from "./PadDemo";
 import { SpeedField } from "./SpeedField";
 import { TapField } from "./TapField";
 import { usePadWords } from "./padWords";
@@ -48,6 +51,42 @@ function ModeChoice({ kinds, value, onPick }: { kinds: PointingModeKind[]; value
   );
 }
 
+/** The mode as a moving picture, its steps where it has them, and its sentence on the (i). */
+function ModePicture({ mode }: { mode: PointingMode }) {
+  const { term } = usePadWords();
+  const keyText = useKeyText();
+  const kind = pointingRowKind(mode);
+  const says = term(`pad.explain.${kind}` as TermId);
+  const info = useInfo(term("pad.about"), says);
+  const codes = Object.fromEntries(pointingKeys(mode).map(({ field, code }) => [field, code === "No" ? "" : keyText.label({ Key: { Hid: code } })]));
+  const keys = kind === "Keypad" ? { up: codes.keycode_up, down: codes.keycode_down, left: codes.keycode_left, right: codes.keycode_right } : undefined;
+  const steps = kind === "Drag" ? (["grab", "drag", "drop"] as const) : kind === "Press" ? (["hold", "drag", "release"] as const) : null;
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-3">
+        <PadDemo kind={kind} flips={pointingFlips(mode)} keys={keys} label={says} className="h-24 w-auto max-w-full shrink" />
+        {steps && (
+          <ol className="flex flex-col gap-1 text-small font-semibold text-ink" data-testid="pad-steps">
+            {steps.map((step, index) => (
+              <li key={index} className="flex items-center gap-1.5">
+                <span aria-hidden="true" className="flex size-4 items-center justify-center rounded-full border border-line-strong text-caption text-mute">
+                  {index + 1}
+                </span>
+                {term(`pad.step.${step}`)}
+              </li>
+            ))}
+          </ol>
+        )}
+        <span className="ml-auto">{info.button}</span>
+      </div>
+      {info.note}
+      <p data-testid="pad-explain" className="sr-only">
+        {says}
+      </p>
+    </div>
+  );
+}
+
 export function ModeEditor({ mode, offered, onChange, onReset }: { mode: PointingMode; offered: OfferedModes; onChange: (mode: PointingMode) => void; onReset: () => void }) {
   const { term } = usePadWords();
   const kind = pointingModeKind(mode);
@@ -71,9 +110,7 @@ export function ModeEditor({ mode, offered, onChange, onReset }: { mode: Pointin
           </button>
         </div>
         <ModeChoice kinds={offered.row} value={row} onPick={pick} />
-        <p data-testid="pad-explain" className="text-small leading-relaxed text-mute">
-          {term(`pad.explain.${row}` as TermId)}
-        </p>
+        <ModePicture key={row} mode={mode} />
       </div>
 
       {/* The same sections for every mode, as GLIDE's Move and Scroll: motion on the left, the tap on the right. */}

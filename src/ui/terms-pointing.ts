@@ -19,14 +19,21 @@ export const POINTING_TERMS = {
   "pad.noRoom": { technical: "No more layers can have their own setting", friendly: "No more layers can have their own setting" },
   // What the pad does.
   "pad.does": { technical: "What the pad does", friendly: "What the pad does" },
-  // One line under the choice, for each mode.
-  "pad.explain.Cursor": { technical: "Cursor: your finger moves the pointer.", friendly: "Cursor: your finger moves the pointer." },
-  "pad.explain.Scroll": { technical: "Scroll: moving your finger scrolls the page, up and down and sideways.", friendly: "Scroll: moving your finger scrolls the page, up and down and sideways." },
-  "pad.explain.Sniper": { technical: "Sniper: the cursor moves slowly for precise work.", friendly: "Sniper: the cursor moves slowly for precise work." },
-  "pad.explain.Caret": { technical: "Caret: moving your finger presses the arrow keys, to move through text.", friendly: "Caret: moving your finger presses the arrow keys, to move through text." },
-  "pad.explain.Drag": { technical: "Drag: tap to grab, move to drag, tap again to let go.", friendly: "Drag: tap to grab, move to drag, tap again to let go." },
-  "pad.explain.Press": { technical: "Press: a button is held while your finger is on the pad, so every stroke drags.", friendly: "Press: a button is held while your finger is on the pad, so every stroke drags." },
-  "pad.explain.Keypad": { technical: "Keypad: moving your finger presses the keys you choose, one for each direction; a tap can press one more.", friendly: "Keypad: moving your finger presses the keys you choose, one for each direction; a tap can press one more." },
+  // What each mode does: the name of its picture (PadDemo.tsx), in full on its (i).
+  "pad.explain.Cursor": { technical: "Your finger moves the pointer.", friendly: "Your finger moves the pointer." },
+  "pad.explain.Scroll": { technical: "Your finger scrolls the page, up and down and sideways.", friendly: "Your finger scrolls the page, up and down and sideways." },
+  "pad.explain.Sniper": { technical: "The pointer moves slowly, for precise work.", friendly: "The pointer moves slowly, for precise work." },
+  "pad.explain.Caret": { technical: "Your finger presses the arrow keys, to move through text.", friendly: "Your finger presses the arrow keys, to move through text." },
+  "pad.explain.Drag": { technical: "Tap to grab, move to drag, tap again to let go.", friendly: "Tap to grab, move to drag, tap again to let go." },
+  "pad.explain.Press": { technical: "A button is held while your finger is on the pad, so every stroke drags.", friendly: "A button is held while your finger is on the pad, so every stroke drags." },
+  "pad.explain.Keypad": { technical: "Your finger presses the keys you choose, one for each direction; a tap can press one more.", friendly: "Your finger presses the keys you choose, one for each direction; a tap can press one more." },
+  "pad.about": { technical: "About this mode", friendly: "About this mode" },
+  // Drag's and Press's picture, in three steps.
+  "pad.step.grab": { technical: "Tap to grab", friendly: "Tap to grab" },
+  "pad.step.drag": { technical: "Move to drag", friendly: "Move to drag" },
+  "pad.step.drop": { technical: "Tap to drop", friendly: "Tap to drop" },
+  "pad.step.hold": { technical: "Touch to hold", friendly: "Touch to hold" },
+  "pad.step.release": { technical: "Lift to let go", friendly: "Lift to let go" },
   // The word inside the pad on the canvas, under its icon (GLIDE's Move, Scroll). Scroll and Drag are RMK's word in both voices.
   "pad.word.Cursor": { technical: "Cursor", friendly: "Pointer" },
   "pad.word.Sniper": { technical: "Sniper", friendly: "Precise" },

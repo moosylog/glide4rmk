@@ -320,6 +320,30 @@ a:focus-visible,
 .key-group:not(.key-static):hover .pad-hint,
 .key-group:not(.key-static):focus-visible .pad-hint { opacity: 1; }
 
+/* The pictures of what a touchpad mode does (ui/pointing/PadDemo.tsx): each
+   part moves from where it starts to where it rests, waits, and starts again.
+   Without motion it stays on the resting frame, which tells the same. */
+.pad-demo-move { animation: pad-demo-move 2.4s var(--ease-out-soft) infinite; }
+.pad-demo-tap { animation: pad-demo-tap 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.pad-demo-lit { animation: pad-demo-lit 2.4s ease-out infinite; }
+@keyframes pad-demo-move {
+  0%, 15% { transform: translate(var(--from-x), var(--from-y)); }
+  60%, 100% { transform: translate(0, 0); }
+}
+@keyframes pad-demo-tap {
+  0% { opacity: 1; transform: scale(0.5); }
+  18%, 70% { opacity: 0.25; transform: scale(1); }
+  82% { opacity: 1; transform: scale(0.7); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes pad-demo-lit {
+  0%, 35% { opacity: 0.35; }
+  55%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pad-demo-move, .pad-demo-tap, .pad-demo-lit { animation: none; }
+}
+
 /* Print and picture of a layer (ADR 0096): the sheet is drawn off-screen; a printed page shows it alone. */
 .print-host { position: fixed; left: -10000px; top: 0; width: 1600px; background: var(--color-bg); color: var(--color-cap-ink); }
 .layer-sheet-title { margin: 0 0 16px; text-align: center; font-family: var(--font-sans); font-size: 28px; font-weight: 600; }
