@@ -17,7 +17,7 @@ const TABS: Record<EditorTab, { label: string | TermId; Icon: (props: { size?: n
   pick: { label: "Pick Key", Icon: KeymapIcon },
   layer: { label: "Switch Layer", Icon: MenuIcon },
   behaviors: { label: "Other Behaviors", Icon: SlidersIcon },
-  appearance: { label: "Appearance", Icon: BrushIcon },
+  appearance: { label: "editor.tab.appearance", Icon: BrushIcon },
   all: { label: "All", Icon: LightingIcon },
   key: { label: "lights.tab.key", Icon: KeymapIcon },
   status: { label: "Status", Icon: BoltIcon },

@@ -18,6 +18,7 @@ export const KEYMAP_TERMS = {
   "layers.busy": { technical: "Wait for the layer change in progress", friendly: "Wait for the layer change in progress" },
   "layers.notAdded": { technical: "No layer was added: {why}", friendly: "No layer was added: {why}" },
   // Under a layer row that cannot be reached (workbench/usage.ts' layerReach).
+  "editor.tab.appearance": { technical: "Key appearance", friendly: "Key appearance" },
   "layers.reachEmpty": { technical: "Not on a key yet. Pick a key, then Switch Layer.", friendly: "Not on a key yet. Pick a key, then Switch Layer." },
   "layers.reachNothing": { technical: "Nothing activates this layer", friendly: "No key turns this layer on" },
   "layers.reachFrom": {
