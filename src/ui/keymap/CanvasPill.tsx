@@ -1,32 +1,22 @@
 // The pill at the top of the keymap canvas, as in GLIDE: what is happening
-// (a move under way, a paste refused) or, until dismissed, how to use
-// the canvas, in words for a mouse or a finger. Dismissing the hint is remembered in this browser.
+// (a move under way, a paste refused) or, on a touch screen until dismissed,
+// how to use the canvas (canvasHint.ts).
 // With something on the clipboard the bar takes the hint's place, as in GLIDE; messages still show.
 
-import { useSyncExternalStore } from "react";
-import { createSetting, SETTING_KEYS } from "../settings";
 import { CloseIcon } from "../icons";
+import { hintDismissed, useCanvasHint } from "./canvasHint";
 
-const hintDismissed = createSetting(SETTING_KEYS.canvasHintDismissed, (raw) => raw === "1", (value) => (value ? "1" : "0"));
-
-const HINT = "Click a key to edit • Right-click for options • Drag to swap";
-/** The same hint for a touch screen, where a long press opens the key's menu. */
 const TOUCH_HINT = "Tap a key to edit • Long-press for options • Drag to swap";
 
-/** Whether the main pointer is a finger (no matchMedia, as in tests: a mouse). */
-function touchScreen(): boolean {
-  return typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches === true;
-}
-
 export function CanvasPill({ message, hint = true }: { message: string | null; hint?: boolean }) {
-  const dismissed = useSyncExternalStore(hintDismissed.subscribe, hintDismissed.get, hintDismissed.get);
-  if (!message && (dismissed || !hint)) return null;
+  const hinting = useCanvasHint() && hint;
+  if (!message && !hinting) return null;
   return (
     <div
       aria-live="polite"
       className="flex items-center gap-2 rounded-full border border-line-strong bg-panel/90 py-1.5 pr-2 pl-4 text-small font-medium text-mute shadow-lg backdrop-blur"
     >
-      <span className="truncate">{message ?? (touchScreen() ? TOUCH_HINT : HINT)}</span>
+      <span className="min-w-0">{message ?? TOUCH_HINT}</span>
       {!message && (
         <button
           type="button"

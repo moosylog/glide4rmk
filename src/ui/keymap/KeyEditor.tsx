@@ -226,7 +226,6 @@ function IdleKeyEditor({
   );
   return (
     <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={onTab}>
-      <p className="pb-3 text-center text-ui font-semibold text-ink">↑ Click a key on the keyboard first</p>
       {tab === "pick" && <PickKey onPick={none} disabled />}
       {tab === "layer" && <SwitchLayer onPick={none} disabled />}
     </EditorPanel>

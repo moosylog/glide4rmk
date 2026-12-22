@@ -27,7 +27,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 | Part | Files |
 |---|---|
 | Keyboard, layer heading, drag-to-move, key menu, hover card | `src/ui/keymap/KeymapCenter.tsx`, `src/ui/KeyboardCanvas.tsx`, `src/ui/canvas/`, `src/ui/keymap/KeyHoverCard.tsx` |
-| Pill over the canvas (a move under way, a paste refused, the hint) | `src/ui/keymap/CanvasPill.tsx` |
+| Pill over the canvas (a move under way, a paste refused; on a touch screen the how-to hint, in a row of its own so it covers no key) | `src/ui/keymap/CanvasPill.tsx`, `canvasHint.ts` |
 | Keys \| Lights (ADR 0099): under Lights the board shows what the keyboard shows with the layer picked in the list: effects, key lights, try-out and status lights, brightness, "Lights off". Above it, "With your changes \| On the keyboard now" while they differ, "Show as if:" (the locks always, battery, USB and Bluetooth where a light asks about them), and at most one line, "Only a picture" while one is pressed | `src/ui/lighting/LitCanvas.tsx`, `useBoardLights.ts`, `LightsBar.tsx`, `src/workbench/lights-shown.ts`, `src/model/lighting/preview-conditions.ts`, `led-positions.ts` |
 | Clipboard bar (what is copied, Copy and Paste, the keys a paste would overwrite outlined) | `src/ui/clipboard/ClipboardBar.tsx`, `clip-bar` |
 | Selecting keys (click, ⌘/Ctrl, Shift, mouse and touch drag), arrow keys | `src/ui/keymap/useKeySelection.ts`, `useArrowKeys.ts`, `src/model/key-selection.ts` |

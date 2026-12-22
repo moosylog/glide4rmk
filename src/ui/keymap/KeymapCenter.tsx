@@ -30,6 +30,7 @@ import { KeyHoverCard } from "./KeyHoverCard";
 import { KeyMenuLight } from "./KeyMenuLight";
 import { KeyDetails } from "./KeyDetails";
 import { CanvasPill } from "./CanvasPill";
+import { useCanvasHint } from "./canvasHint";
 import { ClipboardBar } from "../clipboard/ClipboardBar";
 import { pasteBlocked, pasteLabel } from "../clipboard/clipBar";
 import { useMagicClipboard } from "../clipboard/useMagicClipboard";
@@ -127,6 +128,7 @@ export function KeymapCenter() {
   );
 
   const hoveredRow = useHoveredBehavior();
+  const hinting = useCanvasHint();
   const unwritten = useUnwritten();
   const usedKeys = useMemo(() => (hoveredRow ? keysOnLayer(hoveredRow.places, state.view.uiLayer) : null), [hoveredRow, state.view.uiLayer]);
 
@@ -307,7 +309,8 @@ export function KeymapCenter() {
       <BoardWell
         model={bundle.model}
         flush
-        topTakesRoom={lightsBoard}
+        // The touch hint takes a row of its own, so it covers no key.
+        topTakesRoom={lightsBoard || (hinting && !clipboard.held)}
         top={
           <div className="flex flex-col items-center gap-2">
             {clipboard.held && (
