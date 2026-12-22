@@ -10,6 +10,7 @@ import type { ComboDefinition, Fork, KeyAction, Morse } from "../../model/action
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench } from "../../test/mount";
 import { draftOf } from "../../workbench/draft/base";
+import { key } from "../../test/image";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { ConnectionChip } from "./ConnectionChip";
 import { MessageHost } from "../messages/MessageHost";
@@ -86,5 +87,36 @@ describe("Review & send: discarding a group Guard asks about", () => {
     await page.click(page.button("Approve"));
     await page.until(() => draftOf(page.state()).changes.length === 0, "the group discarded");
     expect(page.state().want.layers[0][ways[0]]).toEqual("No");
+  });
+});
+
+describe("Review & send: the window", () => {
+  const open = async () => {
+    const page = await mountWorkbench(<><ConnectionChip /><MessageHost /></>, { board: glove80Board, mode: "draft" });
+    await page.run(() => page.bench.io.setKey(0, 0, 1, key("Z")));
+    await page.click(page.button("Review & send"));
+    return page;
+  };
+  const window_ = (page: Awaited<ReturnType<typeof open>>) => page.page.querySelector<HTMLDialogElement>('dialog[aria-label="Review and send"]');
+
+  it("is a modal dialog that Escape closes", async () => {
+    const page = await open();
+    expect(window_(page)!.open).toBe(true);
+    await page.run(() => window_(page)!.dispatchEvent(new Event("cancel", { cancelable: true })));
+    expect(window_(page)).toBeNull();
+    expect(draftOf(page.state()).changes).toHaveLength(1);
+  });
+
+  it("drops the whole draft with Discard all, after a yes", async () => {
+    const page = await open();
+    await page.click(page.button("Discard all"));
+    expect(page.shows("Discard 1 change?")).toBe(true);
+    await page.click(page.button("Cancel"));
+    expect(draftOf(page.state()).changes).toHaveLength(1);
+    await page.click(page.button("Discard all"));
+    const yes = [...page.page.querySelectorAll("button")].find((one) => one.textContent === "Discard")!;
+    await page.click(yes);
+    await page.until(() => draftOf(page.state()).changes.length === 0, "the draft to empty");
+    expect(window_(page)).toBeNull();
   });
 });

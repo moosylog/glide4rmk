@@ -2,7 +2,7 @@
 // - which keyboard is connected and how (a green dot), or that this is a file;
 // - Draft or Live, switched from the chip's menu;
 // - in Draft, how many changes are not on the keyboard yet, with Review & send
-//   and Discard, or "Up to date"; while sending, how many are left; in Live the
+//   (where Discard all is), or "Up to date"; while sending, how many are left; in Live the
 //   same once a send left changes behind;
 // - a draft kept from an earlier visit, to restore or forget;
 // - try-out lights the keyboard still shows, to clear (TryOutPill.tsx).
@@ -12,7 +12,7 @@ import { createPortal } from "react-dom";
 import { useWorkbench } from "../state";
 import { sessionKindLabel } from "../session-labels";
 import { cx } from "../kit";
-import { ChevronDownIcon, SpinnerIcon, UndoIcon } from "../icons";
+import { ChevronDownIcon, SpinnerIcon } from "../icons";
 import { useEarlierDraft, useRestoreEarlier } from "./earlier";
 import { OtherHalfPill } from "./OtherHalfPill";
 import { TryOutPill } from "./TryOutPill";
@@ -164,15 +164,6 @@ export function ConnectionChip() {
         <span className="text-body text-mute max-md:hidden">Up to date</span>
       ) : (
         <>
-          <button
-            type="button"
-            onClick={() => void draft.discard()}
-            aria-label="Discard the changes not on the keyboard"
-            title="Discard the changes not on the keyboard"
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-line-strong text-mute hover:text-ink max-sm:hidden"
-          >
-            <UndoIcon size={13} />
-          </button>
           <button
             type="button"
             onClick={() => setReview(true)}

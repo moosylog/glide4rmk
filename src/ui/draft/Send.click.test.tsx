@@ -34,7 +34,7 @@ describe("Review & send", () => {
     expect(page.shows("Up to date")).toBe(false);
 
     await page.click(page.button("Review & send"));
-    expect(page.page.querySelector('[role="dialog"][aria-label="Review and send"]')).not.toBeNull();
+    expect(page.page.querySelector('dialog[aria-label="Review and send"]')).not.toBeNull();
     expect(page.shows("2 changes not on the keyboard yet.")).toBe(true);
 
     await page.click(page.button("Send 2 changes"));

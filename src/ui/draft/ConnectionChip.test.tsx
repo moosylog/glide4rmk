@@ -27,7 +27,8 @@ describe("the connection chip", () => {
     const html = renderInWorkbench(<ConnectionChip />, { bundle: keyboard, state: { link: { mode: "draft" }, ...drafted } });
     expect(html).toContain("Review &amp; send");
     expect(html).toMatch(/Review &amp; send<\/span><span[^>]*>Send<\/span><span[^>]*>1<\/span>/);
-    expect(html).toContain("Discard the changes not on the keyboard");
+    // Discard all is in the Review window: no look-alike of Undo in the bar.
+    expect(html).not.toContain("Discard");
   });
 
   it("shows Live without a count", () => {
@@ -39,7 +40,7 @@ describe("the connection chip", () => {
   it("in Live, offers Review & send for changes a send left behind", () => {
     const html = renderInWorkbench(<ConnectionChip />, { bundle: keyboard, state: { link: { mode: "live", busy: { batchError: "1 change waits" } }, ...drafted } });
     expect(html).toMatch(/Review &amp; send<\/span><span[^>]*>Send<\/span><span[^>]*>1<\/span>/);
-    expect(html).toContain("Discard the changes not on the keyboard");
+    expect(html).not.toContain("Discard");
   });
 
   it("says when the keyboard cannot be reached, keeps the changes and offers Reconnect", () => {

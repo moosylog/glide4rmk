@@ -156,6 +156,7 @@ export const TERMS = {
     friendly: "Your changes to {name} are not saved and will be lost. To keep them, go back and press Save.",
   },
   "file.closeConfirm": { technical: "Close without saving", friendly: "Close without saving" },
+  "review.discardAll": { technical: "Discard all", friendly: "Discard all" },
   "button.keepEditing": { technical: "Keep editing", friendly: "Keep editing" },
   "file.couldNotOpen": { technical: "Could not open {name}", friendly: "Could not open {name}" },
   // Opening or importing a layout from a public link (GitHub, Gist, or direct URL).

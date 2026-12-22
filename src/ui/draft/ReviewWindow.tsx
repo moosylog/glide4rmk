@@ -1,7 +1,11 @@
 // Review & send: what the draft changes, grouped (keys and lighting per layer,
 // encoders, slots, layers, settings, lock and battery lights), each group with its own Discard, then
 // Send, which writes it all to the keyboard in one go and says how it went.
+// Discard all drops the whole draft, after the same question as a group of it
+// would get nowhere else. The window is the confirm box's kind, a modal
+// <dialog>: focus stays inside and Escape closes it.
 
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { layerName } from "../layer-names";
 import { useWorkbench } from "../state";
@@ -81,15 +85,29 @@ export function ReviewWindow({ onClose }: { onClose: () => void }) {
   const term = useTerms();
   const name = (layer: number) => layerName(layerMetadataOf(state), layer);
   const keyboard = bundle.info.product_name || "the keyboard";
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    if (element && !element.open) element.showModal?.();
+    // Closing hands the focus back to where it was.
+    return () => element?.close?.();
+  }, []);
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-well/70 p-4 backdrop-blur-[1px]" onPointerDown={onClose}>
-      <div
-        role="dialog"
-        aria-label="Review and send"
-        onPointerDown={(event) => event.stopPropagation()}
-        className="flex max-h-[80vh] w-[440px] max-w-full flex-col gap-4 rounded-2xl border border-line-strong bg-panel p-5 shadow-2xl"
-      >
+    <dialog
+      ref={dialog}
+      aria-label="Review and send"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      // A click on the backdrop lands on the dialog element itself.
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="m-auto w-[min(440px,calc(100vw-2rem))] rounded-2xl border border-line-strong bg-panel p-0 text-ink shadow-2xl backdrop:bg-well/70 backdrop:backdrop-blur-[1px]"
+    >
+      <div className="flex max-h-[80vh] flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-title font-bold text-ink">Send to {keyboard}</h2>
@@ -131,7 +149,18 @@ export function ReviewWindow({ onClose }: { onClose: () => void }) {
 
         <p className="text-small text-faint">{term("review.atOnce")}</p>
 
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {draft.size > 0 && (
+            <Button
+              variant="ghost"
+              className="mr-auto"
+              disabled={draft.sending}
+              reason="Sending"
+              onClick={() => void draft.discard().then((done) => done && onClose())}
+            >
+              {term("review.discardAll")}
+            </Button>
+          )}
           <Button variant="ghost" onClick={onClose}>
             {term("button.keepEditing")}
           </Button>
@@ -151,7 +180,7 @@ export function ReviewWindow({ onClose }: { onClose: () => void }) {
           </Button>
         </div>
       </div>
-    </div>,
+    </dialog>,
     document.body,
   );
 }

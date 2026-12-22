@@ -70,14 +70,15 @@ export function useDraft() {
       if (liveSendDue(latest.current)) await io.applyBatch(UNATTENDED);
     },
 
-    async discard() {
+    /** Drops the whole draft after a yes; true when it is gone. */
+    async discard(): Promise<boolean> {
       const yes = await askConfirm({
         title: `Discard ${plural(size, "change")}?`,
         body: "They are not on the keyboard, and they will be gone. The keyboard keeps what it has.",
         confirmLabel: "Discard",
         danger: true,
       });
-      if (yes) await discardAll();
+      return yes && (await discardAll());
     },
 
     /** Drops one group of the review window. */
@@ -105,6 +106,7 @@ export function useDraft() {
   async function discardAll() {
     const done = await io.discard();
     if (!done.ok) showToast(`Nothing was discarded: ${done.message}`, { tone: "danger" });
+    return done.ok;
   }
 }
 
