@@ -65,10 +65,11 @@ Nothing selected: the panel holds the whole keyboard. A key selected: it holds t
 
 The board composes every source in the firmware's order: background, effect and second effect, layer colours with the built-in cells, try-out lights, status lights, the output indicator; then lights on or off and brightness. On the Glove80 and Go60 the effect layer is solid on every LED, so the background never shows (§4).
 
-- **Effects** can be exact in motion. They come from [rmk-palettefx](https://github.com/colonelpanic8/rmk-palettefx) (Apache-2.0, `no_std`, apart from any LED driver), the crate the firmware runs. Tried: it builds natively and renders all twelve built-in effects for 80 keys; the mockups use those frames. Not tried: the WebAssembly build (the target could not be installed in that workspace). RGB Studio's Custom effect already has an interpreter (`src/model/lighting/program-vm.ts`).
+- **Effects** can be exact in motion. They come from [rmk-palettefx](https://github.com/colonelpanic8/rmk-palettefx) (Apache-2.0, `no_std`, apart from any LED driver), the crate the firmware runs. Tried: it builds natively and renders all twelve built-in effects for 80 keys; the mockups use those frames. The newest revision adds Custom as a thirteenth and leaves the twelve as they were. Not tried: the WebAssembly build (the target could not be installed in that workspace). RGB Studio's Custom effect already has an interpreter (`src/model/lighting/program-vm.ts`), with the newest firmware's program version and limits; their frames were not compared.
 - **Status lights** follow the keyboard's real state; "Pretend" shows the others. Only conditions your lights use get a button.
 - **Reactive effects** need key presses: a click on a key plays as a press.
 - **Not the same:** a screen's colours and dim levels against LEDs, and the animation's timing against the keyboard's.
+- **Try-out lights:** the Glove80 and Go60 firmware holds 64 of them at once, fewer than a Glove80's 80 keys. The app does not check this and the simulated boards allow one per LED, so the panel must show the limit.
 - **Version:** the preview's effect code must match the firmware's. When the keyboard's effect list is not the one built in, the board says the effect is approximate.
 
 ### Saving
@@ -126,24 +127,28 @@ Read in the pinned sources (rmk-palettefx `5f9c42d`, moergo-rmk `afe41c4`) and i
 - **Shared:** palette, brightness, speed, and on or off. Each effect's own settings belong to the effect, so twice the same effect shares them.
 - **Mixing:** the top effect's strength on a key decides how much of the lower one shows there. Where it is dark, the lower one shows.
 - **Moves on its own:** Gradient, Flow, Vortex, Sparkle, Ripple, Rain.
-- **Answers typing:** Reactive, Crosshair, Tracer, Keyfall, Shockwave, Comet. Dark until a key is pressed; Reactive alone in the first slot also has a dim wash, which it drops on top.
-- **Custom** (RGB Studio's program) exists only in firmware built with `custom-effects`: the newest MoErgo build has it, the pinned one does not. It can fill either slot; on top, its opacity decides the mixing. It ignores the palette.
+- **Answers typing:** Reactive, Crosshair, Tracer, Keyfall, Shockwave, Comet. Dark until a key is pressed, in either slot.
+- **Custom** (RGB Studio's program) exists only in firmware built with `custom-effects`: the newest MoErgo build has it, the pinned one does not. It can fill either slot; on top, its opacity decides the mixing. It ignores the palette. With no program uploaded it is black in the first slot and invisible on top.
 - **Background** is under the effect layer, which paints every LED, black included, even with effects off. So on these boards the background cannot be seen. Read from the code, not tried on a keyboard.
 
-How much the top effect covers, measured by running the pinned effects (first palette, middle speed, 80 LEDs on a grid, not the Glove80's positions):
+How much of the lower effect the top one hides, from running the newest effect code (`d2ecc3e`) with the Glove80 firmware's key positions, at its default speed. Typing is simulated at about five presses a second. Not measured on a keyboard.
 
-| On top | Covers, on average | Reading |
-|---|---|---|
-| Gradient, Flow, Vortex | 60 to 70% | mostly hides the one below |
-| Sparkle, Ripple | about 50% | mixes |
-| Rain | under 5% | the one below stays clear |
-| Answers typing | 0% at rest, about 10% or less while typing | only around presses |
+| On top | Default palette (amber) | Range over all 16 palettes | Reading |
+|---|---|---|---|
+| Gradient, Flow, Vortex | 87 to 91% | about 25 to 98% | mostly hides the one below |
+| Sparkle | 84% | 30 to 94% | mostly hides |
+| Ripple | 96% | 8 to 99% | mostly hides |
+| Rain | 5% | 5% | the one below stays clear |
+| Reactive | 0% at rest, 34% typing | the same | shows around presses |
+| Shockwave | 0% at rest, 17% typing | 6 to 18% | shows around presses |
+| Crosshair, Tracer, Keyfall, Comet | 0% at rest, under 10% typing | under 10% | only around presses |
 
 ### The picker
 
 - Names: **Effect** and **Second effect on top**, in both voices.
 - Cards under **Moves on its own** and **Answers typing**; a name the app does not know goes under "Other". The rule is a pure function in `src/model/lighting/`.
-- A warning when the top effect is Gradient, Flow or Vortex. It never blocks.
+- A warning when the top effect moves on its own, Rain excepted: with the default palette each of those hides most of what is below. How much depends on the palette, so it says "can cover". It never blocks.
+- Custom with no program uploaded says so: black as the effect, nothing on top.
 - Custom is always listed. Without the firmware feature it is greyed, with the reason and where the effect goes instead.
 - One line says how the two combine, so None has a visible meaning.
 
@@ -172,7 +177,7 @@ The top effect hides the one below:
 
 ```
  Second effect on top                          Vortex
-   ! Vortex covers most of Flow. For both to show,
+   ! Vortex can cover most of Flow. For both to show,
      pick an effect under "Answers typing", or Rain.
 ```
 
@@ -215,7 +220,7 @@ One commit each; the old places stay until the step that replaces them. Each upd
 | # | Step | Files | Tests |
 |---|---|---|---|
 | 1 | Plain names | `src/ui/terms-lighting.ts`, `src/ui/terms.ts` | `src/ui/rgb-names.click.test.tsx`, `src/ui/terms.test.ts` |
-| 2 | Effect frames: the firmware's effect crate as WebAssembly, pinned to the firmware's revision | `flake.nix`, `scripts/setup-session.sh`, CI's WASM release | golden frames against the crate |
+| 2 | Effect frames: the firmware's effect crate as WebAssembly, pinned to the firmware's revision, with its `program` feature for Custom. The flake pins a firmware without Custom, so move that pin first | `flake.nix`, `scripts/setup-session.sh`, CI's WASM release | golden frames against the crate |
 | 3 | One pure function from state and time to each LED's colour | `src/model/lighting/compositor.ts` | `src/model/lighting/compositor.test.ts` |
 | 4 | Keys \| Lights, the true board, read-only, "Pretend" and "On the keyboard now" | `src/ui/keymap/KeymapCenter.tsx`, `src/ui/canvas/keys.tsx` | `src/ui/keymap/KeymapCenter.click.test.tsx` |
 | 5 | A selected key in the panel, with Paint, Select and Try out | `src/ui/keymap/LayerLighting.tsx`, `src/ui/keymap/lightView.ts`, `src/ui/keymap/WhyLit.tsx` | `src/ui/keymap/LayerLighting.click.test.tsx`, `src/ui/keymap/WhyLit.click.test.tsx` |
