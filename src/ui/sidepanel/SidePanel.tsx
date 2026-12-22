@@ -71,10 +71,13 @@ function ListSwitch({ value, onChange }: { value: List | null; onChange: (list: 
 }
 
 /** One line under a layer row nothing can reach: why, and the place that would turn it on, a click away. */
-function LayerReachNote({ reach, onGo }: { reach: LayerReach | null; onGo: (target: SiteTarget | null) => void }) {
+function LayerReachNote({ reach, empty, onGo }: { reach: LayerReach | null; empty: boolean; onGo: (target: SiteTarget | null) => void }) {
   const term = useTerms();
   if (reach === null) return null;
-  const line = "basis-full pb-2 pl-7 pr-2 -mt-1.5 text-left text-small text-warn";
+  const place = "basis-full pb-2 pl-7 pr-2 -mt-1.5 text-left text-small";
+  const line = cx(place, "text-warn");
+  // An empty layer is one still being made: a next step in grey, not a warning.
+  if (reach.kind === "nothing" && empty) return <p data-testid="layer-reach" className={cx(place, "text-mute")}>{term("layers.reachEmpty")}</p>;
   if (reach.kind === "nothing") return <p data-testid="layer-reach" className={line}>{term("layers.reachNothing")}</p>;
   const [first, ...more] = reach.sites;
   const where = more.length > 0 ? `${first.label} +${more.length}` : first.label;
@@ -325,7 +328,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
             >
               <MoreIcon size={15} />
             </button>
-            <LayerReachNote reach={reachOf(layer)} onGo={goTo} />
+            <LayerReachNote reach={reachOf(layer)} empty={(usage.layers.find((each) => each.layer === layer)?.boundKeys ?? 0) === 0} onGo={goTo} />
           </div>
         );
       })}

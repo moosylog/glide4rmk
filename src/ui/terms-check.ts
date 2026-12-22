@@ -72,6 +72,10 @@ export const CHECK_TERMS = {
     technical: "{layer} cannot be reached",
     friendly: "You can't reach {layer}",
   },
+  "check.emptyUnreached": {
+    technical: "{layer} is not on a key yet. Pick a key, then Switch Layer.",
+    friendly: "{layer} is not on a key yet. Pick a key, then Switch Layer.",
+  },
   "check.noActivator": {
     technical: "Nothing activates {layer}, so its {keys} cannot be used.",
     friendly: "No key, combo, or tap pattern turns {layer} on, so its {keys} can't be used.",

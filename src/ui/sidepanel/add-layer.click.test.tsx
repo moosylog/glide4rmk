@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { mountWorkbench } from "../../test/mount";
+import { checkLayout, layoutCheckInputOf } from "../../workbench/layout-check";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { SidePanel } from "./SidePanel";
 
@@ -19,5 +20,10 @@ describe("+ Add layer", () => {
     expect(page.state().view.uiLayer).toBe(before.length);
     expect(page.state().want.layers[before.length].every((action) => action === "Transparent")).toBe(true);
     expect(page.page.querySelector<HTMLInputElement>('[aria-label="Layer name"]')!.value).toBe(`Layer ${before.length}`);
+    await page.key("Escape", {}, page.page.querySelector<HTMLInputElement>('[aria-label="Layer name"]')!);
+    // Still being made, so it says what to do next, not that something is wrong.
+    expect(page.shows("Not on a key yet. Pick a key, then Switch Layer.")).toBe(true);
+    const { findings } = checkLayout(layoutCheckInputOf(page.state(), page.bench.bundle));
+    expect(findings.find((each) => each.rule === "unreachable-layer")?.severity).toBe("info");
   });
 });

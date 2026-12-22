@@ -65,3 +65,5 @@ Check my layout window
 ## Tests
 
 `src/workbench/layout-check.test.ts`, `src/ui/check/CheckLayoutWindow.test.tsx`, `src/ui/check/CheckLayoutWindow.click.test.tsx`, `src/ui/wording-screens.test.tsx`.
+
+An unreached layer with nothing on it is one still being made: a cleanup finding, not a warning, and its row in the side panel says in grey "Not on a key yet. Pick a key, then Switch Layer."

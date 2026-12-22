@@ -206,15 +206,18 @@ export function checkLayout(
   for (const layer of usage.layers) {
     if (!occupied(layer.layer) || layer.isDefault || layer.reachable) continue;
     const reason = layer.activators.length === 0 ? "no-activator" : "unreachable-chain";
+    // A layer with nothing on it is one still being made, not a fault.
+    const unfinished = layer.boundKeys === 0 && reason === "no-activator";
     addFinding({
       id: `unreachable-layer:${layer.layer}`,
       rule: "unreachable-layer",
       category: "layers",
-      severity: "warning",
+      severity: unfinished ? "info" : "warning",
       target: { kind: "layer", layer: layer.layer },
       title: `${layer.name} cannot be reached`,
-      explanation:
-        reason === "no-activator"
+      explanation: unfinished
+        ? `${layer.name} is not on a key yet. Pick a key, then Switch Layer.`
+        : reason === "no-activator"
           ? `Nothing turns ${layer.name} on, so its ${plural(layer.boundKeys, "key")} cannot be used.`
           : `${layer.name} is only turned on from layers that cannot be reached from ${layerName(image.defaultLayer)}.`,
       meta: {

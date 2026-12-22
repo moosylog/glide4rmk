@@ -124,7 +124,9 @@ export function formatFinding(finding: LayoutFinding, ctx: FormatContext): Forma
       return {
         title: t("check.unreachableTitle", { layer }),
         explanation:
-          meta.reason === "no-activator"
+          meta.reason === "no-activator" && meta.boundKeys === 0
+            ? t("check.emptyUnreached", { layer })
+            : meta.reason === "no-activator"
             ? t("check.noActivator", { layer, keys: plural(meta.boundKeys, "key") })
             : t("check.unreachableChain", { layer, base }),
         jumpLabel,
