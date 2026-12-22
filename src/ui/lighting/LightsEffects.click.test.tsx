@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
 // The Lights panel's effects after RGB Studio's Run: the panel says the effect from
 // RGB Studio runs, or waits for Send in the draft, and points back to Studio;
-// and the background, under Advanced, applies from there.
+// and a pick is stored at once: in Live on the keyboard, in Draft for Send.
 
-import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { memorySession } from "../../session/mock/board";
@@ -50,26 +49,24 @@ describe("the effects after RGB Studio's Run", () => {
 });
 
 describe("the background under Advanced", () => {
-  it("is turned on and applied from the tab, on the keyboard", async () => {
+  it("is turned on by its box alone, on the keyboard", async () => {
     const page = await mountWorkbench(<LightsEffects />, { board: memorySession(glove80Board, "mock"), mode: "live" });
     const box = page.page.querySelector<HTMLInputElement>('[data-background] input[type="checkbox"]')!;
     const was = box.checked;
     await page.click(box);
-    const apply = [...page.page.querySelectorAll("[data-background] button")].find((button) => button.textContent?.trim() === termFor("apply.keyboard", "technical"))!;
-    await page.click(apply);
     await page.until(() => lightingStateOf(page.state())?.background.enabled === !was, "the background changed");
     expect((await page.bench.session.lighting.state()).background.enabled).toBe(!was);
   });
 });
 
 describe("the effect cards", () => {
-  it("play with the palette and speed picked, before anything is stored", async () => {
+  it("play with the palette and speed just picked, in Draft before anything is sent", async () => {
     const page = await mountWorkbench(<LightsEffects />, { board: glove80Board, mode: "draft" });
     const card = () => page.page.querySelector<HTMLElement>("[data-effect-preview]")!.dataset;
     const before = { ...card() };
     const select = page.page.querySelector("select")!;
     const other = [...select.options].find((option) => option.textContent !== before.palette)!;
-    act(() => {
+    await page.run(async () => {
       select.value = other.value;
       select.dispatchEvent(new Event("change", { bubbles: true }));
     });

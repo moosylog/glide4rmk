@@ -41,7 +41,7 @@ export function TimingPanel({
   const { state, io } = useWorkbench();
   const term = useTerms();
   const wording = useWording();
-  const applyLabel = useApplyLabel("stored");
+  const applyLabel = useApplyLabel();
   const timing = keyTiming(action, timingInputOf(state));
   const [draft, setDraft] = useState(() => structuredClone(timing?.profile));
   const shared = timing !== null && timing.source.kind !== "default" && timing.users > 1;

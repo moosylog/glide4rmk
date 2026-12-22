@@ -223,7 +223,7 @@ export function Workbench({
           onDisconnect: () => closeRef.current(),
           judge: guardJudge(bundle),
           confirmOverwrite: confirmOverwriteOn(bundle),
-          realtimeLighting: () => PREFERENCES.realtimeLighting.get(),
+          
         },
         storage: browserStorage,
       }),

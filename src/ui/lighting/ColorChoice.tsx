@@ -131,7 +131,7 @@ export function ColorChoice({
 }) {
   const [editing, setEditing] = useState<LightingRgb8 | null>(null);
   const [hex, setHex] = useState("");
-  const applyLabel = useApplyLabel("stored");
+  const applyLabel = useApplyLabel();
   const startEdit = (color: LightingRgb8) => {
     setEditing(color);
     setHex(rgbToHex(color).toUpperCase());

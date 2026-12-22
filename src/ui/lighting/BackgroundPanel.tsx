@@ -1,97 +1,41 @@
 // The VIA-style background under every key's own light (mode, HSV, speed);
-// the Lights switch and brightness are LightsPanel's. Staged here and
-// applied with io.setLightingState: Apply writes to the keyboard at once, or
-// to the draft, as Settings' "RGB Apply" says (ADR 0019). Nothing is written
-// while you drag. Under Lights, Advanced.
+// the Lights switch and brightness are LightsPanel's. A pick is stored at once
+// with io.setLightingState, a slider when it is let go (ADR 0103). Under Lights,
+// Advanced.
 
-import { useApplyLabel } from "../draft/useApplyLabel";
-import { useMemo } from "react";
+import { useState } from "react";
 import type { LightingBackgroundMode } from "../../model/lighting-types";
-import { useBusy, useWorkbench } from "../state";
-import { useDeviceDraft } from "../device-draft";
+import { useWorkbench } from "../state";
 import { wireHsvCss } from "./decor";
-import { ApplyBar, Segmented, cx } from "../kit";
+import { Segmented } from "../kit";
+import { Slider } from "./Slider";
 import { useTerms } from "../terms";
 import { lightingStateOf } from "../../workbench/wanted";
 
 const MODES: LightingBackgroundMode[] = ["Solid", "Breathe"];
 
-export function Slider({
-  label,
-  value,
-  onChange,
-  disabled,
-  track,
-  min = 0,
-  max = 255,
-}: {
-  label: string;
-  value: number;
-  onChange: (v: number) => void;
-  disabled?: boolean;
-  /** Optional CSS gradient for the track. */
-  track?: string;
-  /** Range bounds; wire values are 0–255 unless the device says otherwise. */
-  min?: number;
-  max?: number;
-}) {
-  return (
-    <label
-      className={cx(
-        "flex items-center gap-2.5 text-body text-mute",
-        disabled && "opacity-40",
-      )}
-    >
-      <span className="w-14 shrink-0">{label}</span>
-      <span className="relative flex min-w-0 flex-1 items-center">
-        {track && (
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full border border-line"
-            style={{ background: track }}
-          />
-        )}
-        <input
-          type="range"
-          min={min}
-          max={max}
-          value={value}
-          disabled={disabled}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className={cx("relative w-full accent-(--color-accent)", track && "opacity-90")}
-        />
-      </span>
-      <span className="tnum w-8 shrink-0 text-right text-small text-faint">{value}</span>
-    </label>
-  );
-}
-
 export function BackgroundPanel() {
   const { state, io } = useWorkbench();
   const term = useTerms();
-  const applyLabel = useApplyLabel("controls");
-  const busy = useBusy();
   const device = lightingStateOf(state);
+  /** The background while one of its sliders is dragged. */
+  const [sliding, setSliding] = useState<NonNullable<ReturnType<typeof lightingStateOf>>["background"] | null>(null);
 
-  const mutable = useMemo(
-    () =>
-      device === null
-        ? null
-        : {
-            output_enabled: device.output_enabled,
-            output_brightness: device.output_brightness,
-            background: { ...device.background },
-          },
-    [device],
-  );
-  const { draft, setDraft, dirty, reset } = useDeviceDraft(mutable);
+  if (!device) return null;
 
-  if (!device || !draft) return null;
-
-  const bg = draft.background;
-  const setBg = (patch: Partial<typeof bg>) =>
-    setDraft({ ...draft, background: { ...bg, ...patch } });
-
+  const bg = sliding ?? device.background;
+  const setBg = (patch: Partial<typeof bg>) => {
+    setSliding(null);
+    void io.setLightingState({
+      output_enabled: device.output_enabled,
+      output_brightness: device.output_brightness,
+      background: { ...bg, ...patch },
+    });
+  };
+  const slide = (field: "hue" | "saturation" | "value" | "speed") => ({
+    onChange: (value: number) => setSliding({ ...bg, [field]: value }),
+    onRelease: (value: number) => setBg({ [field]: value }),
+  });
   return (
     <div className="flex flex-col gap-2">
         <label className="flex cursor-pointer items-center justify-between text-body text-mute">
@@ -125,39 +69,27 @@ export function BackgroundPanel() {
             <Slider
               label="Hue"
               value={bg.hue}
-              onChange={(hue) => setBg({ hue })}
+              {...slide("hue")}
               track="linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)"
             />
             <Slider
               label="Saturation"
               value={bg.saturation}
-              onChange={(saturation) => setBg({ saturation })}
+              {...slide("saturation")}
               track={`linear-gradient(to right, white, ${wireHsvCss(bg.hue, 255, 255)})`}
             />
             <Slider
               label={term("rgb.bgValue")}
               value={bg.value}
-              onChange={(value) => setBg({ value })}
+              {...slide("value")}
               track={`linear-gradient(to right, black, ${wireHsvCss(bg.hue, bg.saturation, 255)})`}
             />
             {bg.mode !== "Solid" && (
-              <Slider label="Speed" value={bg.speed} onChange={(speed) => setBg({ speed })} />
+              <Slider label="Speed" value={bg.speed} {...slide("speed")} />
             )}
           </>
         )}
 
-        {dirty && (
-          <ApplyBar
-            className="pt-1"
-            compact
-            apply={{
-              label: applyLabel,
-              disabled: busy.lightingBusy,
-              onClick: () => io.setLightingState(JSON.parse(JSON.stringify(draft))),
-            }}
-            discard={{ label: term("lighting.revert"), onClick: reset }}
-          />
-        )}
     </div>
   );
 }

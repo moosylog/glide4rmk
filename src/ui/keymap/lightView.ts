@@ -28,7 +28,7 @@ export interface LightView {
   onKeyboard: boolean;
   /** Conditions pretended on the Lights board ("Preview: Battery low"). */
   preview: ReadonlySet<PreviewCondition>;
-  /** What the Lights panel has picked and not applied yet. */
+  /** What a slider of the Lights panel shows while it is dragged, before it is stored. */
   unapplied: Unapplied;
   /** The Lights panel's open tab. */
   tab: LightsTab;

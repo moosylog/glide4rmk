@@ -25,7 +25,6 @@ export const SETTING_KEYS = {
   shiftedCharacters: "rynk:shifted-characters",
   keyEditorSide: "rynk:key-editor-side",
   sidePanelSide: "rynk:side-panel-side",
-  realtimeLighting: "rynk:realtime-lighting",
   /** The keys under Lights: dark or light (ui/preferences.ts). */
   litKeys: "rynk:lit-keys",
   /** Offer the workbench to the page's assistant (WebMCP, ADR 0090). */

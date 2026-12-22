@@ -249,18 +249,6 @@ export function SettingsBody() {
           </select>
         </Setting>
       </Section>
-      <Section title={term("area.device")}>
-        <Setting label="RGB Apply" info="Where Apply sends lights, brightness and effects: straight to the keyboard, in Draft too, or into the draft for Send.">
-          <PreferenceChoices
-            label="RGB Apply"
-            setting={PREFERENCES.realtimeLighting}
-            options={[
-              { value: true, label: term("area.device") },
-              { value: false, label: term("send.draft") },
-            ]}
-          />
-        </Setting>
-      </Section>
       <Section title="Assistant">
         <Setting label="WebMCP" info="Offers this layout's calls and queries to an assistant in your browser, through the same path a click takes: Guard judges every change, and Draft or Live decides where it goes. Off by default: the assistant finds no tools until you turn it on here.">
           <PreferenceChoices

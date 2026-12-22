@@ -11,7 +11,7 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 | Lights       (on) | All      |  (the chosen tab)               |
 | Brightness ---o-- | Key      |                                 |
 | Other half …      | Status   |                                 |
-| (the clicked key) | Advanced |          [Revert]  [Apply …]    |
+| (the clicked key) | Advanced |                                 |
 +-------------------+----------+---------------------------------+
 ```
 
@@ -21,8 +21,8 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 |---|---|
 | Which editor is under the board | `src/ui/lighting/BoardEditor.tsx`, `useLightsBoard.ts` |
 | The panel and its tabs; opening it at one of them | `src/ui/lighting/LightsEditor.tsx`, `openLights.ts` |
-| Lights and brightness (staged; Apply says where: `src/ui/draft/useApplyLabel.ts`) | `src/ui/lighting/LightsPanel.tsx` |
-| **All**: the effect, its colours and speed ([rgb-effects.md](rgb-effects.md)) | `LightsAllTab.tsx`, `EffectsApply.tsx` |
+| Lights and brightness | `src/ui/lighting/LightsPanel.tsx`, `Slider.tsx` |
+| **All**: the effect, its colours and speed ([rgb-effects.md](rgb-effects.md)) | `LightsAllTab.tsx` |
 | **Key**: the clicked key's light (a colour, or what it shows), Paint and Select | `LightsKeyTab.tsx` |
 | **Status**: the list of status lights ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx` |
 | **Advanced**: second effect, effect settings, RGB Studio, Try out, each layer's lights ([rgb-layer-lights.md](rgb-layer-lights.md)), status light rules, built-in lights, background | `LightsAdvancedTab.tsx` |
@@ -51,6 +51,7 @@ Buttons take the width of their content. The open tab is one column of at most 4
 - **The effect cards** play with the palette and speed picked, at once, stored or not.
 - **Dark keys | Light keys** (beside Keys | Lights) picks the keycaps the board is drawn with, dark unless changed; kept in the browser.
 - **Show as if** (over the board) pretends Caps, Num or Scroll Lock is on, a low or charging battery, USB or Bluetooth: only the picture changes, and the line under it says so.
+- **Saving**: there is no Apply. A pick is stored at once, a slider when it is let go (`Slider.tsx`): in Draft it waits for Send, in Live it goes to the keyboard (ADR 0103).
 - **Off is off**: with Lights off the board lights nothing, with the effects off no effect plays on the board or on the effect cards, at once and whatever is clicked after.
 - **The clicked key** opens the Key tab from All and from Status; Advanced stays.
 - **The other half** says here when it is behind (ADR 0064).

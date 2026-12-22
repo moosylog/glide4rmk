@@ -60,7 +60,6 @@ Three rules come first:
 | Steady / Blink / Breathe | `Segmented` |
 | Colours | the swatches of `src/ui/lighting/ColorChoice.tsx` |
 | Effect cards | the cards of `src/ui/properties/EffectGallery.tsx`; playing is new inside the same card |
-| Putting an effect on the keyboard | `ApplyBar` with today's words |
 | Questions and notes | `askConfirm`, `showToast` |
 
 ```
@@ -133,7 +132,7 @@ Checked today on an offline Glove80: the file lists all thirteen effects, both s
 
 ### Saving
 
-Nothing new to learn. Draft, Live, Undo and Review & send work as now, and the button that puts an effect on the keyboard keeps today's words ("Apply to the keyboard", "Add to the draft", "Apply to the layout"). It shows only when something changed. No second save bar.
+Draft, Live, Undo and Review & send, and nothing else: a pick is stored as it is made, with no Apply (ADR 0103).
 
 ### What moves
 

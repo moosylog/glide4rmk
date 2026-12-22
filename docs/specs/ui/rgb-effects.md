@@ -21,8 +21,8 @@ The firmware's effects across the whole keyboard, and the background under every
 |---|---|
 | The switch, palette, speed and effect | `src/ui/lighting/LightsAllTab.tsx` |
 | The second effect, each effect's settings, the background | `src/ui/lighting/LightsAdvancedTab.tsx`, `src/ui/properties/EffectParts.tsx` |
-| The effects, staged and applied in one go | `src/ui/properties/useEffectsDraft.ts`, `src/ui/properties/EffectGallery.tsx`, `src/ui/lighting/EffectsApply.tsx` |
-| The background, staged and applied on its own | `src/ui/lighting/BackgroundPanel.tsx` |
+| The effects, each pick stored at once (ADR 0103) | `src/ui/properties/useEffectsDraft.ts`, `src/ui/properties/EffectGallery.tsx` |
+| The background | `src/ui/lighting/BackgroundPanel.tsx` |
 | What RGB Studio's Run left running | the effect named Custom (`PROGRAM_EFFECT`, `src/model/lighting/program-format.ts`) with a program in what you want |
 
 ## States
@@ -43,6 +43,6 @@ The firmware's effects across the whole keyboard, and the background under every
 
 ## Tests
 
-`src/model/lighting/effect-kinds.test.ts`, `src/ui/lighting/LightsEffects.test.tsx` (groups, warning, greyed Custom; both voices; the background alone on the Ortho 60, nothing on the plain 36), `src/ui/lighting/LightsEffects.click.test.tsx` (the Studio line after Run in Live and Draft, Studio opened from it; the background applied from the panel).
+`src/model/lighting/effect-kinds.test.ts`, `src/ui/lighting/LightsEffects.test.tsx` (groups, warning, greyed Custom; both voices; the background alone on the Ortho 60, nothing on the plain 36), `src/ui/lighting/LightsEffects.click.test.tsx` (the Studio line after Run in Live and Draft, Studio opened from it; the background turned on from the panel).
 
 Each effect's card plays it (`src/ui/properties/EffectPreview.tsx`, ADR 0099): a small board drawn by the firmware's effect code, in the chosen palette and speed; an effect that answers typing gets made-up key presses. Custom plays the program the layout holds, and stays dark without one.

@@ -90,18 +90,38 @@ describe("the way back to the whole keyboard", () => {
 });
 
 describe("the Lights panel's All and Advanced tabs", () => {
-  it("apply an effect and a second effect picked on an opened file", async () => {
-    const page = await lit({ fixture: "plain", mode: "live" });
+  it("store an effect and a second effect as they are picked, on an opened file, with no Apply", async () => {
+    const page = await lit({ fixture: "plain", mode: "draft" });
     const before = page.state().want.extension?.effect;
     await page.click(page.button(/^Flow/));
-    expect(page.state().want.extension?.effect).toBe(before);
+    expect(page.state().want.extension?.effect).not.toBe(before);
     await page.click(page.button(/Advanced/));
     await page.click(page.button(/^Reactive/));
-    await page.click(page.button(/^Apply to the layout/));
-    expect(page.state().want.extension?.effect).not.toBe(before);
     expect(page.state().want.extensionOverlay).toBeDefined();
+    expect(page.shows("Apply to the layout")).toBe(false);
     await page.click(page.button(/All/));
     expect(page.shows("Flow + Reactive")).toBe(true);
+  });
+
+  it("take a dragged brightness only when the slider is let go, and Undo takes it back", async () => {
+    const page = await lit({ board: glove80Board, mode: "draft" });
+    const slider = page.page.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const stored = () => page.state().want.lightingState?.output_brightness;
+    const before = stored();
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    await page.run(async () => {
+      slider.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      for (const value of ["90", "60", "30"]) {
+        set.call(slider, value);
+        slider.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+    expect(slider.value).toBe("30");
+    expect(stored()).toBe(before);
+    await page.run(async () => void slider.dispatchEvent(new PointerEvent("pointerup", { bubbles: true })));
+    expect(stored()).toBe(30);
+    await page.run(() => page.bench.io.travel("undo"));
+    expect(stored()).toBe(before);
   });
 
   it("keep Lights and brightness beside every tab, and offer Try out on a keyboard only", async () => {

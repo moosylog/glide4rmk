@@ -1,15 +1,14 @@
-// RGB Apply to the keyboard (ADR 0019, amended): with the preference on, the
-// panels' Apply for the lights as a whole (on or off, brightness, background)
-// and the effects (effect, overlay, palette, value, speed, parameters) writes
-// to the keyboard at once, in Draft as in Live. The panels write nothing
-// before Apply: these controls are stored in flash.
+// Live's writer for the lights as a whole (on or off, brightness, background)
+// and the effects (effect, overlay, palette, value, speed, parameters): a pick
+// goes to the keyboard at once. In Draft these wait in the draft like every
+// other change (ADR 0103) and nothing here writes.
 //
-// An Apply is still a commit to what you want and one Undo step. The writer
-// then brings the keyboard to what you want for these items only, through the
-// one write path's planner and writer, read back: one write in flight, and
-// never two within 250 ms (a quick second Apply waits and sends the latest).
-// A write that fails leaves the items in the draft in Draft, and in Live puts
-// them back as the keyboard holds them.
+// A pick is still a commit to what you want and one Undo step. The writer then
+// brings the keyboard to what you want for these items only, through the one
+// write path's planner and writer, read back: one write in flight, and never
+// two within 250 ms (a quick second pick waits and sends the latest), so picks
+// cost little flash. A write that fails puts them back as the keyboard holds
+// them.
 
 import { differences, planSync, readSettings, valueAt, withValues, writePlan, type ItemKind, type KeyboardImage, type SyncItem } from "../sync";
 import { errorMessage } from "../session/errors";
@@ -26,12 +25,8 @@ export const REALTIME_KINDS: ReadonlySet<ItemKind> = new Set(["lightingState", "
 export const REALTIME_GAP_MS = 250;
 
 export interface RealtimeWriter {
-  /** Whether lighting changes go to the keyboard at once (the person's preference). */
-  enabled(): boolean;
   /** Commits these items to what you want and has them written soon; refused while Send writes. */
   commit(values: Array<{ item: SyncItem; value: unknown }>): IoWriteResult;
-  /** Has the realtime items that differ from the keyboard written soon (after Undo in Draft). */
-  schedule(): void;
   /** Resolves once nothing is waiting or being written (for tests). */
   settled(): Promise<void>;
 }
@@ -45,7 +40,6 @@ export function realtimeChanges(base: KeyboardImage, want: KeyboardImage): Array
 
 export function realtimeWriter(
   context: Pick<IoContext, "session" | "getState" | "dispatch" | "cols">,
-  enabled: () => boolean,
   wait: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 ): RealtimeWriter {
   const { session, getState, dispatch, cols } = context;
@@ -55,12 +49,14 @@ export function realtimeWriter(
 
   async function writeOnce(): Promise<boolean> {
     const state = getState();
+    if (inDraft(state)) return false;
     const values = realtimeChanges(state.base, state.want);
     if (values.length === 0) return false;
     const gap = last + REALTIME_GAP_MS - Date.now();
     if (gap > 0) await wait(gap);
     // The latest value: what you want may have moved on while waiting.
     const now = getState();
+    if (inDraft(now)) return false;
     const latest = realtimeChanges(now.base, now.want);
     if (latest.length === 0) return false;
     last = Date.now();
@@ -91,10 +87,8 @@ export function realtimeWriter(
       dispatch({ type: "busy", busy: finished("lighting", message) });
       // Live has no draft to keep them in: put back what the keyboard holds.
       const after = getState();
-      if (!inDraft(after)) {
-        const back = latest.map(({ item }) => ({ item, value: valueAt(after.base, item) }));
-        dispatch({ type: "commit", image: withValues(after.want, back), join: true });
-      }
+      const back = latest.map(({ item }) => ({ item, value: valueAt(after.base, item) }));
+      dispatch({ type: "commit", image: withValues(after.want, back), join: true });
       return false;
     }
     return true;
@@ -120,14 +114,12 @@ export function realtimeWriter(
   }
 
   return {
-    enabled,
     commit(values) {
       if (busyOf(getState()).batchBusy) return SENDING;
       dispatch({ type: "wantSet", values });
       schedule();
       return { ok: true, went: "keyboard" };
     },
-    schedule,
     async settled() {
       while (running) await running;
     },

@@ -3,7 +3,7 @@
 
 import { same } from "../../model/deep-equal";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
-import { Slider } from "../lighting/BackgroundPanel";
+import { Slider } from "../lighting/Slider";
 import { Button } from "../kit";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
@@ -84,7 +84,8 @@ export function EffectSettings({ fx }: { fx: EffectsDraft }) {
               min={param.min}
               max={param.max}
               value={block.values[index]}
-              onChange={(value) => fx.setParam(block.effect, index, value)}
+              onChange={(value) => fx.slideParam(block.effect, index, value)}
+              onRelease={(value) => fx.setParam(block.effect, index, value)}
             />
           ))}
         </div>

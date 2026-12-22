@@ -17,7 +17,7 @@ type KeyIo = Pick<WorkbenchIo, "setKey" | "writeKeys" | "travel" | "applyBatch" 
 export function keyIo(context: IoContext): KeyIo {
   const { session, getState, dispatch, cols, features } = context;
   const went = (draft: boolean): IoWriteResult => ({ ok: true, went: destinationOf(session.kind === "offline", draft) });
-  // A send waits for an RGB Apply still being written, so the two never write the same item.
+  // A send waits for a lighting pick still being written, so the two never write the same item.
   const send = async (options?: Parameters<WorkbenchIo["applyBatch"]>[0]) => {
     await context.realtime.settled();
     const sent = await sendStaged({ session, getState, dispatch, features }, options);
@@ -53,8 +53,6 @@ export function keyIo(context: IoContext): KeyIo {
       dispatch({ type: "historyTravel", direction });
       // Live: the keyboard follows through the one write path (ADR 0018).
       if (!inDraft(state)) return send({ settingNow: changes.map(({ item }) => item) });
-      // Draft: RGB settings the step changed go to the keyboard at once (ADR 0019).
-      if (context.realtime.enabled()) context.realtime.schedule();
       return went(true);
     },
     async applyBatch(options) {

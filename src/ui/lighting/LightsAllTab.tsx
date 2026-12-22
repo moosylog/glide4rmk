@@ -8,11 +8,15 @@ import { PaletteSelect, StudioLine } from "../properties/EffectParts";
 import { openProperties } from "../properties/store";
 import type { EffectsDraft } from "../properties/useEffectsDraft";
 import { useTerms } from "../terms";
-import { Slider } from "./BackgroundPanel";
+import { Slider } from "./Slider";
+import { useWorkbench } from "../state";
+import { lightingStateOf } from "../../workbench/wanted";
 
 export function LightsAllTab({ fx }: { fx: EffectsDraft }) {
   const term = useTerms();
   const { draft, setDraft } = fx;
+  // With the lights off, no effect plays, on the board or on the cards.
+  const dark = lightingStateOf(useWorkbench().state)?.output_enabled === false;
   if (!draft) return null;
   const second = fx.hasOverlaySlot ? fx.overlayDraft : undefined;
   const running = second === undefined ? fx.effectName(draft.effect) : `${fx.effectName(draft.effect)} + ${fx.effectName(second)}`;
@@ -26,10 +30,10 @@ export function LightsAllTab({ fx }: { fx: EffectsDraft }) {
         <div className="@container">
           <div className="grid gap-x-6 gap-y-2 @md:grid-cols-2">
             {fx.palettes.length > 0 && <PaletteSelect names={fx.palettes} value={draft.palette} onChange={(palette) => setDraft({ ...draft, palette })} />}
-            <Slider label="Speed" value={draft.speed} onChange={(speed) => setDraft({ ...draft, speed })} />
+            <Slider label="Speed" value={draft.speed} onChange={(speed) => fx.slide({ ...draft, speed })} onRelease={(speed) => setDraft({ ...draft, speed })} />
           </div>
         </div>
-        <EffectGallery play={{ palette: draft.palette, speed: draft.speed, off: !fx.on }} label={term("rgb.effect")} names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} missingCustom={missingCustom} />
+        <EffectGallery play={{ palette: draft.palette, speed: draft.speed, off: !fx.on || dark }} label={term("rgb.effect")} names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} missingCustom={missingCustom} />
         <StudioLine picked={[draft.effect]} />
       </fieldset>
     </div>

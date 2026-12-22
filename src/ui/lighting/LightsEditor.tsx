@@ -10,7 +10,7 @@ import { keyAddressLabel, keyPlaceName } from "../../model/key-address";
 import { selectedKeys } from "../../model/key-selection";
 import { layerName } from "../layer-names";
 import { EditorHeading, EditorPanel } from "../keymap/EditorPanel";
-import { Button } from "../kit";
+import { Button, ErrorBanner } from "../kit";
 import type { EditorTab } from "../keymap/editorTabs";
 import { lightView, useLightView } from "../keymap/lightView";
 import type { LightsTab } from "../../workbench/properties-tabs";
@@ -20,7 +20,6 @@ import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { useEffectsDraft, type EffectsDraft } from "../properties/useEffectsDraft";
-import { EffectsApply } from "./EffectsApply";
 import { LightsAdvancedTab } from "./LightsAdvancedTab";
 import { LightsAllTab } from "./LightsAllTab";
 import { LightsKeyTab } from "./LightsKeyTab";
@@ -29,11 +28,11 @@ import { LightsStatusTab } from "./LightsStatusTab";
 import { useEscape } from "./useEscape";
 import { useCapabilities } from "../use-capabilities";
 
-/** Puts the effects picked and not applied on the board. */
+/** Puts what a dragged effect slider shows on the board. */
 function useShownPick(fx: EffectsDraft) {
-  const { draft, dirty } = fx;
+  const { draft, sliding } = fx;
   const overlay = fx.hasOverlaySlot ? (fx.overlayDraft ?? null) : null;
-  const effects = dirty && draft ? JSON.stringify({ ...draft, overlay, params: fx.blocks.map(({ effect, values }) => ({ effect, values })) }) : null;
+  const effects = sliding && draft ? JSON.stringify({ ...draft, overlay, params: fx.blocks.map(({ effect, values }) => ({ effect, values })) }) : null;
   useEffect(() => lightView.setUnapplied({ effects: effects === null ? undefined : JSON.parse(effects) }), [effects]);
 }
 
@@ -115,7 +114,7 @@ export function LightsEditor({ size }: { size: number }) {
       {tab === "key" && <LightsKeyTab ledId={key?.ledId} />}
       {tab === "status" && <LightsStatusTab />}
       {tab === "advanced" && <LightsAdvancedTab fx={fx} />}
-      <EffectsApply fx={fx} />
+      {fx.error && <ErrorBanner message={fx.error} />}
       </div>
     </EditorPanel>
   );

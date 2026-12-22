@@ -1,9 +1,8 @@
-// The firmware's effects as one draft: the effect, the overlay effect (where
-// the firmware has a second slot), palette, value and speed, and each staged
-// effect's own parameters. Staged locally and applied in one go with
-// io.setExtensionState; the keyboard's returned state is the source of truth.
-// Apply writes to the keyboard at once or to the draft, as Settings' "RGB
-// Apply" says (ADR 0019); nothing is written before Apply.
+// The firmware's effects as the screens pick them: the effect, the overlay
+// effect (where the firmware has a second slot), palette, value and speed, and
+// each running effect's own parameters. A pick is stored at once with
+// io.setExtensionState, to the draft or in Live to the keyboard (ADR 0103); a
+// slider only shows what it is dragged to and is stored when it is let go.
 // Effects are on while their value is above zero: that is what the firmware's
 // RGB toggle flips. For the Lights panel's All and Advanced tabs.
 // Names and ranges all come from the connected firmware.
@@ -13,15 +12,10 @@ import type { LightingExtensionParam, LightingExtensionState } from "../../model
 import type { ExtensionParamWrite } from "../../workbench";
 import { paramEffects } from "../../workbench";
 import { useBusy, useWorkbench } from "../state";
-import { useDeviceDraft } from "../device-draft";
 import { effectLabel } from "../lighting/effectLabel";
 import { useTerms } from "../terms";
 import { SETTING_KEYS, readSetting, writeSetting } from "../settings";
-import { same } from "../../model/deep-equal";
 import { extensionLayersOf, extensionOf, extensionParamsOf } from "../../workbench/wanted";
-
-/** Staged parameter values, keyed by the effect whose list they describe. */
-type ParamDrafts = Record<number, number[]>;
 
 /** One effect's parameters as the screens show them. */
 export interface ParamBlock {
@@ -46,10 +40,10 @@ export function useEffectsDraft() {
   const extensionLayers = extensionLayersOf(state);
 
   const device = useMemo<LightingExtensionState | null>(() => (extension ? { ...extension.state } : null), [extension]);
-  const { draft, setDraft, dirty: selectionDirty, reset: resetDraft } = useDeviceDraft(device);
-  const { draft: overlayDraft, setDraft: setOverlayDraft, dirty: overlayDirty, reset: resetOverlay } = useDeviceDraft(
-    extensionLayers?.overlay,
-  );
+  const overlayDraft = extensionLayers?.overlay;
+  /** What a slider being dragged shows, before it is let go. */
+  const [sliding, setSliding] = useState<{ state?: LightingExtensionState; param?: ExtensionParamWrite } | null>(null);
+  const draft = sliding?.state ?? device;
   // The brightness to turn effects back on at: the last one the keyboard had
   // above zero, kept in the browser so it outlives this window (the keyboard
   // stores the 0 while they are off).
@@ -63,76 +57,39 @@ export function useEffectsDraft() {
     }
   }, [applied, bundle.info.serial_number]);
 
-  // Parameters belong to the *staged* effects: the protocol serves any effect's
-  // list, so picking one previews its parameters before Apply.
-  const stagedEffect = draft?.effect ?? null;
-  const stagedOverlay = extensionLayers === null ? undefined : overlayDraft;
-  const staged = useMemo(
-    () => (stagedEffect === null ? [] : paramEffects(stagedEffect, stagedOverlay)),
-    [stagedEffect, stagedOverlay],
-  );
+  const effect = device?.effect ?? null;
+  const overlay = extensionLayers === null ? undefined : overlayDraft;
+  const running = useMemo(() => (effect === null ? [] : paramEffects(effect, overlay)), [effect, overlay]);
   const loadParams = io.loadExtensionParams;
   useEffect(() => {
-    for (const effect of staged) loadParams(effect);
-  }, [staged, loadParams]);
+    for (const each of running) loadParams(each);
+  }, [running, loadParams]);
 
   const store = extensionParamsOf(state);
-  // Parameter drafts follow the keyboard while untouched, and are keyed by
-  // effect so switching effects never carries values over.
-  const [paramDrafts, setParamDrafts] = useState<ParamDrafts>({});
-  const loadedRef = useRef<ParamDrafts>({});
-  useEffect(() => {
-    const previous = loadedRef.current;
-    const fresh: ParamDrafts = { ...previous };
-    for (const effect of staged) {
-      const items = store[effect];
-      if (items !== undefined) fresh[effect] = items.map((param) => param.value);
-    }
-    loadedRef.current = fresh;
-    setParamDrafts((current) => {
-      let next = current;
-      for (const effect of staged) {
-        const values = fresh[effect];
-        if (values === undefined) continue;
-        const held = current[effect];
-        // Staged edits survive a push from the keyboard, like the selection draft.
-        if (held !== undefined && previous[effect] !== undefined) {
-          if (!same(held, previous[effect])) continue;
-          if (same(held, values)) continue;
-        }
-        if (next === current) next = { ...current };
-        next[effect] = values;
-      }
-      return next;
-    });
-  }, [store, staged]);
-
-  const hasOverlaySlot = extensionLayers !== null;
-
-  // One block per staged effect, where the keyboard advertised parameters and
-  // the draft has caught up with them.
-  const blocks: ParamBlock[] = staged.flatMap((effect) => {
-    const items = store[effect];
-    const values = paramDrafts[effect];
+  // One block per running effect, where the keyboard advertised parameters.
+  const blocks: ParamBlock[] = running.flatMap((each) => {
+    const items = store[each];
     if (items === undefined || items.length === 0) return [];
-    if (values === undefined || values.length !== items.length) return [];
-    return [{ effect, items, values }];
+    const dragged = sliding?.param?.effect === each ? sliding.param : undefined;
+    return [{ effect: each, items, values: items.map((param, index) => (dragged?.index === index ? dragged.value : param.value)) }];
   });
-  const paramWrites: ExtensionParamWrite[] = blocks.flatMap((block) =>
-    block.items.flatMap((param, index) =>
-      block.values[index] === param.value ? [] : [{ effect: block.effect, index, value: block.values[index] }],
-    ),
-  );
   const effects = bundle.extensionEffectNames;
-  const dirty = selectionDirty || overlayDirty || paramWrites.length > 0;
+
+  const commit = (next: LightingExtensionState | null, params: ExtensionParamWrite[] = [], second = overlayDraft) => {
+    setSliding(null);
+    if (next) void io.setExtensionState({ ...next }, params, second);
+  };
 
   return {
     /** Null when the firmware has no effects. */
     draft,
-    setDraft,
+    /** A pick: stored at once. */
+    setDraft: (next: LightingExtensionState) => commit(next),
+    /** A slider on its way: shown, not stored. */
+    slide: (next: LightingExtensionState) => setSliding({ state: next }),
     overlayDraft,
-    setOverlayDraft,
-    hasOverlaySlot,
+    setOverlayDraft: (second: number | undefined) => commit(device, [], second),
+    hasOverlaySlot: extensionLayers !== null,
     blocks,
     effects,
     palettes: bundle.extensionPaletteNames,
@@ -140,31 +97,19 @@ export function useEffectsDraft() {
     /** Effects render while their value is above zero. */
     on: (draft?.value ?? 0) > 0,
     setOn(on: boolean) {
-      if (draft) setDraft({ ...draft, value: on ? lastOn.current : 0 });
+      if (device) commit({ ...device, value: on ? lastOn.current : 0 });
     },
-    setParam: (effect: number, index: number, value: number) =>
-      setParamDrafts((current) => {
-        const values = current[effect];
-        if (values === undefined) return current;
-        return { ...current, [effect]: values.map((v, i) => (i === index ? value : v)) };
-      }),
-    defaults: (block: ParamBlock) => setParamDrafts((current) => ({ ...current, [block.effect]: block.items.map((param) => param.default) })),
-    dirty,
+    slideParam: (of: number, index: number, value: number) => setSliding({ param: { effect: of, index, value } }),
+    setParam: (of: number, index: number, value: number) => commit(device, [{ effect: of, index, value }]),
+    defaults: (block: ParamBlock) =>
+      commit(
+        device,
+        block.items.flatMap((param, index) => (param.value === param.default ? [] : [{ effect: block.effect, index, value: param.default }])),
+      ),
+    /** What a slider being dragged shows, for the board; nothing otherwise. */
+    sliding: sliding !== null,
     busy: lightingBusy,
     error: lightingError,
-    apply: () => draft && io.setExtensionState({ ...draft }, paramWrites, overlayDraft),
-    revert() {
-      resetDraft();
-      resetOverlay();
-      setParamDrafts((current) => {
-        const next = { ...current };
-        for (const effect of staged) {
-          const items = store[effect];
-          if (items !== undefined) next[effect] = items.map((param) => param.value);
-        }
-        return next;
-      });
-    },
   };
 }
 

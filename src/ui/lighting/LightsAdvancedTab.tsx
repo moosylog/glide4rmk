@@ -15,8 +15,9 @@ import type { EffectsDraft } from "../properties/useEffectsDraft";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import { useCapabilities } from "../use-capabilities";
-import { layerMetadataOf } from "../../workbench/wanted";
-import { BackgroundPanel, Slider } from "./BackgroundPanel";
+import { layerMetadataOf, lightingStateOf } from "../../workbench/wanted";
+import { BackgroundPanel } from "./BackgroundPanel";
+import { Slider } from "./Slider";
 import { ConditionalRulesPanel } from "./ConditionalRulesPanel";
 import { FirmwareRulesPanel } from "./FirmwareRulesPanel";
 
@@ -36,7 +37,7 @@ export function LightsAdvancedTab({ fx }: { fx: EffectsDraft }) {
         <fieldset disabled={!fx.on} className={fx.on ? "flex min-w-0 flex-col gap-3" : "flex min-w-0 flex-col gap-3 opacity-50"}>
           {fx.hasOverlaySlot && (
             <EffectGallery
-              play={{ palette: draft.palette, speed: draft.speed, off: !fx.on }}
+              play={{ palette: draft.palette, speed: draft.speed, off: !fx.on || lightingStateOf(state)?.output_enabled === false }}
               label={term("rgb.overlay")}
               names={fx.effects}
               value={fx.overlayDraft}
@@ -51,7 +52,7 @@ export function LightsAdvancedTab({ fx }: { fx: EffectsDraft }) {
           )}
           <StudioLine picked={[second]} />
           <SectionLabel>{term("lights.effectSettings")}</SectionLabel>
-          <Slider label={term("lights.effectBrightness")} min={1} value={draft.value} onChange={(value) => setDraft({ ...draft, value })} />
+          <Slider label={term("lights.effectBrightness")} min={1} value={draft.value} onChange={(value) => fx.slide({ ...draft, value })} onRelease={(value) => setDraft({ ...draft, value })} />
           <EffectSettings fx={fx} />
         </fieldset>
       )}

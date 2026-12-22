@@ -1,13 +1,11 @@
 // The io's lighting: refresh, the lighting state, scenes, the rule table, wake
 // layers and the extension effect with its parameters. In Draft the controls
 // change what you want through the io's `draft`, judged by Guard and refused
-// while Send runs (ADR 0018); in Live they are written at once. With
-// realtime lighting on, the lights and effects go at once in both (ADR 0019).
+// while Send runs (ADR 0018); in Live they are written at once, the lights and
+// effects by the writer in realtime.ts (ADR 0103).
 
-import { paramEffects } from "./lighting-drafts";
 import { commitValues } from "./apply";
 import type { IoContext, WorkbenchIo } from "./io";
-import { extensionLayersOf, extensionOf } from "./wanted";
 import { checkOtherHalf } from "./draft/other-half";
 
 type LightingIo = Pick<
@@ -74,8 +72,7 @@ export function lightingIo(context: IoContext): LightingIo {
     },
     setLightingState(mutable) {
       const values = [{ item: { kind: "lightingState" as const }, value: mutable }];
-      if (realtime.enabled()) return Promise.resolve(realtime.commit(values));
-      return draft(values) ?? commitValues(context, values);
+      return draft(values) ?? Promise.resolve(realtime.commit(values));
     },
     setScenePolicy(policy) {
       const values = [{ item: { kind: "layerPolicy" as const }, value: policy }];
@@ -91,17 +88,7 @@ export function lightingIo(context: IoContext): LightingIo {
         ...(getState().reports.lighting.extensionLayers ? [{ item: { kind: "extensionOverlay" as const }, value: overlay ?? null }] : []),
         ...params.map(({ effect, index, value }) => ({ item: { kind: "effectParam" as const, effect, index }, value })),
       ];
-      if (realtime.enabled()) return Promise.resolve(realtime.commit(values));
-      const drafted = draft(values);
-      if (drafted) return drafted;
-      // Live: one commit through Send's path, which writes only the parts that changed.
-      return commitValues(context, values).then((done) => {
-        if (!done.ok) return done;
-        const now = getState();
-        const effect = extensionOf(now)?.state.effect;
-        if (effect !== undefined) for (const each of paramEffects(effect, extensionLayersOf(now)?.overlay)) loadParams(each);
-        return done;
-      });
+      return draft(values) ?? Promise.resolve(realtime.commit(values));
     },
     loadExtensionParams: loadParams,
   };

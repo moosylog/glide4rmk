@@ -77,7 +77,7 @@ export interface WorkbenchIo {
   importLayout(file: LayoutImport, notes?: Partial<LayoutNotes>): Promise<LayoutImported>;
   /** A Flow (ADR 0025): its script on what you want, its operations committed as one. */
   runFlow(flow: Flow, values: Readonly<Record<string, unknown>>, env: FlowEnvironment): Promise<FlowRun>;
-  /** Resolves once realtime lighting has nothing waiting or being written. */
+  /** Resolves once Live's lighting writer has nothing waiting or being written. */
   realtimeSettled(): Promise<void>;
   setKey(layer: number, row: number, col: number, action: KeyAction): Promise<IoWriteResult>;
   /** Several keys as one change (a swap, a paste): the `set_keys` operation. */
@@ -265,8 +265,6 @@ export interface IoOptions {
   judge?: Judge;
   /** Which half of a split board each LED is on. */
   ledNodes?: Readonly<Record<number, number>>;
-  /** Whether lighting and effects reach the keyboard as they change (ADR 0019); off without one. */
-  realtimeLighting?: () => boolean;
   /** Whether Send may overwrite these items the keyboard changed since; without
    *  one nobody is asked and they stay in the draft. The screen asks. */
   confirmOverwrite?: (items: SyncItem[], state: WorkbenchState) => Promise<boolean>;
@@ -294,10 +292,10 @@ export function makeIo(
   session: RynkSession,
   getState: () => WorkbenchState,
   dispatch: WorkbenchDispatch,
-  { cols, onDisconnect, features = NO_IO_FEATURES, judge, ledNodes = {}, realtimeLighting = () => false, confirmOverwrite }: IoOptions,
+  { cols, onDisconnect, features = NO_IO_FEATURES, judge, ledNodes = {}, confirmOverwrite }: IoOptions,
 ): WorkbenchIo {
   const draft: IoContext["draft"] = (values) => (inDraft(getState()) ? judgedEdit(context, [{ type: "wantSet", values }]) : null);
-  const realtime = realtimeWriter({ session, getState, dispatch, cols }, realtimeLighting);
+  const realtime = realtimeWriter({ session, getState, dispatch, cols });
   const context: IoContext = { session, getState, dispatch, cols, features, judge: judge ?? guardOf(cols), ledNodes, draft, realtime, confirmOverwrite };
   return {
     apply: (name, input) => applyOperation(context, name, input),

@@ -35,7 +35,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0016](0016-rgb-lighting-the-glide-way.md) | RGB lighting the GLIDE way | Accepted; amended by 0024, 0068, 0100 |
 | [0017](0017-a-core-for-the-workbench.md) | A core for the workbench | Accepted |
 | [0018](0018-the-draft-is-a-wanted-image.md) | The draft is a wanted image beside its base; one history in Draft and Live | Accepted; amended by 0022; replaced in part by 0058 |
-| [0019](0019-operations.md) | Operations: named changes from one image to another | Accepted; amended by 0023, 0046 |
+| [0019](0019-operations.md) | Operations: named changes from one image to another | Accepted; amended by 0023, 0046, 0103 |
 | [0020](0020-behavior-library.md) | The Behavior Library: names beside the slots, one editor, every edit an operation | Accepted; amended by 0031, 0046 |
 | [0021](0021-keys-by-whole-rows.md) | Keys are written by whole rows | Accepted |
 | [0022](0022-base-basis-and-lives-own-send.md) | The base is the last read; what a draft was based on; Live's own send | Accepted |
@@ -118,4 +118,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0100](0100-lights-are-one-panel.md) | Lights are one panel on the board | Accepted |
 | [0101](0101-a-status-light-is-set-on-the-key.md) | A status light is set on the key | Accepted |
 | [0102](0102-the-keys-view-shows-no-lights.md) | The Keys view shows no lights | Accepted |
+| [0103](0103-one-gate-lighting-waits-in-the-draft.md) | One gate: lighting waits in the draft | Accepted |
 <!-- /adr-index -->

@@ -22,7 +22,6 @@ import { MessageHost } from "./messages/MessageHost";
 import { LightsEffects } from "../test/lights";
 import { ConditionalRulesPanel } from "./lighting/ConditionalRulesPanel";
 import { LayerLightsSection } from "./properties/LayerLightsSection";
-import { termFor } from "./terms";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };
 const go60 = offlineBoard("go60");
@@ -87,17 +86,16 @@ describe.each(BOARDS)("every light removed from its own screen, on the %s", (_, 
     await page.click(within(page, "[data-try-out-left]", "Clear"));
     await page.until(() => Object.keys(page.state().reports.lighting.overlay).length === 0, "no try-out lights");
 
-    // The effect: the All tab's switch, then Apply.
+    // The effect: the All tab's switch.
     await page.click(page.page.querySelector('[role="switch"]')!);
-    await page.click(page.button(termFor("apply.keyboard", "technical")));
     await page.until(() => extensionOf(page.state())?.state.value === 0, "the effect off");
 
-    // The background: its box, then its own Apply.
+    // The background: its box.
     await page.click(page.page.querySelector('[data-background] input[type="checkbox"]')!);
-    await page.click(within(page, "[data-background]", termFor("apply.keyboard", "technical")));
     await page.until(() => lightingStateOf(page.state())?.background.enabled === false, "the background off");
 
     await page.until(() => sources(page).every((kind) => kind!.startsWith("builtIn")), "only built-in sources on the key");
+    await page.run(() => page.bench.io.realtimeSettled());
     const lighting = page.bench.session.lighting;
     expect(await lighting.scenes.readScenes()).toEqual([]);
     expect(await lighting.conditionalScenes.read()).toEqual([]);

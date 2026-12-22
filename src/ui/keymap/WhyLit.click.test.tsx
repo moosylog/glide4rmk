@@ -71,9 +71,11 @@ describe.each(BOARDS)("why the key is lit, on the %s", (_, board, led) => {
     if (effect) {
       await remove(page, "effect");
       await page.until(() => !kinds(page).includes("effect"), "the effect off");
+      await page.run(() => page.bench.io.realtimeSettled());
     }
     await remove(page, "background");
     await page.until(() => !kinds(page).includes("background"), "the background off");
+    await page.run(() => page.bench.io.realtimeSettled());
     expect((await page.bench.session.lighting.state()).background.enabled).toBe(false);
   });
 

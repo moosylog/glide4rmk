@@ -110,7 +110,7 @@ export function EditorShell(props: EditorShellProps) {
   const { subtitle, name, onName, namePlaceholder, cards, selected, onSelect, add, list, dirty, problem, onApply, onClose, fit = false, onSwap, children } = props;
   const term = useTerms();
   const swappable = cards.filter((card) => card.swap).map((card) => card.id);
-  const applyLabel = useApplyLabel("stored");
+  const applyLabel = useApplyLabel();
   const swap = useCardSwap(swappable, (from, to) => onSwap?.(from, to));
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [busy, setBusy] = useState(false);
