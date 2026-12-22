@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { KeyView } from "../../model/keyboard";
 import { BoardWell, KeyboardCanvas } from "../KeyboardCanvas";
-import type { KeyDecor } from "../KeyboardCanvas";
+import type { KeyDecor, KeyboardCanvasProps } from "../KeyboardCanvas";
 
 import { keyFace, specialKind } from "../keyface/keyFace";
 import { PREFERENCES, detectOs, usePreference } from "../preferences";
@@ -38,7 +38,11 @@ import { useKeyMoves } from "./useKeyMoves";
 import { useArrowKeys } from "./useArrowKeys";
 import { useKeySelection } from "./useKeySelection";
 import { selectedKeys, selectionShowing } from "../../model/key-selection";
-import { useLightView } from "./lightView";
+import { lightView, useLightView } from "./lightView";
+import { LitCanvas } from "../lighting/LitCanvas";
+import { LightsBar } from "../lighting/LightsBar";
+import { lightsDiffer, lightsShown } from "../../workbench/lights-shown";
+import { Segmented } from "../kit";
 import { LightsButton } from "./LightsButton";
 import { beginStroke } from "../draft/useHistory";
 import { shownColor, type KeyLight } from "../../model/lighting/key-light";
@@ -94,6 +98,18 @@ export function KeymapCenter() {
   // The touchpad modules this layout fits, where the board's profile places them (ADR 0028).
   const pointing = capabilities.has("pointing");
   const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.notes.modules, pointing), [bundle.boardProfile, state.notes.modules, pointing]);
+  // Under Lights the board shows what the keyboard shows (workbench/lights-shown.ts).
+  const hasLights = capabilities.has("lighting.state") && bundle.model.keys.some((key) => key.ledId !== undefined);
+  const lightsBoard = hasLights && light.board;
+  // Painting goes into your changes, so it is them the board then shows.
+  const source = light.onKeyboard && !light.brush && !light.selecting && bundle.session.kind !== "offline" ? "base" : "want";
+  const asked = { layer: state.view.uiLayer, preview: light.preview };
+  const shownLights = useMemo(
+    () => (lightsBoard ? lightsShown(state, { ...asked, source }) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lightsBoard, source, state.want, state.base, state.reports, state.link.tryOut, state.view.uiLayer, light.preview],
+  );
+  const differs = lightsBoard && lightsDiffer(state, asked);
   const chosen = useKeySelection(light.selecting ? "many" : null);
   useArrowKeys();
 
@@ -231,6 +247,61 @@ export function KeymapCenter() {
     ];
   };
 
+  const canvas: KeyboardCanvasProps = {
+    model: bundle.model,
+    className: "h-full w-full",
+    decorFor,
+    encoderDecorFor: (enc) => ({
+      selected:
+        state.view.selection?.type === "encoder" &&
+        state.view.selection.id === enc.id,
+      staged: isDrafted(state, { kind: "encoder", layer: state.view.uiLayer, id: enc.id }),
+    }),
+    pointingDevices: pads.devices,
+    pointingDeviceDecorFor: pads.decorFor,
+    onKeyContextMenu: (key, event) => {
+      dispatch({ type: "select", selection: selectionShowing(state.view.selection, key) });
+      // From the keyboard (the menu key, Shift+F10) there is no pointer: open by the key.
+      const fromKeyboard = event.clientX === 0 && event.clientY === 0;
+      const box = (event.currentTarget as Element).getBoundingClientRect();
+      setKeyMenu(
+        fromKeyboard ? { x: box.left, y: box.bottom + 4, key } : { x: event.clientX, y: event.clientY, key },
+      );
+    },
+    onKeyHover: setHovered,
+    onKeyPointerDown: (key, event) => {
+      moves.cancelKeyboardMove();
+      // A secondary click opens the quick menu, which selects for itself.
+      if (chosen.press(key, event) || chosen.secondary(event)) return;
+      if (light.brush) {
+        beginStroke(io);
+        paintKey(key, light.brush);
+      } else dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } });
+    },
+    onKeyPointerEnter: (key, event) => {
+      if (!(event.buttons & 1) || chosen.cross(key)) return;
+      if (light.brush) paintKey(key, light.brush);
+    },
+    onKeyKeyboardActivate: keyboardActivateKey,
+    onKeyFocus: moves.keyboardFocus,
+    onKeyDragChange: moves.dragChange,
+    keyDraggable: () => !light.brush && !chosen.dragSelects(),
+    onKeyDrop: moves.dragDrop,
+    onEncoderPointerDown: (enc) => {
+      dispatch({ type: "select", selection: { type: "encoder", id: enc.id } });
+    },
+    onPointingDeviceActivate: pads.onActivate,
+    addOns,
+    addOnDecorFor: pads.addOnDecorFor,
+    onAddOnActivate: pads.onAddOnActivate,
+    onBackgroundPointerDown: () => {
+      moves.cancelKeyboardMove();
+      // A Paint drag can start off the keys too: it is still one stroke.
+      if (light.brush) beginStroke(io);
+      dispatch({ type: "select", selection: null });
+    },
+  };
+
   return (
     <div className="relative flex min-h-0 flex-1 flex-col max-lg:min-h-[380px] max-sm:min-h-[290px]">
       <BoardWell
@@ -252,70 +323,32 @@ export function KeymapCenter() {
                 onPreview={setPastePreview}
               />
             )}
-            <CanvasPill message={moves.status() ?? clipMessage} hint={!clipboard.held} />
+            <CanvasPill message={moves.status() ?? clipMessage} hint={!clipboard.held && !lightsBoard} />
+            {shownLights && <LightsBar shown={shownLights} differs={differs} />}
           </div>
         }
         tools={
           <>
             {hovered && !drag && <KeyHoverCard keyView={hovered} />}
-            <LightsButton shown={layerLightingAvailable ? showLighting : undefined} onShown={setShowLighting} />
+            {hasLights && (
+              <div title={term("lights.screenNote")}>
+                <Segmented
+                  layout="fit"
+                  className="h-9 bg-raised shadow-2xl"
+                  items={[
+                    { value: "keys", label: term("lights.keys") },
+                    { value: "lights", label: term("lights.lights") },
+                  ]}
+                  value={light.board ? "lights" : "keys"}
+                  onChange={(value) => lightView.setBoard(value === "lights")}
+                />
+              </div>
+            )}
+            <LightsButton shown={layerLightingAvailable && !lightsBoard ? showLighting : undefined} onShown={setShowLighting} />
           </>
         }
       >
-        <KeyboardCanvas
-          model={bundle.model}
-          className="h-full w-full"
-          decorFor={decorFor}
-          encoderDecorFor={(enc) => ({
-            selected:
-              state.view.selection?.type === "encoder" &&
-              state.view.selection.id === enc.id,
-            staged: isDrafted(state, { kind: "encoder", layer: state.view.uiLayer, id: enc.id }),
-          })}
-          pointingDevices={pads.devices}
-          pointingDeviceDecorFor={pads.decorFor}
-          onKeyContextMenu={(key, event) => {
-            dispatch({ type: "select", selection: selectionShowing(state.view.selection, key) });
-            // From the keyboard (the menu key, Shift+F10) there is no pointer: open by the key.
-            const fromKeyboard = event.clientX === 0 && event.clientY === 0;
-            const box = (event.currentTarget as Element).getBoundingClientRect();
-            setKeyMenu(
-              fromKeyboard ? { x: box.left, y: box.bottom + 4, key } : { x: event.clientX, y: event.clientY, key },
-            );
-          }}
-          onKeyHover={setHovered}
-          onKeyPointerDown={(key, event) => {
-            moves.cancelKeyboardMove();
-            // A secondary click opens the quick menu, which selects for itself.
-            if (chosen.press(key, event) || chosen.secondary(event)) return;
-            if (light.brush) {
-              beginStroke(io);
-              paintKey(key, light.brush);
-            } else dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } });
-          }}
-          onKeyPointerEnter={(key, event) => {
-            if (!(event.buttons & 1) || chosen.cross(key)) return;
-            if (light.brush) paintKey(key, light.brush);
-          }}
-          onKeyKeyboardActivate={keyboardActivateKey}
-          onKeyFocus={moves.keyboardFocus}
-          onKeyDragChange={moves.dragChange}
-          keyDraggable={() => !light.brush && !chosen.dragSelects()}
-          onKeyDrop={moves.dragDrop}
-          onEncoderPointerDown={(enc) => {
-            dispatch({ type: "select", selection: { type: "encoder", id: enc.id } });
-          }}
-          onPointingDeviceActivate={pads.onActivate}
-          addOns={addOns}
-          addOnDecorFor={pads.addOnDecorFor}
-          onAddOnActivate={pads.onAddOnActivate}
-          onBackgroundPointerDown={() => {
-            moves.cancelKeyboardMove();
-            // A Paint drag can start off the keys too: it is still one stroke.
-            if (light.brush) beginStroke(io);
-            dispatch({ type: "select", selection: null });
-          }}
-        />
+        {shownLights ? <LitCanvas {...canvas} shown={shownLights} /> : <KeyboardCanvas {...canvas} />}
       </BoardWell>
       {drag && moves.carry && (
         <CarriedKey

@@ -2,13 +2,15 @@
 // the second effect on top): wrapping grids of buttons under "Moves on its
 // own", "Answers typing" and "Other" (model/lighting/effect-kinds.ts), the one
 // filling the slot pressed. Names and numbers are the firmware's own. A
-// firmware without Custom shows its card greyed, saying so.
+// firmware without Custom shows its card greyed, saying so. Each card plays its
+// effect (EffectPreview.tsx).
 
 import { useId } from "react";
 import { Button, cx } from "../kit";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 import { groupedEffects } from "../../model/lighting/effect-kinds";
 import { useTerms } from "../terms";
+import { EffectPreview } from "./EffectPreview";
 
 function EffectCard({ name, number, chosen, onPick, note, disabled }: {
   name: string;
@@ -28,19 +30,22 @@ function EffectCard({ name, number, chosen, onPick, note, disabled }: {
       title={number === undefined ? undefined : `Effect ${number} · ${name}`}
       onClick={onPick}
       className={cx(
-        "flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left transition-colors disabled:cursor-not-allowed",
+        "flex min-w-0 cursor-pointer flex-col gap-1 rounded-lg border px-2.5 py-1.5 text-left transition-colors disabled:cursor-not-allowed",
         disabled && "opacity-50",
         chosen ? "border-accent bg-accent-dim text-ink" : "border-line-strong text-mute enabled:hover:border-mute enabled:hover:text-ink",
       )}
     >
-      <span className={cx("flex size-3 shrink-0 items-center justify-center rounded-full border", chosen ? "border-accent" : "border-mute")}>
-        {chosen && <span className="size-1.5 rounded-full bg-accent" />}
+      <span className="flex w-full min-w-0 items-center gap-2">
+        <span className={cx("flex size-3 shrink-0 items-center justify-center rounded-full border", chosen ? "border-accent" : "border-mute")}>
+          {chosen && <span className="size-1.5 rounded-full bg-accent" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-body font-semibold">{name}</span>
+          {note && <span className="block truncate text-caption text-warn">{note}</span>}
+        </span>
+        {number !== undefined && <span className="tnum shrink-0 text-caption text-faint">#{number}</span>}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-body font-semibold">{name}</span>
-        {note && <span className="block truncate text-caption text-warn">{note}</span>}
-      </span>
-      {number !== undefined && <span className="tnum shrink-0 text-caption text-faint">#{number}</span>}
+      {number !== undefined && <EffectPreview name={name} />}
     </button>
   );
 }

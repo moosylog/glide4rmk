@@ -267,3 +267,32 @@ describe("dragging a key onto another", () => {
     expect(draftSize(draftGroups(page.state()))).toBe(0);
   });
 });
+
+describe("the board under Lights", () => {
+  const glows = (page: Mounted) => page.page.querySelectorAll("[data-key] ellipse").length;
+
+  it("shows what the keyboard shows on an opened file, effects included", async () => {
+    const page = await mountWorkbench(<KeymapCenter />, { fixture: "plain", mode: "live" });
+    await page.click(page.button(/^Lights $/));
+    await page.until(() => glows(page) > 0, "the effect on the keys");
+    expect(page.shows("Shows the effects built into this app.")).toBe(true);
+    expect(page.shows("On the keyboard now")).toBe(false);
+    await page.click(page.button(/^Keys $/));
+    expect(page.shows("Shows the effects built into this app.")).toBe(false);
+  });
+
+  it("keeps painting and selecting, and offers what is on the keyboard only while it differs", async () => {
+    const page = await open("draft");
+    await page.click(page.button(/^Lights $/));
+    await page.click(page.canvasKey(0, 1));
+    expect(chosen(page)).toEqual([place(0, 1)]);
+    expect(page.shows("On the keyboard now")).toBe(false);
+    const lighting = page.state().want.lightingState!;
+    await page.run(() => page.bench.io.setLightingState({ ...lighting, output_enabled: false }));
+    expect(page.shows("On the keyboard now")).toBe(true);
+    expect(page.shows("The lights are off.")).toBe(true);
+    expect(glows(page)).toBe(0);
+    await page.click(page.button("On the keyboard now"));
+    await page.until(() => glows(page) > 0, "the keyboard's lights");
+  });
+});

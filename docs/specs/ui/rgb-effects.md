@@ -49,3 +49,5 @@ The fourth lighting tab of Layout properties (ADR 0016, 0068): the firmware's ef
 ## Tests
 
 `src/model/lighting/effect-kinds.test.ts`, `src/ui/properties/EffectsSection.test.tsx` (groups, warning, greyed Custom; both voices; the background alone on the Ortho 60, nothing on the plain 36), `src/ui/properties/EffectsSection.click.test.tsx` (the Studio line after Run in Live and Draft, Studio opened from it; the background applied from the tab).
+
+Each effect's card plays it (`src/ui/properties/EffectPreview.tsx`, ADR 0099): a small board drawn by the firmware's effect code, in the chosen palette and speed; an effect that answers typing gets made-up key presses. Custom plays the program the layout holds, and stays dark without one.

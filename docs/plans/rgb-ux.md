@@ -1,6 +1,6 @@
 # One place for lights, showing what the keyboard shows
 
-**State: approved by the project owner and being built; §5 lists the steps left. Every "To decide" question has its proposed answer, except 6: the Background stays as it is until it is checked on a keyboard.**
+**State: approved by the project owner and being built; §5 lists the steps left. The Keys | Lights board and the playing effect cards are built (ADR 0099). Every "To decide" question has its proposed answer, except 6: the Background stays as it is until it is checked on a keyboard.**
 
 Mockups (private to the owner until shared): [GLIDE4RMK lights, future state](https://claude.ai/artifact/8Q3YNMpfT37cRHoLXZVLxJ): the Lights view, a selected key, choosing an effect, the Keys view and a phone. They show the second version: a panel on the right and a simplified top bar, which §3 no longer proposes. It builds on ADR 0035 and 0050, and would amend 0016, 0024 and 0068.
 
@@ -219,7 +219,7 @@ How much of the lower effect the top one hides, from running the newest effect c
      [Keyfall ] [Shockwave] [Comet ]     Not in this keyboard's firmware.
 ```
 
-The names, groups, warning and greyed Custom are on today's RGB Effects tab, both slots on that tab; the cards play from step 4 on, and the move under Advanced comes with step 6.
+The names, groups, warning and greyed Custom are on today's RGB Effects tab, both slots on that tab; the cards play, and the move under Advanced comes with step 6.
 
 Custom on firmware without it is greyed with that line and "Open RGB Studio"; the Studio says where the effect goes instead (on one layer's key lights, over both effects). With no program uploaded, Custom says "Nothing uploaded yet".
 
@@ -245,11 +245,10 @@ Reported by the owner. Not reproduced: picking, Apply and reading back keep the 
 
 ## 5. Steps
 
-One commit each; the old places stay until the step that replaces them. Each is tested on an opened file with no keyboard as well as on a simulated one. Each updates its page in `docs/specs/ui/`; a new ADR comes with step 4.
+One commit each; the old places stay until the step that replaces them. Each is tested on an opened file with no keyboard as well as on a simulated one. Each updates its page in `docs/specs/ui/`.
 
 | # | Step | Files | Tests |
 |---|---|---|---|
-| 4 | Keys \| Lights on the board, the true board, read-only, the previews and "On the keyboard now" | `src/ui/keymap/KeymapCenter.tsx`, `src/ui/canvas/keys.tsx` | `src/ui/keymap/KeymapCenter.click.test.tsx` |
 | 5 | The panel under the board; a selected key, with Paint and Select | `src/ui/keymap/LayerLighting.tsx`, `src/ui/keymap/lightView.ts`, `src/ui/keymap/WhyLit.tsx` | `src/ui/keymap/LayerLighting.click.test.tsx`, `src/ui/keymap/WhyLit.click.test.tsx` |
 | 6 | Lights, brightness, effect, colours, speed; Advanced with Try out and background | `src/ui/lighting/LightsPanel.tsx`, `src/ui/properties/EffectsSection.tsx`, `src/ui/properties/useEffectsDraft.ts` | `src/ui/properties/EffectsSection.click.test.tsx` |
 | 7 | Layer colours and status lights in the panel | `src/ui/properties/LayerLightsSection.tsx`, `src/ui/properties/StatusLightsSection.tsx` | their click tests |

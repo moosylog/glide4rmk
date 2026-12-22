@@ -98,3 +98,16 @@ export const LED_PRESETS: readonly LightingRgb8[] = [
   { r: 236, g: 72, b: 153 },
   { r: 255, g: 255, b: 255 },
 ];
+
+/** The faintest a lit LED is drawn. */
+const LED_FLOOR = 0.2;
+
+/** An LED as the Lights board draws it: the hue at full strength, its
+ *  brightness as opacity, so a dim light stays visible and a fade still fades. */
+export function ledCss({ r, g, b }: LightingRgb8): string | undefined {
+  const peak = Math.max(r, g, b);
+  if (peak === 0) return undefined;
+  const full = (channel: number) => Math.round((channel * 255) / peak);
+  const alpha = Math.max(LED_FLOOR, Math.sqrt(peak / 255));
+  return `rgb(${full(r)} ${full(g)} ${full(b)} / ${alpha.toFixed(2)})`;
+}
