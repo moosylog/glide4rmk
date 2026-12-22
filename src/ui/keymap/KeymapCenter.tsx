@@ -307,7 +307,9 @@ export function KeymapCenter() {
       className={cx(
         "relative flex min-h-0 flex-1 flex-col",
         // Under Lights the board shares its canvas with the Preview row, so it is given more.
-        lightsBoard ? "max-lg:h-[420px] max-lg:flex-none" : "max-lg:min-h-[380px] max-sm:min-h-[290px]",
+        // A set height on narrow screens, where the page scrolls: the drawing needs one.
+        lightsBoard ? "max-lg:h-[420px]" : "max-lg:h-[380px] max-sm:h-[290px]",
+        "max-lg:flex-none",
       )}
     >
       <BoardWell

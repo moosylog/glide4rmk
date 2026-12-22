@@ -85,8 +85,8 @@ export function ComboFocusCanvas({ focus }: { focus: ComboFocus }) {
   };
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col max-lg:min-h-[380px] max-sm:min-h-[290px]">
-      <BoardWell model={bundle.model} flush top={<FocusPill focus={focus} />}>
+    <div className="relative flex min-h-0 flex-1 flex-col max-lg:h-[380px] max-lg:flex-none max-sm:h-[290px]">
+      <BoardWell model={bundle.model} flush topTakesRoom top={<FocusPill focus={focus} />}>
         <KeyboardCanvas
           model={bundle.model}
           className="h-full w-full"

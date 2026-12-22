@@ -40,6 +40,11 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 | Pick Key → Mouse → Speed while held. Searching for touchpad, trackpad or trackball speed finds the same three MouseAccel keys. Keycaps show ¼×, ½× and 2×. | `src/ui/keymap/pickKey.ts`, `src/ui/labels.ts` |
 | Combo focus (a combo edited on the board) | `src/ui/keymap/ComboFocusCanvas.tsx`, `ComboEditor.tsx`, `combo-focus` |
 
+## Narrow screens
+
+- Below the `lg` width the editor (keys, lights or a combo) goes under the board and the page scrolls (`src/ui/Workbench.tsx`), so it never covers the board or squeezes the selected key's heading away. The canvas then has a set height (`KeymapCenter.tsx`, `ComboFocusCanvas.tsx`): the drawing needs one.
+- The Focus Mode bar of a combo takes its own row of the canvas (`topTakesRoom`, `src/ui/canvas/BoardWell.tsx`), so it covers no key.
+
 ## States
 
 - **One key selected:** the editor shows it. **Several selected:** the editor edits the last; only a light's choice reaches all.

@@ -30,7 +30,7 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 
 ## Narrow screens
 
-- Below the `lg` width the panel goes under the board and the page scrolls (`src/ui/Workbench.tsx`), so the panel never covers the board. Under Keys the layout is as before.
+- Below the `lg` width the panel goes under the board and the page scrolls (`src/ui/Workbench.tsx`), so the panel never covers the board; Keys and combos do the same ([keymap.md](keymap.md)).
 - The Preview row and the help line take their own row of the canvas, and the board fits what is left (`topTakesRoom`, `src/ui/canvas/BoardWell.tsx`), so no button sits on a key.
 - All's palette and speed share a row only when the tab is wide enough.
 

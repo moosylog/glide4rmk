@@ -78,3 +78,29 @@ test("Lights on a phone: nothing covers the board or the panel", async ({ page }
   // The switch at the top of the panel is really clickable.
   await panel.getByRole("switch").first().click({ trial: true });
 });
+
+// Keys on a phone: the editor goes under the board too, so the selected key's
+// heading is not squeezed away, and every key stays above it.
+test("Keys on a phone: the editor sits under the board, with the key's heading", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Demo: Glove80" }).click();
+
+  const board = page.locator(".canvas-well");
+  const panel = page.locator("section").filter({ has: page.getByRole("tablist") });
+  const key = page.locator("svg [data-key-row][role=button]");
+  await key.first().click();
+  const done = panel.getByRole("button", { name: "Done with this key" });
+  const box = async (locator: typeof board) => (await locator.boundingBox())!;
+  const [well, under, heading] = [await box(board), await box(panel), await box(done)];
+  expect(under.y).toBeGreaterThanOrEqual(well.y + well.height - 1);
+  for (let index = 0; index < 80; index += 1) {
+    const cap = await box(key.nth(index));
+    expect(cap.width).toBeGreaterThan(0);
+    expect(cap.y + cap.height).toBeLessThanOrEqual(under.y);
+  }
+  // The heading is on screen, not squeezed or covered.
+  expect(heading.y).toBeGreaterThanOrEqual(under.y);
+  expect(heading.y + heading.height).toBeLessThanOrEqual(844);
+  await done.click({ trial: true });
+});
