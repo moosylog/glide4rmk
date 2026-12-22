@@ -89,6 +89,7 @@ export class LinkSession implements RynkSession {
   private readonly pumpDone: Promise<void>;
   private queue: Promise<unknown> = Promise.resolve();
   private closed = false;
+  private lost = false;
   private closing: Promise<void> | null = null;
   // Both capability records are fixed for the life of the firmware build, so
   // one read serves the session. (The lighting record's topology_revision is
@@ -225,8 +226,14 @@ export class LinkSession implements RynkSession {
     this.topicHandler = handler;
   }
 
+  get disconnected(): boolean {
+    return this.lost;
+  }
+
   onDisconnect(handler: () => void): void {
     this.disconnectHandler = handler;
+    // A drop during the connect read came before anyone listened.
+    if (this.lost) handler();
   }
 
   close(): Promise<void> {
@@ -261,6 +268,7 @@ export class LinkSession implements RynkSession {
   private endDisconnected(): void {
     if (this.closed) return;
     this.closed = true;
+    this.lost = true;
     this.link.end();
     this.disconnectHandler?.();
   }

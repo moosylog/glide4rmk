@@ -76,6 +76,21 @@ describe("connect-time snapshot", () => {
     );
   });
 
+  it("fails when the link closed partway, though the later reads are tolerated", async () => {
+    const session = await mockProvider(glove80Board).connect();
+    let dropped = false;
+    Object.defineProperty(session, "disconnected", { get: () => dropped });
+    vi.spyOn(session.device, "battery").mockImplementation(() => {
+      dropped = true;
+      return Promise.reject(new Error("Session is closed"));
+    });
+    try {
+      await expect(openBundle(session)).rejects.toThrow("disconnected while it was being read");
+    } finally {
+      await session.close();
+    }
+  });
+
   it("reads maintenance mode and split transport at connect on a split board", async () => {
     const splitTransport = { auto: true, forced: "Auto" as const, cable_detected: true, wired_active: true };
     const maintenanceMode = { enabled: false, default_enabled: true };

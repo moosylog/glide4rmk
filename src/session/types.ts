@@ -330,8 +330,11 @@ export interface RynkSession {
   readonly pointing: PointingOps;
   /** Register the single handler for server-push topic events. */
   onTopic(handler: (event: TopicEvent) => void): void;
-  /** Register the single handler called when the link drops unexpectedly. */
+  /** Register the single handler called when the link drops unexpectedly;
+   * after a drop, a late handler is called at once. */
   onDisconnect(handler: () => void): void;
+  /** True once the link dropped. Sessions that cannot drop leave it out. */
+  readonly disconnected?: boolean;
   close(): Promise<void>;
 }
 

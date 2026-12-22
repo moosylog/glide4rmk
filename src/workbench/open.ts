@@ -273,6 +273,10 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     session.device.modifierState().catch((): ModifierCombination | null => null),
   ]);
 
+  // Later reads are tolerated above, so a link that closed partway must fail
+  // the load here: the app would otherwise look connected.
+  if (session.disconnected) throw new Error("The keyboard disconnected while it was being read");
+
   return {
     session,
     image,

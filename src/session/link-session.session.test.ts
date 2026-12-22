@@ -464,3 +464,24 @@ describe("session lifecycle", () => {
     expect(log.entries()).toEqual([expect.objectContaining({ outcome: "timeout" })]);
   });
 });
+
+describe("LinkSession after a drop", () => {
+  it("tells a handler that registers late", async () => {
+    const { session, unplug } = harness({});
+    unplug();
+    const late = vi.fn();
+    session.onDisconnect(late);
+    expect(late).toHaveBeenCalledOnce();
+    expect(session.disconnected).toBe(true);
+    await session.close();
+  });
+
+  it("is not lost by an ordinary close", async () => {
+    const { session } = harness({});
+    await session.close();
+    const late = vi.fn();
+    session.onDisconnect(late);
+    expect(late).not.toHaveBeenCalled();
+    expect(session.disconnected).toBe(false);
+  });
+});
