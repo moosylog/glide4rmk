@@ -18,8 +18,6 @@ export interface LightView {
   selecting: boolean;
   /** The board's Keys | Lights switch is on Lights: it shows what the keyboard shows. */
   board: boolean;
-  /** Under Lights, the keyboard as it is now rather than with your changes. */
-  onKeyboard: boolean;
   /** Conditions pretended on the Lights board ("Preview: Battery low"). */
   preview: ReadonlySet<PreviewCondition>;
   /** What a slider of the Lights panel shows while it is dragged, before it is stored. */
@@ -33,7 +31,6 @@ const CLOSED: LightView = {
   brush: null,
   selecting: false,
   board: false,
-  onKeyboard: false,
   preview: new Set(),
   unapplied: {},
   tab: "all",
@@ -48,11 +45,10 @@ export const lightView = {
   /** Leaving the panel closes the lit view and stops painting and selecting. */
   setOpen: (open: boolean) => {
     const view = store.get();
-    const { board, onKeyboard, preview, tab } = view;
-    store.set(open ? { ...view, open } : { ...CLOSED, board, onKeyboard, preview, tab });
+    const { board, preview, tab } = view;
+    store.set(open ? { ...view, open } : { ...CLOSED, board, preview, tab });
   },
   setBoard: (board: boolean) => change({ board }),
-  setOnKeyboard: (onKeyboard: boolean) => change({ onKeyboard }),
   togglePreview: (condition: PreviewCondition) => {
     const preview = new Set(store.get().preview);
     if (!preview.delete(condition)) preview.add(condition);

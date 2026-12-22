@@ -276,23 +276,18 @@ describe("the board under Lights", () => {
     await page.click(page.button(/^Lights $/));
     await page.until(() => glows(page) > 0, "the effect on the keys");
     expect(page.shows("Screen colors and timing differ a little from the keyboard's lights.")).toBe(true);
-    expect(page.shows("On the keyboard now")).toBe(false);
     await page.click(page.button(/^Keys $/));
     expect(page.shows("Screen colors and timing differ a little from the keyboard's lights.")).toBe(false);
   });
 
-  it("keeps painting and selecting, and offers what is on the keyboard only while it differs", async () => {
+  it("keeps selecting, and shows your changes before they are sent", async () => {
     const page = await open("draft");
     await page.click(page.button(/^Lights $/));
     await page.click(page.canvasKey(0, 1));
     expect(chosen(page)).toEqual([place(0, 1)]);
-    expect(page.shows("On the keyboard now")).toBe(false);
     const lighting = page.state().want.lightingState!;
     await page.run(() => page.bench.io.setLightingState({ ...lighting, output_enabled: false }));
-    expect(page.shows("On the keyboard now")).toBe(true);
     expect(page.shows("The lights are off.")).toBe(true);
     expect(glows(page)).toBe(0);
-    await page.click(page.button("On the keyboard now"));
-    await page.until(() => glows(page) > 0, "the keyboard's lights");
   });
 });

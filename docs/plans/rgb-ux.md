@@ -100,7 +100,7 @@ Lights and Brightness sit at the left on every tab. A phone stacks the same part
 | An empty status list | one button, "Ready-made setups" |
 | "Pretend" | "Show as if: Caps Lock on · Battery low"; the locks always, the rest only where your lights use them |
 
-"With your changes / On the keyboard now" appears only while the two differ. The note on screen colours against LEDs is a tooltip.
+The note on screen colours against LEDs is a tooltip.
 
 ### What "what you see is what you get" means here
 

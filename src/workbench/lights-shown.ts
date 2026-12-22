@@ -1,13 +1,11 @@
 // What the keyboard shows with one layer on, gathered from the workbench: the
 // parts `lightColors` (model/lighting/compositor.ts) stacks for the board's
-// Lights view. Read from what you want, or from what the keyboard holds now;
-// the two differ while a draft waits. Pure.
+// Lights view: what you want, a waiting draft included. Pure.
 
 import type { LightingBackgroundState } from "../model/lighting-types";
 import { compositeScenes, type LitCell } from "../model/lighting/compositor";
 import { previewReports, type PreviewCondition } from "../model/lighting/preview-conditions";
 import { maskHasLayer } from "../model/lighting/wake-layers";
-import { same } from "../model/deep-equal";
 import type { WorkbenchState } from "./state";
 
 /** What runs in the two effect slots. */
@@ -42,15 +40,13 @@ export interface Unapplied {
 export interface LightsAsked {
   unapplied?: Unapplied;
   layer: number;
-  /** "want": with your changes; "base": on the keyboard now. */
-  source: "want" | "base";
   preview?: ReadonlySet<PreviewCondition>;
 }
 
 const NOTHING: ReadonlySet<PreviewCondition> = new Set();
 
-export function lightsShown(state: WorkbenchState, { layer, source, preview = NOTHING, unapplied }: LightsAsked): LightsShown {
-  const image = state[source];
+export function lightsShown(state: WorkbenchState, { layer, preview = NOTHING, unapplied }: LightsAsked): LightsShown {
+  const image = state.want;
   const reports = state.reports.lighting;
   const device = previewReports(state.reports.device, preview, image.runtimeConditionalScenes);
   // A layer below the default one is shown as if it were the base: else the default's lights would cover it.
@@ -98,14 +94,4 @@ export function lightsShown(state: WorkbenchState, { layer, source, preview = NO
     background: lighting?.background ?? null,
     effects,
   };
-}
-
-/** Whether your changes would look different from what the keyboard shows now. */
-export function lightsDiffer(state: WorkbenchState, asked: Omit<LightsAsked, "source">): boolean {
-  if (state.want === state.base) return false;
-  const view = (source: "want" | "base") => {
-    const shown = lightsShown(state, { ...asked, source });
-    return { ...shown, cells: [...shown.cells].sort(([a], [b]) => a - b).map(([led, cell]) => [led, cell.effect]) };
-  };
-  return !same(view("want"), view("base"));
 }

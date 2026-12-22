@@ -42,7 +42,7 @@ import { lightView, useLightView } from "./lightView";
 import { LitCanvas } from "../lighting/LitCanvas";
 import { useLightsBoard } from "../lighting/useLightsBoard";
 import { LightsBar } from "../lighting/LightsBar";
-import { lightsDiffer, lightsShown } from "../../workbench/lights-shown";
+import { lightsShown } from "../../workbench/lights-shown";
 import { cx, Segmented } from "../kit";
 import { beginStroke } from "../draft/useHistory";
 import type { KeyLight } from "../../model/lighting/key-light";
@@ -97,15 +97,11 @@ export function KeymapCenter() {
   const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.notes.modules, pointing), [bundle.boardProfile, state.notes.modules, pointing]);
   // Under Lights the board shows what the keyboard shows (workbench/lights-shown.ts).
   const { hasLights, lightsBoard } = useLightsBoard();
-  // Painting goes into your changes, so it is them the board then shows.
-  const source = light.onKeyboard && !light.brush && !light.selecting && bundle.session.kind !== "offline" ? "base" : "want";
-  const asked = { layer: state.view.uiLayer, preview: light.preview };
   const shownLights = useMemo(
-    () => (lightsBoard ? lightsShown(state, { ...asked, source, unapplied: light.onKeyboard ? undefined : light.unapplied }) : null),
+    () => (lightsBoard ? lightsShown(state, { layer: state.view.uiLayer, preview: light.preview, unapplied: light.unapplied }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lightsBoard, source, state.want, state.base, state.reports, state.view.uiLayer, light.preview, light.unapplied, light.onKeyboard],
+    [lightsBoard, state.want, state.reports, state.view.uiLayer, light.preview, light.unapplied],
   );
-  const differs = lightsBoard && lightsDiffer(state, asked);
   const chosen = useKeySelection(light.selecting ? "many" : null);
   useArrowKeys();
 
@@ -314,7 +310,7 @@ export function KeymapCenter() {
               />
             )}
             <CanvasPill message={moves.status() ?? clipMessage} hint={!clipboard.held && !lightsBoard} />
-            {shownLights && <LightsBar shown={shownLights} differs={differs} />}
+            {shownLights && <LightsBar shown={shownLights} />}
           </div>
         }
         tools={
