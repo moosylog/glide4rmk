@@ -133,7 +133,7 @@ export function ReviewWindow({ onClose }: { onClose: () => void }) {
 
         <div className="flex items-center justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            Keep editing
+            {term("button.keepEditing")}
           </Button>
           <Button
             variant="primary"

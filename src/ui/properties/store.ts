@@ -4,6 +4,7 @@
 
 import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
 import { askConfirm } from "../messages/store";
+import { getWording, termFor } from "../terms";
 
 import type { PropertiesTab } from "../../workbench/properties-tabs";
 
@@ -51,7 +52,7 @@ export async function leaveProperties(next: PropertiesTab | null): Promise<void>
     title: "Leave with unsaved timings?",
     body: "The timings you changed have not been saved to the keyboard.",
     confirmLabel: "Discard",
-    cancelLabel: "Keep editing",
+    cancelLabel: termFor("button.keepEditing", getWording()),
     danger: true,
     alternate: save ? { label: "Save timings", run: () => void save().then((ok) => ok && go()) } : undefined,
   });

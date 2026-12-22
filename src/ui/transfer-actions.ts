@@ -28,6 +28,7 @@ import { profileById } from "../model/boards/profiles";
 import type { BoardDocumentTools } from "../model/boards/profiles";
 import { inDraft } from "../model/link-state";
 import { keptMapping } from "./board-mapping";
+import { useUnsaved } from "./useUnsaved";
 import { moergoBoardOf } from "../model/boards/transfer";
 
 const boardLabel = (id: string) => profileById(id)?.name ?? id;
@@ -86,6 +87,8 @@ export interface DocumentTransfer {
   importSource: (source: LayoutSource) => Promise<void>;
   importUrl: (url: string) => Promise<void>;
   exportFile: (format: ConfigFormat) => Promise<void>;
+  /** Close: asks first when the file holds changes that are not saved. */
+  closeFile: () => Promise<void>;
 }
 
 export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
@@ -108,6 +111,7 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
   );
   const [phase, setPhase] = useState<"importing" | "exporting" | "migrating" | null>(null);
   const [report, setReport] = useState<TransferReport | null>(null);
+  const { unsaved, markSaved } = useUnsaved(offline, state, workspaceName);
   // What the crash screen downloads if a later render fails: this layout, as Save would save it.
   useEffect(() => keptForCrash.set({ bundle, state, source: { name: workspaceName, previous: imported.current } }));
 
@@ -122,8 +126,7 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
   };
 
   const openInstead = async (source: LayoutSource, open: OpenFile) => {
-    const edited = state.history.past.length > 0;
-    if (edited && !(await askConfirm({
+    if (unsaved && !(await askConfirm({
       title: term("file.openAsk", { name: source.name }),
       body: term("file.openReplaces", { name: workspaceName }),
       confirmLabel: term("file.openConfirm"),
@@ -248,6 +251,7 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
       requireDocumentTools(format);
       const file = await renderSave(bundle, state, format, { name: workspaceName, previous: imported.current });
       if (!(await downloadSaved(file, format))) return;
+      markSaved({ want: state.want, notes: state.notes, name: workspaceName });
       setReport({
         outcome: "ok",
         headline: `${offline ? "Downloaded" : "Exported"} ${FORMAT_LABEL[format]}`,
@@ -259,7 +263,19 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
     }
   };
 
+  const closeFile = async () => {
+    if (unsaved && !(await askConfirm({
+      title: term("file.closeAsk"),
+      body: term("file.closeBody", { name: workspaceName }),
+      confirmLabel: term("file.closeConfirm"),
+      cancelLabel: term("button.keepEditing"),
+      danger: true,
+    }))) return;
+    io.disconnect();
+  };
+
   return {
+    closeFile,
     phase,
     report,
     documentTools,

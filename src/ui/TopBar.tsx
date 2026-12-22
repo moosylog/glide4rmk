@@ -116,10 +116,10 @@ export function TopBar({
 }) {
   const host = detectOs();
   const term = useTerms();
-  const { bundle, state, io, history } = useWorkbench();
+  const { bundle, state, history } = useWorkbench();
   const device = useDevice();
   const offline = bundle.session.kind === "offline";
-  const { workspaceName } = useSharedDocumentTransfer();
+  const { workspaceName, closeFile } = useSharedDocumentTransfer();
   const split = useCapability("split") !== undefined;
   const propertiesOpen = usePropertiesTab() !== null;
   const activeLabel = [...new Set([state.want.defaultLayer, ...device.activeLayers])]
@@ -224,7 +224,7 @@ export function TopBar({
           <CheckLayoutButton />
           <FlowsButton />
           {offline && (
-            <Button variant="ghost" onClick={io.disconnect} title="Close file">
+            <Button variant="ghost" onClick={() => void closeFile()} title="Close file">
               <PowerIcon size={15} />
               Close
             </Button>

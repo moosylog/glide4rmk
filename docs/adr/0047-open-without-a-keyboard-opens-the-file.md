@@ -11,7 +11,7 @@ With a layout open and no keyboard connected, Open imported the file into the op
 ## Decision
 
 - **Without a keyboard, Open opens the file as the start menu does.** The app shell loads it on its own board (`App.tsx`, `loadOffline`, shared by the start menu) and the workbench takes its place; the old offline session is closed. The workbench gets this as `onOpenFile`, and `useDocumentTransfer` uses it when the session is offline (`OpenFile`, `ui/transfer-actions.ts`).
-- **It asks first when the open layout was changed** (its history is not empty): the file takes its place, and what was not saved is lost. A file that will not open is reported and the open layout stays.
+- **It asks first when the open layout has unsaved changes** (ADR 0104): the file takes its place, and what was not saved is lost. A file that will not open is reported and the open layout stays.
 - **With a keyboard connected, Import stays a commit** (ADR 0023) and the keyboard's real limits stand. A file with too many layers is refused before anything changes, and the message names the layers that do not fit and how many to delete (`layersThatDoNotFit`, `config/transfer.ts`).
 - A file for the other board now opens on its own board offline, as from the start menu, instead of being converted onto the open one. Converting stays what Import into a keyboard does, and what Save's migration offers.
 

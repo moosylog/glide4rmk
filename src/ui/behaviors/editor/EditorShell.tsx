@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Button, TextInput, cx } from "../../kit";
 import { ChevronRightIcon, CloseIcon, GripIcon, PlusIcon, TrashIcon } from "../../icons";
-import { useTerms } from "../../terms";
+import { getWording, termFor, useTerms } from "../../terms";
 import { useCardSwap, type CardSwap } from "./useCardSwap";
 import { askConfirm } from "../../messages/store";
 import { WordingPill } from "../../WordingPill";
@@ -62,7 +62,7 @@ export interface EditorShellProps {
 /** Asks before leaving with changes; true when the window may close. */
 async function mayLeave(dirty: boolean): Promise<boolean> {
   if (!dirty) return true;
-  return askConfirm({ title: "Discard your changes?", body: "Nothing you changed here has been applied.", confirmLabel: "Discard", cancelLabel: "Keep editing", danger: true });
+  return askConfirm({ title: "Discard your changes?", body: "Nothing you changed here has been applied.", confirmLabel: "Discard", cancelLabel: termFor("button.keepEditing", getWording()), danger: true });
 }
 
 function Card({ card, selected, onSelect, swap }: { card: EditorCard; selected: boolean; onSelect: () => void; swap: CardSwap | null }) {

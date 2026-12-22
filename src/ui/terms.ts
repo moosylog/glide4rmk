@@ -149,6 +149,14 @@ export const TERMS = {
     friendly: "It takes the place of {name}. Changes since you opened it are lost unless you saved them.",
   },
   "file.openConfirm": { technical: "Open the file", friendly: "Open the file" },
+  // Close with changes that are not in a saved file (ui/transfer-actions.ts).
+  "file.closeAsk": { technical: "Close without saving?", friendly: "Close without saving?" },
+  "file.closeBody": {
+    technical: "Your changes to {name} are not saved and will be lost. To keep them, go back and press Save.",
+    friendly: "Your changes to {name} are not saved and will be lost. To keep them, go back and press Save.",
+  },
+  "file.closeConfirm": { technical: "Close without saving", friendly: "Close without saving" },
+  "button.keepEditing": { technical: "Keep editing", friendly: "Keep editing" },
   "file.couldNotOpen": { technical: "Could not open {name}", friendly: "Could not open {name}" },
   // Opening or importing a layout from a public link (GitHub, Gist, or direct URL).
   "urlImport.openButton": { technical: "Open from link…", friendly: "Open from link…" },

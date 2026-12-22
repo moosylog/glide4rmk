@@ -38,3 +38,7 @@ What you want, beside what the keyboard holds; the history; and when a change re
 ## Known limits
 
 - A layer change in the draft is told from the two pictures by the layers' names; where a keyboard holds two layers with the same name, the first unmatched one is taken (ADR 0062).
+
+## Without a keyboard
+
+A file has no draft to send. Close, Open, a reload and a closed tab ask first while the layout, its notes or its name differ from the last saved file (ADR 0104).
