@@ -12,6 +12,7 @@ describe("the lighting report for the firmware team", () => {
       const line = lightingReport(bundle, state());
       expect(line).toMatch(/^GLIDE4RMK lighting: board Glove80 \(glove80\); transport mock; firmware "[^"]+"; RMK \d+\.\d+\.\d+; Rynk \d+\.\d+; /);
       expect(line).toContain("effects 13, Custom yes, programs up to 1024 bytes");
+      expect(line).toContain("second effect Reactive on the keyboard, Reactive wanted");
       expect(line).toContain(`scene cells ${stored} stored of 160, ${stored + 1} wanted`);
       expect(line).toMatch(/left half 40 LEDs, \d+ stored cells; right half 40 LEDs, \d+ stored cells; firmware version from the central half only$/);
       expect(line).not.toContain("\n");

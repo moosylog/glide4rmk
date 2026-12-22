@@ -84,7 +84,7 @@ export function StudioSection() {
           <span className="truncate text-body font-semibold text-ink">{studio.effect?.label ?? term("rgb.effect")}</span>
           <div className="flex shrink-0 items-center gap-1">
             <a href={STUDIO_URL} target="_blank" rel="noreferrer" className="px-1.5 text-small text-accent hover:underline">
-              Open RGB Studio
+              {term("rgb.openRgbStudio")}
             </a>
             <Button variant="ghost" className="px-1.5 py-0 text-small" onClick={studio.reset}>
               Start over

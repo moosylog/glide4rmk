@@ -15,6 +15,7 @@ import { useWorkbench } from "../state";
 import { openProperties } from "./store";
 import { same } from "../../model/deep-equal";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
+import { canHideBelow } from "../../model/lighting/effect-kinds";
 import { BigSwitch } from "./BigSwitch";
 import { useTerms } from "../terms";
 import { EffectGallery } from "./EffectGallery";
@@ -62,16 +63,19 @@ export function EffectsSection() {
   );
 }
 
-/** What RGB Studio's Run left running: the effect is Custom and a program is loaded. */
-function StudioLine({ effect }: { effect: number }) {
+/** What Custom shows: RGB Studio's program, running or waiting for Send; or that there is none yet. */
+function StudioLine({ picked }: { picked: ReadonlyArray<number | undefined> }) {
   const { bundle, state } = useWorkbench();
   const term = useTerms();
+  const runsPrograms = useCapabilities().has("lighting.program");
+  const custom = picked.some((effect) => effect !== undefined && bundle.extensionEffectNames[effect] === PROGRAM_EFFECT);
+  if (!custom || !runsPrograms) return null;
   const program = state.want.program ?? [];
-  if (program.length === 0 || bundle.extensionEffectNames[effect] !== PROGRAM_EFFECT) return null;
   const waits = !same(program, state.base.program ?? []);
+  const line = program.length === 0 ? term("rgb.studioEmpty") : term(waits ? "rgb.studioWaits" : "rgb.studioRuns", { bytes: program.length });
   return (
     <div className="flex flex-wrap items-center gap-x-2 rounded-lg border border-line-soft bg-well px-3 py-2 text-small text-mute" data-studio-runs>
-      <span className="min-w-0 flex-1">{term(waits ? "rgb.studioWaits" : "rgb.studioRuns", { bytes: program.length })}</span>
+      <span className="min-w-0 flex-1">{line}</span>
       <button type="button" onClick={() => openProperties("studio")} className="cursor-pointer font-semibold text-accent hover:underline">
         {term("rgb.openStudio")} →
       </button>
@@ -85,14 +89,18 @@ function EffectsPanel() {
   const applyLabel = useApplyLabel("controls");
   const { draft, setDraft } = fx;
   if (!draft) return null;
+  const second = fx.hasOverlaySlot ? fx.overlayDraft : undefined;
+  const running = second === undefined ? fx.effectName(draft.effect) : `${fx.effectName(draft.effect)} + ${fx.effectName(second)}`;
+  const hides = second !== undefined && second !== draft.effect && canHideBelow(fx.effects[second] ?? "");
+  const missingCustom = fx.effects.includes(PROGRAM_EFFECT) ? undefined : { onStudio: () => openProperties("studio") };
 
   return (
     <div className="flex flex-col gap-4">
-      <BigSwitch name="Effects" state={fx.on ? fx.effectName(draft.effect) : term("state.off")} on={fx.on} onChange={fx.setOn} />
+      <BigSwitch name="Effects" state={fx.on ? running : term("state.off")} on={fx.on} onChange={fx.setOn} />
 
       <fieldset disabled={!fx.on} className={cx("flex min-w-0 flex-col gap-3", !fx.on && "opacity-50")}>
-        <EffectGallery label={term("rgb.effect")} names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} />
-        <StudioLine effect={draft.effect} />
+        <EffectGallery label={term("rgb.effect")} names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} missingCustom={missingCustom} />
+        <StudioLine picked={[draft.effect, second]} />
         {fx.hasOverlaySlot && (
           <EffectGallery
             label={term("rgb.overlay")}
@@ -101,6 +109,11 @@ function EffectsPanel() {
             onPick={fx.setOverlayDraft}
             empty={{ name: "None", onPick: () => fx.setOverlayDraft(undefined) }}
           />
+        )}
+        {hides && (
+          <p className="text-small text-warn" data-effect-hides>
+            {term("rgb.hides", { second: fx.effectName(second), first: fx.effectName(draft.effect) })}
+          </p>
         )}
         <div className="flex flex-col gap-2">
           {fx.palettes.length > 0 && (

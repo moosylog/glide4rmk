@@ -55,7 +55,7 @@ describe("RGB Effects", () => {
   it("leads with the Effects switch, naming the effect that runs", async () => {
     await onBoard(glove80Board, (bundle) => {
       const html = draw(bundle);
-      const running = pack.effects[pack.initial.effect];
+      const running = `${pack.effects[pack.initial.effect]} \\+ ${pack.effects[pack.overlay!]}`;
       expect(html).toMatch(new RegExp(`role="switch" aria-checked="true".*?>Effects</span><span[^>]*>${running}<`));
       expect(html).not.toContain("<fieldset disabled");
     });
@@ -137,7 +137,7 @@ describe("RGB Effects", () => {
     await onBoard(glove80Board, (bundle) => {
       const start = initialWorkbenchState(bundle);
       const want = { ...start.want, extension: { ...start.want.extension!, effect: custom } };
-      expect(draw(bundle, { want })).not.toContain("data-studio-runs");
+      expect(draw(bundle, { want })).toContain(termFor("rgb.studioEmpty", voice));
       const program = [1, 2, 3];
       const waiting = draw(bundle, { want: { ...want, program }, base: { ...start.base, program: [] } });
       expect(waiting).toContain(termFor("rgb.studioWaits", voice, { bytes: 3 }).replaceAll("'", "&#x27;"));
@@ -145,4 +145,31 @@ describe("RGB Effects", () => {
       expect(running).toContain(termFor("rgb.studioRuns", voice, { bytes: 3 }).replaceAll("'", "&#x27;"));
     });
   });
+});
+
+describe("the effect picker", () => {
+  it("groups the cards, and warns only when the second effect can hide the first", async () => {
+    await onBoard(glove80Board, (bundle) => {
+      const html = draw(bundle);
+      for (const heading of ["Moves on its own", "Answers typing", "Other effects"]) expect(html).toContain(`>${heading}</span>`);
+      expect(html).not.toContain("data-effect-hides");
+      expect(html).not.toContain("not in this keyboard");
+      const report = initialWorkbenchState(bundle).reports.lighting.extensionLayers!;
+      const over = (name: string) => draw(bundle, { want: { extensionOverlay: pack.effects.indexOf(name) }, reports: { lighting: { extensionLayers: report } } });
+      expect(over("Vortex")).toContain("Vortex can hide most of Rain.");
+      expect(over("Vortex")).toContain("Rain + Vortex");
+      expect(over("Comet")).not.toContain("data-effect-hides");
+    });
+  });
+
+  it("greys Custom on firmware without it, with the way to RGB Studio", async () => {
+    const board = { ...glove80Board, extensionEffects: { ...pack, effects: pack.effects.filter((name) => name !== PROGRAM_EFFECT), programs: false } };
+    await onBoard(board, (bundle) => {
+      const html = draw(bundle);
+      expect(html).toContain("Custom is not in this keyboard&#x27;s firmware.");
+      expect(html).toContain("Open RGB Studio");
+      expect(html).toMatch(/<button[^>]*disabled=""[^>]*>(?:(?!<\/button>).)*>Custom</);
+    });
+  });
+
 });

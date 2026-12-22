@@ -9,9 +9,10 @@ The fourth lighting tab of Layout properties (ADR 0016, 0068): the firmware's ef
 ```
 +--------------------------------------------------------------+
 | [ Effects                       Custom             (o) ]     |
-| Effect   [Gradient] [Flow] … [(•) Custom]                    |
+| Effect                                                       |
+|  Moves on its own  [Gradient] [Flow] …   Answers typing …    |
 | | The effect from RGB Studio is running.  Show in RGB Studio (experimental) → |
-| Effect on top   [(•) None] [Gradient] …                      |
+| Second effect on top   [(•) None] [Gradient] …               |
 | Palette  [Afterburn ▾]   Bright ----o----   Speed ----o----   |
 | <the picked effects' own settings>                 [Defaults] |
 | ------------------------------------------------------------ |
@@ -32,6 +33,9 @@ The fourth lighting tab of Layout properties (ADR 0016, 0068): the firmware's ef
 ## States
 
 - **Effects** where the firmware has them (`lighting.extension`): the switch (value 0 is off), the effect, the effect on top with None where the firmware has a second slot, palette, brightness, speed, each picked effect's settings. Greyed out while off.
+- **Groups:** the cards of each gallery are under **Moves on its own**, **Answers typing** and **Other effects** (Custom, and any name the app does not know): `groupedEffects`, `src/model/lighting/effect-kinds.ts`.
+- **Two effects:** the switch reads "Flow + Reactive". A second effect that moves on its own, Rain excepted, shows "{second} can hide most of {first}."; it never blocks.
+- **Custom** without an uploaded program says "nothing uploaded yet". On firmware without Custom its card is greyed, with "Custom is not in this keyboard's firmware." and **Open RGB Studio**.
 - **Experimental**: the Custom card says so, and the Custom effect's name reads "Custom (experimental)" ([rgb-studio.md](rgb-studio.md)).
 - **The Studio line** while the effect is Custom and a program is loaded: it runs (Live, or sent), or waits for Send (in the draft). "Show in RGB Studio (experimental) →" opens that tab.
 - **Background** where the keyboard has `lighting.state`: alone on a keyboard without effects (the simulated Ortho 60).
@@ -40,8 +44,8 @@ The fourth lighting tab of Layout properties (ADR 0016, 0068): the firmware's ef
 ## Messages
 
 - The Studio line: RMK "Custom runs the effect program RGB Studio loaded ({N} bytes)." / "Custom will run the effect program RGB Studio put in the draft ({N} bytes): press Send."; Friendly "The effect from RGB Studio is running on the keyboard." / "The effect from RGB Studio runs once you press Send."
-- The effect on top: RMK "Overlay effect", Friendly "Effect on top".
+- The effect on top: RMK "Overlay effect", Friendly "Second effect on top".
 
 ## Tests
 
-`src/ui/properties/EffectsSection.test.tsx` (both voices; the background alone on the Ortho 60, nothing on the plain 36), `src/ui/properties/EffectsSection.click.test.tsx` (the Studio line after Run in Live and Draft, Studio opened from it; the background applied from the tab).
+`src/model/lighting/effect-kinds.test.ts`, `src/ui/properties/EffectsSection.test.tsx` (groups, warning, greyed Custom; both voices; the background alone on the Ortho 60, nothing on the plain 36), `src/ui/properties/EffectsSection.click.test.tsx` (the Studio line after Run in Live and Draft, Studio opened from it; the background applied from the tab).

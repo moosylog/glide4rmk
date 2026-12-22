@@ -1,13 +1,16 @@
 // The firmware's effects as a gallery of cards for one slot (the effect, or
-// the effect over it): a wrapping grid of buttons, the one filling the slot
-// pressed. Names and numbers are the firmware's own.
+// the second effect on top): wrapping grids of buttons under "Moves on its
+// own", "Answers typing" and "Other" (model/lighting/effect-kinds.ts), the one
+// filling the slot pressed. Names and numbers are the firmware's own. A
+// firmware without Custom shows its card greyed, saying so.
 
 import { useId } from "react";
-import { cx } from "../kit";
+import { Button, cx } from "../kit";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
+import { groupedEffects } from "../../model/lighting/effect-kinds";
 import { useTerms } from "../terms";
 
-function EffectCard({ name, number, chosen, onPick, note }: {
+function EffectCard({ name, number, chosen, onPick, note, disabled }: {
   name: string;
   /** A short word under the name, such as that the effect is experimental. */
   note?: string;
@@ -15,15 +18,18 @@ function EffectCard({ name, number, chosen, onPick, note }: {
   number?: number;
   chosen: boolean;
   onPick: () => void;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       aria-pressed={chosen}
+      disabled={disabled}
       title={number === undefined ? undefined : `Effect ${number} · ${name}`}
       onClick={onPick}
       className={cx(
         "flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left transition-colors disabled:cursor-not-allowed",
+        disabled && "opacity-50",
         chosen ? "border-accent bg-accent-dim text-ink" : "border-line-strong text-mute enabled:hover:border-mute enabled:hover:text-ink",
       )}
     >
@@ -39,7 +45,9 @@ function EffectCard({ name, number, chosen, onPick, note }: {
   );
 }
 
-export function EffectGallery({ label, names, value, onPick, empty }: {
+const GRID = "grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1.5";
+
+export function EffectGallery({ label, names, value, onPick, empty, missingCustom }: {
   label: string;
   names: string[];
   /** The effect filling the slot; undefined while the slot is empty. */
@@ -47,28 +55,50 @@ export function EffectGallery({ label, names, value, onPick, empty }: {
   onPick: (effect: number) => void;
   /** For a slot that may stay empty: the card that empties it. */
   empty?: { name: string; onPick: () => void };
+  /** On firmware without Custom: its greyed card, with the way to RGB Studio. */
+  missingCustom?: { onStudio: () => void };
 }) {
   const heading = useId();
   const term = useTerms();
   if (names.length === 0) return null;
+  const groups = groupedEffects(names);
+  if (missingCustom && !groups.some((group) => group.kind === "other")) groups.push({ kind: "other", effects: [] });
   return (
     <div role="group" aria-labelledby={heading} className="flex flex-col gap-1.5">
       <span id={heading} className="text-body text-mute">
         {label}
       </span>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1.5">
-        {empty && <EffectCard name={empty.name} chosen={value === undefined} onPick={empty.onPick} />}
-        {names.map((name, index) => (
-          <EffectCard
-            key={index}
-            name={name}
-            note={name === PROGRAM_EFFECT ? term("studio.experimental") : undefined}
-            number={index}
-            chosen={value === index}
-            onPick={() => onPick(index)}
-          />
-        ))}
-      </div>
+      {empty && (
+        <div className={GRID}>
+          <EffectCard name={empty.name} chosen={value === undefined} onPick={empty.onPick} />
+        </div>
+      )}
+      {groups.map(({ kind, effects }) => (
+        <div key={kind} className="flex flex-col gap-1" data-effect-kind={kind}>
+          <span className="text-caption text-faint">{term(`rgb.kind.${kind}`)}</span>
+          <div className={GRID}>
+            {effects.map(({ name, index }) => (
+              <EffectCard
+                key={index}
+                name={name}
+                note={name === PROGRAM_EFFECT ? term("studio.experimental") : undefined}
+                number={index}
+                chosen={value === index}
+                onPick={() => onPick(index)}
+              />
+            ))}
+            {kind === "other" && missingCustom && <EffectCard name={PROGRAM_EFFECT} chosen={false} disabled onPick={() => {}} />}
+          </div>
+          {kind === "other" && missingCustom && (
+            <div className="flex flex-wrap items-center gap-2 text-small text-mute">
+              <span>{term("rgb.customMissing")}</span>
+              <Button variant="ghost" className="px-1.5 py-0 text-small" onClick={missingCustom.onStudio}>
+                {term("rgb.openRgbStudio")}
+              </Button>
+            </div>
+          )}
+        </div>
+      ))}
     </div>
   );
 }

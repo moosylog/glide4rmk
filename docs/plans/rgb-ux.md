@@ -1,6 +1,6 @@
 # One place for lights, showing what the keyboard shows
 
-**State: proposal, third version. Nothing here is built; the project owner decides first.**
+**State: approved by the project owner and being built; §5 lists the steps left. Every "To decide" question has its proposed answer, except 6: the Background stays as it is until it is checked on a keyboard.**
 
 Mockups (private to the owner until shared): [GLIDE4RMK lights, future state](https://claude.ai/artifact/8Q3YNMpfT37cRHoLXZVLxJ): the Lights view, a selected key, choosing an effect, the Keys view and a phone. They show the second version: a panel on the right and a simplified top bar, which §3 no longer proposes. It builds on ADR 0035 and 0050, and would amend 0016, 0024 and 0068.
 
@@ -219,7 +219,7 @@ How much of the lower effect the top one hides, from running the newest effect c
      [Keyfall ] [Shockwave] [Comet ]     Not in this keyboard's firmware.
 ```
 
-Done first, on today's RGB Effects tab, both slots stay on that tab; the move under Advanced comes with step 6.
+The names, groups, warning and greyed Custom are on today's RGB Effects tab, both slots on that tab; the cards play from step 2 on, and the move under Advanced comes with step 6.
 
 Custom on firmware without it is greyed with that line and "Open RGB Studio"; the Studio says where the effect goes instead (on one layer's key lights, over both effects). With no program uploaded, Custom says "Nothing uploaded yet".
 
@@ -257,4 +257,3 @@ One commit each; the old places stay until the step that replaces them. Each is 
 | 6 | Lights, brightness, effect, colours, speed; Advanced with Try out and background | `src/ui/lighting/LightsPanel.tsx`, `src/ui/properties/EffectsSection.tsx`, `src/ui/properties/useEffectsDraft.ts` | `src/ui/properties/EffectsSection.click.test.tsx` |
 | 7 | Layer colours and status lights in the panel | `src/ui/properties/LayerLightsSection.tsx`, `src/ui/properties/StatusLightsSection.tsx` | their click tests |
 | 8 | Remove the four tabs and the sun button's two RGB entries; the Key lighting tab and every `openProperties` caller open Lights | `src/workbench/properties-tabs.ts`, `src/workbench/what-you-want.ts`, `src/ui/properties/StudioOutput.tsx`, `src/ui/keymap/LightsButton.tsx` | `src/ui/every-light-removed.click.test.tsx`, `tests/e2e/smoke.spec.ts` |
-| 9 | The picker of §4: names, groups, warning, greyed Custom, the second slot in the diagnostics line. Needs none of steps 2 to 8 and can go first | `src/ui/properties/EffectGallery.tsx`, `src/ui/properties/EffectsSection.tsx`, a new effect-kinds rule in `src/model/lighting/`, `src/ui/terms-lighting.ts`, `src/workbench/lighting-report.ts` | `src/ui/properties/EffectsSection.click.test.tsx`, a test beside the new rule |

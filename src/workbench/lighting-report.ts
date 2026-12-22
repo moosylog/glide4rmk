@@ -33,6 +33,7 @@ export function lightingReport(bundle: ConnectedBundle, state: Pick<WorkbenchSta
   const effects = bundle.extensionEffectNames;
   const program = capabilities.get("lighting.program");
   const scenes = capabilities.get("lighting.scenes");
+  const nameOf = (effect: number | null | undefined) => (effect === null || effect === undefined ? "none" : (effects[effect] ?? `#${effect}`));
   const parts = [
     `board ${board}`,
     `transport ${bundle.session.kind}`,
@@ -42,6 +43,11 @@ export function lightingReport(bundle: ConnectedBundle, state: Pick<WorkbenchSta
     capabilities.has("lighting.extension")
       ? `effects ${effects.length}, Custom ${effects.includes(PROGRAM_EFFECT) ? "yes" : "no"}, programs ${program ? `up to ${program.bytes} bytes` : "no"}`
       : "effects none",
+    !capabilities.has("lighting.extension")
+      ? null
+      : bundle.lightingExtensionLayers
+        ? `second effect ${nameOf(state.base.extensionOverlay)} on the keyboard, ${nameOf(state.want.extensionOverlay)} wanted`
+        : "no second effect slot",
     scenes ? `scene cells ${state.base.scenes.length} stored of ${scenes.slots}, ${state.want.scenes.length} wanted` : "scene cells none",
     scenes?.styles !== undefined
       ? `scene styles ${differentLights(state.base.scenes)} stored of ${scenes.styles}, ${differentLights(state.want.scenes)} wanted`
