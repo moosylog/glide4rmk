@@ -1,6 +1,6 @@
 # One place for lights, showing what the keyboard shows
 
-**State: approved by the project owner and being built; §5 lists the steps left. The Keys | Lights board and the playing effect cards are built (ADR 0099). Every "To decide" question has its proposed answer, except 6: the Background stays as it is until it is checked on a keyboard.**
+**State: approved by the project owner and being built; §5 lists the steps left. The Keys | Lights board, the playing effect cards and the Lights panel's Key tab are built (ADR 0099). Every "To decide" question has its proposed answer, except 6: the Background stays as it is until it is checked on a keyboard.**
 
 Mockups (private to the owner until shared): [GLIDE4RMK lights, future state](https://claude.ai/artifact/8Q3YNMpfT37cRHoLXZVLxJ): the Lights view, a selected key, choosing an effect, the Keys view and a phone. They show the second version: a panel on the right and a simplified top bar, which §3 no longer proposes. It builds on ADR 0035 and 0050, and would amend 0016, 0024 and 0068.
 
@@ -249,7 +249,6 @@ One commit each; the old places stay until the step that replaces them. Each is 
 
 | # | Step | Files | Tests |
 |---|---|---|---|
-| 5 | The panel under the board; a selected key, with Paint and Select | `src/ui/keymap/LayerLighting.tsx`, `src/ui/keymap/lightView.ts`, `src/ui/keymap/WhyLit.tsx` | `src/ui/keymap/LayerLighting.click.test.tsx`, `src/ui/keymap/WhyLit.click.test.tsx` |
 | 6 | Lights, brightness, effect, colours, speed; Advanced with Try out and background | `src/ui/lighting/LightsPanel.tsx`, `src/ui/properties/EffectsSection.tsx`, `src/ui/properties/useEffectsDraft.ts` | `src/ui/properties/EffectsSection.click.test.tsx` |
 | 7 | Layer colours and status lights in the panel | `src/ui/properties/LayerLightsSection.tsx`, `src/ui/properties/StatusLightsSection.tsx` | their click tests |
 | 8 | Remove the four tabs and the sun button's two RGB entries; the Key lighting tab and every `openProperties` caller open Lights | `src/workbench/properties-tabs.ts`, `src/workbench/what-you-want.ts`, `src/ui/properties/StudioOutput.tsx`, `src/ui/keymap/LightsButton.tsx` | `src/ui/every-light-removed.click.test.tsx`, `tests/e2e/smoke.spec.ts` |

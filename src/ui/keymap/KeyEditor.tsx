@@ -144,7 +144,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
         title={keyPlaceName(addressable)}
         detail={`Key ${keyAddressLabel(addressable).replace("-", " ")}${others > 0 ? ` · ${term("rgb.keyLightMore", { count: others })}` : ""}`}
         onDone={() => dispatch({ type: "select", selection: null })}
-        doneLabel="Done with this key"
+        doneLabel={term("lights.doneKey")}
       />
 
       <KeyBehavior action={action} doubleTapFork={viaFork?.fork ?? null} />

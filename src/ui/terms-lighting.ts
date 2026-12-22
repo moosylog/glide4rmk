@@ -313,4 +313,17 @@ export const LIGHTING_TERMS = {
   "lights.note.file": { technical: "Shows the effects built into this app.", friendly: "Shows the effects built into this app." },
   "lights.note.fileTyping": { technical: "Shows this app's effects. Click a key to press it.", friendly: "Shows this app's effects. Click a key to press it." },
   "lights.note.typing": { technical: "Click a key to press it.", friendly: "Click a key to press it." },
+  // The panel under the board under Lights (ui/lighting/LightsEditor.tsx).
+  "lights.tab.key": { technical: "Key", friendly: "Key" },
+  "lights.several": { technical: "{count} keys", friendly: "{count} keys" },
+  "lights.pickKey": { technical: "Click a key to give it a light.", friendly: "Click a key to give it a light." },
+  "lights.doneKey": { technical: "Done with this key", friendly: "Done with this key" },
+  "lights.moreColours": { technical: "More colours", friendly: "More colours" },
+  "lights.why": { technical: "Why it looks like this: {source}", friendly: "Why it looks like this: {source}" },
+  "lights.whyThen": { technical: "{source}, while it applies; else {next}", friendly: "{source}, while it applies; else {next}" },
+  "lights.whyNone": { technical: "Why it looks like this: nothing lights this key", friendly: "Why it looks like this: nothing lights this key" },
+  "lights.noLed": { technical: "This key has no light.", friendly: "This key has no light." },
+  "lights.readOnly": { technical: "This keyboard can show key lights but not change them.", friendly: "This keyboard can show key lights but not change them." },
+  "lights.paintHint": { technical: "Click or drag over keys to paint them.", friendly: "Click or drag over keys to paint them." },
+  "lights.selectHint": { technical: "Click or drag over keys to select them.", friendly: "Click or drag over keys to select them." },
 } as const satisfies Record<string, Term>;

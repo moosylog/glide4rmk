@@ -3,7 +3,8 @@
 
 import { useCapabilities } from "../use-capabilities";
 
-export type EditorTab = "pick" | "layer" | "behaviors" | "lighting" | "appearance";
+/** The last is the Lights panel's own (ui/lighting/LightsEditor.tsx). */
+export type EditorTab = "pick" | "layer" | "behaviors" | "lighting" | "appearance" | "key";
 
 /** The tabs a panel offers; Key lighting only for a key on a board with layer lighting. */
 export function useEditorTabs(withLighting: boolean): EditorTab[] {

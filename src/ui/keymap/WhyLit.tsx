@@ -21,6 +21,15 @@ import type { ChangeDestination } from "../../workbench";
 import { keySources, type KeySource } from "../../model/lighting/compositor";
 import { extensionOf, layerMetadataOf, lightingStateOf } from "../../workbench/wanted";
 
+const SOURCE_NAMES = {
+  status: "rgb.status",
+  builtInStatus: "rgb.builtInStatus",
+  tryOut: "rgb.tryOut",
+  layer: "rgb.layers",
+  builtInLayer: "rgb.builtInLayer",
+  background: "rgb.background",
+} as const;
+
 function Row({ kind, name, line, swatch, action }: { kind: KeySource["kind"]; name: string; line: string; swatch?: string; action?: ReactNode }) {
   return (
     <li className="flex items-center gap-3 px-3 py-2" data-key-source={kind}>
@@ -36,7 +45,8 @@ function Row({ kind, name, line, swatch, action }: { kind: KeySource["kind"]; na
   );
 }
 
-export function WhyLit({ led, layer }: { led: number; layer: number }) {
+/** `brief`: the Lights panel's one line, naming what covers the key, with its action. */
+export function WhyLit({ led, layer, brief }: { led: number; layer: number; brief?: boolean }) {
   const { bundle, state, io } = useWorkbench();
   const term = useTerms();
   const busy = useBusy().lightingBusy;
@@ -63,7 +73,8 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
   /** "Status lights removed from this key in the draft: press Send". */
   const removed = (what: string, went: ChangeDestination) => showToast(term("rgb.keyCleared", { what, where: term(whereItWent(went)) }), { tone: "ok" });
 
-  const rowOf = (source: KeySource): ReactNode => {
+  /** The button that removes a source from this key or turns it off; none for what is built in. */
+  const actionOf = (source: KeySource): ReactNode => {
     switch (source.kind) {
       case "status": {
         const what = term("rgb.status");
@@ -72,16 +83,14 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
           if (result.ok) removed(what, result.went);
           else actions.said(result, "rgb.cleared", what);
         };
-        return <Row kind={source.kind} name={what} line={term("rgb.keyStatusLine", { count: source.count })} action={button("Remove", () => void remove())} />;
+        return button("Remove", () => void remove());
       }
-      case "builtInStatus":
-        return <Row kind={source.kind} name={term("rgb.builtInStatus")} line={term("rgb.compiled", { count: source.count })} />;
       case "tryOut": {
         const clear = () => {
           io.tryOut([], [led]);
           removed(term("rgb.tryOut"), "keyboard");
         };
-        return <Row kind={source.kind} name={term("rgb.tryOut")} line={term("rgb.keyTryOutLine")} swatch={effectColor(source.effect)} action={button("Clear", clear)} />;
+        return button("Clear", clear);
       }
       case "layer": {
         const what = term("rgb.layers");
@@ -90,16 +99,28 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
           if (result.ok) removed(what, result.went);
           else actions.said(result, "rgb.cleared", what);
         };
-        return (
-          <Row
-            kind={source.kind}
-            name={what}
-            line={term("rgb.keyLayerLine", { layer: name })}
-            swatch={effectColor(source.effect)}
-            action={button("Remove", () => void remove())}
-          />
-        );
+        return button("Remove", () => void remove());
       }
+      case "effect":
+        return button("Turn off", actions.turnOffEffect, term("rgb.everyKey"));
+      case "background":
+        return button("Turn off", actions.turnOffBackground, term("rgb.everyKey"));
+      default:
+        return null;
+    }
+  };
+
+  const rowOf = (source: KeySource): ReactNode => {
+    const action = actionOf(source);
+    switch (source.kind) {
+      case "status":
+        return <Row kind={source.kind} name={term("rgb.status")} line={term("rgb.keyStatusLine", { count: source.count })} action={action} />;
+      case "builtInStatus":
+        return <Row kind={source.kind} name={term("rgb.builtInStatus")} line={term("rgb.compiled", { count: source.count })} />;
+      case "tryOut":
+        return <Row kind={source.kind} name={term("rgb.tryOut")} line={term("rgb.keyTryOutLine")} swatch={effectColor(source.effect)} action={action} />;
+      case "layer":
+        return <Row kind={source.kind} name={term("rgb.layers")} line={term("rgb.keyLayerLine", { layer: name })} swatch={effectColor(source.effect)} action={action} />;
       case "builtInLayer":
         return <Row kind={source.kind} name={term("rgb.builtInLayer")} line={term("rgb.keyBuiltInLine", { layer: name })} swatch={effectColor(source.effect)} />;
       case "effect":
@@ -108,7 +129,7 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
             kind={source.kind}
             name={term("rgb.effect")}
             line={effectLabel(term, bundle.extensionEffectNames[extension?.state.effect ?? -1] ?? term("rgb.effect"))}
-            action={button("Turn off", actions.turnOffEffect, term("rgb.everyKey"))}
+            action={action}
           />
         );
       case "background": {
@@ -119,12 +140,29 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
             name={term("rgb.background")}
             line={background.mode}
             swatch={wireHsvCss(background.hue, background.saturation, background.value)}
-            action={button("Turn off", actions.turnOffBackground, term("rgb.everyKey"))}
+            action={action}
           />
         );
       }
     }
   };
+
+  if (brief) {
+    const [top, next] = sources;
+    const nameOf = (source: KeySource) =>
+      source.kind === "effect"
+        ? `${term("rgb.effect")} ${effectLabel(term, bundle.extensionEffectNames[extension?.state.effect ?? -1] ?? "")}`.trim()
+        : term(SOURCE_NAMES[source.kind]);
+    const conditional = top && (top.kind === "status" || top.kind === "builtInStatus") && next;
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-small text-mute" data-why-lit>
+        <span className="min-w-0">
+          {!top ? term("lights.whyNone") : term("lights.why", { source: conditional ? term("lights.whyThen", { source: nameOf(top), next: nameOf(next) }) : nameOf(top) })}
+        </span>
+        {top && actionOf(top)}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-1.5" data-why-lit>

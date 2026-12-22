@@ -20,7 +20,7 @@ import { useHistory } from "./draft/useHistory";
 import { ComboEditor } from "./keymap/ComboEditor";
 import { ComboFocusCanvas } from "./keymap/ComboFocusCanvas";
 import { useComboFocus } from "./keymap/useComboFocus";
-import { KeyEditor } from "./keymap/KeyEditor";
+import { BoardEditor } from "./lighting/BoardEditor";
 import { useEditorBeside } from "./keymap/EditorPanel";
 import { PREFERENCES, usePreference } from "./preferences";
 import { offerWorkbench } from "./webmcp";
@@ -152,7 +152,7 @@ export function KeymapScreen() {
                 <ResizeHandle edge="top" label="Editor height" pane={heightPane} />
               )}
             </div>
-            {combo ? <ComboEditor focus={combo} size={editorPane.size} /> : <KeyEditor size={editorPane.size} />}
+            {combo ? <ComboEditor focus={combo} size={editorPane.size} /> : <BoardEditor size={editorPane.size} />}
           </>
         )}
       </div>

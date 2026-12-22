@@ -40,6 +40,7 @@ import { useKeySelection } from "./useKeySelection";
 import { selectedKeys, selectionShowing } from "../../model/key-selection";
 import { lightView, useLightView } from "./lightView";
 import { LitCanvas } from "../lighting/LitCanvas";
+import { useLightsBoard } from "../lighting/useLightsBoard";
 import { LightsBar } from "../lighting/LightsBar";
 import { lightsDiffer, lightsShown } from "../../workbench/lights-shown";
 import { Segmented } from "../kit";
@@ -99,8 +100,7 @@ export function KeymapCenter() {
   const pointing = capabilities.has("pointing");
   const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.notes.modules, pointing), [bundle.boardProfile, state.notes.modules, pointing]);
   // Under Lights the board shows what the keyboard shows (workbench/lights-shown.ts).
-  const hasLights = capabilities.has("lighting.state") && bundle.model.keys.some((key) => key.ledId !== undefined);
-  const lightsBoard = hasLights && light.board;
+  const { hasLights, lightsBoard } = useLightsBoard();
   // Painting goes into your changes, so it is them the board then shows.
   const source = light.onKeyboard && !light.brush && !light.selecting && bundle.session.kind !== "offline" ? "base" : "want";
   const asked = { layer: state.view.uiLayer, preview: light.preview };

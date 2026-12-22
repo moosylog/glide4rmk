@@ -27,13 +27,10 @@ import { detectBarOrder, orderBatteryBar } from "../../model/lighting/status-pre
 import { layerName } from "../layer-names";
 import { Button, cx, ErrorBanner } from "../kit";
 import { askConfirm, showToast } from "../messages/store";
-import { BrushIcon, MarqueeIcon } from "../icons";
+import { PaintTools } from "./PaintTools";
 import { KeyLightFields } from "./KeyLightFields";
 import { lightView, useLightView } from "./lightView";
 import { useKeyLights } from "./useKeyLights";
-import { onApple } from "./useKeySelection";
-import { modifierLook } from "../keyface/modifiers";
-import { detectOs } from "../preferences";
 import { useTryOut } from "./useTryOut";
 import { TryOutPanel, TryOutSwitch } from "./TryOut";
 import { layerMetadataOf, lightingStateOf } from "../../workbench/wanted";
@@ -72,12 +69,6 @@ function ReadOnlyLight({ effect }: { effect: LightingEffect }) {
     </div>
   );
 }
-
-const toolClass = (on: boolean) =>
-  cx(
-    "flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-body font-semibold transition-colors",
-    on ? "border-accent bg-accent-fill text-on-accent" : "border-line-strong text-ink hover:border-mute",
-  );
 
 /** `ledId`: the LED of the key the editor shows; the other selected keys' are found here. */
 export function LayerLighting({ ledId }: { ledId: number | undefined }) {
@@ -157,23 +148,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
         <h3 className="mr-auto text-small font-semibold tracking-widest text-mute uppercase">
           {term("rgb.keyLight")} · {tryOut.on ? "Try out" : name}
         </h3>
-        <button
-          type="button"
-          aria-pressed={view.selecting}
-          title={`Select several keys. Also: ${modifierLook(onApple() ? "gui" : "ctrl", detectOs()).symbol} with a click or a drag, Shift with a click.`}
-          onClick={() => lightView.setSelecting(!view.selecting)}
-          className={toolClass(view.selecting)}
-        >
-          <MarqueeIcon size={13} /> Select
-        </button>
-        <button
-          type="button"
-          aria-pressed={view.brush !== null}
-          onClick={() => lightView.setBrush(view.brush ? null : shown)}
-          className={toolClass(view.brush !== null)}
-        >
-          <BrushIcon size={13} /> Paint
-        </button>
+        <PaintTools light={shown} />
       </div>
       {tryOut.offered && <TryOutSwitch tryOut={tryOut} />}
       {tryOut.on && <TryOutPanel tryOut={tryOut} layer={layer} name={name} />}
