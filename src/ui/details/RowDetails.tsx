@@ -3,6 +3,7 @@
 // sections in rowDetailsText.ts, cuts its RMK fragment from the layout file
 // (falling back to Rynk notation), and renders inside the shared DetailsDialog.
 
+import { keyAtPosition, keyPlaceName } from "../../model/key-address";
 import { useMemo } from "react";
 import type { BehaviorKind } from "../../model/behavior-labels";
 import { buildBehaviorReport, buildComboReport, buildLayerReport, rowReportJson } from "../../workbench/row-reports";
@@ -22,7 +23,7 @@ function useRowDetailsWords(): RowDetailsWords {
   const keyText = useKeyText();
   return useMemo(() => {
     const where = (row: number, col: number) =>
-      bundle.model.keys.find((key) => key.row === row && key.col === col)?.address ?? `row ${row}, column ${col}`;
+      keyPlaceName(keyAtPosition(bundle.model.keys, { row, col }));
     return {
       term,
       kind: (kind) => termFor(LIBRARY_KINDS[kind].one, wording),

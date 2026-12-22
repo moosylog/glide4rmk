@@ -28,6 +28,8 @@ export function useArrowKeys() {
       const direction = ARROWS[event.key];
       if (!direction || event.ctrlKey || event.metaKey || event.altKey || !walksSelection(event.target)) return;
       if (selection.current !== null && selection.current.type !== "key") return;
+      // On a focused key with nothing selected, the arrows only move the focus.
+      if (selection.current === null && (event.target as Element | null)?.closest?.("[data-key]")) return;
       event.preventDefault();
       const next = selectionStepped(selection.current, bundle.model.keys, direction, event.shiftKey);
       if (next !== selection.current) dispatch({ type: "select", selection: next });

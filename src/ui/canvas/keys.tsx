@@ -100,6 +100,7 @@ function KeyShapeImpl({
   view,
   decor,
   interactive,
+  tabStop,
   onPointerDown,
   onPointerEnter,
   onContextMenu,
@@ -110,6 +111,8 @@ function KeyShapeImpl({
   view: KeyView;
   decor: KeyDecor;
   interactive: boolean;
+  /** The one key of the board that Tab reaches. */
+  tabStop: boolean;
   onPointerDown?: (key: KeyView, ev: ReactPointerEvent) => void;
   onPointerEnter?: (key: KeyView, ev: ReactPointerEvent) => void;
   onContextMenu?: (key: KeyView, ev: ReactMouseEvent) => void;
@@ -151,7 +154,7 @@ function KeyShapeImpl({
       transform={`rotate(${deg} ${cx0} ${cy0})`}
       opacity={decor.lifted ? 0.35 : decor.disabled ? 0.38 : 1}
       role={keyboardInteractive ? "button" : undefined}
-      tabIndex={keyboardInteractive ? 0 : undefined}
+      tabIndex={keyboardInteractive ? (tabStop ? 0 : -1) : undefined}
       aria-label={decor.ariaLabel ?? hoverTitle}
       aria-keyshortcuts={clickable ? decor.ariaKeyShortcuts : undefined}
       onPointerDown={clickable ? (ev) => onPointerDown?.(view, ev) : undefined}

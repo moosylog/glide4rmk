@@ -6,6 +6,7 @@
 // the app speaks. Copy puts the view on the system clipboard, which is not the
 // key clipboard.
 
+import { keyAtPosition, keyPlaceName } from "../../model/key-address";
 import { useMemo } from "react";
 import type { KeyView } from "../../model/keyboard";
 import { buildKeyReport, keyReportJson } from "../../workbench/key-report";
@@ -31,7 +32,7 @@ export function KeyDetails({ keyView, layer, onClose }: { keyView: KeyView; laye
     [state, cols, layer, keyView],
   );
   const sections = useMemo(() => {
-    const where = (row: number, col: number) => bundle.model.keys.find((key) => key.row === row && key.col === col)?.address ?? `row ${row}, column ${col}`;
+    const where = (row: number, col: number) => keyPlaceName(keyAtPosition(bundle.model.keys, { row, col }));
     return keyDetailsSections(report, {
       term,
       kind: (kind) => termFor(LIBRARY_KINDS[kind].one, wording),

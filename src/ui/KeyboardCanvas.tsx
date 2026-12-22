@@ -11,7 +11,7 @@
 // overlap slightly (Glove80 thumb clusters), so labels must never be painted
 // over by a neighbouring cap drawn later.
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import type { Encoder } from "../model/keyboard";
 import type { KeyboardModel, KeyView, PointingDeviceView } from "../model/keyboard";
@@ -19,6 +19,7 @@ import type { DrawnAddOn } from "../model/boards/add-ons";
 
 import type { KeyDecor, EncoderDecor, PointingDeviceDecor } from "./canvas/decor";
 import { boardViewBox } from "./canvas/geometry";
+import { keyInDirection, type Direction } from "../model/key-selection";
 import { CapDefs, KeyShape, KeyRing, KeyLabel } from "./canvas/keys";
 import { EncoderShape, PointingDeviceShape } from "./canvas/devices";
 
@@ -60,6 +61,8 @@ export interface KeyboardCanvasProps {
   interactive?: boolean;
   className?: string;
 }
+
+const ARROWS: Record<string, Direction> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
 export function useLatestHandler<A extends unknown[], R>(
   handler: ((...args: A) => R) | undefined,
@@ -161,6 +164,22 @@ export function KeyboardCanvas({
     [model.keys, decorFor],
   );
 
+  // The board is one Tab stop: the selected key, else the one focus was on
+  // last, else the first. The arrows move between keys.
+  const [focused, setFocused] = useState<string | null>(null);
+  const idOf = (key: KeyView) => `${key.row},${key.col}`;
+  const stops = decorated.filter(({ decor }) => !decor.disabled);
+  const stop = stops.find(({ decor }) => decor.selected) ?? stops.find(({ key }) => idOf(key) === focused) ?? stops[0];
+  const moveFocus = (ev: ReactKeyboardEvent) => {
+    const direction = ARROWS[ev.key];
+    if (!direction || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const at = (ev.target as Element).closest<SVGGElement>("[data-key-row][data-key-col]");
+    if (!at) return;
+    ev.preventDefault();
+    const to = keyInDirection(model.keys, { row: Number(at.dataset.keyRow), col: Number(at.dataset.keyCol) }, direction);
+    if (to) svgRef.current?.querySelector<SVGGElement>(`[data-key="${idOf(to)}"]`)?.focus();
+  };
+
   return (
     <svg
       ref={svgRef}
@@ -200,6 +219,11 @@ export function KeyboardCanvas({
           onKeyDragChange?.(drag.source, destination);
         }
       }}
+      onKeyDown={moveFocus}
+      onFocus={(ev) => {
+        const id = (ev.target as Element).getAttribute("data-key");
+        if (id !== null) setFocused(id);
+      }}
       onPointerUp={(ev) => finishDrag(ev.pointerId, false)}
       onPointerCancel={(ev) => finishDrag(ev.pointerId, true)}
     >
@@ -211,6 +235,7 @@ export function KeyboardCanvas({
           view={key}
           decor={decor}
           interactive={interactive}
+          tabStop={key === stop?.key}
           onPointerDown={beginKeyDrag}
           onPointerEnter={keyPointerEnter}
           onContextMenu={onKeyContextMenu ? keyContextMenu : undefined}

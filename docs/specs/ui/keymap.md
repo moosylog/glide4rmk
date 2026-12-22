@@ -48,6 +48,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 
 ## States
 
+- **By keyboard:** the board is one Tab stop and the arrows move between keys (ADR 0107).
 - **One key selected:** the editor shows it. **Several selected:** the editor edits the last; only a light's choice reaches all.
 - **A move under way:** the pill says so (a key picked up with Space: what Space and Escape do next); changing the layer cancels it.
 - **Something on the clipboard:** the bar takes the hint's place.

@@ -159,7 +159,7 @@ export function KeymapCenter() {
     const among = chosen.count > 1 && chosen.has(key);
     return {
       glyph,
-      ariaLabel: `${keyText.layer(state.view.uiLayer)}, row ${key.row}, column ${key.col}: ${
+      ariaLabel: `${keyText.layer(state.view.uiLayer)}, ${keyPlaceName(key)}: ${
         action === undefined ? "unavailable" : keyText.describe(action)
       }.${among ? ` Selected with ${chosen.count - 1} more.` : ""}${keyboardMoveHint}`,
       ariaKeyShortcuts: `Enter Space Escape Control+Enter Meta+Enter Shift+Enter${selected ? " Control+C Meta+C Control+V Meta+V" : ""}`,
