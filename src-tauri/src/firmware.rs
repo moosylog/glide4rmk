@@ -111,9 +111,9 @@ fn extract_archive_entry(bytes: Vec<u8>, pattern: &str) -> Result<(String, Vec<u
         .map_err(|error| format!("Firmware asset is not a readable ZIP archive: {error}"))?;
     let matches: Vec<usize> = (0..archive.len())
         .filter(|index| {
-            archive
-                .by_index(*index)
-                .is_ok_and(|entry| !entry.is_dir() && pattern.is_match(entry.name()))
+            archive.by_index(*index).is_ok_and(|entry| {
+                !entry.is_dir() && entry.name().is_ok_and(|name| pattern.is_match(&name))
+            })
         })
         .collect();
     if matches.len() != 1 {
@@ -128,7 +128,10 @@ fn extract_archive_entry(bytes: Vec<u8>, pattern: &str) -> Result<(String, Vec<u
     if entry.size() > MAX_FIRMWARE_BYTES as u64 {
         return Err("Firmware archive entry exceeds the size limit".into());
     }
-    let file_name = Path::new(entry.name())
+    let entry_name = entry
+        .name()
+        .map_err(|error| format!("Firmware archive entry has an invalid file name: {error}"))?;
+    let file_name = Path::new(entry_name.as_ref())
         .file_name()
         .and_then(|name| name.to_str())
         .ok_or_else(|| "Firmware archive entry has an invalid file name".to_string())?
