@@ -114,7 +114,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0096](0096-a-layer-prints-and-saves-as-a-picture.md) | A layer prints and saves as a picture | Accepted |
 | [0097](0097-your-own-themes.md) | Your own themes | Accepted |
 | [0098](0098-effect-frames-from-the-firmwares-crate.md) | Effect frames come from the firmware's effect crate | Accepted |
-| [0099](0099-the-board-shows-what-the-keyboard-shows.md) | The board shows what the keyboard shows | Accepted |
+| [0099](0099-the-board-shows-what-the-keyboard-shows.md) | The board shows what the keyboard shows | Accepted; amended by 0112 |
 | [0100](0100-lights-are-one-panel.md) | Lights are one panel on the board | Accepted |
 | [0101](0101-a-status-light-is-set-on-the-key.md) | A status light is set on the key | Accepted |
 | [0102](0102-the-keys-view-shows-no-lights.md) | The Keys view shows no lights | Accepted |
@@ -127,4 +127,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0109](0109-the-lights-panel-has-three-tabs.md) | The Lights panel has three tabs, named for what is in them | Accepted |
 | [0110](0110-reconnect-finds-the-keyboard-again.md) | Reconnect finds the keyboard again | Accepted |
 | [0111](0111-try-out-is-removed.md) | Try out is removed: nothing lights the keyboard past Draft | Accepted |
+| [0112](0112-the-board-follows-the-open-light-tab.md) | The board shows only the open tab's lights | Accepted |
 <!-- /adr-index -->

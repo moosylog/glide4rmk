@@ -95,10 +95,10 @@ export function KeymapCenter() {
   // The touchpad modules this layout fits, where the board's profile places them (ADR 0028).
   const pointing = capabilities.has("pointing");
   const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.notes.modules, pointing), [bundle.boardProfile, state.notes.modules, pointing]);
-  // Under Lights the board shows what the keyboard shows (workbench/lights-shown.ts).
+  // Under Lights the board shows the open tab's lights (workbench/lights-shown.ts).
   const { hasLights, lightsBoard } = useLightsBoard();
   const shownLights = useMemo(
-    () => (lightsBoard ? lightsShown(state, { layer: state.view.uiLayer, status: light.tab === "status", unapplied: light.unapplied }) : null),
+    () => (lightsBoard ? lightsShown(state, { layer: state.view.uiLayer, tab: light.tab, unapplied: light.unapplied }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lightsBoard, state.want, state.reports, state.view.uiLayer, light.tab, light.unapplied],
   );

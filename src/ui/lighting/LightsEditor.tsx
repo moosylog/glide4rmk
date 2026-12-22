@@ -57,6 +57,11 @@ export function LightsEditor({ size }: { size: number }) {
     lightView.setTab(next as LightsTab);
   }, []);
 
+  // The board follows the tab shown, which is not the stored one where it is not offered.
+  useEffect(() => {
+    if (view.tab !== tab) lightView.setTab(tab as LightsTab);
+  }, [view.tab, tab]);
+
   useEffect(() => {
     lightView.setOpen(true);
     return () => lightView.setOpen(false);

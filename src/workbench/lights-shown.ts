@@ -1,11 +1,13 @@
-// What the keyboard shows with one layer on, gathered from the workbench: the
-// parts `lightColors` (model/lighting/compositor.ts) stacks for the board's
-// Lights view: what you want, a waiting draft included. Pure.
+// What the board under Lights shows with one layer on: what you want, a waiting
+// draft included, and only the open tab's kind of light, so they never overlap.
+// The parts are those `lightColors` (model/lighting/compositor.ts) stacks. Pure.
 
 import type { LightingBackgroundState } from "../model/lighting-types";
 import { compositeScenes, type LitCell } from "../model/lighting/compositor";
+import { effectRgb } from "../model/lighting/effect";
 import { statusLightLeds, statusLightOf, statusShownColor } from "../model/lighting/status-light";
 import { maskHasLayer } from "../model/lighting/wake-layers";
+import type { LightsTab } from "./properties-tabs";
 import type { WorkbenchState } from "./state";
 
 /** What runs in the two effect slots. */
@@ -40,14 +42,14 @@ export interface Unapplied {
 export interface LightsAsked {
   unapplied?: Unapplied;
   layer: number;
-  /** Light every status light set on the layer, as when what it shows is on. */
-  status?: boolean;
+  /** The open tab: "all" the effects and background, "key" the key colors,
+   *  "status" the status lights. */
+  tab: LightsTab;
 }
 
-export function lightsShown(state: WorkbenchState, { layer, status = false, unapplied }: LightsAsked): LightsShown {
+export function lightsShown(state: WorkbenchState, { layer, tab, unapplied }: LightsAsked): LightsShown {
   const image = state.want;
   const reports = state.reports.lighting;
-  const device = state.reports.device;
   // A layer below the default one is shown as if it were the base: else the default's lights would cover it.
   const under = Math.min(image.defaultLayer, layer);
   const activeLayers = [under, layer];
@@ -67,34 +69,64 @@ export function lightsShown(state: WorkbenchState, { layer, status = false, unap
     program: image.program ?? [],
     ...unapplied?.effects,
   };
-  const cells = compositeScenes(
-    reports.compiledScenes,
-    image.scenes,
-    activeLayers,
-    under,
-    reports.compiledPolicy,
-    image.layerPolicy ?? null,
-    reports.conditionalScenes,
-    new Map([[0, device.battery], [1, device.peripheralBattery]]),
-    reports.outputMode && { ...reports.outputMode, wake_active: waking },
-    {
-      rules: image.runtimeConditionalScenes,
-      connection: device.connection,
-      indicators: device.ledIndicator,
-      effectsEnabled: effects ? effects.value !== 0 : null,
-      maintenanceMode: device.maintenanceMode,
-      splitTransport: device.splitTransport,
-    },
-  );
-  for (const led of status ? statusLightLeds(image.runtimeConditionalScenes, layer) : []) {
-    const light = statusLightOf(image.runtimeConditionalScenes, layer, led);
-    if (light) cells.set(led, { effect: { Solid: { color: statusShownColor(light) } }, source: "rule" });
-  }
+  const stack = { activeLayers, under };
+  const cells =
+    tab === "key"
+      ? keyColors(state, stack)
+      : tab === "status"
+        ? statusLights(state, stack, { layer, waking, effectsEnabled: effects ? effects.value !== 0 : null })
+        : new Map<number, LitCell>();
   const on = !lighting || lighting.output_enabled || waking;
   return {
     cells,
     brightness: on ? (lighting?.output_brightness ?? 255) : 0,
-    background: lighting?.background ?? null,
-    effects,
+    background: tab === "all" ? (lighting?.background ?? null) : null,
+    effects: tab === "all" ? effects : null,
   };
+}
+
+interface LayerStack {
+  activeLayers: number[];
+  under: number;
+}
+
+/** The layers' key colors, each steady: no effect, no animation. */
+function keyColors({ want, reports }: WorkbenchState, { activeLayers, under }: LayerStack): Map<number, LitCell> {
+  const cells = compositeScenes(reports.lighting.compiledScenes, want.scenes, activeLayers, under, reports.lighting.compiledPolicy, want.layerPolicy ?? null);
+  for (const [led, cell] of cells) cells.set(led, { ...cell, effect: { Solid: { color: effectRgb(cell.effect) } } });
+  return cells;
+}
+
+/** The lights that follow the keyboard's state, and every status light set on
+ *  the layer lit, as when what it shows is on. */
+function statusLights(
+  { want, reports: { lighting, device } }: WorkbenchState,
+  { activeLayers, under }: LayerStack,
+  { layer, waking, effectsEnabled }: { layer: number; waking: boolean; effectsEnabled: boolean | null },
+): Map<number, LitCell> {
+  const rules = want.runtimeConditionalScenes;
+  const cells = compositeScenes(
+    [],
+    [],
+    activeLayers,
+    under,
+    null,
+    null,
+    lighting.conditionalScenes,
+    new Map([[0, device.battery], [1, device.peripheralBattery]]),
+    lighting.outputMode && { ...lighting.outputMode, wake_active: waking },
+    {
+      rules,
+      connection: device.connection,
+      indicators: device.ledIndicator,
+      effectsEnabled,
+      maintenanceMode: device.maintenanceMode,
+      splitTransport: device.splitTransport,
+    },
+  );
+  for (const led of statusLightLeds(rules, layer)) {
+    const light = statusLightOf(rules, layer, led);
+    if (light) cells.set(led, { effect: { Solid: { color: statusShownColor(light) } }, source: "rule" });
+  }
+  return cells;
 }
