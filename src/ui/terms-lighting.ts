@@ -205,6 +205,8 @@ export const LIGHTING_TERMS = {
   },
   // A key's light (ui/lighting/LightsKeyTab.tsx, ui/keymap/KeyLightFields.tsx, EffectEditor.tsx).
   "keyLight.off": { technical: "Off", friendly: "Off" },
+  "keyLight.offTip": { technical: "Key stays unlit", friendly: "Key stays unlit" },
+  "keyLight.belowTip": { technical: "The effect shows through", friendly: "The effect shows through" },
   "keyLight.color": { technical: "Color", friendly: "Color" },
   "keyLight.below": { technical: "Layer below", friendly: "No color" },
   "keyLight.shows": { technical: "Shows", friendly: "Shows" },

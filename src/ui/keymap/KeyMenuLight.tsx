@@ -9,6 +9,7 @@ import { LED_PRESETS, rgbToHex } from "../../model/lighting/color";
 import { shownColor, withColor } from "../../model/lighting/key-light";
 import { ledsOf, selectedKeys } from "../../model/key-selection";
 import { DarkSwatch, Swatch } from "../lighting/ColorChoice";
+import { useTerms } from "../terms";
 import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import type { KeyLights } from "./useKeyLights";
@@ -27,6 +28,7 @@ function Swatches({ title, children }: { title: string; children: ReactNode }) {
 /** The colours for a key with an LED (`led`), on a board that stores lights. */
 export function KeyMenuLight({ led, lights, onPicked }: { led: number; lights: KeyLights; onPicked: () => void }) {
   const { bundle, state } = useWorkbench();
+  const term = useTerms();
   const light = lights.lightOf(led);
   const current = shownColor(light);
   const onPick = async (color: LightingRgb8 | null) => {
@@ -55,7 +57,7 @@ export function KeyMenuLight({ led, lights, onPicked }: { led: number; lights: K
         {LED_PRESETS.map((color) => (
           <Swatch small key={hexOf(color)} color={color} chosen={chosen(color)} title={hexOf(color)} onPick={() => void onPick(color)} />
         ))}
-        <DarkSwatch small title="No color (LED off)" chosen={light.kind === "off"} onPick={() => void onPick(null)} />
+        <DarkSwatch small title={term("keyLight.off")} chosen={light.kind === "off"} onPick={() => void onPick(null)} />
       </Swatches>
     </div>
   );

@@ -105,10 +105,10 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
               onChange={(speed) => void choose({ ...colour, timing: speedTiming(Number(speed) as (typeof SPEEDS)[keyof typeof SPEEDS]) })}
             />
           )}
-          <Button variant={chosen("off") ? "primary" : "outline"} aria-pressed={chosen("off")} className="px-2.5 py-1 text-small" onClick={() => void choose({ kind: "off" })}>
+          <Button variant={chosen("off") ? "primary" : "outline"} aria-pressed={chosen("off")} className="px-2.5 py-1 text-small" title={term("keyLight.offTip")} onClick={() => void choose({ kind: "off" })}>
             {term("keyLight.off")}
           </Button>
-          <Button variant={chosen("below") ? "primary" : "outline"} aria-pressed={chosen("below")} className="px-2.5 py-1 text-small" disabled={tryOut.on} onClick={() => void choose({ kind: "below" })}>
+          <Button variant={chosen("below") ? "primary" : "outline"} aria-pressed={chosen("below")} className="px-2.5 py-1 text-small" title={term("keyLight.belowTip")} disabled={tryOut.on} onClick={() => void choose({ kind: "below" })}>
             {term("keyLight.below")}
           </Button>
         </div>

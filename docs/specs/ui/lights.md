@@ -54,6 +54,7 @@ Buttons take the width of their content. The open tab is one column of at most 4
 - Brightness and speed read as percentages; a strip beside the palette's name shows its colors (`PaletteStrip.tsx`).
 - **Show as if** (on the Status tab) pretends Caps, Num or Scroll Lock is on, a low or charging battery, USB or Bluetooth: only the picture changes, and the line under it says so.
 - **Saving**: there is no Apply. A pick is stored at once, a slider when it is let go (`Slider.tsx`): in Draft it waits for Send, in Live it goes to the keyboard (ADR 0103).
+- **Off** keeps a key unlit; **No color** takes the key's light away, so the effect shows through (each says so on hover). The key menu's struck-through swatch is Off.
 - **Off is off**: with Lights off the board lights nothing, with the effects off no effect plays on the board or on the effect cards, at once and whatever is clicked after.
 - **The clicked key** opens Key colors from Effects; on Status it stays.
 - **Paint** belongs to its tab: a brush with a status light ends on Key colors, one with a colour ends on Status.
