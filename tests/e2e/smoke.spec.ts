@@ -70,19 +70,17 @@ test("Save as a picture: a PNG of the layer's size, with the board drawn on it",
 
   const [, , boxWidth, boxHeight] = String(await page.evaluate("window.sheetBox")).split(" ").map(Number);
   // The middle of the picture, below the title: how many different colours it holds.
-  const picture = await page.evaluate(
-    async (data) => {
-      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
-      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-      const context = canvas.getContext("2d")!;
-      context.drawImage(bitmap, 0, 0);
-      const { data: pixels } = context.getImageData(bitmap.width / 4, bitmap.height / 4, bitmap.width / 2, bitmap.height / 2);
-      const colours = new Set<string>();
-      for (let at = 0; at < pixels.length; at += 4) colours.add(pixels.slice(at, at + 4).join());
-      return { width: bitmap.width, height: bitmap.height, colours: colours.size };
-    },
-    readFileSync(file).toString("base64"),
-  );
+  // Run as text: the tests are typed without the browser's globals.
+  const picture = (await page.evaluate(`(async () => {
+    const png = await (await fetch("data:image/png;base64,${readFileSync(file).toString("base64")}")).blob();
+    const bitmap = await createImageBitmap(png);
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
+    context.drawImage(bitmap, 0, 0);
+    const { data } = context.getImageData(bitmap.width / 4, bitmap.height / 4, bitmap.width / 2, bitmap.height / 2);
+    const colours = new Set();
+    for (let at = 0; at < data.length; at += 4) colours.add(data.slice(at, at + 4).join());
+    return { width: bitmap.width, height: bitmap.height, colours: colours.size };
+  })()`)) as { width: number; height: number; colours: number };
   expect(picture.width).toBe(2000);
   // As tall as the board's shape says, under a title band of 120 px.
   expect(picture.height).toBe(Math.round((2000 * boxHeight!) / boxWidth!) + 120);
