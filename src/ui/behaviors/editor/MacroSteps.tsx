@@ -8,7 +8,7 @@ import type { Pick } from "../../keymap/pickKey";
 import { clampDelay, type MacroStep, type SendKind } from "../../../model/macros";
 import { withSendKind } from "../../../model/macro-draft";
 import { useKeyText } from "../../useKeyText";
-import { useTerms } from "../../terms";
+import { useTerms, type TermId } from "../../terms";
 import { BehaviorPicker } from "./BehaviorPicker";
 import { Segmented, TextInput } from "../../kit";
 
@@ -18,9 +18,9 @@ export const SEND_KINDS: ReadonlyArray<{ value: SendKind; label: string; hint: s
   { value: "release", label: "Release", hint: "Lets go of a key an earlier step held down." },
 ];
 
-const KIND_WORD: Record<MacroStep["kind"], string> = {
-  tap: "Tap",
-  press: "Hold",
+const KIND_WORD: Record<"release" | "text" | "delay" | "letGo", string> & Record<"tap" | "press", TermId> = {
+  tap: "word.tap",
+  press: "word.hold",
   release: "Release",
   text: "Type",
   delay: "Pause",
@@ -39,7 +39,7 @@ export function useStepText(): (step: MacroStep) => { kind: string; body: string
   const keyText = useKeyText();
   const term = useTerms();
   return (step) => {
-    const kind = KIND_WORD[step.kind];
+    const kind = step.kind === "tap" || step.kind === "press" ? term(KIND_WORD[step.kind]) : KIND_WORD[step.kind];
     switch (step.kind) {
       case "text":
         return { kind, body: step.text ? `“${step.text}”` : term("action.none") };

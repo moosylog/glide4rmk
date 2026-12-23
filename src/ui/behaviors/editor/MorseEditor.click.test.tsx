@@ -27,8 +27,8 @@ const open = (): Promise<Mounted> =>
   mountWorkbench(<MorseEditor focus={0} onClose={() => {}} />, { board: { ...glove80Board, seedMorse: [morse] }, mode: "draft" });
 
 const cards = (page: Mounted) => [...page.page.querySelectorAll<HTMLElement>("[role=dialog] [data-card-id] > button:not([data-grip])")];
-/** A pattern's card by its taps and holds, as it shows them (● tap, ▬ hold). */
-const card = (page: Mounted, pattern: string) => cards(page).find((one) => one.textContent?.replace(/\s/g, "").includes(pattern))!;
+/** A pattern's card by its words and what it sends. */
+const card = (page: Mounted, starts: string) => cards(page).find((one) => one.textContent?.startsWith(starts))!;
 const bordered = (page: Mounted) => [...page.page.querySelectorAll('[data-tile][aria-pressed="true"]')].map((one) => one.getAttribute("data-tile"));
 const chip = (page: Mounted, word: string) => [...page.page.querySelectorAll<HTMLElement>("[role=dialog] button[aria-pressed]")].find((one) => one.title.endsWith(word) || one.title.startsWith(`${word}:`));
 const value = (page: Mounted) => page.page.querySelector('[data-testid="behavior-value"]')?.textContent;
@@ -52,7 +52,7 @@ describe("the tap pattern editor's picker", () => {
     it(`says what the pattern sends and borders its key (${voice})`, async () => {
       speak(voice);
       const page = await open();
-      await page.click(card(page, "●F4"));
+      await page.click(card(page, "Single tapF4"));
       expect(value(page)).toBe("F4");
       expect(bordered(page)).toEqual(["key:F4"]);
     });
@@ -60,20 +60,20 @@ describe("the tap pattern editor's picker", () => {
 
   it("lists the layers with how they switch, on the pattern's way and layer", async () => {
     const page = await open();
-    await page.click(card(page, "●●"));
+    await page.click(card(page, "Double tap"));
     expect(page.page.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toMatch(/Momentary|While held/);
     expect(bordered(page)).toEqual(["layer:LayerOn:2"]);
   });
 
   it("borders the modifier key for a held modifier", async () => {
     const page = await open();
-    await page.click(card(page, "▬Ctrl"));
+    await page.click(card(page, "HoldCtrl"));
     expect(bordered(page)).toEqual(["key:LCtrl"]);
   });
 
   it("lights a key's modifiers, and a chip adds or removes one on it", async () => {
     const page = await open();
-    await page.click(card(page, "●▬"));
+    await page.click(card(page, "Tap, then hold"));
     expect(bordered(page)).toEqual(["key:F4"]);
     expect(chip(page, "Alt")?.getAttribute("aria-pressed")).toBe("true");
     expect(page.shows("Click a modifier to add or remove it on the current key.")).toBe(true);

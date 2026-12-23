@@ -20,6 +20,7 @@ import { CONNECT_TERMS } from "./terms-connect";
 import { DEVICE_TERMS } from "./terms-device";
 import { KEYMAP_TERMS } from "./terms-keymap";
 import { POINTING_TERMS } from "./terms-pointing";
+import { BEHAVIOR_TERMS } from "./terms-behaviors";
 import { TIMING_TERMS } from "./terms-timing";
 import { WANT_TERMS } from "./terms-want";
 
@@ -47,6 +48,7 @@ export const TERMS = {
   ...KEYMAP_TERMS,
   ...POINTING_TERMS,
   ...TIMING_TERMS,
+  ...BEHAVIOR_TERMS,
   ...WANT_TERMS,
   // Windows the top bar opens, named the same wherever they are pointed to.
   "flows.title": { technical: "Flows Automations", friendly: "Flows Automations" },
@@ -125,7 +127,6 @@ export const TERMS = {
   "holdKeys.clear": { technical: "Clear list", friendly: "Clear keys" },
   "holdKeys.unsupported": { technical: "This firmware has no positional hold triggers.", friendly: "This keyboard cannot choose which keys make a hold." },
   "holdKeys.unsupportedShort": { technical: "Not in this firmware", friendly: "Not on this keyboard" },
-  "morse.does": { technical: "Action", friendly: "Does" },
   // What a key is bound to, in the key editor's behavior line.
   "behavior.tapHold": { technical: "Tap-hold", friendly: "Tap or hold" },
   "behavior.layerModTap": { technical: "Layer-mod-tap", friendly: "Layer and modifier on hold" },

@@ -36,15 +36,15 @@ export function withoutPattern(morse: Morse, index: number): Morse {
 }
 
 /** Why the entry cannot be applied as it is, or null. */
-export function morseProblem(morse: Morse, maxPatterns: number): string | null {
+export function morseProblem(morse: Morse, maxPatterns: number, name: (pattern: number) => string = morsePatternGlyph): string | null {
   if (morse.actions.length === 0) return "Add a pattern first";
   if (morse.actions.length > maxPatterns) return maxPatterns === 1 ? "Only one pattern fits" : `At most ${maxPatterns} patterns fit`;
   const seen = new Set<number>();
   for (const [pattern, action] of morse.actions) {
     if (patternElements(pattern).length === 0) return "A pattern has no taps or holds";
-    if (seen.has(pattern)) return `Two patterns are ${morsePatternGlyph(pattern)}`;
+    if (seen.has(pattern)) return `Two patterns are ${name(pattern)}`;
     seen.add(pattern);
-    if (action === "No") return `${morsePatternGlyph(pattern)} does nothing yet`;
+    if (action === "No") return `${name(pattern)} does nothing yet`;
   }
   return null;
 }

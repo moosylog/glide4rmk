@@ -12,10 +12,10 @@ const parts = {
 };
 
 describe("the tap pattern editor", () => {
-  it("shows the name, the timing card first, then a card per pattern, and Apply waits for a change", () => {
+  it("shows the name, the pattern in one line first, then a card per pattern in words, and Apply waits for a change", () => {
     const html = renderInWorkbench(<MorseEditor focus={0} onClose={() => {}} />, parts);
     expect(html).toContain('value="Home"');
-    expect(html.indexOf("Timing")).toBeLessThan(html.indexOf("●"));
+    expect(html).toContain("Single tap: A · Hold: ");
     expect(html).toContain("▬");
     expect(html).toMatch(/<button[^>]*aria-disabled="true"[^>]*title="Nothing changed"[^>]*>(Apply|Add) to /);
     // Both patterns fit: no more can be added.
@@ -25,6 +25,6 @@ describe("the tap pattern editor", () => {
   it("starts a new one with a tap to fill in, in the app's voice", () => {
     const html = renderInWorkbench(<MorseEditor focus="new" onClose={() => {}} />, parts);
     expect(html).toContain("New morse");
-    expect(html).toMatch(/●<\/span><\/span><span[^>]*>nothing yet/);
+    expect(html).toMatch(/Single tap<\/span><span[^>]*>nothing yet/);
   });
 });

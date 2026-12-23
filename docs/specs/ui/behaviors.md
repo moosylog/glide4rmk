@@ -28,7 +28,7 @@ Side panel                                  All your behaviors (a section)
 | Library in the side panel: entry row, kind tabs, Create, Paste, search, rows | `src/ui/behaviors/BehaviorLibrary.tsx`, `BehaviorRows.tsx`, `BehaviorRow.tsx` |
 | All your behaviors: filters, search, kinds, sort, rows that open to their uses, select and delete the unused, Copy and Paste | `src/ui/behaviors/AllBehaviors.tsx`, `AllBehaviorsRow.tsx`, `all-behaviors.ts` |
 | A kind's list (Profiles with the default profile's row) | `src/ui/behaviors/KindList.tsx`, `profile-default` |
-| The editor shell and each kind's editor; one picker | `src/ui/behaviors/editor/` (`EditorShell.tsx`, `EditorHeader.tsx`, `EditorCards.tsx`, `KindIcon.tsx`, `BehaviorPicker.tsx`, `MacroEditor.tsx`, `MorseEditor.tsx`, `ForkEditor.tsx`, `ForkHeld.tsx`, `ProfileEditor.tsx`, `HoldTriggerKeys.tsx`) |
+| The editor shell and each kind's editor; one picker | `src/ui/behaviors/editor/` (`EditorShell.tsx`, `EditorHeader.tsx`, `EditorCards.tsx`, `KindIcon.tsx`, `BehaviorPicker.tsx`, `MacroEditor.tsx`, `MorseEditor.tsx`, `ForkEditor.tsx`, `ForkHeld.tsx`, `morse-words.ts`, `parts.tsx`, `ProfileEditor.tsx`, `HoldTriggerKeys.tsx`) |
 | Rows built from the usage report | `src/workbench/behavior-rows.ts` (which rows, how used, what they store; `behaviorRowsInputOf` for callers without a screen), worded by `src/ui/behaviors/library.ts` |
 | Behavior details window (Friendly, RMK, JSON) | `src/ui/details/RowDetails.tsx` (`BehaviorDetails`, `behavior-details`), `src/workbench/row-reports.ts`, `row-reports-file.ts` |
 | Names and descriptions kept per keyboard | `src/workbench/keeping.ts` (ADR 0072), `src/model/behavior-labels.ts` |
@@ -44,7 +44,7 @@ GLIDE's (`EditorShell`). The head has the kind's icon, "Your name for this …" 
 ## States
 
 - **Used, not used, used only by unused ones**, from one answer (`slotUses`, ADR 0053), so a row's count and its verdict agree.
-- **An open tap pattern or timing profile** says on how many keys it is used beside its number (`usedOnKeys`, `morseUses` and `profileUses` in `model/key-slots.ts`), as the fork editor does; a new one has no count yet.
+- **An open tap pattern or timing profile** says on how many keys it is used (`usedOnKeys`, `morseUses` and `profileUses` in `model/key-slots.ts`): a tap pattern on its first card, a timing profile beside its number (a new one has none yet).
 - **Hovering a row** lights the keys that use it on the layer shown.
 - **A kind the firmware lacks** has no tab or section.
 
@@ -53,6 +53,7 @@ GLIDE's (`EditorShell`). The head has the kind's icon, "Your name for this …" 
 - Filters: "Everything", "Not used", "In use". Usage words from `src/ui/terms.ts`: "{count}×", "not used", "only unused use it" (RMK) / "used only by unused ones" (Friendly), "Select all not used ({count})", "Delete {count} not used".
 - Row menus in the Behavior Library, each kind's list and All your behaviors offer "Show details…", opening the read-only Friendly, RMK and JSON details window for that macro, tap pattern, fork or profile.
 - The fork editor is made as GLIDE's Modifier Swap, which is also its name in plain words ("Modifier Swap"; RMK's voice says Fork). Its cards: what it does in one line with the number of keys it is used on (its editor: the description), "Which key" (a fork keeps its own trigger: it changes every key that sends it), "Normally", and "With Shift held" (used up or passed on); the last two swap by dragging. The "With … held" editor has four wide modifier buttons in GLIDE's order, Shift first ("Left or right only" shows the eight sides), "Keep the modifier held?" with one pill per held modifier, the mini picker, and "More settings" for the rest a fork matches (LEDs, mouse buttons, "Unless any of these", every kept modifier). A new one starts with Shift on and on no key; picking "Which key" also fills in "Normally", until that is set to something else.
+- The tap pattern editor is made as GLIDE's Multi-Tap. Its cards: the pattern in one line ("Single tap: Esc · Hold: Lower", with the number of keys it is used on; its editor: the description and the timing), then one per pattern, named in words ("Single tap", "Hold", "Tap, then hold"), and "Add a pattern (up to N)". It opens on the first pattern, whose editor has its taps and holds, "{pattern} sends" and the mini picker.
 - Every edit is an operation (`add_behavior`, `update_behavior`, `rename_behavior`, `delete_behavior`, `delete_unused_behaviors`, `paste_behaviors`): one Undo step, judged by Guard. Deleting what is still used asks first, with Guard's label and Show me.
 
 ## What adapts

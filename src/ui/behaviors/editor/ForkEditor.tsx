@@ -12,7 +12,7 @@ import { forkProblem, groupKept, heldGroups, keysUsingFork, newFork, withOutputs
 import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
-import { SectionLabel, TextInput } from "../../kit";
+import { SectionLabel } from "../../kit";
 import { BehaviorPicker } from "./BehaviorPicker";
 import type { Pick } from "../../keymap/pickKey";
 import { useOs } from "../../preferences";
@@ -22,6 +22,7 @@ import { EditorShell, type EditorCard } from "./EditorShell";
 import { ForkHeld, ForkMore } from "./ForkHeld";
 import { heldWords } from "./fork-words";
 import { useApply } from "./useApply";
+import { Description } from "./parts";
 
 /** What the picker shows for a fork's key or output: one action, Same as layer
  *  below or a tap pattern; null for a binding it has no tile for (a tap-hold). */
@@ -110,10 +111,7 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
       onSwap={() => edit(withOutputsSwapped(draft))}
     >
       {part === null ? (
-        <>
-          <SectionLabel>{term("behavior.description")}</SectionLabel>
-          <TextInput value={description} onChange={(event) => setDescription(event.target.value)} placeholder={term("fork.descriptionHint")} aria-label={term("behavior.description")} />
-        </>
+        <Description value={description} onChange={setDescription} placeholder={term("fork.descriptionHint")} />
       ) : (
         <>
           {part === "positive_output" && <ForkHeld fork={draft} becomes={glyph(draft.positive_output)} onChange={edit} />}

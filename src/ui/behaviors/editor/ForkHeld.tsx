@@ -13,26 +13,10 @@ import { modifierLook } from "../../keyface/modifiers";
 import { cx, SectionLabel } from "../../kit";
 import { useOs } from "../../preferences";
 import { useTerms } from "../../terms";
+import { FieldBox, Wide } from "./parts";
 import { sidedWord } from "./fork-words";
 
-const BOX = "flex flex-col gap-2.5 rounded-xl border border-line bg-panel p-4";
 const SIDES = ["left", "right"] as const;
-
-function Wide({ on, onClick, children }: { on: boolean; onClick: () => void; children: string }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={cx(
-        "min-w-18 flex-1 cursor-pointer rounded-lg border py-2 text-body font-semibold transition-colors",
-        on ? "border-accent bg-accent-dim/40 text-accent" : "border-line-strong text-mute hover:text-ink",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 function Modifiers({ fork, onChange }: { fork: Fork; onChange: (next: Fork) => void }) {
   const term = useTerms();
@@ -43,7 +27,7 @@ function Modifiers({ fork, onChange }: { fork: Fork; onChange: (next: Fork) => v
   const set = (group: ModifierGroup, left: boolean, right: boolean) =>
     onChange({ ...fork, match_any: withHeldGroup(fork.match_any, group, left && right ? "both" : left ? "left" : right ? "right" : null) });
   return (
-    <div className={BOX}>
+    <FieldBox>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-body font-semibold text-ink">{term("fork.whichMods")}</span>
         <label className="ml-auto flex cursor-pointer items-center gap-1.5 text-small text-mute">
@@ -70,7 +54,7 @@ function Modifiers({ fork, onChange }: { fork: Fork; onChange: (next: Fork) => v
         })}
       </div>
       <p className="text-small text-mute">{term(oneSided ? "fork.anyHeldSided" : "fork.anyHeld")}</p>
-    </div>
+    </FieldBox>
   );
 }
 
@@ -81,7 +65,7 @@ function Kept({ fork, becomes, onChange }: { fork: Fork; becomes: string; onChan
   const groups = heldGroups(fork.match_any);
   if (groups.length === 0) return null;
   return (
-    <div className={BOX}>
+    <FieldBox>
       <span className="text-body font-semibold text-ink">{term("fork.keepQuestion")}</span>
       <div role="group" aria-label={term("fork.heldGroup")} className="flex flex-wrap gap-2">
         {groups.map(({ group, side }) => {
@@ -104,7 +88,7 @@ function Kept({ fork, becomes, onChange }: { fork: Fork; becomes: string; onChan
         })}
       </div>
       <p className="text-small text-mute">{term("fork.keepHint", { becomes, held: modifierLook(groups[0].group, os).word })}</p>
-    </div>
+    </FieldBox>
   );
 }
 
