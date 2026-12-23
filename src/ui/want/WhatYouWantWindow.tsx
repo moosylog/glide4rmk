@@ -13,7 +13,7 @@ import { shippedFlows } from "../../workbench/flow-catalog";
 import { flowBoard } from "../../workbench/flows";
 import { findWhatYouWant, placesOffered, type PlaceId, type WantAnswer, type WantFacts } from "../../workbench/what-you-want";
 import { SearchIcon, CloseIcon } from "../icons";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { useTerms, type TermId } from "../terms";

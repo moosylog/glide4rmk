@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import { DECORATION_COLOURS, DECORATION_PICKER_START, decorationAt, withDecoration, type KeyDecoration } from "../../model/decorations";
 import { iconData } from "../keyface/keyIconData";
 import { searchPictures } from "../keyface/pictures";
-import { Button, cx, TextInput } from "../kit";
+import { Button, TextInput } from "../kit";
+import { cx } from "../cx";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 

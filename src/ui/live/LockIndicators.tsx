@@ -2,7 +2,7 @@
 // view's header and the device tab's connection card.
 
 import { useDevice } from "../state";
-import { cx } from "../kit";
+import { cx } from "../cx";
 
 export function LockIndicators({ title = "Host lock indicators, live" }: { title?: string }) {
   const device = useDevice();

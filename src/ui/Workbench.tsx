@@ -21,7 +21,7 @@ import { ComboEditor } from "./keymap/ComboEditor";
 import { ComboFocusCanvas } from "./keymap/ComboFocusCanvas";
 import { useComboFocus } from "./keymap/useComboFocus";
 import { BoardEditor } from "./lighting/BoardEditor";
-import { useEditorBeside } from "./keymap/EditorPanel";
+import { useEditorBeside } from "./keymap/use-editor-beside";
 import { PREFERENCES, usePreference } from "./preferences";
 import { offerWorkbench } from "./webmcp";
 import { CheckLayoutWindow } from "./check/CheckLayoutWindow";
@@ -53,10 +53,12 @@ function SectionLoading() {
   );
 }
 import { LIBRARY_ORDER } from "./behaviors/library";
-import { ResizeHandle, usePaneSize } from "./panes";
+import { ResizeHandle } from "./panes";
+import { usePaneSize } from "./use-pane-size";
 import { useTabColumnHeight } from "./keymap/tabColumnHeight";
 import { browserStorage, SETTING_KEYS } from "./settings";
-import { InspectorShell, cx } from "./kit";
+import { InspectorShell } from "./kit";
+import { cx } from "./cx";
 import { historyShortcut } from "../model/history";
 import { busyOf } from "../model/busy-state";
 import { useTerms } from "./terms";

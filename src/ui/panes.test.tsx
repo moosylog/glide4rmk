@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ResizeHandle, usePaneSize } from "./panes";
+import { ResizeHandle } from "./panes";
+import { usePaneSize } from "./use-pane-size";
 
 function Pane({ edge, initial = 300 }: { edge: "right" | "top"; initial?: number }) {
   const pane = usePaneSize(`test:${edge}`, initial, 200, 400);

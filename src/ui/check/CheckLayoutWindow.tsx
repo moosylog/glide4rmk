@@ -15,7 +15,8 @@ import { canCheckSavedLayout, checkSavedLayout, type SavedLayoutCheck } from "..
 import { errorMessage } from "../../session/errors";
 import { openBehaviorEditor } from "../behaviors/editor/store";
 import { ChevronRightIcon, CloseIcon, ShieldIcon, SpinnerIcon, WarningIcon } from "../icons";
-import { Button, Chip, SectionLabel, Segmented, cx } from "../kit";
+import { Button, Chip, SectionLabel, Segmented } from "../kit";
+import { cx } from "../cx";
 import { useWorkbench } from "../state";
 import { useTerms, useWording } from "../terms";
 import { useSharedDocumentTransfer } from "../transfer-actions";

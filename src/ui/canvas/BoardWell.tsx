@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import type { KeyboardModel } from "../../model/keyboard";
 
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { boardViewBox } from "./geometry";
 import { clampPan, startsPan } from "./pan";
 

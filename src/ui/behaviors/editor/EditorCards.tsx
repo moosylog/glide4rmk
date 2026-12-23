@@ -4,7 +4,7 @@
 // under them. Cards marked `swap` have a grip.
 
 import type { ReactNode } from "react";
-import { cx } from "../../kit";
+import { cx } from "../../cx";
 import { ChevronRightIcon, GripIcon, PlusIcon, TrashIcon } from "../../icons";
 import { useTerms } from "../../terms";
 import { WordingPill } from "../../WordingPill";

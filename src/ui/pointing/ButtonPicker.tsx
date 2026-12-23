@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { MOUSE_BUTTONS, type MouseButton } from "../../model/pointing-settings";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { useInfo } from "./Info";
 import { MouseDrawing } from "./MouseDrawing";
 import type { TermId } from "../terms";

@@ -3,7 +3,7 @@
 // on the way there.
 
 import { useRef } from "react";
-import { cx } from "../kit";
+import { cx } from "../cx";
 
 export function Slider({
   label,

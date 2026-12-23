@@ -2,7 +2,8 @@
 // button and the description.
 
 import type { ReactNode } from "react";
-import { cx, SectionLabel, TextInput } from "../../kit";
+import { SectionLabel, TextInput } from "../../kit";
+import { cx } from "../../cx";
 import { useTerms } from "../../terms";
 
 /** A group of settings in its own box. */

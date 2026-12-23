@@ -3,7 +3,7 @@
 // With no light to paint with there is no Paint.
 
 import { BrushIcon, MarqueeIcon } from "../icons";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { modifierLook } from "../keyface/modifiers";
 import { detectOs } from "../preferences";
 import type { KeyLight } from "../../model/lighting/key-light";

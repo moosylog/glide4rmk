@@ -3,7 +3,8 @@
 // the toasts in a stack at the bottom of the window. Mounted once, beside the app.
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Button, cx } from "../kit";
+import { Button } from "../kit";
+import { cx } from "../cx";
 import { CloseIcon, WarningIcon } from "../icons";
 import { GuardLabel } from "../guard/GuardLabel";
 import { dismissToast, getMessages, subscribeMessages, type PendingConfirm, type Tone } from "./store";

@@ -5,7 +5,7 @@
 // counting is model/lighting/scene-budget, the words ./budget-words.
 
 import { isOverBudget, type SceneBudget } from "../../model/lighting/scene-budget";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { useTerms } from "../terms";
 import { budgetWords } from "./budget-words";
 

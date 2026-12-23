@@ -5,14 +5,14 @@
 // its parts stacked as on a narrow screen, the tabs in rows over the content.
 
 import type { CSSProperties, ReactNode } from "react";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { KeyPreview } from "../canvas/KeyPreview";
 import type { KeyGlyph } from "../labels";
-import { PREFERENCES, usePreference } from "../preferences";
 import { BoltIcon, BrushIcon, CloseIcon, KeymapIcon, LayersIcon, LightingIcon, PencilIcon, SlidersIcon } from "../icons";
 import { TAB_GROUPS, type EditorTab } from "./editorTabs";
 import { TabColumn } from "./TabColumn";
 import { useTerms, type TermId } from "../terms";
+import { useEditorBeside } from "./use-editor-beside";
 
 const TABS: Record<EditorTab, { label: TermId; Icon: (props: { size?: number }) => ReactNode }> = {
   pick: { label: "editor.tab.pick", Icon: KeymapIcon },
@@ -49,11 +49,6 @@ const COLUMN = {
   tabs: "lg:flex lg:w-full lg:flex-none lg:flex-col lg:gap-0.5",
   tab: "lg:min-h-0 lg:gap-0.5 lg:py-1",
 } as const;
-
-/** Whether the editor sits beside the keyboard (wide screens only). */
-export function useEditorBeside(): boolean {
-  return usePreference(PREFERENCES.keyEditorSide) === "right";
-}
 
 /** The panel's frame at its resizable size: its height below the keyboard, its
  *  width beside it (a column on narrow screens either way). */

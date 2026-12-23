@@ -6,7 +6,7 @@
 
 import { lazy, Suspense, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { CloseIcon, SpinnerIcon } from "../icons";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";

@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import type { LightingRgb8 } from "../../model/lighting-types";
 import { cssRgb, hexToRgb, LED_PRESETS, rgbToHex } from "../../model/lighting/color";
 import { showToast } from "../messages/store";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { PencilIcon } from "../icons";
 
 const same = (a: LightingRgb8 | null, b: LightingRgb8 | null) => !!a && !!b && rgbToHex(a) === rgbToHex(b);

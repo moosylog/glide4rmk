@@ -5,7 +5,7 @@
 import { lazy, Suspense } from "react";
 import type { SectionId } from "../areas";
 import { SearchIcon } from "../icons";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { useTerms } from "../terms";
 import { openWhatYouWant, useWhatYouWantOpen } from "./store";
 

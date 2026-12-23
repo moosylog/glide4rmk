@@ -5,7 +5,8 @@
 import { useState } from "react";
 import type { MouseEvent } from "react";
 import { useTerms, useWording } from "../terms";
-import { TextInput, cx } from "../kit";
+import { TextInput } from "../kit";
+import { cx } from "../cx";
 import { ChevronDownIcon, ChevronRightIcon, MoreIcon } from "../icons";
 import { LIBRARY_KINDS, usageBadge, type LibraryRow, type UsedThing } from "./library";
 import type { SiteRef } from "../../workbench/usage";

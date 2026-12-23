@@ -6,7 +6,8 @@
 import { keyPlaceName } from "../../model/key-address";
 import { effectColor } from "./decor";
 import { statusLightLeds, statusLightOf } from "../../model/lighting/status-light";
-import { KeyLightFields, showsLabel, StatusShows } from "../keymap/KeyLightFields";
+import { KeyLightFields, StatusShows } from "../keymap/KeyLightFields";
+import { showsLabel } from "../keymap/status-shows";
 import { PaintTools } from "../keymap/PaintTools";
 import { useLightChoice } from "../keymap/useLightChoice";
 import { TrashIcon } from "../icons";

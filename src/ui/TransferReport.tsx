@@ -10,7 +10,8 @@
 // do.
 
 import type { ImportNote } from "../config/document";
-import { Button, SectionLabel, cx } from "./kit";
+import { Button, SectionLabel } from "./kit";
+import { cx } from "./cx";
 import { WarningIcon } from "./icons";
 
 export type TransferOutcome = "ok" | "warning" | "error";
@@ -31,14 +32,6 @@ const TONE: Record<TransferOutcome, { border: string; text: string }> = {
   warning: { border: "border-warn/40", text: "text-warn" },
   error: { border: "border-danger/40", text: "text-danger" },
 };
-
-/** Build the report for a thrown error, keeping the message whole. */
-export function errorReport(headline: string, error: unknown): TransferReport {
-  const message = error instanceof Error ? error.message : String(error);
-  // The headline stays scannable; the message keeps its own structure below it,
-  // because that is where the layer and key names live.
-  return { outcome: "error", headline, detail: message };
-}
 
 function Notes({ notes }: { notes: ImportNote[] }) {
   // Format conversion normally reports approximations; cross-board transfer

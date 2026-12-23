@@ -5,13 +5,12 @@
 
 import { useEffect, useRef } from "react";
 import type { MacroStep } from "../../../model/macros";
-import { cx } from "../../kit";
+import { cx } from "../../cx";
 import { CloseIcon, GripIcon, TrashIcon, UndoIcon } from "../../icons";
-import { kindTone, useStepText } from "./MacroSteps";
+import { kindTone, useStepText } from "./macro-step-text";
 import { useStepDrag } from "./useStepDrag";
 import { MacroSpace } from "./MacroSpace";
-
-export const stepId = (index: number) => `s${index}`;
+import { stepId } from "./macro-step-id";
 
 function Line() {
   return (

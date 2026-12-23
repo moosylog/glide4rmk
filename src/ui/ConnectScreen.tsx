@@ -19,7 +19,8 @@ import {
   FileConfigIcon,
   LinkIcon,
 } from "./icons";
-import { Button, cx } from "./kit";
+import { Button } from "./kit";
+import { cx } from "./cx";
 import { UNAVAILABLE_REASON } from "./session-labels";
 import { NEW_LAYOUT_BOARDS } from "../config/document-board";
 import { useTerms, type TermId } from "./terms";

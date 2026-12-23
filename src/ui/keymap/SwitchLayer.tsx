@@ -8,7 +8,7 @@ import { useWorkbench } from "../state";
 
 import { layerName } from "../layer-names";
 
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { LAYER_KINDS, type LayerKind } from "./layer-kinds";
 import { useTerms } from "../terms";
 import { PICKED_TILE } from "./pickTiles";
@@ -76,4 +76,3 @@ export function SwitchLayer({
     </div>
   );
 }
-

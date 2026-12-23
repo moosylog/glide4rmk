@@ -8,7 +8,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { appShortcut } from "../keyface/modifiers";
-import { Button, cx } from "../kit";
+import { Button } from "../kit";
+import { cx } from "../cx";
 import { showToast } from "../messages/store";
 import { detectOs } from "../preferences";
 import { useWording } from "../terms";

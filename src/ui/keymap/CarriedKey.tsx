@@ -3,7 +3,7 @@
 
 import { createPortal } from "react-dom";
 import type { KeyGlyph } from "../labels";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import type { Carry } from "./useKeyMoves";
 
 export function CarriedKey({ carry, glyph, over }: { carry: Carry; glyph: KeyGlyph; over: boolean }) {

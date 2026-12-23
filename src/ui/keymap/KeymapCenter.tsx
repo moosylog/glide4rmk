@@ -44,7 +44,7 @@ import { useLightsBoard } from "../lighting/useLightsBoard";
 import { LightsBar } from "../lighting/LightsBar";
 import { LitKeysSwitch } from "../lighting/LitKeysSwitch";
 import { lightsShown } from "../../workbench/lights-shown";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { beginStroke } from "../draft/useHistory";
 import type { KeyLight } from "../../model/lighting/key-light";
 import { useKeyLights } from "./useKeyLights";
@@ -359,4 +359,3 @@ export function KeymapCenter() {
     </div>
   );
 }
-

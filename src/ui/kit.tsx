@@ -3,10 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 import { SpinnerIcon, WarningIcon } from "./icons";
-
-export function cx(...parts: Array<string | false | null | undefined>): string {
-  return parts.filter(Boolean).join(" ");
-}
+import { cx } from "./cx";
 
 export function Panel({
   children,

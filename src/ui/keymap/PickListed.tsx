@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { LAYER_ACTION_KINDS, layerAction, type LayerActionKind } from "./layer-kinds";
 import { useTerms } from "../terms";
 import { actionTile, type Tile, type TileGroup } from "./pickTiles";

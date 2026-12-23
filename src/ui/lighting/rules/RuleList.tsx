@@ -7,7 +7,7 @@ import { describeRuleConditions } from "../../../model/lighting/firmware-rules";
 import { describeEffect, effectRgb } from "../../../model/lighting/effect";
 import type { Rule, Rules } from "../../../model/lighting/rules";
 import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from "../../icons";
-import { cx } from "../../kit";
+import { cx } from "../../cx";
 import { useWorkbench } from "../../state";
 
 // The open rule is tracked by identity, not by position, so list edits and

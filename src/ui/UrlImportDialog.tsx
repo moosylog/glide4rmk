@@ -8,7 +8,8 @@ import type { FormEvent } from "react";
 import { fetchLayoutFromUrl, parseLayoutUrl, type FetchedLayout } from "../config/url-import";
 import { errorMessage } from "../session/errors";
 import { LinkIcon, SpinnerIcon, WarningIcon } from "./icons";
-import { Button, TextInput, cx } from "./kit";
+import { Button, TextInput } from "./kit";
+import { cx } from "./cx";
 import { useTerms } from "./terms";
 
 export interface UrlImportDialogProps {

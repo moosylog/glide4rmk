@@ -10,7 +10,7 @@ import { MiniBoard } from "../canvas/MiniBoard";
 
 import { layerName } from "../layer-names";
 import { useWorkbench } from "../state";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { MoreIcon, WarningIcon } from "../icons";
 import { PICKED } from "../clipboard/listKeys";
 import { useKeyText } from "../useKeyText";

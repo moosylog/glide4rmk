@@ -2,7 +2,7 @@
 // per modifier as this computer names it. On a picker editing a key they add or
 // remove a modifier on that key; otherwise they arm it for the next key picked.
 
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { MODIFIER_ORDER, modifierLook, type Modifier } from "../keyface/modifiers";
 import { useOs } from "../preferences";
 

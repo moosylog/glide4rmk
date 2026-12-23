@@ -11,7 +11,7 @@ import { createPortal } from "react-dom";
 import { useDevice, useWorkbench } from "../state";
 import { useCapability } from "../use-capabilities";
 import { sessionKindLabel } from "../session-labels";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { BatteryGlyph, ChevronDownIcon, SpinnerIcon } from "../icons";
 import { useEarlierDraft, useRestoreEarlier } from "./earlier";
 import { OtherHalfPill } from "./OtherHalfPill";

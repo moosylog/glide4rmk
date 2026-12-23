@@ -2,7 +2,7 @@
 // The tile that is the value being edited is bordered (PICKED_TILE) and can be
 // found by `data-tile` to scroll to it.
 
-import { cx } from "../kit";
+import { cx } from "../cx";
 import type { Tile, TileGroup } from "./pickKey";
 import { PICKED_TILE } from "./pickTiles";
 

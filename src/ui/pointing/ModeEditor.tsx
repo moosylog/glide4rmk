@@ -8,7 +8,7 @@
 import type { PointingMode } from "../../model/action-types";
 import { pointingModeKind, type PointingModeKind } from "../../model/pointing";
 import { hiddenPointingSettings, pointingButton, pointingFlips, pointingKeys, pointingRowKind, switchPointingKind } from "../../model/pointing-settings";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import type { TermId } from "../terms";
 import { useKeyText } from "../useKeyText";
 import { useInfo } from "./Info";

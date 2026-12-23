@@ -7,7 +7,7 @@ import { useState } from "react";
 import type { HidKeyCode, PointingMode } from "../../model/action-types";
 import { pointingDirections, pointingKeys, withPointingKey, type PointingKeyField } from "../../model/pointing-settings";
 import { PickKeycode } from "../keymap/PickKey";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import type { TermId } from "../terms";
 import { useKeyText } from "../useKeyText";
 import { intoView } from "./intoView";

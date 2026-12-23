@@ -8,7 +8,8 @@
 import { useState } from "react";
 import { useWorkbench } from "../state";
 import { termFor, useTerms } from "../terms";
-import { Button, TextInput, cx } from "../kit";
+import { Button, TextInput } from "../kit";
+import { cx } from "../cx";
 import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from "../icons";
 import { useLibraryInput } from "./useLibrary";
 import { useBehaviorActions } from "./useBehaviorActions";

@@ -3,7 +3,7 @@
 // ⊞ Windows on Windows, Super on Linux.
 
 import type { ModifierCombination } from "../../model/action-types";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { MODIFIER_ORDER, modifierLook } from "../keyface/modifiers";
 import { useOs } from "../preferences";
 

@@ -6,7 +6,8 @@
 // effect (EffectPreview.tsx).
 
 import { useId } from "react";
-import { Button, cx, SectionLabel } from "../kit";
+import { Button, SectionLabel } from "../kit";
+import { cx } from "../cx";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 import { groupedEffects } from "../../model/lighting/effect-kinds";
 import { useTerms } from "../terms";

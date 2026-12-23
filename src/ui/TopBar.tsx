@@ -11,7 +11,8 @@ import { openProperties, usePropertiesTab } from "./properties/store";
 const LayoutProperties = lazy(() =>
   import("./properties/LayoutProperties").then((m) => ({ default: m.LayoutProperties })),
 );
-import { Button, cx } from "./kit";
+import { Button } from "./kit";
+import { cx } from "./cx";
 import {
   SlidersIcon,
   CombinatorIcon,

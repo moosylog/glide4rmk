@@ -9,7 +9,8 @@ import { useTerms } from "../terms";
 import { useWorkbench } from "../state";
 import { ActionEditor } from "./ActionEditor";
 import { DeviceList } from "../pointing/DeviceList";
-import { SectionLabel, cx } from "../kit";
+import { SectionLabel } from "../kit";
+import { cx } from "../cx";
 import { CloseIcon } from "../icons";
 import { useKeyText } from "../useKeyText";
 

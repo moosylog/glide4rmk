@@ -6,9 +6,11 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useTerms } from "../terms";
-import { Button, Segmented, TextInput, cx } from "../kit";
+import { Button, Segmented, TextInput } from "../kit";
+import { cx } from "../cx";
 import { PlusIcon } from "../icons";
-import { RowMenu, useRowMenu } from "../RowMenu";
+import { RowMenu } from "../RowMenu";
+import { useRowMenu } from "../use-row-menu";
 import { CenterScroll } from "../advanced/bits";
 import { useLibraryInput } from "./useLibrary";
 import { useBehaviorKinds } from "./useBehaviorKinds";

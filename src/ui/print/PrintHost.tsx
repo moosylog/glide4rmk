@@ -8,17 +8,10 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { THEMES, type BuiltInThemeId } from "../theme/themes";
 import { showToast } from "../messages/store";
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { useWorkbenchStore } from "../workbench-store";
 import { pictureFileName, pictureSize, resolveCssVars } from "./picture";
 import { LayerSheet } from "./LayerSheet";
-
-type Job = { layer: number; to: "paper" | "picture"; name: string } | null;
-const job = createWorkbenchStore<Job>(null);
-
-/** Asks for the layer on paper (the browser's print dialog, which also saves a PDF). */
-export const printLayer = (layer: number, name: string) => job.set({ layer, to: "paper", name });
-/** Asks for the layer as a PNG file. */
-export const saveLayerPicture = (layer: number, name: string) => job.set({ layer, to: "picture", name });
+import { job } from "./job";
 
 const PICTURE_WIDTH = 2000;
 const TITLE_BAND = 120;

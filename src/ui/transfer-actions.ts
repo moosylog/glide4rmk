@@ -21,7 +21,7 @@ import { downloadSaved } from "./save-download";
 import { keptForCrash } from "./crash-kept";
 import { useWorkbench } from "./state";
 import { useTerms } from "./terms";
-import { errorReport } from "./TransferReport";
+import { errorReport } from "./error-report";
 import { askConfirm } from "./messages/store";
 import type { TransferReport } from "./TransferReport";
 import { profileById } from "../model/boards/profiles";

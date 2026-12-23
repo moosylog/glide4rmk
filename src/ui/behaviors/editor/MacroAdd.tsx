@@ -8,7 +8,8 @@ import type { MacroStep, SendKind } from "../../../model/macros";
 import { NEW_DELAY_MS, sendStep } from "../../../model/macro-draft";
 import { isEncodableText } from "../../../model/macros";
 import type { Pick } from "../../keymap/pickKey";
-import { Button, cx } from "../../kit";
+import { Button } from "../../kit";
+import { cx } from "../../cx";
 import { useTerms, type TermId } from "../../terms";
 import { Heading, SendKindChoice, StepPicker, panelClass } from "./MacroSteps";
 

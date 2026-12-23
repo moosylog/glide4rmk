@@ -8,7 +8,7 @@
 import type { Action } from "../../model/action-types";
 import type { Slot, SlotsOf } from "../../model/key-slots";
 
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { GearIcon, GripIcon, TrashIcon } from "../icons";
 import { useKeyText } from "../useKeyText";
 import { useRowDrag } from "../sidepanel/useRowDrag";

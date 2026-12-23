@@ -1,7 +1,7 @@
 // The one big on/off that leads a panel (the lights, the effect): its name, one line on what it is now, and a
 // switch. Everything below it greys out while it is off.
 
-import { cx } from "../kit";
+import { cx } from "../cx";
 
 export function BigSwitch({ name, state, on, onChange, smallOnPhone }: {
   name: string;

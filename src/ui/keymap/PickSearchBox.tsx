@@ -2,7 +2,7 @@
 // it is as GLIDE's: its own line, saying what it finds there.
 
 import { useEffect, useRef } from "react";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { SearchIcon } from "../icons";
 import { hasDesktopInput } from "../use-phone";
 

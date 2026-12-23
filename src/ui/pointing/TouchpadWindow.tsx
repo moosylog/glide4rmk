@@ -25,7 +25,8 @@ import {
   swapPointingDevices,
 } from "../../model/pointing";
 import { CloseIcon, SpinnerIcon, WarningIcon } from "../icons";
-import { Button, cx } from "../kit";
+import { Button } from "../kit";
+import { cx } from "../cx";
 import { useBusy, useWorkbench } from "../state";
 import { useKeyText } from "../useKeyText";
 import { LayerRail } from "./LayerRail";

@@ -24,7 +24,7 @@ import { useOs } from "../preferences";
 import { termFor, useWording } from "../terms";
 import { MODIFIER_ORDER, chordText, type Modifier } from "../keyface/modifiers";
 import { LIBRARY_KINDS, behaviorTitle } from "../behaviors/library";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { PickSearchBox } from "./PickSearchBox";
 
 import { anyModifier } from "../labels";

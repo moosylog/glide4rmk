@@ -2,16 +2,15 @@
 // each staged effect's own settings, and the line on RGB Studio's Custom.
 
 import { same } from "../../model/deep-equal";
-import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 import { Slider } from "../lighting/Slider";
 import { PaletteStrip } from "../lighting/PaletteStrip";
 import { Button } from "../kit";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
-import { useCapabilities } from "../use-capabilities";
 import { RemoveEffect } from "./RemoveEffect";
 import { openProperties } from "./store";
 import type { EffectsDraft } from "./useEffectsDraft";
+import { useStudioLine } from "./use-studio-line";
 
 /** The firmware's palettes as a select. */
 export function PaletteSelect({ names, value, onChange }: {
@@ -37,14 +36,6 @@ export function PaletteSelect({ names, value, onChange }: {
       </select>
     </label>
   );
-}
-
-/** Whether the line on Custom shows: while Custom is picked, and while a program is stored at all, so it can always be removed. */
-export function useStudioLine(picked: ReadonlyArray<number | undefined>): boolean {
-  const { bundle, state } = useWorkbench();
-  const runsPrograms = useCapabilities().has("lighting.program");
-  const custom = picked.some((effect) => effect !== undefined && bundle.extensionEffectNames[effect] === PROGRAM_EFFECT);
-  return runsPrograms && (custom || (state.want.program ?? []).length > 0);
 }
 
 /** What Custom shows: RGB Studio's program, running or waiting for Send; or that there is none yet. */

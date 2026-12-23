@@ -5,7 +5,7 @@
 
 import { useId, useState } from "react";
 import { InfoIcon } from "../icons";
-import { cx } from "../kit";
+import { cx } from "../cx";
 
 export function useInfo(label: string, text: string) {
   const id = useId();

@@ -11,7 +11,7 @@
 // overlap slightly (Glove80 thumb clusters), so labels must never be painted
 // over by a neighbouring cap drawn later.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import type { Encoder } from "../model/keyboard";
 import type { KeyboardModel, KeyView, PointingDeviceView } from "../model/keyboard";
@@ -22,10 +22,10 @@ import { boardViewBox } from "./canvas/geometry";
 import { keyInDirection, type Direction } from "../model/key-selection";
 import { CapDefs, KeyShape, KeyRing, KeyLabel } from "./canvas/keys";
 import { EncoderShape, PointingDeviceShape } from "./canvas/devices";
+import { useLatestHandler } from "./canvas/use-latest-handler";
 
 // The canvas's parts live in ./canvas; screens import them from here.
 export { BoardWell } from "./canvas/BoardWell";
-export { boardViewBox } from "./canvas/geometry";
 export type { KeyDecor, EncoderDecor, PointingDeviceDecor } from "./canvas/decor";
 
 export interface KeyboardCanvasProps {
@@ -63,17 +63,6 @@ export interface KeyboardCanvasProps {
 }
 
 const ARROWS: Record<string, Direction> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
-
-export function useLatestHandler<A extends unknown[], R>(
-  handler: ((...args: A) => R) | undefined,
-): ((...args: A) => R | undefined) | undefined {
-  const latest = useRef(handler);
-  useEffect(() => {
-    latest.current = handler;
-  });
-  const stable = useCallback((...args: A) => latest.current?.(...args), []);
-  return handler === undefined ? undefined : stable;
-}
 
 export function KeyboardCanvas({
   model,
@@ -287,4 +276,3 @@ export function KeyboardCanvas({
     </svg>
   );
 }
-

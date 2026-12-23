@@ -19,7 +19,8 @@ import { WORDING_CHOICES, setWording, useSavedWording, useTerms } from "./terms"
 import { PREFERENCES, detectOs, resetPreferences, usePreference, type Os } from "./preferences";
 import { modifierLook } from "./keyface/modifiers";
 import type { Setting as Stored } from "./settings";
-import { Button, cx } from "./kit";
+import { Button } from "./kit";
+import { cx } from "./cx";
 import { CloseIcon, CodeIcon, GearIcon, InfoIcon } from "./icons";
 import { setSettingsOpen, useSettingsOpen } from "./settings-open";
 import { toggleCodeDock, useCodeDockOpen } from "./keymap/codeDockStore";

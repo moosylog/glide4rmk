@@ -8,7 +8,7 @@ import type {
   StateBits,
 } from "../../model/action-types";
 import { ModGrid } from "../keymap/ModGrid";
-import { cx } from "../kit";
+import { cx } from "../cx";
 
 /* ------------------------------------------------------------------ */
 /* StateBits condition editor                                          */

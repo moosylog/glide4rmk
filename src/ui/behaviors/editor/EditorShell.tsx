@@ -13,7 +13,8 @@
 import { useApplyLabel } from "../../draft/useApplyLabel";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Button, cx } from "../../kit";
+import { Button } from "../../kit";
+import { cx } from "../../cx";
 import { getWording, termFor } from "../../terms";
 import { useCardSwap } from "./useCardSwap";
 import { askConfirm } from "../../messages/store";

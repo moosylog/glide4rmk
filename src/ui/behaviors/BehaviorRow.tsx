@@ -5,7 +5,8 @@
 
 import { useEffect, useState } from "react";
 import type { MouseEvent } from "react";
-import { TextInput, cx } from "../kit";
+import { TextInput } from "../kit";
+import { cx } from "../cx";
 import { MoreIcon } from "../icons";
 import { useWording } from "../terms";
 import { usageBadge, type LibraryRow } from "./library";

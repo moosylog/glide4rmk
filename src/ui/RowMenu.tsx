@@ -4,9 +4,9 @@
 // menu only asks; the list does the work.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { cx } from "./kit";
+import { cx } from "./cx";
 
 export interface MenuItem {
   id: string;
@@ -28,8 +28,6 @@ export interface MenuContent {
   content: ReactNode;
 }
 export type MenuEntry = MenuItem | MenuHeading | MenuContent | "-";
-
-const LONG_PRESS_MS = 500;
 
 export function RowMenu({
   x,
@@ -132,42 +130,4 @@ export function RowMenu({
     </div>,
     document.body,
   );
-}
-
-/** Where a row menu is open, and the handlers that open it: right-click, a
- *  long press on touch, or a ⋮ button (`openFrom`). */
-export function useRowMenu<Id>() {
-  const [at, setAt] = useState<{ x: number; y: number; id: Id } | null>(null);
-  const press = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
-  const cancelPress = () => {
-    if (press.current) clearTimeout(press.current.timer);
-    press.current = null;
-  };
-  const rowProps = (id: Id) => ({
-    onContextMenu: (event: ReactMouseEvent) => {
-      event.preventDefault();
-      cancelPress();
-      setAt({ x: event.clientX, y: event.clientY, id });
-    },
-    onPointerDown: (event: ReactPointerEvent) => {
-      if (event.pointerType !== "touch") return;
-      const { clientX: x, clientY: y } = event;
-      cancelPress();
-      press.current = { timer: setTimeout(() => setAt({ x, y, id }), LONG_PRESS_MS), x, y };
-    },
-    // a scroll, not a press
-    onPointerMove: (event: ReactPointerEvent) => {
-      if (press.current && Math.hypot(event.clientX - press.current.x, event.clientY - press.current.y) > 8) {
-        cancelPress();
-      }
-    },
-    onPointerUp: cancelPress,
-    onPointerLeave: cancelPress,
-  });
-  const openFrom = (event: ReactMouseEvent<HTMLElement>, id: Id) => {
-    event.stopPropagation();
-    const box = event.currentTarget.getBoundingClientRect();
-    setAt({ x: box.left, y: box.bottom + 4, id });
-  };
-  return { at, openFor: at?.id ?? null, rowProps, openFrom, close: () => setAt(null) };
 }

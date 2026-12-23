@@ -4,7 +4,8 @@
 import { useEffect, useState } from "react";
 import { isRequest, sessionLog } from "../../session/diagnostics";
 import { lightingReport } from "../../workbench/lighting-report";
-import { Button, Chip, Panel, SectionLabel, cx } from "../kit";
+import { Button, Chip, Panel, SectionLabel } from "../kit";
+import { cx } from "../cx";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 
@@ -124,4 +125,3 @@ export function DiagnosticsCard() {
     </Panel>
   );
 }
-

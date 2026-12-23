@@ -5,7 +5,7 @@
 
 import type { PointingMode } from "../../model/action-types";
 import { TrashIcon } from "../icons";
-import { cx } from "../kit";
+import { cx } from "../cx";
 import { pointingRowKind } from "../../model/pointing-settings";
 import { useInfo } from "./Info";
 import { ModeIcon } from "./ModeIcon";

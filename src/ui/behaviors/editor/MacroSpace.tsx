@@ -1,7 +1,8 @@
 // How much of the keyboard's shared macro space the macros take with this one
 // as it is now: a bar that turns red past the limit.
 
-import { SectionLabel, cx } from "../../kit";
+import { SectionLabel } from "../../kit";
+import { cx } from "../../cx";
 import { useTerms } from "../../terms";
 
 export function MacroSpace({ used, bytes, compact = false }: { used: number; bytes: number; compact?: boolean }) {
