@@ -18,7 +18,7 @@ export const POINTING_TERMS = {
   "hint.touchPad": { technical: "Tap a key or {noun} to edit • Long-press for options • Drag to swap", friendly: "Tap a key or {noun} to edit • Long-press for options • Drag to swap" },
   "hint.click": { technical: "Click a key on the keyboard to change what it does", friendly: "Click a key on the keyboard to change what it does" },
   "hint.clickPad": { technical: "Click a key or {noun} on the keyboard to change what it does", friendly: "Click a key or {noun} on the keyboard to change what it does" },
-  "pad.addLayer": { technical: "+ Different on a layer…", friendly: "+ Different on a layer…" },
+  "pad.addLayer": { technical: "+ For one layer…", friendly: "+ For one layer…" },
   "pad.removeLayer": { technical: "Use the default on {layer} again", friendly: "Use the default on {layer} again" },
   "pad.onLayerShort": { technical: "On {layer}", friendly: "On {layer}" },
   "pad.layerSummary": { technical: "On {layer}: {summary}", friendly: "On {layer}: {summary}" },

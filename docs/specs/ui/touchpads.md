@@ -12,7 +12,7 @@ canvas                        window
  /  [mode icon]  \            | [mouse] Left touchpad                                      × |
 |    Pointer      |  click →  +-------------+------------------------------------------------+
 |    [mouse]      |           | Every layer | [Pointer|Scroll|Precise|Arrows|Drag|Hold-drag|Keys]
- \     pencil     /            | + Different…| [moving mouse] → [screen]      ↺ Reset    (i)  |
+ \     pencil     /            | + For one…   | [moving mouse] → [screen]      ↺ Reset    (i)  |
   '-------------'             |        (i)  | (Arrows, Keys: keycaps around a mouse, on/off) |
                               |             | SPEED (i) ——o———      | CLICK OR TAP           |
                               |             | > Exact numbers       | [big mouse] [by name]  |
@@ -26,7 +26,7 @@ canvas                        window
 |---|---|
 | The pad on the canvas: a round keycap with its mode's icon and word, the mouse with the button a tap ends up as (or arrow keys), a pencil that says it can be changed, its name and summary as its tooltip and accessible name; drawn only with the `pointing` capability and a place from the board's profile | `src/ui/pointing/usePadsOnCanvas.ts`, `PadLegend.tsx`, `ModeIcon.tsx`, `src/ui/canvas/devices.tsx`, `src/model/boards/go60.ts` |
 | The window (a modal that holds the focus; Escape closes a key picker first), its title and the states without settings | `src/ui/pointing/TouchpadWindow.tsx`, `useDialogFocus.ts`, `touchpadWindow.ts` |
-| The rail: the default ("Every layer", or "Other layers"), each layer of its own with its mode's icon and remove, "+ Different on a layer…", what a layer is on an (i); on a phone it scrolls with the settings | `src/ui/pointing/LayerRail.tsx` |
+| The rail: the default ("Every layer", or "Other layers"), each layer of its own with its mode's icon and remove, "+ For one layer…", what a layer is on an (i); on a phone it scrolls with the settings | `src/ui/pointing/LayerRail.tsx` |
 | The mode choice (icon tiles with the pads' words), the chosen mode's moving picture with one short line beside it (the pad's words, "For fine aiming" for Precise; steps for Drag and Hold-drag), Reset, what is not shown | `src/ui/pointing/ModeEditor.tsx`, `ModeIcon.tsx`, `PadDemo.tsx`, `Info.tsx` |
 | Speed (seven steps, exact numbers on request, the speed keys on an (i)); direction as one picture tile per axis, its full sentence as its name; the directions that press keys, ticked when on | `src/ui/pointing/SpeedField.tsx`, `ModeFields.tsx`, `CheckMark.tsx`, `padWords.ts` |
 | Swap with the other touchpad (a keyboard with two): both pads' defaults and layers swapped, one Undo step | `src/ui/pointing/TouchpadWindow.tsx`, `swapPointingDevices` in `src/model/pointing.ts` |
@@ -41,7 +41,7 @@ canvas                        window
 
 - **Default row chosen:** what the pad does on every layer without one of its own. The window opens on the open layer's own row when it has one.
 - **A layer's row chosen:** that layer's setting; removing it makes the layer use the default again.
-- **Every override in use** (16 for all pads): no "+ Different on a layer…"; a line says why.
+- **Every override in use** (16 for all pads): no "+ For one layer…"; a line says why.
 - **A mode the firmware lacks:** Keypad is in the row only where the firmware has it, and Cursor's tap button can be chosen only where it has CursorRemap; either is offered anyway where the file already uses it, so nothing in a file is lost. CursorRemap is shown as Cursor with its tap's button.
 - **Speed between steps or uneven axes:** the step nearest is named "About …" and the exact numbers open by themselves.
 - **Held speed keys** apply to pointer movement on firmware built with `follow_mouse_accel`. The speed field explains the three factors only when the pad moves the pointer. Scrolling and keys keep their configured rates. The firmware setting has no Rynk field.
