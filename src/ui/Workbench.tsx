@@ -130,12 +130,13 @@ export function KeymapScreen() {
   // On a narrow screen the editor goes under the board and the page scrolls:
   // squeezed into one screen, the panel would cover the board and lose its heading.
   const stacked = "max-lg:flex-none";
-  // With the light tabs the column of tabs is seven high: the panel starts tall
-  // enough for all of it, where the window leaves the board its room. Lower than
-  // that, the column scrolls (keymap/TabColumn.tsx).
+  // With the light tabs the column is seven tabs high: the panel starts tall
+  // enough for all of them, where the window leaves the board its room. Lower
+  // than that, the column scrolls (keymap/TabColumn.tsx). The browser test fails
+  // if the column outgrows ALL_TABS_HIGH.
   const lit = useEditorTabs().length > KEY_TABS.length;
   const windowHeight = typeof window === "undefined" ? 0 : window.innerHeight;
-  const tall = lit ? Math.max(310, Math.min(488, windowHeight - 372)) : 310;
+  const tall = lit ? Math.max(PANEL_HIGH, Math.min(ALL_TABS_HIGH, windowHeight - BOARD_ROOM)) : PANEL_HIGH;
   const heightPane = usePaneSize(SETTING_KEYS.keyEditorHeight, tall, 180, 640);
   const widthPane = usePaneSize(SETTING_KEYS.keyEditorWidth, 480, 360, 760);
   const codeDockPane = usePaneSize(SETTING_KEYS.codeDockWidth, 380, 260, 720);
@@ -209,6 +210,12 @@ function DocumentTransferProvider({ children, openFile }: { children: ReactNode;
   const transfer = useDocumentTransfer(openFile);
   return <DocumentTransferContext value={transfer}>{children}</DocumentTransferContext>;
 }
+
+/** The panel under the board: its usual height, the height that holds all seven
+ *  tabs, and what the top bar and a usable board take of the window. */
+const PANEL_HIGH = 310;
+const ALL_TABS_HIGH = 488;
+const BOARD_ROOM = 372;
 
 export function Workbench({
   bundle,

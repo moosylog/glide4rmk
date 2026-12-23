@@ -55,6 +55,34 @@ for (const [file, keys] of [
   });
 }
 
+// The column of tabs needs real layout: in a tall window all seven show with no
+// triangle; in a low one the triangles lead to the last.
+test("The tabs under the board: all in sight, or a triangle away", async ({ page }) => {
+  const up = page.getByRole("button", { name: "Scroll the tabs up" });
+  const down = page.getByRole("button", { name: "Scroll the tabs down" });
+  const last = page.getByRole("tab", { name: "RGB status keys" });
+  const open = async (height: number) => {
+    await page.setViewportSize({ width: 1280, height });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Demo: Glove80" }).click();
+    await expect(last).toBeAttached();
+  };
+
+  await open(900);
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(down).toHaveCount(0);
+
+  await open(720);
+  await expect(down).toBeVisible();
+  await expect(up).toBeHidden();
+  await expect(async () => {
+    if (await down.isVisible()) await down.click();
+    await expect(down).toBeHidden({ timeout: 500 });
+  }).toPass();
+  await expect(up).toBeVisible();
+  await expect(last).toBeInViewport({ ratio: 1 });
+});
+
 // The light tabs on a phone: the panel goes under the board, so neither covers the
 // other and the Preview row sits above the keys.
 test("Lights on a phone: nothing covers the board or the panel", async ({ page }) => {
