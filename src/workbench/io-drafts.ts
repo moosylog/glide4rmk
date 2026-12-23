@@ -26,8 +26,8 @@ const lacks = (what: string): Promise<IoWriteResult> => Promise.resolve(refused(
 
 export function draftIo(context: IoContext): DraftIo {
   const { getState, dispatch, cols, features } = context;
-  const edit = (...actions: Parameters<typeof judgedEdit>[1]) => judgedEdit(context, actions);
-  const set = (...values: Array<{ item: SyncItem; value: unknown }>): ReturnType<typeof edit> => edit({ type: "wantSet", values } satisfies WorkbenchAction);
+  const edit = (actions: Parameters<typeof judgedEdit>[1]) => judgedEdit(context, actions);
+  const set = (...values: Array<{ item: SyncItem; value: unknown }>): ReturnType<typeof edit> => edit([{ type: "wantSet", values } satisfies WorkbenchAction]);
   const base = (item: SyncItem) => ({ item, value: structuredClone(valueAt(getState().base, item)) });
   return {
     beginStroke() {
@@ -38,8 +38,8 @@ export function draftIo(context: IoContext): DraftIo {
     },
     paintLights(layer, paint, erase = []) {
       if (!features.scenesSupported) return lacks("layer lighting");
-      if (paint.length === 0 && erase.length === 0) return edit();
-      return set(paintEdit(getState(), layer, paint, erase));
+      if (paint.length === 0 && erase.length === 0) return edit([]);
+      return edit(() => [{ type: "wantSet", values: [paintEdit(getState(), layer, paint, erase)] }]);
     },
     setLayerLights(layer, cells) {
       if (!features.scenesSupported) return lacks("layer lighting");
@@ -50,23 +50,23 @@ export function draftIo(context: IoContext): DraftIo {
       return set({ item: { kind: "rules" }, value: [...cells] });
     },
     resetRules() {
-      return set(base({ kind: "rules" }));
+      return edit(() => [{ type: "wantSet", values: [base({ kind: "rules" })] }]);
     },
     setPointing(config) {
       if (!features.pointingSupported) return lacks("pointing device");
       return set({ item: { kind: "pointing" }, value: normalizePointingConfig(config) });
     },
     resetPointing() {
-      return set(base({ kind: "pointing" }));
+      return edit(() => [{ type: "wantSet", values: [base({ kind: "pointing" })] }]);
     },
     discard(group) {
-      if (group) return set(...discardValues(getState(), group));
+      if (group) return edit(() => [{ type: "wantSet", values: discardValues(getState(), group) }]);
       // All of it: back to what the keyboard holds, which no edit made here can
       // break. Judging it would stop the way out of a draft that fixed a broken keyboard.
       return judgedEdit(context, [{ type: "batchDiscard" }], { judged: false });
     },
     restoreDraft(kept) {
-      return edit({ type: "draftRestore", patch: keptPatch(kept, getState().base, cols) });
+      return edit(() => [{ type: "draftRestore", patch: keptPatch(kept, getState().base, cols) }]);
     },
   };
 }

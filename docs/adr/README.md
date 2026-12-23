@@ -131,4 +131,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0113](0113-one-list-of-tabs.md) | One list of tabs under the board | Accepted |
 | [0114](0114-the-pointing-window-shows-before-it-tells.md) | The pointing window shows before it tells | Accepted |
 | [0115](0115-key-details-in-glides-words.md) | Key details in GLIDE's words | Accepted |
+| [0116](0116-a-change-that-answers-ok-is-never-lost.md) | A change that answers ok is never lost | Accepted |
 <!-- /adr-index -->

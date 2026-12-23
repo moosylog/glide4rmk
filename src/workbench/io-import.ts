@@ -10,6 +10,8 @@ import { commitImage } from "./apply";
 import type { IoContext, IoWriteResult } from "./io";
 import { labelsFor } from "./labels";
 import { pointingReloaded } from "./pointing-reload";
+import { movedSince } from "./guard-io";
+import { refused } from "./io-result";
 
 export interface LayoutImported {
   layout: ImportedLayout;
@@ -44,6 +46,11 @@ export async function importLayout(
   }
   const state = getState();
   const layout = file.onto(state, state.want, pointingUnread);
-  const written = await commitImage(context, layout.image, { notes: notes.labels ? { ...notes, labels: labelsFor(notes.labels, layout.image) } : notes });
+  // A file replaces the layout whole, so it is never made again over a newer change (ADR 0116).
+  const written = await commitImage(context, (now) =>
+    movedSince(state, now)
+      ? refused("busy", "Your layout changed while the file was being imported, so nothing was changed. Import it again.")
+      : { ok: true, image: layout.image, notes: notes.labels ? { ...notes, labels: labelsFor(notes.labels, layout.image) } : notes },
+  );
   return { layout, written };
 }

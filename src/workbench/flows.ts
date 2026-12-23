@@ -21,8 +21,9 @@ import {
   type FlowReport,
   type JqRunner,
 } from "../operations/flows";
-import { patchBetween } from "../sync";
 import { commitImage, factsOf, notesOfResult } from "./apply";
+import { movedSince } from "./guard-io";
+import { refused } from "./io-result";
 import type { IoContext } from "./io";
 import type { ConnectedBundle } from "../session/bundle";
 import type { LayoutNotes } from "../model/history";
@@ -130,9 +131,8 @@ export async function runFlow(
 
   // The script read what you wanted when it started; if that has changed
   // since, its operations may no longer be what it meant.
-  if (patchBetween(before, context.getState().want).length > 0) {
-    return stop(`Your layout changed while ${flow.title} ran, so nothing was changed. Run it again.`);
-  }
+  const changed = `Your layout changed while ${flow.title} ran, so nothing was changed. Run it again.`;
+  if (movedSince(state, context.getState())) return stop(changed);
   const folded = foldCalls(before, calls, factsOf(context.getState(), context));
   if (!folded.ok) {
     if ("said" in folded && folded.said) {
@@ -143,7 +143,9 @@ export async function runFlow(
   }
   logLine(log, `${calls.length} operations: ${[...new Set(calls.map(({ name }) => name))].join(", ")}`);
 
-  const committed = await commitImage(context, folded.image, { layerOrder: folded.layerOrder, notes: notesOfResult(folded) });
+  const committed = await commitImage(context, (now) =>
+    movedSince(state, now) ? refused("busy", changed) : { ok: true, image: folded.image, layerOrder: folded.layerOrder, notes: notesOfResult(folded) },
+  );
   if (!committed.ok) return stop(committed.message);
   endLog(log, "done", "Applied as one change");
   const noted = { ...report, lines: [...report.lines, ...(folded.notes ?? []).map((text) => ({ text, ok: false }))] };

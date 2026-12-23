@@ -10,8 +10,9 @@
 // nothing broken reaches the keyboard. A key the keyboard already holds is not
 // sent at all (ADR 0012).
 
-import { patchBetween, withValues, type SyncItem } from "../sync";
-import type { WorkbenchAction } from "./state";
+import { patchBetween } from "../sync";
+import type { WorkbenchAction, WorkbenchState } from "./state";
+import { sameValue } from "../model/deep-equal";
 import { busyOf } from "../model/busy-state";
 import { inDraft } from "../model/link-state";
 import type { IoContext, IoResult, IoWriteResult } from "./io";
@@ -21,34 +22,40 @@ import { makeWorkbenchReducer } from "./reducer";
 
 type Judging = Pick<IoContext, "getState" | "judge">;
 
-/** Guard's say on setting these items in what you want. */
-export function judgeValues(context: Judging, values: ReadonlyArray<{ item: SyncItem; value: unknown }>): Promise<IoResult> {
-  const before = context.getState().want;
-  const after = withValues(before, values);
-  return patchBetween(before, after).length === 0 ? Promise.resolve({ ok: true }) : context.judge(before, after);
-}
+/** Whether what an edit is made from (what you want, and the notes) changed
+ *  since `before`: another call, or a change made while Guard's question was
+ *  open. What was made from `before` would then drop it, so it is made and
+ *  judged again (ADR 0116). */
+export const movedSince = (before: WorkbenchState, now: WorkbenchState): boolean =>
+  patchBetween(before.want, now.want).length > 0 || !sameValue(before.notes, now.notes);
 
 /** The one path for an edit of what you want that is not a commit:
  *  refused while Send runs (`SENDING`), what the reducer would make of `actions`
- *  judged as a key is, then the actions dispatched. In Live they wait in the
- *  draft for Live's own send (workbench/host.ts). `judged: false` only for
- *  dropping the whole draft: what the keyboard holds is what it goes back to. */
+ *  judged as a key is, then the actions dispatched. Actions that carry values
+ *  made from the state (a paint, a discard) are given as a function, asked again
+ *  when the state moved under Guard. In Live they wait in the draft for Live's
+ *  own send (workbench/host.ts). `judged: false` only for dropping the whole
+ *  draft: what the keyboard holds is what it goes back to. */
 export async function judgedEdit(
   context: Judging & Pick<IoContext, "dispatch" | "cols" | "session">,
-  actions: readonly WorkbenchAction[],
+  actions: readonly WorkbenchAction[] | (() => readonly WorkbenchAction[]),
   { judged = true }: { judged?: boolean } = {},
 ): Promise<IoWriteResult> {
   const { getState, dispatch } = context;
-  if (busyOf(getState()).batchBusy) return SENDING;
-  const before = getState();
-  const after = judged ? actions.reduce(makeWorkbenchReducer(), before) : before;
-  if (patchBetween(before.want, after.want).length > 0) {
-    const pass = await context.judge(before.want, after.want);
-    if (!pass.ok) return pass;
+  for (;;) {
     if (busyOf(getState()).batchBusy) return SENDING;
+    const before = getState();
+    const made = typeof actions === "function" ? actions() : actions;
+    const after = judged ? made.reduce(makeWorkbenchReducer(), before) : before;
+    if (patchBetween(before.want, after.want).length > 0) {
+      const pass = await context.judge(before.want, after.want);
+      if (!pass.ok) return pass;
+      if (busyOf(getState()).batchBusy) return SENDING;
+      if (movedSince(before, getState())) continue;
+    }
+    for (const action of made) dispatch(action);
+    return { ok: true, went: destinationOf(context.session.kind === "offline", inDraft(getState())) };
   }
-  for (const action of actions) dispatch(action);
-  return { ok: true, went: destinationOf(context.session.kind === "offline", inDraft(getState())) };
 }
 
 /** Guard's say on an Undo or Redo: what it would make is judged like any edit. */

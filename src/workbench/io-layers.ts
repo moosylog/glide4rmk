@@ -9,6 +9,7 @@ import type { WorkbenchState } from "./state";
 import { partsOf, readImage, type KeyboardImage } from "../sync";
 import { runOperation, type OperationFacts, type OperationResult } from "../operations";
 import { errorMessage } from "../session/errors";
+import { sameValue } from "../model/deep-equal";
 import { applyOperation, commitValues, commitImage, factsOf } from "./apply";
 import { draftEditCount, pointingDraftDirty } from "./draft/selectors";
 import { draftOf, readValues } from "./draft/base";
@@ -83,13 +84,19 @@ export function layerIo(context: IoContext): LayerIo {
     dispatch({ type: "busy", busy: started("layer") });
     try {
       const { image, activeLayers } = await wantedOnRead();
-      const facts = { ...factsOf(getState(), context), activeLayers: activeLayers.filter((layer) => layer !== image.defaultLayer) };
-      const result = operation(image, facts);
-      if (!result.ok) return rejectLayerOperation("invalid", result.message);
-      const applied = await commitImage(context, result.image, { layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } });
+      let said: string[] | undefined;
+      const applied = await commitImage(context, (state) => {
+        // Asked again after Guard's question: the input names layers by slot, so the layers must be the same.
+        if (!sameValue(state.want.metadata, image.metadata)) return refused("busy", "the layers changed meanwhile; try again");
+        const facts = { ...factsOf(state, context), activeLayers: activeLayers.filter((layer) => layer !== state.want.defaultLayer) };
+        const result = operation(state.want, facts);
+        if (!result.ok) return refused("invalid", result.message);
+        said = result.notes;
+        return { ok: true, image: result.image, layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } };
+      });
       if (!applied.ok) return rejectLayerOperation(applied.reason, applied.message);
       dispatch({ type: "busy", busy: finished("layer", null) });
-      return result.notes ? { ...applied, notes: result.notes } : applied;
+      return said ? { ...applied, notes: said } : applied;
     } catch (error) {
       return rejectLayerOperation("failed", errorMessage(error));
     }

@@ -11,9 +11,10 @@ import { runOperation, type InputOf, type OperationFacts, type OperationName } f
 import { applyPatch, patchBetween, withValues, type KeyboardImage, type SyncItem } from "../sync";
 import { sendStaged } from "./draft/send";
 import type { IoContext } from "./io";
-import { destinationOf, refused, SENDING, type IoResult, type IoWriteResult } from "./io-result";
+import { destinationOf, refused, SENDING, type IoResult, type IoWriteResult, type Refusal } from "./io-result";
+import { movedSince } from "./guard-io";
 import type { LayoutNotes } from "../model/history";
-import { notesChange, notesOf } from "./notes";
+import { notesChange, notesOf, notesPutBack } from "./notes";
 import { busyOf } from "../model/busy-state";
 import { inDraft } from "../model/link-state";
 
@@ -59,36 +60,49 @@ export interface CommitOptions {
   notes?: Partial<LayoutNotes>;
 }
 
-/** Makes `after` what you want, as one commit; in Live the keyboard follows. */
-export async function commitImage(context: IoContext, after: KeyboardImage, options: CommitOptions = {}): Promise<IoWriteResult> {
-  const { getState, dispatch } = context;
-  if (busyOf(getState()).batchBusy) return SENDING;
-  const went = (): IoWriteResult => ({ ok: true, went: destinationOf(context.session.kind === "offline", inDraft(getState())) });
-  const before = getState().want;
-  const notesBefore = notesOf(getState());
-  const change = patchBetween(before, after);
-  if (change.length === 0) {
-    // A change only to the layout's notes (names, descriptions, modules): nothing for Guard or the keyboard.
-    if (notesChange(getState(), options.notes)) dispatch({ type: "commit", image: after, notes: options.notes });
-    return went();
-  }
-  const pass = await context.judge(before, after);
-  if (!pass.ok) return pass;
-  if (busyOf(getState()).batchBusy) return SENDING;
-  dispatch({ type: "commit", image: after, layerOrder: options.layerOrder, notes: options.notes });
-  if (inDraft(getState())) return went();
+/** A change to commit, as made from the workbench it was asked of. */
+export type Made = ({ ok: true; image: KeyboardImage } & CommitOptions) | Refusal;
 
-  const send = () => sendStaged(context, { settingNow: change.map(({ item }) => item) });
-  const sent = await send();
-  if (sent.ok) return went();
-  // What reached the keyboard is not known, so nothing can be put back: the
-  // change stays in the draft, and Send writes what is left of it.
-  if (sent.unread) return refused(sent.reason, sent.linkClosed ? sent.message : `${sent.message}; the change is kept in the draft`);
-  // Live is all or nothing: what the change set goes back, joined to the same
-  // step, and the keyboard with it.
-  dispatch({ type: "commit", image: applyPatch(getState().want, change, "before"), join: true, notes: notesBefore });
-  const back = await send();
-  return refused(sent.reason, back.ok ? `${sent.message}; nothing was changed` : `${sent.message}; putting it back failed too: ${back.message}`);
+/** Makes what `make` gives what you want, as one commit; in Live the keyboard
+ *  follows. `make` is asked again when the layout changed while Guard judged,
+ *  so a commit never drops another change (ADR 0116). */
+export async function commitImage(context: IoContext, make: (state: WorkbenchState) => Made): Promise<IoWriteResult> {
+  const { getState, dispatch } = context;
+  const went = (): IoWriteResult => ({ ok: true, went: destinationOf(context.session.kind === "offline", inDraft(getState())) });
+  for (;;) {
+    if (busyOf(getState()).batchBusy) return SENDING;
+    const state = getState();
+    const made = make(state);
+    if (!made.ok) return made;
+    const { image, layerOrder, notes } = made;
+    const change = patchBetween(state.want, image);
+    if (change.length === 0) {
+      // A change only to the layout's notes (names, descriptions, modules): nothing for Guard or the keyboard.
+      if (notesChange(state, notes)) dispatch({ type: "commit", image, notes });
+      return went();
+    }
+    const pass = await context.judge(state.want, image);
+    if (!pass.ok) return pass;
+    if (busyOf(getState()).batchBusy) return SENDING;
+    if (movedSince(state, getState())) continue;
+    const notesBefore = notesOf(getState());
+    dispatch({ type: "commit", image, layerOrder, notes });
+    if (inDraft(getState())) return went();
+
+    const notesAfter = notesOf(getState());
+    const send = () => sendStaged(context, { settingNow: change.map(({ item }) => item) });
+    const sent = await send();
+    if (sent.ok) return went();
+    // What reached the keyboard is not known, so nothing can be put back: the
+    // change stays in the draft, and Send writes what is left of it.
+    if (sent.unread) return refused(sent.reason, sent.linkClosed ? sent.message : `${sent.message}; the change is kept in the draft`);
+    // Live is all or nothing: what the change set goes back, joined to the same
+    // step, and the keyboard with it.
+    const undone = notesPutBack(notesBefore, notesAfter, notesOf(getState()));
+    dispatch({ type: "commit", image: applyPatch(getState().want, change, "before"), join: true, notes: undone });
+    const back = await send();
+    return refused(sent.reason, back.ok ? `${sent.message}; nothing was changed` : `${sent.message}; putting it back failed too: ${back.message}`);
+  }
 }
 
 /** The layout notes an operation's result changed (labels: ADR 0020; decorations: ADR 0094); none when it changed none. */
@@ -99,17 +113,18 @@ export function notesOfResult(result: { labels?: LayoutNotes["labels"]; decorati
 
 /** Runs an operation on what you want and commits its result. */
 export function applyOperation<Name extends OperationName>(context: IoContext, name: Name, input: InputOf<Name>): Promise<IoWriteResult> {
-  const state = context.getState();
-  const result = runOperation(name, state.want, input, factsOf(state, context));
-  if (!result.ok) return Promise.resolve(result.input ? { ...refused("invalid", result.message), input: result.input } : refused("invalid", result.message));
-  return commitImage(context, result.image, { layerOrder: result.layerOrder, notes: notesOfResult(result) }).then((done) =>
-    done.ok && result.notes ? { ...done, notes: result.notes } : done,
-  );
+  let said: string[] | undefined;
+  return commitImage(context, (state) => {
+    const result = runOperation(name, state.want, input, factsOf(state, context));
+    if (!result.ok) return result.input ? { ...refused("invalid", result.message), input: result.input } : refused("invalid", result.message);
+    said = result.notes;
+    return { ok: true, image: result.image, layerOrder: result.layerOrder, notes: notesOfResult(result) };
+  }).then((done) => (done.ok && said ? { ...done, notes: said } : done));
 }
 
 /** A Live edit of single values (a key, a slot, a setting): one commit, judged
  *  by Guard and sent at once through Send's path (fresh read, three-way check,
  *  read back), all or nothing. */
 export function commitValues(context: IoContext, values: ReadonlyArray<{ item: SyncItem; value: unknown }>): Promise<IoWriteResult> {
-  return commitImage(context, withValues(context.getState().want, values));
+  return commitImage(context, (state) => ({ ok: true, image: withValues(state.want, values) }));
 }

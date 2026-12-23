@@ -23,6 +23,13 @@ export function withNotes(state: WorkbenchState, notes: Partial<LayoutNotes>): W
   };
 }
 
+/** What puts a change's notes back when it could not be sent: each note it
+ *  changed (`before` to `after`) that nothing changed again since. */
+export function notesPutBack(before: LayoutNotes, after: LayoutNotes, now: LayoutNotes): Partial<LayoutNotes> {
+  const keys = (Object.keys(before) as (keyof LayoutNotes)[]).filter((key) => !sameValue(before[key], after[key]) && sameValue(now[key], after[key]));
+  return Object.fromEntries(keys.map((key) => [key, before[key]]));
+}
+
 /** Whether any of the notes given differs from what the state holds. */
 export function notesChange(state: WorkbenchState, notes: Partial<LayoutNotes> | undefined): boolean {
   if (!notes) return false;

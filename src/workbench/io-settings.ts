@@ -3,13 +3,11 @@
 // you want (ADR 0018); in Live each is one commit sent at once through Send's
 // path.
 
-import { destinationOf, refused, SENDING } from "./io-result";
+import { refused } from "./io-result";
 import { errorMessage } from "../session/errors";
 import { commitValues } from "./apply";
-import { judgeValues } from "./guard-io";
 import type { IoContext, WorkbenchIo } from "./io";
 import { busyOf, finished, started } from "../model/busy-state";
-import { inDraft } from "../model/link-state";
 import { pointingReloaded } from "./pointing-reload";
 
 type SettingsIo = Pick<
@@ -25,13 +23,8 @@ export function settingsIo(context: IoContext): SettingsIo {
   return {
     async setSlot(kind, index, value) {
       const values = [{ item: { kind: "slot" as const, table: kind, index }, value }];
-      if (!inDraft(getState())) return commitValues(context, values);
-      // A morse, combo or fork slot can turn a layer on, so it is judged too.
-      const pass = await judgeValues(context, values);
-      if (!pass.ok) return pass;
-      if (busyOf(getState()).batchBusy) return SENDING;
-      dispatch({ type: "wantSet", values });
-      return { ok: true, went: destinationOf(session.kind === "offline", true) };
+      // A morse, combo or fork slot can turn a layer on, so it is judged in Draft too.
+      return draft(values) ?? commitValues(context, values);
     },
     setBehavior(config) {
       const values = [{ item: { kind: "behavior" as const }, value: config }];

@@ -6,16 +6,15 @@ import { sendStaged } from "./draft/send";
 import { canTravel } from "./draft/selectors";
 import { draftGroups, draftSize } from "./draft/changes";
 import { applyOperation, commitValues } from "./apply";
-import { judgeSend, judgeTravel, judgeValues } from "./guard-io";
+import { judgeSend, judgeTravel, movedSince } from "./guard-io";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
-import { busyOf } from "../model/busy-state";
-import { destinationOf, refused, SENDING } from "./io-result";
+import { destinationOf, refused } from "./io-result";
 import { inDraft } from "../model/link-state";
 
 type KeyIo = Pick<WorkbenchIo, "setKey" | "writeKeys" | "travel" | "applyBatch" | "loadEncoder" | "setEncoder">;
 
 export function keyIo(context: IoContext): KeyIo {
-  const { session, getState, dispatch, cols, features } = context;
+  const { session, getState, dispatch, cols, features, draft } = context;
   const went = (draft: boolean): IoWriteResult => ({ ok: true, went: destinationOf(session.kind === "offline", draft) });
   // A send waits for a lighting pick still being written, so the two never write the same item.
   const send = async (options?: Parameters<WorkbenchIo["applyBatch"]>[0]) => {
@@ -26,13 +25,8 @@ export function keyIo(context: IoContext): KeyIo {
 
   const setKey = async (layer: number, row: number, col: number, action: KeyAction): Promise<IoWriteResult> => {
     const values = [{ item: { kind: "key" as const, layer, offset: row * cols + col }, value: action }];
-    // Live: one commit through Send's path, judged by Guard.
-    if (!inDraft(getState())) return commitValues(context, values);
-    const pass = await judgeValues(context, values);
-    if (!pass.ok) return pass;
-    if (busyOf(getState()).batchBusy) return SENDING;
-    dispatch({ type: "wantSet", values });
-    return went(true);
+    // In Draft, `draft` judges it (judgedEdit); in Live the commit does, on Send's path.
+    return draft(values) ?? commitValues(context, values);
   };
 
   return {
@@ -45,8 +39,11 @@ export function keyIo(context: IoContext): KeyIo {
         return refused("nothing", `Nothing to ${direction} now`);
       }
       // Undo and Redo are edits like any other: what they would make is judged.
+      const before = getState();
       const pass = await judgeTravel(context, direction);
       if (!pass.ok) return pass;
+      // The newest step is now another: taking it back was not what was asked.
+      if (movedSince(before, getState())) return refused("busy", `The layout changed meanwhile, so there was no ${direction}. Try again.`);
       const state = getState();
       if (!canTravel(state, direction)) return refused("nothing", `Nothing to ${direction} now`);
       const { changes } = (direction === "undo" ? state.history.past : state.history.future).at(-1)!;
@@ -73,12 +70,7 @@ export function keyIo(context: IoContext): KeyIo {
     // An encoder can turn a layer on, so it is judged too.
     async setEncoder(layer, id, action) {
       const values = [{ item: { kind: "encoder" as const, layer, id }, value: action }];
-      if (!inDraft(getState())) return commitValues(context, values);
-      const pass = await judgeValues(context, values);
-      if (!pass.ok) return pass;
-      if (busyOf(getState()).batchBusy) return SENDING;
-      dispatch({ type: "wantSet", values });
-      return went(true);
+      return draft(values) ?? commitValues(context, values);
     },
   };
 }
