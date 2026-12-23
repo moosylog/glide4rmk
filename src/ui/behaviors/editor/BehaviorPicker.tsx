@@ -34,7 +34,7 @@ export function BehaviorPicker({
   return (
     <>
       {text !== undefined && (
-        <div data-testid="behavior-value" className="rounded-lg border border-line-strong bg-raised px-3 py-1.5 text-ui font-semibold text-ink">
+        <div data-testid="behavior-value" className="rounded-md border border-line-strong bg-raised px-2 py-1.5 text-body font-semibold text-ink">
           {text}
         </div>
       )}

@@ -81,6 +81,7 @@ export const TERMS = {
   "editor.dragToSwap": { technical: "Drag a card onto another to swap what they send.", friendly: "Drag a card onto another to swap them." },
   "editor.swapGrip": { technical: "Drag onto another card to swap (Alt + ↑/↓)", friendly: "Drag onto another card to swap what they do (Alt + ↑/↓)" },
   "pick.modsOnKey": { technical: "Click a modifier to add or remove it on the current key.", friendly: "Click a modifier to add or remove it on the current key." },
+  "pick.buildBehavior": { technical: "A behavior you made is missing? Build it in the Behavior Library first.", friendly: "Don't see a behavior you made? Build it in the Behavior Library first." },
   "pick.toggleChip": { technical: "Toggle", friendly: "Toggle" },
   "pick.keys": { technical: "Keys", friendly: "Keys" },
   "pick.mods": { technical: "Mods", friendly: "Modifiers" },

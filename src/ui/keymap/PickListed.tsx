@@ -42,7 +42,7 @@ export function ListedLayers({
     <section data-group="layers" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <Caption>{term("layers.heading")}</Caption>
-        <div role="radiogroup" aria-label={term("layerKind.how")} className="flex flex-wrap rounded-lg border border-line bg-raised p-0.5">
+        <div role="radiogroup" aria-label={term("layerKind.how")} className="flex flex-wrap rounded-lg border border-line bg-panel p-0.5">
           {LAYER_ACTION_KINDS.map((option) => (
             <button
               key={option.id}
@@ -52,7 +52,7 @@ export function ListedLayers({
               title={term(option.hint)}
               onClick={() => setKind(option.id)}
               className={cx(
-                "cursor-pointer rounded-md px-2 py-0.5 text-small font-semibold transition-colors",
+                "cursor-pointer rounded-md px-2 py-0.5 text-caption font-semibold transition-colors",
                 kind === option.id ? "bg-accent-fill text-on-accent" : "text-mute hover:text-ink",
               )}
             >

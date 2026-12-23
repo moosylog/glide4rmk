@@ -1,10 +1,13 @@
 // Pick Key, as in GLIDE: modifier chips (L/R, named as the computer names
 // them) that go with the next key, a search that also finds layers and your
 // behaviors (Enter picks the first result), quick links to the groups, and
-// every key RMK has in its group (pickKey.ts). The same picker, compact, fills
-// a behavior's slot, a macro step or a pointing key (`scope`). The value being
+// every key RMK has in its group (pickKey.ts). The same picker, `compact`,
+// is GLIDE's mini picker: one boxed panel (chips, hint, search, layers, your
+// behaviors, keys) that fills a behavior's slot, a macro step or a pointing
+// key (`scope`). The value being
 // edited (`current`) is bordered, and each time `follow` changes (another key,
-// slot or step) the picker opens on it: All keys when it is there, scrolled to it.
+// slot or step) the picker opens on it: All keys when it is there, scrolled to
+// it (in a `fill` picker the pane around it scrolls, so it stays put).
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
@@ -22,7 +25,7 @@ import { termFor, useWording } from "../terms";
 import { MODIFIER_ORDER, chordText, type Modifier } from "../keyface/modifiers";
 import { LIBRARY_KINDS, behaviorTitle } from "../behaviors/library";
 import { cx } from "../kit";
-import { SearchIcon } from "../icons";
+import { PickSearchBox } from "./PickSearchBox";
 
 import { anyModifier } from "../labels";
 import { mergeModifiers } from "./actions";
@@ -114,7 +117,7 @@ export function PickKey({
   current?: Pick | null;
   /** What is being edited (a key and slot, a step): when it changes, the picker opens on `current`. */
   follow?: string;
-  /** Compact, yet as tall as its place: a behavior editor's picker fills the pane it is in. */
+  /** Compact, and as tall as what is in it: in a behavior editor the pane scrolls, not the picker. */
   fill?: boolean;
 }) {
   const { bundle, state } = useWorkbench();
@@ -164,12 +167,17 @@ export function PickKey({
       .filter((group): group is TileGroup => group !== null)
       .map((group) => ({ ...group, tiles: group.tiles.filter(offered) }))
       .filter((group) => group.tiles.length > 0);
+  // Searching: the mini picker shows keys first, so "a" + Enter is A.
+  const searchResults = () => {
+    const own = [
+      searchesGroup(offer, "behaviors") ? behaviorTiles(behaviors, query) : null,
+      searchesGroup(offer, "layers") ? layerTiles(layers, query) : null,
+    ];
+    const keys = searchTiles(groups, query);
+    return only(compact ? [...keys, ...own] : [...own.reverse(), ...keys]);
+  };
   const found = searching
-    ? only([
-        searchesGroup(offer, "layers") ? layerTiles(layers, query) : null,
-        searchesGroup(offer, "behaviors") ? behaviorTiles(behaviors, query) : null,
-        ...searchTiles(groups, query),
-      ])
+    ? searchResults()
     : only([...groups.main, ...(showMore ? groups.more.map((group) => ({ ...group, name: `All keys · ${group.name}` })) : [])]);
   const listedBehaviors = listsGroup(offer, "behaviors") ? (only([allBehaviorTiles(behaviors)])[0] ?? null) : null;
   const moreCount = groups.more.reduce((count, group) => count + group.tiles.length, 0);
@@ -221,59 +229,51 @@ export function PickKey({
   }, [follow]);
   useLayoutEffect(() => {
     const list = scroller.current;
-    if (!list || !scrollTo) return;
+    if (!list || !scrollTo || fill) return;
     const tile = list.querySelector<HTMLElement>(`[data-tile="${CSS.escape(scrollTo.id)}"]`);
     if (!tile) return;
     list.scrollTo({ top: Math.max(0, tile.offsetTop - (list.clientHeight - tile.offsetHeight) / 2) });
-  }, [scrollTo, showMore]);
+  }, [scrollTo, showMore, fill]);
+
+  const searchBox = (
+    <PickSearchBox
+      query={query}
+      onQuery={setQuery}
+      onEnter={first ? () => pick(first) : null}
+      enterLabel={searching && first ? first.label : null}
+      keysOnly={scope === "keycode"}
+      compact={compact}
+    />
+  );
 
   return (
     <div
       inert={disabled}
       className={cx(
-        "flex min-h-0 flex-col",
-        compact ? cx("gap-2", fill ? "flex-1" : "max-h-80") : "flex-1 gap-2.5",
+        "flex flex-col",
+        compact ? cx("gap-3 rounded-xl border border-line-strong bg-raised p-3", fill ? "shrink-0" : "min-h-0") : "min-h-0 flex-1 gap-2.5",
         disabled && "pointer-events-none opacity-40",
       )}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        {withModifiers && <ModifierChips side={side} onSide={setSide} lit={litMods} onToggle={toggle} onKey={onKey} compact={compact} />}
-        <div className="relative min-w-48 flex-1">
-          <SearchIcon size={15} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-mute" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && first) {
-                event.preventDefault();
-                pick(first);
-              }
-            }}
-            placeholder={scope === "keycode" ? "Search keys…" : "Search keys, symbols, layers, behaviors…"}
-            aria-label="Search keys"
-            className={cx(
-              "w-full rounded-xl border border-line-strong bg-hover pr-4 pl-10 text-ui text-ink placeholder:text-mute focus:border-accent focus:outline-none",
-              compact ? "h-8" : "h-[38px]",
-            )}
-          />
-          {searching && first && (
-            <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-caption text-faint">
-              ↵ {first.label}
-            </span>
-          )}
+      {/* The mini picker: chips, what they do, then the search. The big one: chips and search on a line. */}
+      <div className={cx("flex", compact ? "flex-col gap-1" : "flex-col gap-2.5")}>
+        <div className="flex flex-wrap items-center gap-2">
+          {withModifiers && <ModifierChips side={side} onSide={setSide} lit={litMods} onToggle={toggle} onKey={onKey} compact={compact} />}
+          {!compact && searchBox}
         </div>
+        {withModifiers && (
+          <p className={cx("text-mute", compact ? "text-caption" : "text-small")}>
+            {onKey
+              ? termFor("pick.modsOnKey", wording)
+              : armed.size > 0
+              ? `Now click a key: ${chordText(mods, os)} goes with it (not with layers or actions).`
+              : "For combinations like Shift+A: click a modifier first, then the key."}
+          </p>
+        )}
       </div>
-      {withModifiers && (onKey || !compact) && (
-        <p className="text-small text-mute">
-          {onKey
-            ? termFor("pick.modsOnKey", wording)
-            : armed.size > 0
-            ? `Now click a key: ${chordText(mods, os)} goes with it (not with layers or actions).`
-            : "For combinations like Shift+A: click a modifier first, then the key."}
-        </p>
-      )}
-      {!searching && groups.main.some((group) => group.chip) && (
-        <div className={cx("flex gap-1.5 overflow-x-auto border-b border-line", compact ? "pb-2" : "pb-4")}>
+      {compact && <div className="flex">{searchBox}</div>}
+      {!compact && !searching && groups.main.some((group) => group.chip) && (
+        <div className="flex gap-1.5 overflow-x-auto border-b border-line pb-4">
           {groups.main
             .filter((group) => group.chip)
             .map((group) => (
@@ -294,7 +294,11 @@ export function PickKey({
             ))}
         </div>
       )}
-      <div ref={scroller} onScroll={followScroll} className="relative min-h-0 flex-1 overflow-y-auto pr-1">
+      <div
+        ref={scroller}
+        onScroll={compact ? undefined : followScroll}
+        className={cx("relative", fill ? null : "min-h-0 flex-1 overflow-y-auto pr-1", compact && !fill && "max-h-80")}
+      >
         {searching && found.length === 0 && <p className="py-6 text-center text-body text-faint">Nothing matches “{query}”.</p>}
         <div className={cx("flex flex-col", compact ? "gap-3" : "gap-4")}>
           {!searching && listsGroup(offer, "layers") && <ListedLayers key={follow} layers={layers} offered={offered} current={layerChoice(current, "tap")} onPick={pick} />}
@@ -317,13 +321,19 @@ export function PickKey({
             <button
               type="button"
               onClick={() => setShowMore(!showMore)}
-              className="self-start cursor-pointer rounded-lg border border-dashed border-line-strong px-3 py-1.5 text-body font-semibold text-mute hover:text-ink"
+              className={cx(
+                "self-start cursor-pointer font-semibold",
+                compact ? "text-small text-accent hover:underline" : "rounded-lg border border-dashed border-line-strong px-3 py-1.5 text-body text-mute hover:text-ink",
+              )}
             >
-              {showMore ? "Fewer keys" : `All keys: ${moreCount} more`}
+              {compact ? (showMore ? "Show fewer keys" : "Show all keys…") : showMore ? "Fewer keys" : `All keys: ${moreCount} more`}
             </button>
           )}
         </div>
       </div>
+      {compact && listsGroup(offer, "behaviors") && (
+        <p className="border-t border-line-strong pt-2 text-caption italic text-mute">{termFor("pick.buildBehavior", wording)}</p>
+      )}
     </div>
   );
 }

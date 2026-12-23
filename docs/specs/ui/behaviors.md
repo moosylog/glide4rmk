@@ -33,6 +33,10 @@ Side panel                                  All your behaviors (a section)
 | Behavior details window (Friendly, RMK, JSON) | `src/ui/details/RowDetails.tsx` (`BehaviorDetails`, `behavior-details`), `src/workbench/row-reports.ts`, `row-reports-file.ts` |
 | Names and descriptions kept per keyboard | `src/workbench/keeping.ts` (ADR 0072), `src/model/behavior-labels.ts` |
 
+## The mini picker
+
+`BehaviorPicker` is GLIDE's small picker: what it sends now in a box, then Pick Key `compact` as one panel: modifier chips, what a chip does, search, the layers with how they switch, your behaviors, then the keys ("Show all keys…" for the rest). It grows with what is in it and the editor's pane scrolls. A search lists keys first, so "a" + Enter is A.
+
 ## States
 
 - **Used, not used, used only by unused ones**, from one answer (`slotUses`, ADR 0053), so a row's count and its verdict agree.

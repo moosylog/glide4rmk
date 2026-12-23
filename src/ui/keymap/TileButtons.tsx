@@ -16,10 +16,10 @@ export function TileButton({ tile, compact, on = false, onPick }: { tile: Tile; 
       title={tile.lilac ? `${tile.label} (needs Shift or AltGr)` : tile.label}
       className={cx(
         "flex cursor-pointer items-center justify-center rounded-lg border font-semibold transition-all duration-150 hover:-translate-y-px hover:shadow-md",
-        compact ? (tile.caption ? "min-h-8 min-w-8 px-2.5 py-1 text-body" : "h-8 min-w-8 px-2 text-body") : "h-12 min-w-12 px-3 text-body",
+        compact ? (tile.caption ? "min-h-7 min-w-7 px-2.5 py-1 text-small" : "h-7 min-w-7 px-2 text-small") : "h-12 min-w-12 px-3 text-body",
         on
           ? PICKED_TILE
-          : cx("hover:border-line-strong hover:bg-hover", tile.lilac ? "border-accent-deep/40 bg-accent-dim/30 text-ink" : "border-line bg-raised text-ink"),
+          : cx("hover:border-line-strong hover:bg-hover", tile.lilac ? "border-accent-deep/40 bg-accent-dim/30 text-ink" : cx("border-line text-ink", compact ? "bg-panel" : "bg-raised")),
       )}
     >
       {tile.caption ? (
@@ -54,7 +54,8 @@ export function GroupTiles({
     else clusters.push([tile.cluster, [tile]]);
   }
   return (
-    <div className="flex flex-col gap-2">
+    // In the mini picker the small clusters stand side by side, as GLIDE's.
+    <div className={cx("flex gap-2", compact ? "flex-row flex-wrap gap-x-4" : "flex-col")}>
       {clusters.map(([cluster, tiles], index) => (
         <div key={index} className="flex flex-col gap-1.5">
           {cluster && <span className="text-caption text-faint">{cluster}</span>}

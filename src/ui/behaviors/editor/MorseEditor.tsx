@@ -44,7 +44,7 @@ function PatternEditor({
   const keyText = useKeyText();
   const full = elements.length >= MAX_MORSE_ELEMENTS;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="flex shrink-0 flex-col gap-3">
       <div className="flex items-center gap-2">
         <span className="min-h-9 flex-1 rounded-lg border border-line bg-well px-3 py-1.5 font-mono text-title tracking-wide text-accent">{morsePatternGlyph(elementsToPattern(elements))}</span>
         <Button disabled={elements.length <= 1} reason="A pattern needs a tap or a hold" onClick={() => onElements(elements.slice(0, -1))} aria-label="Remove the last">

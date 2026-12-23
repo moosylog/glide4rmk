@@ -27,7 +27,7 @@ export function ModifierChips({
   const os = useOs();
   return (
     <>
-      <div className="flex flex-col rounded-lg border border-line bg-raised p-0.5" title="Which side's modifiers">
+      <div className={cx("flex flex-col rounded-lg border border-line p-0.5", compact ? "bg-panel" : "bg-raised")} title="Which side's modifiers">
         {(["left", "right"] as const).map((value) => (
           <button
             key={value}
@@ -55,8 +55,8 @@ export function ModifierChips({
             onClick={() => onToggle(id)}
             className={cx(
               "flex min-w-12 cursor-pointer items-center justify-center rounded-lg border px-2 font-bold transition-colors",
-              compact ? "h-8 min-w-8 text-body" : "h-12 text-ui",
-              on ? "border-accent bg-accent-dim/40 text-accent" : "border-line bg-raised text-mute hover:text-ink",
+              compact ? "h-7 min-w-9 text-small" : "h-12 text-ui",
+              on ? "border-accent bg-accent-dim/40 text-accent" : cx("border-line text-mute hover:text-ink", compact ? "bg-panel" : "bg-raised"),
             )}
           >
             {look.symbol}
