@@ -13,6 +13,7 @@ import { plain36Board } from "../../session/mock/plain36";
 import { offlineBoard } from "../../session/offline/board";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { KeymapCenter } from "../keymap/KeymapCenter";
+import { savedWant } from "../saved-file";
 import { termFor } from "../terms";
 
 const pad = (page: Mounted, id: number) => page.page.querySelector(`[data-pointing-device-id="${id}"]`);
@@ -35,6 +36,19 @@ const modeOn = (page: Mounted, layer: number | null): PointingMode => pointingMo
 const setting = (page: Mounted, kind: string, key: string) => (modeOn(page, null) as unknown as Record<string, Record<string, unknown> | undefined>)[kind]?.[key];
 
 describe("the Go60's touchpads", () => {
+  it("marks a changed pad of a file until it is saved", async () => {
+    const page = await mountWorkbench(<KeymapCenter />, { board: memorySession(offlineBoard("go60"), "mock"), mode: "draft" });
+    const marked = () => pad(page, 0)!.querySelector("[stroke-dasharray]") !== null;
+    await page.run(() => savedWant.set(page.state().want));
+    await page.click(pad(page, 0)!);
+    expect(marked()).toBe(false);
+    await page.click(testId(page, "pad-mode-Cursor")!);
+    await page.click(testId(page, "touchpad-close")!);
+    await page.until(marked, "marked as not saved");
+    await page.run(() => savedWant.set(page.state().want));
+    expect(marked()).toBe(false);
+  });
+
   it("open from the canvas, take each mode, a layer of their own and Undo, and the keyboard gets exactly that", async () => {
     const session = memorySession(offlineBoard("go60"), "mock");
     const sent = vi.spyOn(session.pointing, "set");

@@ -10,8 +10,10 @@ import type { PointingDeviceView } from "../../model/keyboard";
 import { pointingDeviceChanged, pointingModeKind, pointingModeOn } from "../../model/pointing";
 import { pointingKeys, pointingTapButton } from "../../model/pointing-settings";
 import type { PointingDeviceDecor } from "../canvas/decor";
+import { savedWant } from "../saved-file";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
+import { useWorkbenchStore } from "../workbench-store";
 import { usePadWords } from "./padWords";
 import { openTouchpad, useOpenTouchpad } from "./touchpadWindow";
 
@@ -27,12 +29,14 @@ export function usePadsOnCanvas(): {
   const open = useOpenTouchpad();
   const { term, summary, word } = usePadWords();
   const config = state.want.pointing;
+  // As the keys (ADR 0104): marked against the file as last saved, or the keyboard.
+  const written = (useWorkbenchStore(savedWant) ?? state.base).pointing;
   const hint = term("pad.configure");
   const decorFor = (device: { id: number }): PointingDeviceDecor => {
     const mode = config ? pointingModeOn(config, device.id, state.view.uiLayer) : undefined;
     return {
       selected: open === device.id,
-      staged: pointingDeviceChanged(state.base.pointing, config, device.id),
+      staged: pointingDeviceChanged(written, config, device.id),
       legend: mode
         ? { kind: pointingModeKind(mode), word: word(pointingModeKind(mode)), button: pointingTapButton(mode), keys: pointingKeys(mode).length > 0, summary: summary(mode), hint }
         : { kind: null, word: term("pad.unread"), button: null, keys: false, summary: term("pad.unread"), hint },
