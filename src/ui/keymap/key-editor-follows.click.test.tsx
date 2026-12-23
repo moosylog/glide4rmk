@@ -35,7 +35,7 @@ const click = (page: Mounted, [row, col]: readonly [number, number]) => page.cli
 
 describe("the key editor follows the selected key", () => {
   for (const voice of VOICES) {
-    it(`opens Type a key on a letter, with its tile bordered and scrolled to (${voice})`, async () => {
+    it(`opens Key on a letter, with its tile bordered and scrolled to (${voice})`, async () => {
       speak(voice);
       const page = await onTailorKey();
       await click(page, Q);
@@ -45,10 +45,10 @@ describe("the key editor follows the selected key", () => {
     });
   }
 
-  it("opens Switch layer on a layer key, on its way of switching and its layer", async () => {
+  it("opens Layer on a layer key, on its way of switching and its layer", async () => {
     const page = await onTailorKey();
     await click(page, LAYER_KEY);
-    expect(openTab(page)).toContain("Activate layer");
+    expect(openTab(page)).toContain("Layer");
     const layers = [...page.page.querySelectorAll('button[aria-pressed="true"]')].map((one) => one.textContent);
     expect(layers).toContain("7Lower");
     expect(page.shows("LayerOn: the layer is active while the key is held")).toBe(true);
@@ -76,7 +76,7 @@ describe("the key editor follows the selected key", () => {
     expect(pressed(page)).toContain("char:S");
     await click(page, LAYER_KEY);
     await page.dispatch({ type: "show", layer: 1 });
-    expect(openTab(page)).not.toContain("Activate layer");
+    expect(openTab(page)).not.toContain("Layer");
   });
 
   it("does not move the tab when a pick changes the value", async () => {

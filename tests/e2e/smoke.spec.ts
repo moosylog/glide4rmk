@@ -60,7 +60,7 @@ for (const [file, keys] of [
 test("The tabs under the board: all in sight, or a triangle away", async ({ page }) => {
   const up = page.getByRole("button", { name: "Scroll the tabs up" });
   const down = page.getByRole("button", { name: "Scroll the tabs down" });
-  const last = page.getByRole("tab", { name: "Key appearance" });
+  const last = page.getByRole("tab", { name: "Appearance" });
   const open = async (height: number) => {
     await page.setViewportSize({ width: 1280, height });
     await page.goto("/");
@@ -108,7 +108,7 @@ test("Lights on a phone: nothing covers the board or the panel", async ({ page }
     expect(cap.y).toBeGreaterThanOrEqual(above.y + above.height);
   }
   // Every row of tabs is on the first screen, with a key chosen too.
-  await page.getByRole("tab", { name: "Light colors" }).click();
+  await page.getByRole("tab", { name: "Colors" }).click();
   await key.first().click();
   await page.evaluate("window.scrollTo(0, 0)");
   for (const tab of await panel.getByRole("tab").all()) await expect(tab).toBeInViewport({ ratio: 1 });

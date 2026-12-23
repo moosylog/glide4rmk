@@ -137,7 +137,7 @@ function PutOnLayer({ studio }: { studio: Studio }) {
         </label>
       )}
       <div className="flex flex-wrap items-center gap-2.5">
-        <select value={studio.layer} onChange={(e) => studio.setLayer(Number(e.target.value))} className={studioField} aria-label="Layer">
+        <select value={studio.layer} onChange={(e) => studio.setLayer(Number(e.target.value))} className={studioField} aria-label={term("studio.layerChoice")}>
           {Array.from({ length: studio.layers }, (_, index) => (
             <option key={index} value={index}>
               {layerName(metadata, index)}

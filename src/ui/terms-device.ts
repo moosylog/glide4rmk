@@ -59,6 +59,7 @@ export const DEVICE_TERMS = {
   "device.bluetooth": { technical: "BLE · {count} profiles", friendly: "Bluetooth · {count} profiles" },
   "device.bulk": { technical: "bulk transfer", friendly: "fast transfer" },
   "device.centralHalf": { technical: "central half", friendly: "main half" },
+  "device.status": { technical: "Status", friendly: "Status" },
   "device.preferred": { technical: "Preferred output", friendly: "Typing goes to" },
   "device.followCable": { technical: "Auto-switch transport", friendly: "Follow the cable" },
   "device.followCableHint": {

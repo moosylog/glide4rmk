@@ -26,10 +26,10 @@ async function lit(options: Parameters<typeof mountWorkbench>[1]) {
   return page;
 }
 
-describe("the Lights panel's Per-key RGB tab", () => {
+describe("the Lights panel's Per key tab", () => {
   it("replaces the key editor on a light tab and gives the clicked key a colour, on an opened file", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });
-    await page.click(page.button(/Per-key RGB/));
+    await page.click(page.button(/Per key/));
     await page.click(page.canvasKey(0, 0));
     await page.click(page.button("#EF4444"));
     expect(cells(page).map((cell) => cell.effect)).toEqual([colour]);
@@ -44,7 +44,7 @@ describe("the Lights panel's Per-key RGB tab", () => {
 
   it("leaves the key tabs' board without any light: no colour, tab, button or menu swatch", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });
-    await page.click(page.button(/Per-key RGB/));
+    await page.click(page.button(/Per key/));
     await page.click(page.canvasKey(0, 0));
     await page.click(page.button("#EF4444"));
     await page.click(page.button(/Keycode/));
@@ -60,7 +60,7 @@ describe("the Lights panel's Per-key RGB tab", () => {
 
   it("paints other keys with the key's light", async () => {
     const page = await lit({ board: { ...glove80Board, seedScenes: [] }, mode: "draft" });
-    await page.click(page.button(/Per-key RGB/));
+    await page.click(page.button(/Per key/));
     await page.click(page.canvasKey(0, 0));
     await page.click(page.button("#EF4444"));
     await page.click(page.button(/Paint/));
@@ -77,7 +77,7 @@ describe("one list of tabs", () => {
     const page = await mountWorkbench(screen, { board: glove80Board, mode: "draft" });
     await page.dispatch({ type: "show", layer: 0 });
     expect([...page.page.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual([
-      "Keycode", "Activate layer", "Behaviors", "Effects", "Per-key RGB", "Indicators", "Key appearance",
+      "Keycode", "Layer", "Behaviors", "Effects", "Per key", "Indicators", "Appearance",
     ]);
     expect([...page.page.querySelectorAll("[data-tab-heading]")].map((heading) => heading.textContent)).toEqual(["Keymap", "RGB", "Editor only"]);
     expect(page.page.querySelector('[role="switch"]')).toBeNull();
@@ -85,8 +85,8 @@ describe("one list of tabs", () => {
     await page.click(page.button(/^Effects $/));
     expect(open(page)).toBe("Effects");
     expect(page.shows("Brightness")).toBe(true);
-    await page.click(page.button(/Activate layer/));
-    expect(open(page)).toBe("Activate layer");
+    await page.click(page.button("Layer"));
+    expect(open(page)).toBe("Layer");
     expect(page.page.querySelector('[role="switch"]')).toBeNull();
   });
 });
@@ -101,9 +101,9 @@ describe("the way back to the whole keyboard", () => {
     ["the empty board", (page: Mounted) => page.click(page.canvasKey(0, 0).closest("svg")!)],
   ])("is %s", async (_name, leave) => {
     const page = await lit({ board: glove80Board, mode: "draft" });
-    await page.click(page.button(/Per-key RGB/));
+    await page.click(page.button(/Per key/));
     await page.click(page.canvasKey(0, 0));
-    expect(onAll(page)).toBe("Per-key RGB");
+    expect(onAll(page)).toBe("Per key");
     await page.click(page.canvasKey(0, 1));
     expect(page.state().view.selection).toMatchObject({ row: 0, col: 1 });
     await leave(page);
@@ -112,9 +112,9 @@ describe("the way back to the whole keyboard", () => {
     expect(page.page.querySelector("[data-lights-back]")).toBeNull();
   });
 
-  it("shows the chosen key's card on Per-key RGB and Indicators, not on Effects", async () => {
+  it("shows the chosen key's card on Per key and Indicators, not on Effects", async () => {
     const page = await lit({ board: glove80Board, mode: "draft" });
-    await page.click(page.button(/Per-key RGB/));
+    await page.click(page.button(/Per key/));
     await page.click(page.canvasKey(0, 0));
     const card = () => page.page.querySelector('[aria-label="Done with this key"]');
     expect(card()).not.toBeNull();
@@ -169,7 +169,7 @@ describe("the Lights panel's Effects tab", () => {
 
   it("keep Lights and brightness beside every tab", async () => {
     const page = await lit({ board: glove80Board, mode: "draft" });
-    for (const tab of [/^Effects $/, /Indicators/, /Per-key RGB/]) {
+    for (const tab of [/^Effects $/, /Indicators/, /Per key/]) {
       await page.click(page.button(tab));
       expect(page.shows("Brightness")).toBe(true);
     }

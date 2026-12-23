@@ -26,7 +26,7 @@ describe("a key's appearance", () => {
     await page.dispatch({ type: "show", layer: 0 });
     await page.click(page.canvasKey(2, 1));
     const offset = 2 * 14 + 1;
-    await page.click(page.button("Key appearance"));
+    await page.click(page.button("Appearance"));
 
     await page.click(page.button("Color #ffecb3"));
     expect(page.state().notes.decorations).toEqual({ [`0.${offset}`]: { background: "#ffecb3" } });
@@ -52,7 +52,7 @@ describe("a key's appearance", () => {
     const page = await mountWorkbench(<Keymap />, { fixture: "tailorkey", mode: "draft" });
     await page.dispatch({ type: "show", layer: 0 });
     await page.click(page.canvasKey(2, 1));
-    await page.click(page.button("Key appearance"));
+    await page.click(page.button("Appearance"));
     await page.click(page.button("Color #d6ecff"));
     await page.click(page.button("Remove all three"));
     expect(page.state().notes.decorations).toEqual({});
@@ -63,7 +63,7 @@ describe("a key's appearance", () => {
     const page = await mountWorkbench(<Keymap />, { fixture: "tailorkey", mode: "draft" });
     await page.dispatch({ type: "show", layer: 0 });
     await page.click(page.canvasKey(2, 1));
-    await page.click(page.button("Key appearance"));
+    await page.click(page.button("Appearance"));
     const search = page.page.querySelector<HTMLInputElement>('input[placeholder^="Search pictures"]')!;
     typeInto(search, "angle-double-up");
     await page.wait(0);

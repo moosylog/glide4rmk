@@ -174,7 +174,7 @@ export function DeviceMode() {
                   </Row>
                 </>
               ) : (
-                <Row label="Status">unknown</Row>
+                <Row label={term("device.status")}>unknown</Row>
               )}
               {device.maintenanceMode && (
                 <Row label="Maintenance">{describeMaintenanceMode(device.maintenanceMode)}</Row>

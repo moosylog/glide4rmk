@@ -22,7 +22,7 @@ describe("+ Add layer", () => {
     expect(page.page.querySelector<HTMLInputElement>('[aria-label="Layer name"]')!.value).toBe(`Layer ${before.length}`);
     await page.key("Escape", {}, page.page.querySelector<HTMLInputElement>('[aria-label="Layer name"]')!);
     // Still being made, so it says what to do next, not that something is wrong.
-    expect(page.shows("Not on a key yet. Pick a key, then Activate layer.")).toBe(true);
+    expect(page.shows("Not on a key yet. Pick a key, then Keymap → Layer.")).toBe(true);
     const { findings } = checkLayout(layoutCheckInputOf(page.state(), page.bench.bundle));
     expect(findings.find((each) => each.rule === "unreachable-layer")?.severity).toBe("info");
   });

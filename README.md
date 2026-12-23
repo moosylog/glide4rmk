@@ -14,7 +14,7 @@ Edit your [RMK](https://github.com/rmk-rs/rmk) keyboard in the browser: a Glove8
 - **Your keyboard's memory is spent only on purpose.** Only what changed is written, once. Planning many changes? Stay in Draft and send them together.
 - **Undo** covers every change, in Draft and Live (Ctrl/⌘+Z, Ctrl/⌘+Shift+Z). In Live the keyboard follows.
 - **GLIDE4RMK Guard** stops or asks before a change that would break your layout, such as cutting a layer off from every key that reaches it, and checks every file before it is saved.
-- **Keys.** Click a key; the editor below has three groups: **When pressed** (Type a key, Switch layer, Other actions), **Lights** (Effects, Light colors, Status lights) and **On screen only** (Key appearance). Drag a key onto another to swap them; copy and paste keys, layers, combos and behaviors with everything they use.
+- **Keys.** Click a key; the editor below has three groups: **On press** (Key, Layer, Actions), **Lights** (Effects, Colors, Status) and **App only** (Appearance). Drag a key onto another to swap them; copy and paste keys, layers, combos and behaviors with everything they use.
 - **Behaviors.** Macros, tap patterns, forks and tap timing, with names, where each is used, and a way to delete the unused ones.
 - **Lighting.** Each key's own light per layer (a colour, a status light such as Caps Lock, a battery bar or a Bluetooth profile), painted with a brush; the keyboard's effects in Layout properties; Try out shows lights without saving them.
 - **Flows.** Ready-made changes, such as home-row mods or the MoErgo Magic layer, run as one change you can undo.

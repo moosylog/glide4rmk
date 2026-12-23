@@ -184,7 +184,7 @@ export const LIGHTING_TERMS = {
   "studio.run": { technical: "Load and run as Custom", friendly: "Run on the keyboard" },
   "studio.runs": {
     technical: "Loads the program in place of the keyboard's and selects the Custom effect, which runs it on every frame. The effect's speed and brightness still apply.",
-    friendly: "Replaces the keyboard's own effect and switches to it. It keeps running with the app closed; the speed and brightness on Effects still apply.",
+    friendly: "Replaces the keyboard's own effect and switches to it. It keeps running with the app closed; the speed and brightness under Lights → Effects still apply.",
   },
   "studio.ran": { technical: "{effect} runs as the Custom effect", friendly: "{effect} runs on the keyboard" },
   "studio.ranDraft": {
@@ -257,9 +257,11 @@ export const LIGHTING_TERMS = {
   // The panel under the board while a light tab is open (ui/lighting/LightsEditor.tsx).
   "lights.effectSettings": { technical: "Effect settings", friendly: "Effect settings" },
   "lights.effectBrightness": { technical: "Effect brightness", friendly: "Effect brightness" },
+  "lights.barColors": { technical: "Colors", friendly: "Colors" },
+  "studio.layerChoice": { technical: "Layer", friendly: "Layer" },
   "lights.tab.effects": { technical: "Effects", friendly: "Effects" },
-  "lights.tab.key": { technical: "Per-key RGB", friendly: "Light colors" },
-  "lights.tab.status": { technical: "Indicators", friendly: "Status lights" },
+  "lights.tab.key": { technical: "Per key", friendly: "Colors" },
+  "lights.tab.status": { technical: "Indicators", friendly: "Status" },
   "lights.several": { technical: "{count} keys", friendly: "{count} keys" },
   "lights.back": { technical: "Whole keyboard", friendly: "Whole keyboard" },
   "lights.statusHint": { technical: "Click a key, then choose what it shows, such as Caps Lock.", friendly: "Click a key, then choose what it shows, such as Caps Lock." },

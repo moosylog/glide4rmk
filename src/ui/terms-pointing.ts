@@ -65,7 +65,7 @@ export const POINTING_TERMS = {
   "pad.speedOff": { technical: "Does not move", friendly: "Does not move" },
   "pad.speedKeys": {
     technical: "With follow_mouse_accel enabled in firmware, hold MouseAccel0 (¼×), MouseAccel1 (½×) or MouseAccel2 (2×) to scale cursor speed. The fastest held key wins.",
-    friendly: "Hold a speed key (Type a key → Mouse) for ¼×, ½× or 2× pointer speed; the fastest wins. Not every keyboard supports this.",
+    friendly: "Hold a speed key (On press → Key → Mouse) for ¼×, ½× or 2× pointer speed; the fastest wins. Not every keyboard supports this.",
   },
   "pad.exact": { technical: "Exact numbers", friendly: "Exact numbers" },
   "pad.num.multiplier": { technical: "{axis} multiplier", friendly: "{axis}: times" },

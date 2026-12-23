@@ -11,7 +11,7 @@ One page per screen: what it is for, a rough drawing, its parts, its states, the
 | [review-and-send.md](review-and-send.md) | The connection chip, Draft and Live, Review & send, the kept draft |
 | [check-layout.md](check-layout.md) | Check my layout: unreachable layers, broken references, keys that send nothing, unused behaviors, saved-file check |
 | [layout-properties.md](layout-properties.md) | Layout properties' Details tab: name, keyboard, add-ons, key groups |
-| [lights.md](lights.md) | The Lights panel under the board: the switch, brightness and the tabs Effects, Light colors and Status lights |
+| [lights.md](lights.md) | The Lights panel under the board: the switch, brightness and the tabs Effects, Colors and Status |
 | [rgb-effects.md](rgb-effects.md) | The effects in the Lights panel: the effects, the effect on top, what RGB Studio left running, the background |
 | [rgb-layer-lights.md](rgb-layer-lights.md) | Each layer's lights in the Lights panel: each layer's lights cleared, copied or edited, the budget, how layers light |
 | [rgb-status-lights.md](rgb-status-lights.md) | Status lights in the Lights panel: status setups in Flows, your rules, the firmware's own lights |

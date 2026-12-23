@@ -216,7 +216,7 @@ export function checkLayout(
       target: { kind: "layer", layer: layer.layer },
       title: `${layer.name} cannot be reached`,
       explanation: unfinished
-        ? `${layer.name} is not on a key yet. Pick a key, then Activate layer.`
+        ? `${layer.name} is not on a key yet. Pick a key, then Keymap → Layer.`
         : reason === "no-activator"
           ? `Nothing turns ${layer.name} on, so its ${plural(layer.boundKeys, "key")} cannot be used.`
           : `${layer.name} is only turned on from layers that cannot be reached from ${layerName(image.defaultLayer)}.`,

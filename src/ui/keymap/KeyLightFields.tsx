@@ -283,13 +283,13 @@ export function KeyLightFields({ light, lights, keys, onChange, onTyping }: {
               <Segments options={HALVES} value={light.node ?? 0} onPick={(node) => onChange({ ...light, node })} />
             </Field>
           )}
-          <Field label="Colors">
+          <Field label={term("lights.barColors")}>
             <Segments options={BAR_STYLES} value={light.style} onPick={(style) => onChange({ ...light, style })} />
           </Field>
         </>
       )}
       {(light.kind === "usb" || light.kind === "effects" || light.kind === "policy") && (
-        <Field label="Colors">
+        <Field label={term("lights.barColors")}>
           <States of={light.kind} />
         </Field>
       )}

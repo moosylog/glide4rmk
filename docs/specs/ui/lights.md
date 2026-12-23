@@ -2,20 +2,20 @@
 
 ## Purpose
 
-Everything about light, in the panel under the board (ADR 0099, 0100): the one Lights switch and brightness at the left, and the tabs Effects, Light colors and Status lights (RMK voice: Effects, Per-key RGB, Indicators), under the Lights heading in the one list with the key tabs (ADR 0113). A click on one of those tabs, RGB Studio's Put and "What do you want to do?" open it.
+Everything about light, in the panel under the board (ADR 0099, 0100): the one Lights switch and brightness at the left, and the tabs Effects, Colors and Status (RMK voice: Effects, Per key, Indicators), under the Lights heading in the one list with the key tabs (ADR 0113). A click on one of those tabs, RGB Studio's Put and "What do you want to do?" open it.
 
 ## Diagram
 
 ```
 +---------------+-------------------+------------------+
-|               | When pressed      |                  |
-| Lights   (on) |  Type a key …     |                  |
+|               | On press          |                  |
+| Lights   (on) |  Key …            |                  |
 | Brightness -- | Lights            |                  |
 | (the key)     |  Effects          | (the chosen tab) |
-|               |  Light colors     |                  |
-|               |  Status lights    |                  |
-|               | On screen only    |                  |
-|               |  Key appearance   |                  |
+|               |  Colors           |                  |
+|               |  Status           |                  |
+|               | App only          |                  |
+|               |  Appearance       |                  |
 +---------------+-------------------+------------------+
 ```
 
@@ -27,15 +27,15 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 | The panel and its tabs; opening it at one of them | `src/ui/lighting/LightsEditor.tsx`, `openLights.ts` |
 | Lights and brightness | `src/ui/lighting/LightsPanel.tsx`, `Slider.tsx` |
 | **Effects**: the effect, its colours and speed; the second effect (closed until opened), effect settings, RGB Studio, the background ([rgb-effects.md](rgb-effects.md)) | `LightsEffectsTab.tsx` |
-| **Light colors**: the clicked key's colour, Paint and Select; under it each layer's lights ([rgb-layer-lights.md](rgb-layer-lights.md)) | `LightsKeyTab.tsx` |
-| **Status lights**: what the chosen keys show, the status lights set; the rules and built-in lights closed at the bottom ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx` |
-| What Light colors and Status lights share: the keys chosen and giving them a light | `src/ui/keymap/useLightChoice.ts` |
+| **Colors**: the clicked key's colour, Paint and Select; under it each layer's lights ([rgb-layer-lights.md](rgb-layer-lights.md)) | `LightsKeyTab.tsx` |
+| **Status**: what the chosen keys show, the status lights set; the rules and built-in lights closed at the bottom ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx` |
+| What Colors and Status share: the keys chosen and giving them a light | `src/ui/keymap/useLightChoice.ts` |
 | Turning the effect and the background off ("Why is this key lit?") | `src/ui/lighting/useLightActions.ts` |
 
 ## Where you are, and the way back
 
 - On Effects a click (or Enter) on a key presses it: the running effects that answer typing play it, and the tab stays. No key is chosen there.
-- On Light colors and Status lights a click on a key chooses it: the panel's left column names it and its layer, the board outlines it, and another click (or an arrow key) moves to another. A choice is stored as it is made, so moving loses nothing.
+- On Colors and Status a click on a key chooses it: the panel's left column names it and its layer, the board outlines it, and another click (or an arrow key) moves to another. A choice is stored as it is made, so moving loses nothing.
 - **Back to the whole keyboard**: the "← Whole keyboard" button, the ×, Escape (`src/ui/lighting/useEscape.ts`) and a click on the empty board. Each drops the selection, ends Paint and Select and shows Effects. While Paint is on, a drag that starts off the keys stays a stroke.
 - With a light tab open the board shows no key hover card: it is about what keys do.
 - While an effect runs, a line above the board says screen colors and timing differ a little from the keyboard's lights. "Click a key to press it" joins it on Effects only.
@@ -58,11 +58,11 @@ Buttons take the width of their content. The open tab is one column of at most 4
 - **The effect cards** play with the palette and speed picked, at once, stored or not.
 - **Keycaps: Dark caps | Light caps** (beside the board while a light tab is open) picks the keycaps the board is drawn with, dark unless changed; kept in the browser.
 - Brightness and speed read as percentages; a strip beside the palette's name shows its colors (`PaletteStrip.tsx`).
-- **On the board** (Status lights): every status light set on the layer is lit, in its on color (a battery light: the color above its level).
+- **On the board** (Status): every status light set on the layer is lit, in its on color (a battery light: the color above its level).
 - **Saving**: there is no Apply. A pick is stored at once, a slider when it is let go (`Slider.tsx`): in Draft it waits for Send, in Live it goes to the keyboard (ADR 0103).
 - **Off** keeps a key unlit; **No color** takes the key's light away, so the effect shows through (each says so on hover). The key menu's struck-through swatch is Off.
 - **Off is off**: with Lights off the board lights nothing, with the effects off no effect plays on the board or on the effect cards, at once and whatever is clicked after.
-- **Paint** belongs to its tab: a brush with a status light ends on Light colors, one with a colour ends on Status lights.
+- **Paint** belongs to its tab: a brush with a status light ends on Colors, one with a colour ends on Status.
 - **The other half** says here when it is behind (ADR 0064).
 
 ## Tests
