@@ -6,7 +6,17 @@
 import { labelsFromText, labelsToText, noLabels, type BehaviorLabels } from "../model/behavior-labels";
 import { readModules, writeModules } from "../model/boards/add-ons";
 import { readMarkedGroups, writeMarkedGroups, type MarkedKeyGroups } from "../model/boards/marked-groups";
-import { followLayers, noDecorations, readDecorations, writeDecorations, type Decorations } from "../model/decorations";
+import {
+  followLayers,
+  noDecorations,
+  noShelved,
+  readDecorations,
+  readShelved,
+  writeDecorations,
+  writeShelved,
+  type Decorations,
+  type ShelvedDecorations,
+} from "../model/decorations";
 import { modulesFromFile, withModules } from "./add-ons";
 import { labelsFromToml, withTomlLabels } from "./behavior-labels";
 import { decorationsFromFile, withDecorations } from "./decorations";
@@ -22,6 +32,8 @@ export interface LayoutNotes {
   keyGroups: MarkedKeyGroups;
   /** The keys' colors, labels and pictures (ADR 0094). */
   decorations: Decorations;
+  /** Those of layers the draft deleted, until the keyboard no longer has them (ADR 0118). No file holds them. */
+  shelvedDecorations: ShelvedDecorations;
 }
 
 export type NoteName = keyof LayoutNotes;
@@ -75,6 +87,14 @@ export const LAYOUT_NOTES: { [K in NoteName]: Note<LayoutNotes[K]> } = {
     fromFile: decorationsFromFile,
     toFile: withDecorations,
     followLayers,
+  },
+  shelvedDecorations: {
+    storageKey: "rynk:layout-shelved-decorations",
+    empty: () => noShelved,
+    read: readShelved,
+    write: writeShelved,
+    fromFile: () => undefined,
+    toFile: (text) => text,
   },
 };
 

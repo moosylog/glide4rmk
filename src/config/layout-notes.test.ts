@@ -8,6 +8,7 @@ describe("the layout's notes", () => {
       "rynk:layout-modules",
       "rynk:layout-key-groups",
       "rynk:layout-decorations",
+      "rynk:layout-shelved-decorations",
     ]);
   });
 

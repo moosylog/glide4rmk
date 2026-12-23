@@ -133,4 +133,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0115](0115-key-details-in-glides-words.md) | Key details in GLIDE's words | Accepted |
 | [0116](0116-a-change-that-answers-ok-is-never-lost.md) | A change that answers ok is never lost | Accepted |
 | [0117](0117-a-layout-note-is-declared-once.md) | A layout note is declared once | Accepted |
+| [0118](0118-a-deleted-layers-decorations-are-shelved.md) | A deleted layer's decorations are shelved | Accepted |
 <!-- /adr-index -->

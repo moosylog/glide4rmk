@@ -24,11 +24,6 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
     Also not yet compared with GLIDE: its hold-tap spec (`docs/specs/ui/behaviors.md` in glide-src) with our tap-timing editors, and the key picker tile by tile.
 106. **Check my layout: dismiss a note, fix all.** Why: GLIDE has "Don't warn me about this" on a note, one button that fixes all that can be fixed, and a log of what it fixed. Where: `ui/check/`; its Check my layout spec in glide-src. Done when: both are there; a fix is only what needs no guessing. M.
 
-## Product
-
-
-105. **A deleted layer's key colors come back on Discard.** Why: a drafted layer delete drops that layer's decorations, so Discard (or Forget of the kept draft) brings the layer back without them; only Undo does. Where: `workbench/draft/layer-change.ts` (`decorationsFollowing`). Done when: discarding a drafted delete gives the layer its labels and colors. S.
-
 ## Parked
 
 49. **More RMK keyboards.** Waits on a conversation with colonelpanic8 about upstreaming the fork's Rynk additions: `docs/more-rmk-keyboards.md`.

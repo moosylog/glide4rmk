@@ -6,7 +6,6 @@
 
 import type { WorkbenchAction, WorkbenchState } from "./state";
 import { selectionWith } from "../model/key-selection";
-import { notesFollowing } from "../config/layout-notes";
 import { busyOf, withBusy } from "../model/busy-state";
 import { withLink } from "../model/link-state";
 import { withView } from "./view-state";
@@ -17,7 +16,7 @@ import { applyPatch, itemKey, patchBetween, withValues, type SyncItem } from "..
 import { recordStep, travel } from "./draft/history";
 import { atBase, withBasisInUse, withStored, withWant } from "./draft/base";
 import { labelsFor } from "./labels";
-import { orderTakingBack } from "./draft/layer-change";
+import { notesRewritten, notesTakenBack } from "./layer-notes";
 import { notesOf, withNotes } from "./notes";
 import { isLightingAction, reduceLighting } from "./reduce-lighting";
 
@@ -29,8 +28,8 @@ function movedLayer(layer: number, order: readonly number[]): number {
 
 /** `after` with what is kept per key moved back with its layer, when it took a layer change back. */
 function layersTakenBack(before: WorkbenchState, after: WorkbenchState): WorkbenchState {
-  const order = orderTakingBack(before.want, after.want);
-  return order ? withNotes(after, notesFollowing(before.notes, order)) : after;
+  const notes = notesTakenBack(before.notes, before.want, after.want);
+  return notes ? withNotes(after, notes) : after;
 }
 
 /** The error a drafted item of this kind clears: a new edit is a new try. */
@@ -111,7 +110,7 @@ export function makeWorkbenchReducer() {
         return withNotes(state, act.notes);
       case "commit": {
         // A layer rewrite takes what is kept per key with its layer (ADR 0094).
-        const followed = act.layerOrder ? { ...notesFollowing(state.notes, act.layerOrder), ...act.notes } : act.notes;
+        const followed = act.layerOrder ? { ...notesRewritten(state.notes, act.layerOrder, state.base, state.want), ...act.notes } : act.notes;
         const next = withNotes(withWant(state, act.image), followed ?? {});
         return act.layerOrder ? withView(next, { uiLayer: movedLayer(state.view.uiLayer, act.layerOrder), selection: null }) : next;
       }

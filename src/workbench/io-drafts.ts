@@ -9,8 +9,7 @@
 // refused, so a screen on a board without it cannot put one in the draft.
 
 import { discardValues, keptPatch } from "./draft/changes";
-import { orderTakingBack } from "./draft/layer-change";
-import { notesFollowing } from "../config/layout-notes";
+import { notesTakenBack } from "./layer-notes";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
 import { refused } from "./io-result";
 import { judgedEdit } from "./guard-io";
@@ -74,9 +73,9 @@ export function draftIo(context: IoContext): DraftIo {
       // The notes were kept as that draft left them: they go back to the keyboard's layers.
       const { base, notes } = getState();
       const drafted = applyPatch(base, keptPatch(kept, base, cols), "after");
-      const order = orderTakingBack(drafted, base);
+      const taken = notesTakenBack(notes, drafted, base);
       // Not an Undo step: there is nothing to go back to.
-      if (order) dispatch({ type: "notesLoaded", notes: notesFollowing(notes, order) });
+      if (taken) dispatch({ type: "notesLoaded", notes: taken });
     },
   };
 }

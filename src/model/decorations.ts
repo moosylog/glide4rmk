@@ -62,6 +62,80 @@ export function followLayers(decorations: Decorations, order: readonly number[])
   return moved;
 }
 
+/** The decorations of layers a draft deleted, by the layer's name on the
+ *  keyboard and then the key's offset, so that dropping the delete brings them
+ *  back, also after the history is gone (ADR 0118). */
+export type ShelvedDecorations = Readonly<Record<string, Readonly<Record<string, KeyDecoration>>>>;
+
+export const noShelved: ShelvedDecorations = {};
+
+/** A layer by its slot and its name on the keyboard. */
+export interface NamedSlot {
+  slot: number;
+  name: string;
+}
+
+/** The shelf after `deleted` layers go: each takes its keys' decorations (read
+ *  at the slot it leaves) in place of what its name held, and a name the
+ *  keyboard no longer has (`onKeyboard`) is dropped. */
+export function shelve(
+  shelf: ShelvedDecorations,
+  decorations: Decorations,
+  deleted: readonly NamedSlot[],
+  onKeyboard: ReadonlySet<string>,
+): ShelvedDecorations {
+  const next = Object.fromEntries(Object.entries(shelf).filter(([name]) => onKeyboard.has(name)));
+  for (const { slot, name } of deleted) {
+    const keys = Object.entries(decorations).flatMap(([at, decoration]) => {
+      const [layer, offset] = at.split(".");
+      return Number(layer) === slot ? [[offset, decoration] as const] : [];
+    });
+    if (keys.length > 0) next[name] = Object.fromEntries(keys);
+    else delete next[name];
+  }
+  return next;
+}
+
+/** The decorations and the shelf after the `returned` layers are back in their slots. */
+export function unshelve(
+  shelf: ShelvedDecorations,
+  decorations: Decorations,
+  returned: readonly NamedSlot[],
+): { decorations: Decorations; shelvedDecorations: ShelvedDecorations } {
+  const back: Record<string, KeyDecoration> = { ...decorations };
+  const left = { ...shelf };
+  for (const { slot, name } of returned) {
+    for (const [offset, decoration] of Object.entries(left[name] ?? {})) back[place(slot, Number(offset))] = decoration;
+    delete left[name];
+  }
+  return { decorations: back, shelvedDecorations: left };
+}
+
+/** The shelf as text for the browser's storage; empty when there is none. */
+export function writeShelved(shelf: ShelvedDecorations): string {
+  return Object.keys(shelf).length === 0 ? "" : JSON.stringify(shelf);
+}
+
+/** The shelf in text from `writeShelved`; none when it is empty or not theirs. */
+export function readShelved(text: string | null | undefined): ShelvedDecorations {
+  if (!text) return noShelved;
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return noShelved;
+    const kept: Record<string, Record<string, KeyDecoration>> = {};
+    for (const [name, keys] of Object.entries(parsed)) {
+      if (typeof keys !== "object" || keys === null) continue;
+      for (const [offset, raw] of Object.entries(keys)) {
+        const decoration = cleanDecoration(raw);
+        if (/^\d+$/.test(offset) && decoration) (kept[name] ??= {})[offset] = decoration;
+      }
+    }
+    return kept;
+  } catch {
+    return noShelved;
+  }
+}
+
 /** The decorations as text for the browser's storage; empty when there are none. */
 export function writeDecorations(decorations: Decorations): string {
   return Object.keys(decorations).length === 0 ? "" : JSON.stringify(decorations);
