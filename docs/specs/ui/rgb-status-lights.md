@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lights that follow a condition (a lock, the battery, a connection, a layer), ADR 0068, 0101. A key's status light is set on the Lights panel's RGB status keys tab, under "Shows", and listed there ([lights.md](lights.md)). The rule table and what the firmware lights on its own are closed at the bottom of the tab.
+Lights that follow a condition (a lock, the battery, a connection, a layer), ADR 0068, 0101. A key's status light is set on the Lights panel's Status lights tab, under "Shows", and listed there ([lights.md](lights.md)). The rule table and what the firmware lights on its own are closed at the bottom of the tab.
 
 ## Diagram
 
@@ -25,7 +25,7 @@ Lights that follow a condition (a lock, the battery, a connection, a layer), ADR
 | Part | Files |
 |---|---|
 | What a key shows, and its fields | `src/ui/keymap/KeyLightFields.tsx`, `src/ui/lighting/LightsStatusTab.tsx` |
-| The list on the RGB status keys tab | `src/ui/lighting/LightsStatusTab.tsx` |
+| The list on the Status lights tab | `src/ui/lighting/LightsStatusTab.tsx` |
 | Status setups in Flows (MoErgo boards) | `src/ui/lighting/StatusSetupsInFlows.tsx` |
 | The rules you set, closed at the bottom of Status (in the draft until Send) | `src/ui/lighting/ConditionalRulesPanel.tsx`, `src/ui/lighting/rules/` |
 | The firmware's own lights, read-only, closed at the bottom of Status | `src/ui/lighting/FirmwareRulesPanel.tsx`, `src/model/lighting/firmware-rules.ts` |

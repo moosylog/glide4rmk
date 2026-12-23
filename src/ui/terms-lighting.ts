@@ -5,7 +5,7 @@
 import type { Term } from "./terms";
 
 export const LIGHTING_TERMS = {
-  // The Lights panel's RGB status keys tab, on a board whose status setups are Flows (ADR 0035). {board} is its name.
+  // The Lights panel's Status lights tab, on a board whose status setups are Flows (ADR 0035). {board} is its name.
   "lighting.setupsInFlows": {
     technical: "{board} status setups in Flows",
     friendly: "Status lights for your {board}, in Flows",
@@ -184,7 +184,7 @@ export const LIGHTING_TERMS = {
   "studio.run": { technical: "Load and run as Custom", friendly: "Run on the keyboard" },
   "studio.runs": {
     technical: "Loads the program in place of the keyboard's and selects the Custom effect, which runs it on every frame. The effect's speed and brightness still apply.",
-    friendly: "Replaces the keyboard's own effect and switches to it. It keeps running with the app closed; the speed and brightness on RGB effects still apply.",
+    friendly: "Replaces the keyboard's own effect and switches to it. It keeps running with the app closed; the speed and brightness on Effects still apply.",
   },
   "studio.ran": { technical: "{effect} runs as the Custom effect", friendly: "{effect} runs on the keyboard" },
   "studio.ranDraft": {
@@ -257,9 +257,9 @@ export const LIGHTING_TERMS = {
   // The panel under the board while a light tab is open (ui/lighting/LightsEditor.tsx).
   "lights.effectSettings": { technical: "Effect settings", friendly: "Effect settings" },
   "lights.effectBrightness": { technical: "Effect brightness", friendly: "Effect brightness" },
-  "lights.tab.effects": { technical: "RGB effects", friendly: "RGB effects" },
-  "lights.tab.key": { technical: "RGB keys", friendly: "RGB keys" },
-  "lights.tab.status": { technical: "RGB status keys", friendly: "RGB status keys" },
+  "lights.tab.effects": { technical: "Effects", friendly: "Effects" },
+  "lights.tab.key": { technical: "Per-key RGB", friendly: "Light colors" },
+  "lights.tab.status": { technical: "Indicators", friendly: "Status lights" },
   "lights.several": { technical: "{count} keys", friendly: "{count} keys" },
   "lights.back": { technical: "Whole keyboard", friendly: "Whole keyboard" },
   "lights.statusHint": { technical: "Click a key, then choose what it shows, such as Caps Lock.", friendly: "Click a key, then choose what it shows, such as Caps Lock." },

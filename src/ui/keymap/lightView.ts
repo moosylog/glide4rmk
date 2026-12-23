@@ -58,7 +58,7 @@ export const lightView = {
   choose: (next: EditorTab) => {
     const { board, brush } = store.get();
     if (isKeyTab(next)) return change({ board: false, keyTab: next, chosen: board });
-    // Paint keeps to its tab: a status light is painted on RGB status keys, a color on RGB keys.
+    // Paint keeps to its tab: a status light is painted on Status lights, a color on Light colors.
     const status = brush !== null && brush.kind !== "color" && brush.kind !== "off" && brush.kind !== "below";
     const kept = brush !== null && next !== "all" && status !== (next === "status") ? null : brush;
     change({ board: true, tab: next, brush: kept, chosen: false });

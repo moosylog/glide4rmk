@@ -9,6 +9,7 @@ import { mountWorkbench, type Mounted } from "../../test/mount";
 import { VOICES, speak } from "../../test/voices";
 import { KeyEditor } from "./KeyEditor";
 import { KeymapCenter } from "./KeymapCenter";
+import { termFor } from "../terms";
 
 const Keymap = () => (
   <>
@@ -34,20 +35,20 @@ const click = (page: Mounted, [row, col]: readonly [number, number]) => page.cli
 
 describe("the key editor follows the selected key", () => {
   for (const voice of VOICES) {
-    it(`opens Pick Key on a letter, with its tile bordered and scrolled to (${voice})`, async () => {
+    it(`opens Type a key on a letter, with its tile bordered and scrolled to (${voice})`, async () => {
       speak(voice);
       const page = await onTailorKey();
       await click(page, Q);
-      expect(openTab(page)).toContain("Pick Key");
+      expect(openTab(page)).toContain(termFor("editor.tab.pick", voice));
       expect(pressed(page)).toContain("char:Q");
       expect(page.page.querySelector('[data-tile="char:Q"]')?.className).toContain("border-select");
     });
   }
 
-  it("opens Switch Layer on a layer key, on its way of switching and its layer", async () => {
+  it("opens Switch layer on a layer key, on its way of switching and its layer", async () => {
     const page = await onTailorKey();
     await click(page, LAYER_KEY);
-    expect(openTab(page)).toContain("Switch Layer");
+    expect(openTab(page)).toContain("Activate layer");
     const layers = [...page.page.querySelectorAll('button[aria-pressed="true"]')].map((one) => one.textContent);
     expect(layers).toContain("7Lower");
     expect(page.shows("LayerOn: the layer is active while the key is held")).toBe(true);
@@ -57,7 +58,7 @@ describe("the key editor follows the selected key", () => {
     const page = await onTailorKey();
     await click(page, LAYER_KEY);
     await click(page, HOME_ROW_A);
-    expect(openTab(page)).toContain("Pick Key");
+    expect(openTab(page)).toContain("Keycode");
     expect(pressed(page)).toContain("char:A");
     await page.click(page.button("On Hold"));
     expect(pressed(page)).not.toContain("char:A");
@@ -75,14 +76,14 @@ describe("the key editor follows the selected key", () => {
     expect(pressed(page)).toContain("char:S");
     await click(page, LAYER_KEY);
     await page.dispatch({ type: "show", layer: 1 });
-    expect(openTab(page)).not.toContain("Switch Layer");
+    expect(openTab(page)).not.toContain("Activate layer");
   });
 
   it("does not move the tab when a pick changes the value", async () => {
     const page = await onTailorKey();
     await click(page, Q);
     await page.click(page.page.querySelector('[data-tile="char:W"]')!);
-    expect(openTab(page)).toContain("Pick Key");
+    expect(openTab(page)).toContain("Keycode");
     expect(pressed(page)).toContain("char:W");
   });
 });

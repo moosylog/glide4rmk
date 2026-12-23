@@ -19,8 +19,15 @@ export const KEYMAP_TERMS = {
   "layers.notAdded": { technical: "No layer was added: {why}", friendly: "No layer was added: {why}" },
   // Under a layer row that cannot be reached (workbench/usage.ts' layerReach).
   "review.moreKeys": { technical: "and {count} more", friendly: "and {count} more" },
+  // The key editor's tabs and the headings over their three groups (EditorPanel.tsx).
+  "editor.group.pressed": { technical: "Keymap", friendly: "When pressed" },
+  "editor.group.lights": { technical: "RGB", friendly: "Lights" },
+  "editor.group.screen": { technical: "Editor only", friendly: "On screen only" },
+  "editor.tab.pick": { technical: "Keycode", friendly: "Type a key" },
+  "editor.tab.layer": { technical: "Activate layer", friendly: "Switch layer" },
+  "editor.tab.behaviors": { technical: "Behaviors", friendly: "Other actions" },
   "editor.tab.appearance": { technical: "Key appearance", friendly: "Key appearance" },
-  "layers.reachEmpty": { technical: "Not on a key yet. Pick a key, then Switch Layer.", friendly: "Not on a key yet. Pick a key, then Switch Layer." },
+  "layers.reachEmpty": { technical: "Not on a key yet. Pick a key, then Activate layer.", friendly: "Not on a key yet. Pick a key, then Switch layer." },
   "layers.reachNothing": { technical: "Nothing activates this layer", friendly: "No key turns this layer on" },
   "layers.reachFrom": {
     technical: "Activated only from {where}, which nothing reaches",

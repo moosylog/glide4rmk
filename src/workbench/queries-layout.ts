@@ -111,7 +111,7 @@ export const LAYOUT_QUERIES = {
     read: ({ state }) => state.want.runtimeConditionalScenes,
   }),
   find: read({
-    description: "Finds layers by name, and your behaviors and combos whose name or description holds every word, as Pick Key's search does.",
+    description: "Finds layers by name, and your behaviors and combos whose name or description holds every word, as the key picker's search does.",
     input: object({ text: about(text(), "What to look for.") }),
     output: object({
       layers: list(object({ index: LAYER, name: text() })),

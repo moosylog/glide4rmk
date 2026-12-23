@@ -60,7 +60,7 @@ for (const [file, keys] of [
 test("The tabs under the board: all in sight, or a triangle away", async ({ page }) => {
   const up = page.getByRole("button", { name: "Scroll the tabs up" });
   const down = page.getByRole("button", { name: "Scroll the tabs down" });
-  const last = page.getByRole("tab", { name: "RGB status keys" });
+  const last = page.getByRole("tab", { name: "Key appearance" });
   const open = async (height: number) => {
     await page.setViewportSize({ width: 1280, height });
     await page.goto("/");
@@ -93,7 +93,7 @@ test("Lights on a phone: nothing covers the board or the panel", async ({ page }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Demo: Glove80" }).click();
-  await page.getByRole("tab", { name: "RGB effects" }).click();
+  await page.getByRole("tab", { name: "Effects", exact: true }).click();
 
   const board = page.locator(".canvas-well");
   const panel = page.locator("section").filter({ has: page.getByRole("tablist") });
@@ -107,6 +107,11 @@ test("Lights on a phone: nothing covers the board or the panel", async ({ page }
     expect(cap.width).toBeGreaterThan(0);
     expect(cap.y).toBeGreaterThanOrEqual(above.y + above.height);
   }
+  // Every row of tabs is on the first screen, with a key chosen too.
+  await page.getByRole("tab", { name: "Light colors" }).click();
+  await key.first().click();
+  await page.evaluate("window.scrollTo(0, 0)");
+  for (const tab of await panel.getByRole("tab").all()) await expect(tab).toBeInViewport({ ratio: 1 });
   // The switch at the top of the panel is really clickable.
   await panel.getByRole("switch").first().click({ trial: true });
 });

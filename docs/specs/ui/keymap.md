@@ -15,8 +15,8 @@ The main screen: the keyboard drawn as it is, one layer at a time, where a key i
 | Behavior       |     |  left half      |     |  right half     |  hover card |
 | Library >      |     +-----------------+     +-----------------+             |
 |                +-------------------------------------------------------------+
-|                | KEY EDITOR  key + slots | Pick Key | Switch Layer |          |
-|                |  On Tap / On Hold / …   | Other Behaviors | Appearance       |
+|                | KEY EDITOR  key + slots | Type a key | Switch layer |        |
+|                |  On Tap / On Hold / …   | Effects | Key appearance | …       |
 +----------------+-------------------------------------------------------------+
 ```
 
@@ -28,16 +28,16 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 |---|---|
 | Keyboard, layer heading, drag-to-move, key menu, hover card | `src/ui/keymap/KeymapCenter.tsx`, `src/ui/KeyboardCanvas.tsx`, `src/ui/canvas/`, `src/ui/keymap/KeyHoverCard.tsx` |
 | Pill over the canvas (a move under way, a paste refused; on a touch screen the how-to hint, in a row of its own so it covers no key) | `src/ui/keymap/CanvasPill.tsx`, `canvasHint.ts` |
-| With a light tab open (ADR 0099, 0113) the board shows your changes, sent or not, on the layer picked in the list, and only the open tab's lights (ADR 0112): RGB effects the effects and background; RGB keys the key colors, steady, "No color" keys unlit; RGB status keys the status lights, every one set on the layer lit in its on color (a battery light: the color above its level). Brightness and "Lights off" apply to all three; the key tabs show no lights. Above the board at most one line says what the screen cannot show | `src/ui/lighting/LitCanvas.tsx`, `useBoardLights.ts`, `LightsBar.tsx`, `src/workbench/lights-shown.ts`, `led-positions.ts` |
+| With a light tab open (ADR 0099, 0113) the board shows your changes, sent or not, on the layer picked in the list, and only the open tab's lights (ADR 0112): Effects the effects and background; Light colors the key colors, steady, "No color" keys unlit; Status lights the status lights, every one set on the layer lit in its on color (a battery light: the color above its level). Brightness and "Lights off" apply to all three; the key tabs show no lights. Above the board at most one line says what the screen cannot show | `src/ui/lighting/LitCanvas.tsx`, `useBoardLights.ts`, `LightsBar.tsx`, `src/workbench/lights-shown.ts`, `led-positions.ts` |
 | Clipboard bar (what is copied, Copy and Paste, the keys a paste would overwrite outlined) | `src/ui/clipboard/ClipboardBar.tsx`, `clip-bar` |
 | Selecting keys (click, ⌘/Ctrl, Shift, mouse and touch drag), arrow keys | `src/ui/keymap/useKeySelection.ts`, `useArrowKeys.ts`, `src/model/key-selection.ts` |
-| Key editor: the key, its behavior line, slots; one list of tabs: Pick Key, Switch Layer, Other Behaviors, a line, Key appearance (a key's colour, label and picture, kept in the layout file: ADR 0094, 0095, `KeyAppearance.tsx`), then RGB effects, RGB keys and RGB status keys (ADR 0113) | `src/ui/keymap/EditorPanel.tsx`, `TabColumn.tsx` (▲ ▼ where the tabs do not fit), `KeyEditor.tsx`, `KeyBehavior.tsx`, `editorTabs.ts`, `PickKey.tsx`, `SwitchLayer.tsx`, `OtherBehaviors.tsx`, `KeyAppearance.tsx`, `src/ui/keyface/pictures.ts`, `src/model/decorations.ts`, `src/model/key-address.ts`, `src/model/layer-kinds.ts`, `src/model/action-catalog.ts` |
+| Key editor: the key, its behavior line, slots; one list of tabs in three headed groups (ADR 0113; names here in the Friendly voice): When pressed (Type a key, Switch layer, Other actions), Lights (Effects, Light colors, Status lights) and On screen only (Key appearance: a key's colour, label and picture, kept in the layout file, ADR 0094, 0095, `KeyAppearance.tsx`) | `src/ui/keymap/EditorPanel.tsx`, `TabColumn.tsx` (▲ ▼ where the tabs do not fit), `KeyEditor.tsx`, `KeyBehavior.tsx`, `editorTabs.ts`, `PickKey.tsx`, `SwitchLayer.tsx`, `OtherBehaviors.tsx`, `KeyAppearance.tsx`, `src/ui/keyface/pictures.ts`, `src/model/decorations.ts`, `src/model/key-address.ts`, `src/model/layer-kinds.ts`, `src/model/action-catalog.ts` |
 | Lights panel, under the board while a light tab is open (ADR 0099, 0113): the key editor's shape and tabs, Lights and brightness at the left ([lights.md](lights.md)). A pick is stored at once; what a dragged slider shows plays on the board before it is let go | `src/ui/lighting/BoardEditor.tsx`, `LightsEditor.tsx`, `LightsEffectsTab.tsx`, `LightsKeyTab.tsx`, `LightsStatusTab.tsx`, `Slider.tsx`, `src/ui/properties/EffectParts.tsx`, `useLightsBoard.ts`, `src/ui/keymap/PaintTools.tsx`, `useLightChoice.ts` |
-| Why is this key lit? (the RGB keys tab, one line with its action) | `src/ui/keymap/WhyLit.tsx`, `src/model/lighting/compositor.ts` (`keySources`), `src/ui/lighting/useLightActions.ts` |
+| Why is this key lit? (the Light colors tab, one line with its action) | `src/ui/keymap/WhyLit.tsx`, `src/model/lighting/compositor.ts` (`keySources`), `src/ui/lighting/useLightActions.ts` |
 | Key, layer and combo details windows (Friendly, RMK, JSON) | `src/ui/keymap/KeyDetails.tsx`, `KeyDetailsHeader.tsx`, `src/ui/details/DetailsDialog.tsx`, `src/ui/details/RowDetails.tsx`, `key-details`, `layer-details`, `combo-details` |
 | Read-only code dock beside the canvas (open layer's TOML entry, or Rynk notation on boards without layout files; Copy and resizable pane) | `src/ui/keymap/CodeDock.tsx`, `src/ui/keymap/codeDockStore.ts`, `src/workbench/key-report-file.ts`, `src/config/toml-fragment.ts` |
 | Touchpads on the canvas and their window ([touchpads.md](touchpads.md)) | `src/ui/pointing/` |
-| Pick Key → Mouse → Speed while held. Searching for touchpad, trackpad or trackball speed finds the same three MouseAccel keys. Keycaps show ¼×, ½× and 2×. | `src/ui/keymap/pickKey.ts`, `src/ui/labels.ts` |
+| Type a key → Mouse → Speed while held. Searching for touchpad, trackpad or trackball speed finds the same three MouseAccel keys. Keycaps show ¼×, ½× and 2×. | `src/ui/keymap/pickKey.ts`, `src/ui/labels.ts` |
 | Combo focus (a combo edited on the board) | `src/ui/keymap/ComboFocusCanvas.tsx`, `ComboEditor.tsx`, `combo-focus` |
 
 ## Narrow screens

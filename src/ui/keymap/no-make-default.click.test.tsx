@@ -41,11 +41,11 @@ describe("Make default", () => {
   });
 
   for (const voice of VOICES) {
-    it(`cannot be picked in Switch Layer (${voice})`, async () => {
+    it(`cannot be picked in Switch layer (${voice})`, async () => {
       speak(voice);
       const page = await mountWorkbench(<Keymap />, { fixture: "plain", mode: "draft" });
       await onKey(page, 3, 1);
-      await page.click(page.button("Switch Layer"));
+      await page.click(page.button(termFor("editor.tab.layer", voice)));
       expect(page.shows(termFor("layerKind.LayerOn", voice))).toBe(true);
       expect(page.shows("Make default")).toBe(false);
       expect(page.shows(/starts on this layer/)).toBe(false);

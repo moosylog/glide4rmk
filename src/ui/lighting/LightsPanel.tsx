@@ -1,7 +1,8 @@
 // The keyboard's one Lights switch and its brightness, at the top of the RGB
 // Overview (ADR 0068). The switch is stored at once and the slider when it is
 // let go, each writing the lighting state with only that changed: to the draft,
-// or in Live to the keyboard (ADR 0103).
+// or in Live to the keyboard (ADR 0103). On a phone the two share one row, so
+// the tabs under the card stay on screen (ADR 0113).
 
 import { useEffect, useMemo, useState } from "react";
 import { useWorkbench } from "../state";
@@ -30,27 +31,30 @@ export function LightsPanel({ onDraft }: { onDraft?: (draft: { on: boolean; brig
     });
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3">
       <BigSwitch
         name={term("rgb.lights")}
         state={on ? "On" : "Off: the keyboard stays dark"}
         on={on}
         onChange={(next) => set({ output_enabled: next })}
+        smallOnPhone
       />
       {!on && outputModeOf(state)?.wake_layers ? (
-        <p className="text-small leading-relaxed text-warn">A wake layer still turns the lights on while it is active.</p>
+        <p className="w-full text-small leading-relaxed text-warn max-sm:order-last max-sm:leading-tight">A wake layer still turns the lights on while it is active.</p>
       ) : null}
-      <Slider
-        label={term("rgb.brightness")}
-        percent
-        value={sliding ?? device.output_brightness}
-        disabled={!on}
-        onChange={setSliding}
-        onRelease={(brightness) => {
-          setSliding(null);
-          set({ output_brightness: brightness });
-        }}
-      />
+      <div className="min-w-0 max-sm:flex-1">
+        <Slider
+          label={term("rgb.brightness")}
+          percent
+          value={sliding ?? device.output_brightness}
+          disabled={!on}
+          onChange={setSliding}
+          onRelease={(brightness) => {
+            setSliding(null);
+            set({ output_brightness: brightness });
+          }}
+        />
+      </div>
     </div>
   );
 }

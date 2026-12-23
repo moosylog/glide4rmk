@@ -121,7 +121,6 @@ export function KeyAppearance() {
           </button>
         ))}
       </div>
-      <p className="text-small text-mute">Kept in the layout file; the keyboard does not store them.</p>
       {given && (
         <div>
           <Button variant="outline" onClick={clear}>

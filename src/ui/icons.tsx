@@ -88,7 +88,7 @@ export function FileConfigIcon(props: IconProps) {
   );
 }
 
-/** GLIDE's sliders: Layout properties (and the key editor's Other Behaviors). */
+/** GLIDE's sliders: Layout properties (and the key editor's Other actions). */
 export function SlidersIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
@@ -161,6 +161,16 @@ export function MenuIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path d="M2.6 4h10.8M2.6 8h10.8M2.6 12h10.8" />
+    </svg>
+  );
+}
+
+/** Stacked sheets: the layers. */
+export function LayersIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8 2.4 14 5.4 8 8.4 2 5.4Z" />
+      <path d="M2 8.4 8 11.4 14 8.4M2 11.2 8 14.2 14 11.2" />
     </svg>
   );
 }

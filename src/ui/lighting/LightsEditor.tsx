@@ -1,8 +1,8 @@
 // The panel under the board while a light tab is open, in the key editor's own
 // shape (EditorPanel): what is chosen on the left, the row of tabs and the
 // choices on the right. Lights on or off and their brightness sit at the left on every tab.
-// RGB effects is what plays over the whole board, RGB keys gives keys their
-// light, RGB status keys is what follows the keyboard's state. The board shows what is picked before it is applied.
+// Effects is what plays over the whole board, Light colors gives keys their
+// light, Status lights is what follows the keyboard's state. The board shows what is picked before it is applied.
 // While the panel is open, Paint and Select work on the board.
 
 import { useCallback, useEffect } from "react";
@@ -103,7 +103,7 @@ export function LightsEditor({ size }: { size: number }) {
   );
 
   return (
-    <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={lightView.choose}>
+    <EditorPanel size={size} side={side} tightSide tabs={tabs} tab={tab} onTab={lightView.choose}>
       {/* One compact column, however wide the window: no switch or row runs across it. */}
       <div className="flex w-full max-w-3xl flex-col">
       {tab === "all" && <LightsEffectsTab fx={fx} />}

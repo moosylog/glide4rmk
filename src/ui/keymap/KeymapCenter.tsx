@@ -243,7 +243,7 @@ export function KeymapCenter() {
     },
     onKeyHover: setHovered,
     onKeyPointerDown: (key, event) => {
-      // On RGB effects a click is a key press for the effect (LitCanvas), no more.
+      // On Effects a click is a key press for the effect (LitCanvas), no more.
       if (playing) return;
       moves.cancelKeyboardMove();
       // A secondary click opens the quick menu, which selects for itself.

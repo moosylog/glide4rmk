@@ -133,7 +133,7 @@ describe.each([...BOARDS, ...PROFILE_BOARDS])("%s", (_board, spec) => {
 
       it("offers the light tabs only where the board has lights", () => {
         const html = drawWorkbench(bundle, "keymap");
-        expect(html.includes("RGB effects")).toBe(spec.capabilities.lighting_enabled);
+        expect(/aria-label="(Lights|RGB)"/.test(html)).toBe(spec.capabilities.lighting_enabled);
       });
 
       it("draws the Layout properties tabs and the Lights panel it offers", () => {

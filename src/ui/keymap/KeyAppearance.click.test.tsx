@@ -27,7 +27,6 @@ describe("a key's appearance", () => {
     await page.click(page.canvasKey(2, 1));
     const offset = 2 * 14 + 1;
     await page.click(page.button("Key appearance"));
-    expect(page.shows("Kept in the layout file")).toBe(true);
 
     await page.click(page.button("Color #ffecb3"));
     expect(page.state().notes.decorations).toEqual({ [`0.${offset}`]: { background: "#ffecb3" } });

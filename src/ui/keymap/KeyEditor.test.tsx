@@ -77,7 +77,7 @@ describe("key editor", () => {
     const html = editor(null);
     expect(html).toContain("No key selected");
     expect(html).toContain("Click a key on the keyboard to change what it does");
-    expect(html).toContain("Pick Key");
+    expect(html).toContain("Keycode");
     expect(html).toMatch(/inert=""[^>]*opacity-40/);
   });
 
@@ -128,9 +128,9 @@ describe("key editor", () => {
     expect(html).not.toContain("Behaviors → Morse");
   });
 
-  it("opens on Pick Key with GLIDE's quick links", () => {
+  it("opens on Keycode with GLIDE's quick links", () => {
     const html = editor(A);
-    expect(html).toContain("Pick Key");
+    expect(html).toContain("Keycode");
     expect(html).toContain("Search keys, symbols, layers");
     for (const chip of ["Letters", "Numbers", "Symbols", "Navigation", "Media", "Device"]) expect(html).toContain(chip);
   });
