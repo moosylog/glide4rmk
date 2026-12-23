@@ -18,14 +18,22 @@ function collectErrors(page: Page): string[] {
 }
 
 for (const board of BOARDS) {
-  test(`${board}: opens, a key is changed and sent, no console error`, async ({ page }) => {
+  test(`${board}: opens, a key is changed and sent, no console error`, async ({ page, isMobile }) => {
     const errors = collectErrors(page);
+    // A phone's bar says "Send" for short and drops "Up to date", so there the
+    // Send button being gone says the keyboard holds everything.
+    const send = page.getByRole("button", { name: isMobile ? /^Send \d/ : /Review & send/ });
+    const upToDate = async () => {
+      await expect(send).toHaveCount(0);
+      await expect(page.getByText("Up to date"))[isMobile ? "toBeHidden" : "toBeVisible"]();
+    };
     await page.goto("/");
     await page.getByRole("button", { name: board }).click();
-    await expect(page.getByText("Up to date")).toBeVisible();
 
     // A key on the canvas, clicked, then changed from its quick menu.
     const key = page.locator("svg [data-key-row][data-key-col][role=button]").first();
+    await expect(key).toBeVisible();
+    await upToDate();
     await key.click();
     await key.click({ button: "right" });
     const menu = page.getByRole("menu");
@@ -33,10 +41,10 @@ for (const board of BOARDS) {
     const transparent = menu.getByRole("menuitem", { name: "Same as layer below" });
     await ((await clear.isDisabled()) ? transparent : clear).click();
 
-    await page.getByRole("button", { name: /Review & send/ }).click();
+    await send.click();
     const review = page.getByRole("dialog", { name: "Review and send" });
     await review.getByRole("button", { name: "Send 1 change" }).click();
-    await expect(page.getByText("Up to date")).toBeVisible();
+    await upToDate();
 
     expect(errors).toEqual([]);
   });

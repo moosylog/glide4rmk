@@ -21,6 +21,12 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"], launchOptions: { executablePath: process.env.E2E_CHROMIUM || undefined } },
     },
+    // The same change-and-send on a phone: a narrow window with touch.
+    {
+      name: "phone",
+      grep: /a key is changed and sent/,
+      use: { ...devices["Pixel 7"], launchOptions: { executablePath: process.env.E2E_CHROMIUM || undefined } },
+    },
   ],
   webServer: {
     command: `npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
