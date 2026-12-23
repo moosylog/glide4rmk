@@ -79,6 +79,8 @@ export const TERMS = {
   "layout.keyboard": { technical: "Keyboard", friendly: "Keyboard" },
   // The key picker: its tabs that are not one word in both voices (ActionEditor), and its group of keys that control the keyboard.
   "editor.dragToSwap": { technical: "Drag a card onto another to swap what they send.", friendly: "Drag a card onto another to swap them." },
+  "editor.actions": { technical: "Actions", friendly: "Actions" },
+  "editor.nameFor": { technical: "Your name for this {kind}", friendly: "Your name for this {kind}" },
   "editor.swapGrip": { technical: "Drag onto another card to swap (Alt + ↑/↓)", friendly: "Drag onto another card to swap what they do (Alt + ↑/↓)" },
   "pick.modsOnKey": { technical: "Click a modifier to add or remove it on the current key.", friendly: "Click a modifier to add or remove it on the current key." },
   "pick.buildBehavior": { technical: "A behavior you made is missing? Build it in the Behavior Library first.", friendly: "Don't see a behavior you made? Build it in the Behavior Library first." },

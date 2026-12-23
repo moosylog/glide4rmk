@@ -24,7 +24,6 @@ import { cx } from "../../kit";
 import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
 import { EditorShell, type EditorCard } from "./EditorShell";
-import { ActionCap } from "./ActionCap";
 import { FORK_PARTS, ForkSentence } from "./ForkSentence";
 import { ForkSummary } from "./ForkSummary";
 import { heldWords } from "./fork-words";
@@ -70,17 +69,10 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
       id,
       // What it sends with the modifiers and otherwise swap, as GLIDE's mod-morph cases.
       swap: id !== "trigger",
-      title: (
-        <span className="flex items-center gap-2.5">
-          <ActionCap binding={draft[id]} size="lg" />
-          <span className="flex min-w-0 flex-col">
-            <span>{id === "positive_output" && held ? term("fork.withHeldCard", { held }) : term(label)}</span>
-            <span className="truncate text-small font-normal text-mute">{keyText.glyph(draft[id]).text || term("action.none")}</span>
-          </span>
-        </span>
-      ),
+      label: id === "positive_output" && held ? term("fork.withHeldCard", { held }) : term(label),
+      value: keyText.glyph(draft[id]).text || term("action.none"),
     })),
-    { id: "more", title: term("fork.more") },
+    { id: "more", value: term("fork.more") },
   ];
   const part = FORK_PARTS.find((entry) => entry.id === selected)?.id ?? null;
   const edit = setDraft;
@@ -89,6 +81,7 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
 
   return (
     <EditorShell
+      kind="forks"
       subtitle={slot === null ? `New ${one.toLowerCase()}` : `${one} ${slot}`}
       name={name}
       onName={setName}

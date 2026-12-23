@@ -92,11 +92,12 @@ export function MacroEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
   const index = indexOf(selected);
   const step = draft.steps[index];
   const cards: EditorCard[] = [
-    { id: ROOT, title: `${one} details`, sub: `${draft.steps.length} step${draft.steps.length === 1 ? "" : "s"}` },
+    { id: ROOT, root: true, value: `${one} details`, sub: `${draft.steps.length} step${draft.steps.length === 1 ? "" : "s"}` },
   ];
 
   return (
     <EditorShell
+      kind="macros"
       subtitle={slot === null ? `New ${one.toLowerCase()}` : `${one} ${slot}`}
       name={name}
       onName={setName}

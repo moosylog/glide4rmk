@@ -24,7 +24,6 @@ import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
 import { EditorShell, type EditorCard } from "./EditorShell";
 import { TimingFields } from "./TimingFields";
-import { ActionCap } from "./ActionCap";
 import { useApply } from "./useApply";
 
 function PatternEditor({
@@ -85,18 +84,11 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
     setSelected("timing");
   };
   const cards: EditorCard[] = [
-    { id: "timing", title: term("morse.timing"), sub: morseProfileSummary(draft.profile) },
+    { id: "timing", root: true, label: one, value: term("morse.timing"), sub: morseProfileSummary(draft.profile) },
     ...draft.actions.map(([pattern, action], index) => ({
       id: `p${index}`,
-      title: (
-        <span className="flex items-center gap-2.5">
-          <ActionCap action={action} size="lg" />
-          <span className="flex min-w-0 flex-col">
-            <span className="font-mono text-title tracking-wide text-accent">{morsePatternGlyph(pattern)}</span>
-            <span className="truncate text-small font-normal text-mute">{keyText.label(action) || term("action.none")}</span>
-          </span>
-        </span>
-      ),
+      label: <span className="font-mono text-body tracking-wide text-accent">{morsePatternGlyph(pattern)}</span>,
+      value: keyText.label(action) || term("action.none"),
       onRemove: () => remove(index),
       swap: true,
     })),
@@ -106,6 +98,7 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
 
   return (
     <EditorShell
+      kind="morse"
       subtitle={slot === null ? `New ${one.toLowerCase()}` : `${one} ${slot} · ${usedOnKeys(term, morseUses(state.want.layers).get(slot) ?? 0)}`}
       name={name}
       onName={setName}

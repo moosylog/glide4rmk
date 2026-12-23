@@ -54,13 +54,14 @@ export function ProfileEditor({ focus, onClose }: { focus: BehaviorFocus; onClos
 
   return (
     <EditorShell
+      kind="profiles"
       subtitle={slot === null ? `New ${one.toLowerCase()}` : `${one} ${slot} · ${usedOnKeys(term, profileUses(state.want.layers).get(slot) ?? 0)}`}
       name={name}
       onName={setName}
       namePlaceholder="Name"
       cards={[
-        { id: "timing", title: term("morse.timing"), sub: morseProfileSummary(draft) },
-        { id: "keys", title: term("holdKeys.title"), sub: keysTable ? summary(keys, boardDefault) : term("holdKeys.unsupportedShort") },
+        { id: "timing", root: true, label: one, value: term("morse.timing"), sub: morseProfileSummary(draft) },
+        { id: "keys", value: term("holdKeys.title"), sub: keysTable ? summary(keys, boardDefault) : term("holdKeys.unsupportedShort") },
       ]}
       selected={card}
       onSelect={(id) => setCard(id as Card)}

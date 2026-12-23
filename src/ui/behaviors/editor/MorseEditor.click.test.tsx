@@ -52,7 +52,7 @@ describe("the tap pattern editor's picker", () => {
     it(`says what the pattern sends and borders its key (${voice})`, async () => {
       speak(voice);
       const page = await open();
-      await page.click(card(page, "F4●F4"));
+      await page.click(card(page, "●F4"));
       expect(value(page)).toBe("F4");
       expect(bordered(page)).toEqual(["key:F4"]);
     });
@@ -67,7 +67,7 @@ describe("the tap pattern editor's picker", () => {
 
   it("borders the modifier key for a held modifier", async () => {
     const page = await open();
-    await page.click(card(page, "Ctrl▬"));
+    await page.click(card(page, "▬Ctrl"));
     expect(bordered(page)).toEqual(["key:LCtrl"]);
   });
 

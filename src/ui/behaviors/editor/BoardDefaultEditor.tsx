@@ -33,10 +33,11 @@ export function BoardDefaultEditor({ onClose }: { onClose: () => void }) {
 
   return (
     <EditorShell
+      kind="profiles"
       subtitle={term("profile.defaultSub")}
       name={name}
       namePlaceholder=""
-      cards={[{ id: "keys", title: term("holdKeys.title"), sub: keysTable ? summary(keys, 0) : term("holdKeys.unsupportedShort") }]}
+      cards={[{ id: "keys", root: true, value: term("holdKeys.title"), sub: keysTable ? summary(keys, 0) : term("holdKeys.unsupportedShort") }]}
       selected="keys"
       onSelect={() => {}}
       dirty={!sameKeys(keys, original)}
