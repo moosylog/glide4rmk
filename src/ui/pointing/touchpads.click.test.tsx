@@ -12,6 +12,7 @@ import { memorySession } from "../../session/mock/board";
 import { plain36Board } from "../../session/mock/plain36";
 import { offlineBoard } from "../../session/offline/board";
 import { mountWorkbench, type Mounted } from "../../test/mount";
+import { KeyEditor } from "../keymap/KeyEditor";
 import { KeymapCenter } from "../keymap/KeymapCenter";
 import { savedWant } from "../saved-file";
 import { termFor } from "../terms";
@@ -36,6 +37,13 @@ const modeOn = (page: Mounted, layer: number | null): PointingMode => pointingMo
 const setting = (page: Mounted, kind: string, key: string) => (modeOn(page, null) as unknown as Record<string, Record<string, unknown> | undefined>)[kind]?.[key];
 
 describe("the Go60's touchpads", () => {
+  it("names the touchpads in the how-to line only where some are drawn", async () => {
+    const go60 = await mountWorkbench(<KeyEditor />, { board: memorySession(offlineBoard("go60"), "mock"), mode: "live" });
+    expect(go60.page.textContent).toContain(termFor("hint.clickPad", "technical", { noun: "touchpad" }));
+    const plain = await mountWorkbench(<KeyEditor />, { board: memorySession(plain36Board, "mock"), mode: "live" });
+    expect(plain.page.textContent).toContain(termFor("hint.click", "technical"));
+  });
+
   it("marks a changed pad of a file until it is saved", async () => {
     const page = await mountWorkbench(<KeymapCenter />, { board: memorySession(offlineBoard("go60"), "mock"), mode: "draft" });
     const marked = () => pad(page, 0)!.querySelector("[stroke-dasharray]") !== null;

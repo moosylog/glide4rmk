@@ -5,7 +5,7 @@
 // A fitted module is the device its firmware drives it as (ADR 0081); one it
 // does not drive is not drawn (ADR 0083).
 
-import type { DrawnAddOn } from "../../model/boards/add-ons";
+import { drawnAddOns, fittedAddOns, type DrawnAddOn } from "../../model/boards/add-ons";
 import type { PointingDeviceView } from "../../model/keyboard";
 import { pointingDeviceChanged, pointingModeKind, pointingModeOn } from "../../model/pointing";
 import { pointingKeys, pointingTapButton } from "../../model/pointing-settings";
@@ -16,6 +16,16 @@ import { useCapabilities } from "../use-capabilities";
 import { useWorkbenchStore } from "../workbench-store";
 import { usePadWords } from "./padWords";
 import { openTouchpad, useOpenTouchpad } from "./touchpadWindow";
+
+/** What this keyboard's drawn pads are called ("touchpad"), for the how-to
+ *  hints; null where none is drawn, so no hint names one. */
+export function usePadNoun(): string | null {
+  const { bundle, state } = useWorkbench();
+  const pointing = useCapabilities().has("pointing");
+  const places = bundle.boardProfile?.addOns ?? [];
+  const drawn = pointing && (bundle.model.pointingDevices.length > 0 || drawnAddOns(places, state.notes.modules, pointing).length > 0);
+  return drawn ? (fittedAddOns(places, state.notes.modules)[0]?.noun ?? null) : null;
+}
 
 export function usePadsOnCanvas(): {
   devices: readonly PointingDeviceView[];

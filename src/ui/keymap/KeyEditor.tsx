@@ -52,6 +52,7 @@ import { labelAt } from "../../model/behavior-labels";
 import { SwitchLayer, type LayerKind } from "./SwitchLayer";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
+import { usePadNoun } from "../pointing/usePadsOnCanvas";
 
 export function KeyEditor({ size = 310 }: { size?: number }) {
   const keyText = useKeyText();
@@ -225,10 +226,12 @@ function IdleKeyEditor({
   onTab: (tab: EditorTab) => void;
 }) {
   const none = () => {};
+  const term = useTerms();
+  const noun = usePadNoun();
   const side = (
     <>
       <h2 className="text-title font-bold text-ink">No key selected</h2>
-      <EditorPrompt>↑ Click a key on the keyboard to change what it does</EditorPrompt>
+      <EditorPrompt>↑ {noun ? term("hint.clickPad", { noun }) : term("hint.click")}</EditorPrompt>
     </>
   );
   return (

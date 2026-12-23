@@ -4,19 +4,21 @@
 // With something on the clipboard the bar takes the hint's place, as in GLIDE; messages still show.
 
 import { CloseIcon } from "../icons";
+import { usePadNoun } from "../pointing/usePadsOnCanvas";
+import { useTerms } from "../terms";
 import { hintDismissed, useCanvasHint } from "./canvasHint";
-
-const TOUCH_HINT = "Tap a key to edit • Long-press for options • Drag to swap";
 
 export function CanvasPill({ message, hint = true }: { message: string | null; hint?: boolean }) {
   const hinting = useCanvasHint() && hint;
+  const term = useTerms();
+  const noun = usePadNoun();
   if (!message && !hinting) return null;
   return (
     <div
       aria-live="polite"
       className="flex items-center gap-2 rounded-full border border-line-strong bg-panel/90 py-1.5 pr-2 pl-4 text-small font-medium text-mute shadow-lg backdrop-blur"
     >
-      <span className="min-w-0">{message ?? TOUCH_HINT}</span>
+      <span className="min-w-0">{message ?? (noun ? term("hint.touchPad", { noun }) : term("hint.touch"))}</span>
       {!message && (
         <button
           type="button"
