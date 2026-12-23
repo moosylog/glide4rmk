@@ -24,7 +24,8 @@ export function useRestoreEarlier() {
       if (done.ok) setEarlier(null);
       else if (!done.guarded) showToast(`The earlier changes were not put back: ${done.message}`, { tone: "danger" });
     },
-    forget() {
+    forget(kept: KeptDraft) {
+      io.forgetDraft(kept);
       setEarlier(null);
     },
   };

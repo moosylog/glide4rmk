@@ -167,7 +167,7 @@ export function ConnectionChip() {
           <button type="button" onClick={() => void restore(earlier)} className="cursor-pointer rounded-full bg-accent-fill px-2.5 py-0.5 font-semibold text-on-accent">
             Restore
           </button>
-          <button type="button" onClick={forget} className="cursor-pointer rounded-full px-2 py-0.5 text-mute hover:text-ink">
+          <button type="button" onClick={() => forget(earlier)} className="cursor-pointer rounded-full px-2 py-0.5 text-mute hover:text-ink">
             Forget
           </button>
         </span>

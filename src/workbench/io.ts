@@ -138,6 +138,8 @@ export interface WorkbenchIo {
   discard(group?: DraftGroup): Promise<IoWriteResult>;
   /** Puts a draft kept from an earlier visit back over what the keyboard has now. */
   restoreDraft(kept: KeptDraft): Promise<IoWriteResult>;
+  /** Drops that kept draft: what it had moved along with its layers moves back. */
+  forgetDraft(kept: KeptDraft): void;
   /** Single edits: one commit each, sent at once in Live (ADR 0055); each
    *  resolves once it is in what you want, or on the keyboard. */
   setSlot<K extends SlotKind>(kind: K, index: number, value: SlotValueOf<K>): Promise<IoWriteResult>;

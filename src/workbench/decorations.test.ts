@@ -4,7 +4,11 @@
 
 import { describe, expect, it } from "vitest";
 import { glove80Board } from "../session/mock/glove80";
-import { withTestWorkbench } from "../test/harness";
+import { withTestWorkbench, type TestWorkbench } from "../test/harness";
+import { draftGroups, type KeptDraft } from "./draft/changes";
+import type { WorkbenchIo } from "./io";
+import type { WorkbenchStorage } from "./keeping";
+import type { WorkbenchState } from "./state";
 
 const board = {
   ...glove80Board,
@@ -39,6 +43,51 @@ describe("key decorations", () => {
       expect(state().notes.decorations).toEqual({ "1.0": { label: "one" }, "2.5": { label: "two" }, "3.1": { label: "three" } });
       expect(await io.deleteLayer(1)).toMatchObject({ ok: true });
       expect(state().notes.decorations).toEqual({ "1.5": { label: "two" }, "2.1": { label: "three" } });
+    });
+  });
+
+  const marked = { "1.0": { label: "one" }, "2.5": { label: "two" }, "3.1": { label: "three" } };
+
+  it.each([
+    ["Discard", (io: WorkbenchIo) => io.discard()],
+    ["discarding the layers group", (io: WorkbenchIo, state: () => WorkbenchState) => io.discard(draftGroups(state()).find(({ area }) => area === "layers")!)],
+  ])("go back with their layer on %s after a drafted move", async (_, discard) => {
+    await withTestWorkbench(board, { mode: "draft" }, async ({ io, state }) => {
+      io.setDecorations(marked);
+      expect(await io.moveLayer(1, 2)).toMatchObject({ ok: true });
+      expect(await discard(io, state)).toMatchObject({ ok: true });
+      expect(state().notes.decorations).toEqual(marked);
+      await io.travel("undo");
+      expect(state().notes.decorations).toEqual({ "2.0": { label: "one" }, "1.5": { label: "two" }, "3.1": { label: "three" } });
+    });
+  });
+
+  /** A first visit that drafts a layer move, then a second one with what it kept. */
+  async function reopened(check: (bench: TestWorkbench, kept: KeptDraft) => Promise<void>) {
+    const kept = new Map<string, string>();
+    const storage: WorkbenchStorage = { read: (kind) => kept.get(kind) ?? null, write: (kind, _serial, value) => void kept.set(kind, value) };
+    await withTestWorkbench(board, { mode: "draft", storage }, async ({ io, host }) => {
+      io.setDecorations(marked);
+      expect(await io.moveLayer(1, 2)).toMatchObject({ ok: true });
+      host.end();
+    });
+    await withTestWorkbench(board, { mode: "draft", storage }, (bench) => check(bench, bench.host.keeping.earlier()!));
+  }
+
+  it("go back with their layer when a kept draft that moved it is forgotten", async () => {
+    await reopened(async ({ io, state }, kept) => {
+      io.forgetDraft(kept);
+      expect(state().notes.decorations).toEqual(marked);
+      expect(state().history.past).toEqual([]);
+    });
+  });
+
+  it("stay with their layer when that kept draft is restored, and go back on Discard", async () => {
+    await reopened(async ({ io, state }, kept) => {
+      expect(await io.restoreDraft(kept)).toMatchObject({ ok: true });
+      expect(state().notes.decorations).toEqual({ "2.0": { label: "one" }, "1.5": { label: "two" }, "3.1": { label: "three" } });
+      await io.discard();
+      expect(state().notes.decorations).toEqual(marked);
     });
   });
 });

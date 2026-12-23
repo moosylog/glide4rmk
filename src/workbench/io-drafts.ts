@@ -9,17 +9,18 @@
 // refused, so a screen on a board without it cannot put one in the draft.
 
 import { discardValues, keptPatch } from "./draft/changes";
+import { decorationsFollowing } from "./draft/layer-change";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
 import { refused } from "./io-result";
 import { judgedEdit } from "./guard-io";
 import { layerLightsEdit, paintEdit } from "./lighting-drafts";
 import { normalizePointingConfig } from "../model/pointing";
-import { valueAt, type SyncItem } from "../sync";
+import { applyPatch, valueAt, type SyncItem } from "../sync";
 import type { WorkbenchAction } from "./state";
 
 type DraftIo = Pick<
   WorkbenchIo,
-  "beginStroke" | "endStroke" | "paintLights" | "setLayerLights" | "setRules" | "resetRules" | "setPointing" | "resetPointing" | "discard" | "restoreDraft"
+  "beginStroke" | "endStroke" | "paintLights" | "setLayerLights" | "setRules" | "resetRules" | "setPointing" | "resetPointing" | "discard" | "restoreDraft" | "forgetDraft"
 >;
 
 const lacks = (what: string): Promise<IoWriteResult> => Promise.resolve(refused("unsupported", `This keyboard has no ${what}`));
@@ -67,6 +68,14 @@ export function draftIo(context: IoContext): DraftIo {
     },
     restoreDraft(kept) {
       return edit(() => [{ type: "draftRestore", patch: keptPatch(kept, getState().base, cols) }]);
+    },
+    forgetDraft(kept) {
+      // The notes were kept as that draft left them: they go back to the keyboard's layers.
+      const { base, notes } = getState();
+      const drafted = applyPatch(base, keptPatch(kept, base, cols), "after");
+      const decorations = decorationsFollowing(notes.decorations, drafted, base);
+      // Not an Undo step: there is nothing to go back to.
+      if (decorations !== notes.decorations) dispatch({ type: "notesLoaded", notes: { decorations } });
     },
   };
 }

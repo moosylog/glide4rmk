@@ -17,6 +17,7 @@ import { applyPatch, itemKey, patchBetween, withValues, type SyncItem } from "..
 import { recordStep, travel } from "./draft/history";
 import { atBase, withBasisInUse, withStored, withWant } from "./draft/base";
 import { labelsFor } from "./labels";
+import { decorationsFollowing } from "./draft/layer-change";
 import { notesOf, withNotes } from "./notes";
 import { isLightingAction, reduceLighting } from "./reduce-lighting";
 
@@ -24,6 +25,12 @@ import { isLightingAction, reduceLighting } from "./reduce-lighting";
 function movedLayer(layer: number, order: readonly number[]): number {
   const moved = order.findIndex((source) => source === layer);
   return moved >= 0 ? moved : Math.min(layer, order.length - 1);
+}
+
+/** `after` with the keys' decorations moved back with their layers, when it took a layer change back. */
+function layersTakenBack(before: WorkbenchState, after: WorkbenchState): WorkbenchState {
+  const decorations = decorationsFollowing(before.notes.decorations, before.want, after.want);
+  return decorations === before.notes.decorations ? after : withNotes(after, { decorations });
 }
 
 /** The error a drafted item of this kind clears: a new edit is a new try. */
@@ -92,9 +99,10 @@ export function makeWorkbenchReducer() {
         return withBusy(withLink(state, { mode: act.mode }), { batchError: null });
       }
       case "batchDiscard":
-        return withBusy(atBase(state), { batchError: null });
+        return withBusy(layersTakenBack(state, atBase(state)), { batchError: null });
       case "wantSet":
-        return withErrorsCleared(withWant(state, withValues(state.want, act.values)), act.values.map(({ item }) => item));
+        // Only a discard changes which layer is where this way.
+        return withErrorsCleared(layersTakenBack(state, withWant(state, withValues(state.want, act.values))), act.values.map(({ item }) => item));
       case "notesLoaded": {
         const { labels } = act.notes;
         return withNotes(state, labels ? { ...act.notes, labels: labelsFor(labels, state.want) } : act.notes);

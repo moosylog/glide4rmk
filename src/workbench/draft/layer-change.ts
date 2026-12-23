@@ -11,7 +11,8 @@ import type { WorkbenchState } from "../state";
 import { layerSlotMapping, layerStructure, type LayerStructure } from "../../model/layer-structure";
 import { sameValue } from "../../model/deep-equal";
 import type { LayerMapping } from "../../model/layer-mapping";
-import type { SyncItem } from "../../sync";
+import type { KeyboardImage, SyncItem } from "../../sync";
+import { followLayers, type Decorations } from "../../model/decorations";
 import { itemRecordOf } from "../../sync/kinds/records";
 
 export interface LayerChange {
@@ -57,4 +58,14 @@ export function onlyRewritten(change: LayerChange, item: SyncItem, before: unkno
   if (sameValue(before, after)) return false;
   const forward = mappedValue(item, before, change.forward);
   return forward !== null && sameValue(forward.value, after);
+}
+
+/** The decorations once the layers go from `from`'s to `to`'s other than by a
+ *  layer operation (a discard or a forgotten draft takes a layer change back):
+ *  each layer's go with it, matched by name (ADR 0062, 0094). */
+export function decorationsFollowing(decorations: Decorations, from: KeyboardImage, to: KeyboardImage): Decorations {
+  if (!layerStructure(from.metadata, to.metadata)) return decorations;
+  const order = to.metadata.map(() => -1);
+  layerSlotMapping(from.metadata, to.metadata).forEach((destination, source) => (order[destination] = source));
+  return followLayers(decorations, order);
 }
