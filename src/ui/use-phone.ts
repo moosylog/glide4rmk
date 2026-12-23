@@ -16,3 +16,13 @@ function subscribe(listener: () => void): () => void {
 export function usePhone(): boolean {
   return useSyncExternalStore(subscribe, () => media()?.matches === true, () => false);
 }
+
+/** Whether the main pointer is a finger (no matchMedia, as in tests: a mouse). */
+export function touchScreen(): boolean {
+  return typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches === true;
+}
+
+/** Whether focusing a search box is wanted: not where it would raise an on-screen keyboard. */
+export function hasDesktopInput(): boolean {
+  return !touchScreen() && media()?.matches !== true;
+}

@@ -8,7 +8,7 @@ import type { Fork, KeyAction } from "../../../model/action-types";
 import { emptyFork } from "../../../model/slots";
 import { labelAt } from "../../../model/behavior-labels";
 import { same } from "../../../model/deep-equal";
-import { forkProblem, groupKept, heldGroups, keysUsingFork, withOutputsSwapped } from "../../../model/fork-draft";
+import { forkProblem, groupKept, heldGroups, keysUsingFork, newFork, withOutputsSwapped, withTrigger } from "../../../model/fork-draft";
 import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
@@ -51,7 +51,7 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
   const slot = focus === "new" ? null : focus;
   const original: Fork = slot === null ? emptyFork() : (state.want.forks[slot] ?? emptyFork());
   const ownName = slot === null ? "" : (labelAt(state.notes.labels, "forks", slot)?.name ?? "");
-  const [draft, setDraft] = useState<Fork>(() => structuredClone(original));
+  const [draft, setDraft] = useState<Fork>(() => (slot === null ? newFork() : structuredClone(original)));
   const [name, setName] = useState(ownName);
   const ownDescription = slot === null ? "" : (labelAt(state.notes.labels, "forks", slot)?.description ?? "");
   const [description, setDescription] = useState(ownDescription);
@@ -122,10 +122,10 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
           {pickOf(draft[part]) === null && <p className="text-small text-mute">{term("fork.wholeBinding", { binding: keyText.describe(draft[part]) })}</p>}
           <BehaviorPicker
             value={pickOf(draft[part])}
-            text={plain(draft[part]) || term("action.none")}
+            text={(draft[part] !== "No" && plain(draft[part])) || term("action.none")}
             follow={part}
             wholeKey
-            onPick={(pick) => edit({ ...draft, [part]: bindingOf(pick) })}
+            onPick={(pick) => edit(part === "trigger" ? withTrigger(draft, bindingOf(pick)) : { ...draft, [part]: bindingOf(pick) })}
           />
           {part === "positive_output" && <ForkMore fork={draft} onChange={edit} />}
         </>

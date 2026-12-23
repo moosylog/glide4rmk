@@ -5,11 +5,11 @@
 
 import { useState } from "react";
 import type { Fork } from "../../../model/action-types";
-import { groupKept, heldGroups, withGroupKept, withHeldGroup, type ModifierGroup } from "../../../model/fork-draft";
+import { HELD_GROUPS, groupKept, heldGroups, withGroupKept, withHeldGroup, type ModifierGroup } from "../../../model/fork-draft";
 import { StateBitsEditor } from "../../advanced/bits";
 import { CloseIcon } from "../../icons";
 import { ModGrid } from "../../keymap/ModGrid";
-import { MODIFIER_ORDER, modifierLook } from "../../keyface/modifiers";
+import { modifierLook } from "../../keyface/modifiers";
 import { cx, SectionLabel } from "../../kit";
 import { useOs } from "../../preferences";
 import { useTerms } from "../../terms";
@@ -51,7 +51,7 @@ function Modifiers({ fork, onChange }: { fork: Fork; onChange: (next: Fork) => v
         </label>
       </div>
       <div role="group" aria-label={term("fork.whichMods")} data-testid="fork-modifiers" className="flex flex-wrap gap-2">
-        {MODIFIER_ORDER.flatMap((group) => {
+        {HELD_GROUPS.flatMap((group) => {
           const word = modifierLook(group, os).word;
           const side = sideOf(group);
           if (!oneSided)

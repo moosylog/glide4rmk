@@ -4,13 +4,9 @@
 
 import { useSyncExternalStore } from "react";
 import { createSetting, SETTING_KEYS } from "../settings";
+import { touchScreen } from "../use-phone";
 
 export const hintDismissed = createSetting(SETTING_KEYS.canvasHintDismissed, (raw) => raw === "1", (value) => (value ? "1" : "0"));
-
-/** Whether the main pointer is a finger (no matchMedia, as in tests: a mouse). */
-function touchScreen(): boolean {
-  return typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches === true;
-}
 
 /** Whether the hint is to be shown. */
 export function useCanvasHint(): boolean {

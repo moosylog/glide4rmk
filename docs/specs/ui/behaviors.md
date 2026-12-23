@@ -39,7 +39,7 @@ GLIDE's (`EditorShell`). The head has the kind's icon, "Your name for this …" 
 
 ## The mini picker
 
-`BehaviorPicker` is GLIDE's small picker: what it sends now in a box, then Pick Key `compact` as one panel: modifier chips, what a chip does, search, the layers with how they switch, your behaviors, then the keys ("Show all keys…" for the rest). It grows with what is in it and the editor's pane scrolls. A search lists keys first, so "a" + Enter is A.
+`BehaviorPicker` is GLIDE's small picker: what it sends now in a box, then Pick Key `compact` as one panel: modifier chips, what a chip does, search, the layers with how they switch, your behaviors, then the keys ("Show all keys…" for the rest). On a desktop its search box takes the focus as it opens and when another part is picked (not on a phone or touch screen, where that would raise the keyboard). It grows with what is in it and the editor's pane scrolls. A search lists keys first, so "a" + Enter is A.
 
 ## States
 
@@ -52,7 +52,7 @@ GLIDE's (`EditorShell`). The head has the kind's icon, "Your name for this …" 
 
 - Filters: "Everything", "Not used", "In use". Usage words from `src/ui/terms.ts`: "{count}×", "not used", "only unused use it" (RMK) / "used only by unused ones" (Friendly), "Select all not used ({count})", "Delete {count} not used".
 - Row menus in the Behavior Library, each kind's list and All your behaviors offer "Show details…", opening the read-only Friendly, RMK and JSON details window for that macro, tap pattern, fork or profile.
-- The fork editor is made as GLIDE's Modifier Swap, which is also its name in plain words ("Modifier Swap"; RMK's voice says Fork). Its cards: what it does in one line with the number of keys it is used on (its editor: the description), "Which key" (a fork keeps its own trigger: it changes every key that sends it), "Normally", and "With Shift held" (used up or passed on); the last two swap by dragging. The "With … held" editor has four wide modifier buttons ("Left or right only" shows the eight sides), "Keep the modifier held?" with one pill per held modifier, the mini picker, and "More settings" for the rest a fork matches (LEDs, mouse buttons, "Unless any of these", every kept modifier).
+- The fork editor is made as GLIDE's Modifier Swap, which is also its name in plain words ("Modifier Swap"; RMK's voice says Fork). Its cards: what it does in one line with the number of keys it is used on (its editor: the description), "Which key" (a fork keeps its own trigger: it changes every key that sends it), "Normally", and "With Shift held" (used up or passed on); the last two swap by dragging. The "With … held" editor has four wide modifier buttons in GLIDE's order, Shift first ("Left or right only" shows the eight sides), "Keep the modifier held?" with one pill per held modifier, the mini picker, and "More settings" for the rest a fork matches (LEDs, mouse buttons, "Unless any of these", every kept modifier). A new one starts with Shift on and on no key; picking "Which key" also fills in "Normally", until that is set to something else.
 - Every edit is an operation (`add_behavior`, `update_behavior`, `rename_behavior`, `delete_behavior`, `delete_unused_behaviors`, `paste_behaviors`): one Undo step, judged by Guard. Deleting what is still used asks first, with Guard's label and Show me.
 
 ## What adapts

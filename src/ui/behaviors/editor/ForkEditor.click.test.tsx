@@ -135,4 +135,17 @@ describe("swapping a fork's outputs", () => {
     await page.until(() => JSON.stringify(page.state().want.forks[0].positive_output) === JSON.stringify(fork.negative_output), "the swap applied");
     expect(page.state().want.forks[0].negative_output).toEqual(fork.positive_output);
   });
+
+  it("starts a new one on Shift, and picking the key fills in Normally", async () => {
+    const page = await mountWorkbench(<ForkEditor focus="new" onClose={() => {}} />, { board: glove80Board, mode: "draft" });
+    expect(card(page, "summary").textContent).not.toMatch(/Used on \d/);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Search keys");
+    await page.click(page.page.querySelector<HTMLElement>('[data-tile="char:."]')!);
+    expect(card(page, "negative_output").textContent).toContain(".");
+    expect(card(page, "negative_output").textContent).not.toContain("nothing yet");
+    await openCard(page, "positive_output");
+    expect(on(page)).toEqual(["Shift"]);
+    expect(mods(page).map((one) => one.textContent).slice(0, 3)).toEqual(["Shift", "Ctrl", "Alt"]);
+    expect(page.page.querySelector('[data-testid="behavior-value"]')?.textContent).toBe("nothing yet");
+  });
 });

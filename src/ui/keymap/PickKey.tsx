@@ -243,6 +243,7 @@ export function PickKey({
       enterLabel={searching && first ? first.label : null}
       keysOnly={scope === "keycode"}
       compact={compact}
+      focusOn={compact ? (follow ?? "") : undefined}
     />
   );
 

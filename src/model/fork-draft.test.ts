@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Fork, KeyAction } from "./wire";
 import { emptyFork, noModifiers } from "./slots";
-import { forkProblem, groupKept, heldGroups, keysUsingFork, withGroupKept, withHeldGroup, withOutputsSwapped } from "./fork-draft";
+import { forkProblem, groupKept, heldGroups, keysUsingFork, newFork, withGroupKept, withHeldGroup, withOutputsSwapped, withTrigger } from "./fork-draft";
 
 const key = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 
@@ -21,8 +21,8 @@ const bits = (on: Partial<ReturnType<typeof noModifiers>>) => ({ ...emptyFork().
 describe("a fork's held modifiers, as its sentence names them", () => {
   it("are either side, or the one side set", () => {
     expect(heldGroups(bits({ left_shift: true, right_shift: true, right_alt: true }))).toEqual([
-      { group: "alt", side: "right" },
       { group: "shift", side: "both" },
+      { group: "alt", side: "right" },
     ]);
     expect(heldGroups(bits({}))).toEqual([]);
   });
@@ -64,5 +64,22 @@ describe("a fork's outputs swapping", () => {
     const fork = { ...emptyFork(), trigger: { Single: { Key: { Hid: "Dot" } } }, positive_output: { Single: { Key: { Hid: "A" } } }, negative_output: "Transparent" } as Fork;
     const swapped = withOutputsSwapped(fork);
     expect(swapped).toMatchObject({ trigger: fork.trigger, positive_output: "Transparent", negative_output: fork.positive_output });
+  });
+});
+
+describe("a new fork", () => {
+  it("is switched by Shift, either side", () => {
+    expect(heldGroups(newFork().match_any)).toEqual([{ group: "shift", side: "both" }]);
+  });
+
+  it("is on no key until one is picked", () => {
+    expect(keysUsingFork([["No", key("A"), "No"]], newFork())).toBe(0);
+  });
+
+  it("fills in Normally with the key picked, and keeps what was set by hand", () => {
+    const onDot = withTrigger(newFork(), key("Dot"));
+    expect(onDot.negative_output).toEqual(key("Dot"));
+    expect(withTrigger(onDot, key("A")).negative_output).toEqual(key("A"));
+    expect(withTrigger({ ...onDot, negative_output: key("B") }, key("A")).negative_output).toEqual(key("B"));
   });
 });

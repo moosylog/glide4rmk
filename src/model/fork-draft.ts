@@ -1,6 +1,7 @@
 // What stops a fork (a key that becomes another while something is held) from
 // being applied in its editor (ADR 0020). Pure.
 
+import { emptyFork } from "./slots";
 import type { Fork, KeyAction, StateBits } from "./wire";
 
 export function anyStateBits(bits: StateBits): boolean {
@@ -16,11 +17,13 @@ export function forkProblem(fork: Fork): string | null {
 
 export type ModifierGroup = "ctrl" | "alt" | "shift" | "gui";
 
+/** The groups in GLIDE's Modifier Swap order: its buttons, pills and words. */
+export const HELD_GROUPS: readonly ModifierGroup[] = ["shift", "ctrl", "alt", "gui"];
+
 /** The modifier groups a fork's "with … held" names, as GLIDE's mod-morph
  *  does: a group is either side ("Shift"), or one side when only one is set. */
 export function heldGroups(bits: StateBits): Array<{ group: ModifierGroup; side: "both" | "left" | "right" }> {
-  const groups: ModifierGroup[] = ["ctrl", "alt", "shift", "gui"];
-  return groups.flatMap((group) => {
+  return HELD_GROUPS.flatMap((group) => {
     const left = bits.modifiers[`left_${group}`];
     const right = bits.modifiers[`right_${group}`];
     if (!left && !right) return [];
@@ -50,8 +53,21 @@ export function withGroupKept(fork: Fork, group: ModifierGroup, kept: boolean): 
   return { ...fork, kept_modifiers: { ...fork.kept_modifiers, [`left_${group}`]: left, [`right_${group}`]: right } };
 }
 
-/** How many keys send the fork's trigger, which is where the fork applies. */
+/** What the editor starts a new fork from: Shift, either side, switches it. */
+export function newFork(): Fork {
+  const fork = emptyFork();
+  return { ...fork, match_any: withHeldGroup(fork.match_any, "shift", "both") };
+}
+
+/** The fork on another key. "Normally" goes on sending the key it changes, unless it was set to something else. */
+export function withTrigger(fork: Fork, trigger: KeyAction): Fork {
+  const follows = fork.negative_output === "No" || JSON.stringify(fork.negative_output) === JSON.stringify(fork.trigger);
+  return { ...fork, trigger, negative_output: follows ? trigger : fork.negative_output };
+}
+
+/** How many keys send the fork's trigger, which is where the fork applies; none before a key is picked. */
 export function keysUsingFork(layers: readonly (readonly KeyAction[])[], fork: Fork): number {
+  if (fork.trigger === "No") return 0;
   const trigger = JSON.stringify(fork.trigger);
   return layers.reduce((total, layer) => total + layer.filter((binding) => JSON.stringify(binding) === trigger).length, 0);
 }
