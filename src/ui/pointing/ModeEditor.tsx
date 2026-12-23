@@ -121,13 +121,19 @@ export function ModeEditor({ mode, offered, onChange, onReset }: { mode: Pointin
         <ModePicture key={row} mode={mode} onReset={onReset} />
       </div>
 
+      {/* Caret's and Keypad's keys are what they are for: first, the directions beside them. */}
+      {pointingKeys(mode).length > 0 && (
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-3">
+          <KeyPad key={`keys-${kind}`} mode={mode} onChange={onChange} />
+          <DirectionsField mode={mode} onChange={onChange} />
+        </div>
+      )}
+
       {/* The same sections for every mode, as GLIDE's Move and Scroll: motion on the left, the tap on the right. */}
       <div className="grid grid-cols-1 items-start gap-x-8 gap-y-5 md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-5">
           <SpeedField key={kind} mode={mode} onChange={onChange} />
           <DirectionField mode={mode} onChange={onChange} />
-          <DirectionsField mode={mode} onChange={onChange} />
-          <KeyPad key={`keys-${kind}`} mode={mode} onChange={onChange} />
         </div>
         <TapField key={`tap-${row}`} mode={mode} tapButtons={offered.tapButtons} onChange={onChange} />
       </div>

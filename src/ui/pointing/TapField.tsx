@@ -51,7 +51,7 @@ export function TapField({ mode, tapButtons, onChange }: { mode: PointingMode; t
           data-testid="pad-key-keycode_tap"
           aria-expanded={picking}
           aria-label={term("pad.key.named", { key: term("pad.key.keycode_tap"), code: name })}
-          title={term("pad.tap.key")}
+          title={term("pad.key.keycode_tap")}
           onClick={() => setPicking(!picking)}
           className={cx(
             "flex h-14 w-28 cursor-pointer items-center justify-center rounded-lg border bg-raised px-1 shadow-sm hover:border-line-strong",

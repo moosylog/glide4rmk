@@ -5,6 +5,7 @@
 // directions Caret and Keypad use. Their keys are KeyPad.tsx, the button
 // ButtonPicker.tsx; the rules model/pointing-settings.ts.
 
+import type { ReactNode } from "react";
 import type { PointingMode } from "../../model/action-types";
 import {
   pointingDirections,
@@ -28,7 +29,7 @@ const ON = "border-accent bg-accent-fill text-on-accent shadow-sm";
 const OFF = "border-line bg-raised text-mute hover:text-ink";
 
 /** A choice that is on or off, as GLIDE's toggle buttons. */
-function Toggle({ on, onClick, testId, children }: { on: boolean; onClick: () => void; testId: string; children: string }) {
+function Toggle({ on, onClick, testId, children }: { on: boolean; onClick: () => void; testId: string; children: ReactNode }) {
   return (
     <button type="button" data-testid={testId} aria-pressed={on} onClick={onClick} className={cx(TOGGLE, "py-1.5", on ? ON : OFF)}>
       {children}
@@ -100,11 +101,12 @@ export function DirectionsField({ mode, onChange }: { mode: PointingMode; onChan
   const directions = pointingDirections(mode);
   if (!directions) return null;
   return (
-    <div className="flex flex-col gap-2">
-      <SectionLabel>{term("pad.directions")}</SectionLabel>
+    <div className="flex min-w-48 flex-1 flex-col gap-2" role="group" aria-label={term("pad.directions")}>
+      <SectionLabel>{term("pad.activeDirections")}</SectionLabel>
       <div className="flex gap-2">
         {AXES.map((axis) => (
           <Toggle key={axis} testId={`pad-axis-${axis}`} on={directions[axis]} onClick={() => onChange(withPointingDirection(mode, axis, !directions[axis]))}>
+            <span aria-hidden="true">{axis === "x" ? "↔" : "↕"}&nbsp;</span>
             {term(`pad.axis.${axis}`)}
           </Toggle>
         ))}

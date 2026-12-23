@@ -84,6 +84,7 @@ export const POINTING_TERMS = {
   "pad.resetTitle": { technical: "Plain settings: move the pointer at normal speed. Undo brings the old ones back.", friendly: "Plain settings: move the pointer at normal speed. Undo brings the old ones back." },
   "pad.swap": { technical: "Swap with {other}", friendly: "Swap with {other}" },
   "pad.swapTitle": { technical: "Swap all settings between the two, for example to use the {other} as your main pointer", friendly: "Swap all settings between the two, for example to use the {other} as your main pointer" },
+  "pad.activeDirections": { technical: "Active directions", friendly: "Active directions" },
   "pad.directions": { technical: "Directions that press keys", friendly: "Directions that press keys" },
   // Keys, for Caret and Keypad.
   "pad.keys": { technical: "Keys it presses", friendly: "Keys it presses" },
@@ -97,7 +98,6 @@ export const POINTING_TERMS = {
   "pad.tap": { technical: "Click or tap", friendly: "Click or tap" },
   "pad.tap.fixed": { technical: "RMK can change the tap's button only while the pad moves the pointer (Cursor).", friendly: "The keyboard can change what a tap clicks only while the pad moves the pointer (Pointer)." },
   "pad.tap.noRemap": { technical: "This firmware has no CursorRemap: a tap is the pad's own click, a left click.", friendly: "This keyboard cannot change what a tap clicks." },
-  "pad.tap.key": { technical: "The key a tap presses", friendly: "The key a tap presses" },
   "pad.tap.nothing": { technical: "A tap does nothing", friendly: "A tap does nothing" },
   // Buttons, by name.
   "pad.tap.fixedShort": { technical: "Always a left click in this mode", friendly: "Always a left click in this mode" },

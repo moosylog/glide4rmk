@@ -30,7 +30,7 @@ import { useBusy, useWorkbench } from "../state";
 import { useKeyText } from "../useKeyText";
 import { LayerRail } from "./LayerRail";
 import { ModeEditor } from "./ModeEditor";
-import { PadIcon } from "./PadIcon";
+import { MouseDrawing } from "./MouseDrawing";
 import { usePadLabel, usePadWords } from "./padWords";
 import { closeTouchpad, useOpenTouchpad } from "./touchpadWindow";
 
@@ -62,7 +62,7 @@ function Frame({ label, summary, tall, children }: { label: string; summary?: st
         className={cx("flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-2xl", tall && "h-[42rem]")}
       >
         <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-4 sm:px-6">
-          <PadIcon className="size-5 shrink-0 text-accent" />
+          <MouseDrawing selected="left" className="pad-mouse h-6 w-4 shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-title font-bold text-ink">{label}</h2>
             {summary && (
