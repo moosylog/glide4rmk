@@ -49,7 +49,7 @@ describe("the Go60's touchpads", () => {
     await page.click(pad(page, 0)!);
     expect(windowOpen(page)).not.toBeNull();
     expect(windowOpen(page)!.getAttribute("aria-label")).toBe("Left touchpad");
-    expect(testId(page, "pad-row-default")!.textContent).toContain(termFor("pad.default", "technical"));
+    expect(testId(page, "pad-row-default")!.textContent).toContain(termFor("pad.defaultAll", "technical"));
     // Every mode has the same sections, as GLIDE's Move and Scroll: speed, direction, and when you tap the pad.
     for (const kind of ["Scroll", "Sniper", "Caret", "Drag", "Press", "Keypad", "Cursor"] as const) {
       await page.click(testId(page, `pad-mode-${kind}`)!);

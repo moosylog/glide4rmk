@@ -49,7 +49,7 @@ describe.each(VOICES)("the touchpad window in the %s voice", (voice) => {
     speak(voice);
     const pointing = addPointingDevice({ revision: 1, device_count: 0, devices: [], override_count: 0, overrides: [] }, 0);
     const html = markup({ want: { pointing } });
-    for (const id of ["pad.default", "pad.does", "pad.explain.Cursor", "pad.flip.pointer.x", "pad.flip.pointer.y", "pad.exact", "pad.speedKeys", "pad.reset"] as const) {
+    for (const id of ["pad.defaultAll", "pad.does", "pad.explain.Cursor", "pad.flip.pointer.x", "pad.flip.pointer.y", "pad.exact", "pad.speedKeys", "pad.reset"] as const) {
       expect(html).toContain(termFor(id, voice).replace(/'/g, "&#x27;"));
     }
   });

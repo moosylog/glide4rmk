@@ -10,13 +10,13 @@ export const POINTING_TERMS = {
   "pad.unread": { technical: "settings not read", friendly: "settings not read" },
   "pad.onLayer": { technical: "{summary} on {layer}", friendly: "{summary} on {layer}" },
   // The window's rail.
-  "pad.default": { technical: "Default — all other layers", friendly: "Default — all other layers" },
-  "pad.defaultSub": { technical: "the same everywhere", friendly: "the same everywhere" },
-  "pad.defaultSubSome": { technical: "except the layers below", friendly: "except the layers below" },
-  "pad.addLayer": { technical: "+ Add a layer…", friendly: "+ Add a layer…" },
+  "pad.default": { technical: "Other layers", friendly: "Other layers" },
+  "pad.defaultAll": { technical: "Every layer", friendly: "Every layer" },
+  "pad.addLayer": { technical: "+ Add layer…", friendly: "+ Add layer…" },
   "pad.removeLayer": { technical: "Use the default on {layer} again", friendly: "Use the default on {layer} again" },
+  "pad.onLayerShort": { technical: "On {layer}", friendly: "On {layer}" },
   "pad.layerSummary": { technical: "On {layer}: {summary}", friendly: "On {layer}: {summary}" },
-  "pad.noRoom": { technical: "No more layers can have their own setting", friendly: "No more layers can have their own setting" },
+  "pad.noRoom": { technical: "No room for another layer setting", friendly: "No room for another layer setting" },
   // What the pad does.
   "pad.does": { technical: "What it does", friendly: "What it does" },
   // What each mode does: the name of its picture (PadDemo.tsx), in full on its (i).

@@ -1,10 +1,13 @@
-// The touchpad window's left rail, as GLIDE's: "Default — all other layers",
-// then one row for each layer where the pad does something else, each with
-// remove, and "+ Add a layer…" listing only the layers without one.
+// The pointing window's left rail, as GLIDE's: the default ("Every layer", or
+// "Other layers" once some differ), then one row for each layer where the
+// device does something else, each with remove, and "+ Add layer…" listing
+// only the layers without one. Each row has its mode's icon.
 
 import type { PointingMode } from "../../model/action-types";
 import { TrashIcon } from "../icons";
 import { cx } from "../kit";
+import { pointingRowKind } from "../../model/pointing-settings";
+import { ModeIcon } from "./ModeIcon";
 import { usePadWords } from "./padWords";
 
 export interface RailRow {
@@ -35,27 +38,30 @@ export function LayerRail({
 }) {
   const { term, summary } = usePadWords();
   const rowClass = (on: boolean) => cx("rounded-lg transition-colors duration-120", on ? "bg-accent-fill text-on-accent shadow-sm" : "text-ink hover:bg-raised");
-  const sub = (on: boolean) => cx("mt-0.5 block truncate text-caption font-medium", on ? "text-on-accent" : "text-faint");
+  const sub = (on: boolean) => cx("block truncate text-caption font-medium", on ? "text-on-accent" : "text-faint");
   const overrides = rows.filter((row) => row.layer !== null);
 
   return (
-    <div data-testid="pad-rail" className="flex shrink-0 flex-col gap-1 overflow-y-auto border-line p-3 max-sm:max-h-44 max-sm:border-b sm:w-52 sm:border-r">
+    <div data-testid="pad-rail" className="flex shrink-0 flex-col gap-1 border-line p-3 max-sm:border-b sm:w-52 sm:overflow-y-auto sm:border-r">
       {rows.map(({ layer, mode }) => {
         const on = layer === selected;
         if (layer === null) {
           return (
-            <button key="default" type="button" data-testid="pad-row-default" aria-pressed={on} onClick={() => onSelect(null)} className={cx(rowClass(on), "cursor-pointer px-3 py-2.5 text-left text-body font-semibold")}>
-              {term("pad.default")}
-              <span className={sub(on)}>{overrides.length ? term("pad.defaultSubSome") : term("pad.defaultSub")}</span>
+            <button key="default" type="button" data-testid="pad-row-default" aria-pressed={on} onClick={() => onSelect(null)} title={summary(mode)} className={cx(rowClass(on), "flex cursor-pointer items-center gap-2 px-3 py-2.5 text-left text-body font-semibold")}>
+              <ModeIcon kind={pointingRowKind(mode)} className="size-4 shrink-0" />
+              {overrides.length ? term("pad.default") : term("pad.defaultAll")}
             </button>
           );
         }
         const name = layerName(layer);
         return (
           <div key={layer} className={cx(rowClass(on), "flex items-center")}>
-            <button type="button" data-testid={`pad-row-${layer}`} aria-pressed={on} onClick={() => onSelect(layer)} className="min-w-0 flex-1 cursor-pointer px-3 py-2.5 text-left text-body font-semibold">
-              <span className="block truncate">{name}</span>
-              <span className={sub(on)}>{summary(mode)}</span>
+            <button type="button" data-testid={`pad-row-${layer}`} aria-pressed={on} onClick={() => onSelect(layer)} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-3 py-2 text-left text-body font-semibold">
+              <ModeIcon kind={pointingRowKind(mode)} className="size-4 shrink-0" />
+              <span className="min-w-0">
+                <span className="block truncate">{name}</span>
+                <span className={sub(on)}>{summary(mode)}</span>
+              </span>
             </button>
             <button
               type="button"
@@ -64,7 +70,7 @@ export function LayerRail({
               aria-label={term("pad.removeLayer", { layer: name })}
               onClick={() => onRemove(layer)}
               className={cx(
-                "mr-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded",
+                "mr-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded",
                 on ? "text-on-accent hover:bg-hover" : "text-faint hover:bg-danger-dim/40 hover:text-danger",
               )}
             >

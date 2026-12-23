@@ -51,7 +51,7 @@ export function TouchpadWindow() {
 
 /** The window's frame: the pad's icon, name and summary, its ×, the body. */
 /** `tall`: a fixed height, so the choices stay put while the mode changes what is under them. */
-function Frame({ label, summary, tall, children }: { label: string; summary?: string; tall?: boolean; children: ReactNode }) {
+function Frame({ label, summary, layer, tall, children }: { label: string; summary?: string; layer?: string; tall?: boolean; children: ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-well/80 p-4 backdrop-blur-md" onPointerDown={closeTouchpad}>
       <div
@@ -65,9 +65,15 @@ function Frame({ label, summary, tall, children }: { label: string; summary?: st
           <MouseDrawing selected="left" className="pad-mouse h-6 w-4 shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-title font-bold text-ink">{label}</h2>
+            {/* What it does shows below; the sentence is for a screen reader, the layer for everyone. */}
             {summary && (
-              <p data-testid="touchpad-summary" className="truncate text-small text-mute">
+              <p data-testid="touchpad-summary" className="sr-only">
                 {summary}
+              </p>
+            )}
+            {layer && (
+              <p aria-hidden="true" className="truncate text-small text-mute">
+                {layer}
               </p>
             )}
           </div>
@@ -144,7 +150,7 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
     );
   } else {
     body = (
-      <div className="flex min-h-0 flex-1 max-sm:flex-col">
+      <div className="flex min-h-0 flex-1 max-sm:flex-col max-sm:overflow-y-auto">
         <LayerRail
           rows={[{ layer: null, mode: pointingModeOn(config, deviceId, null)! }, ...layers.map((layer) => ({ layer, mode: pointingModeOn(config, deviceId, layer)! }))]}
           selected={selected}
@@ -155,7 +161,7 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
           onAdd={(layer) => void edit((now) => setPointingModeOn(now, deviceId, layer, pointingModeOn(now, deviceId, null)!)).then((ok) => ok && setChosen(layer))}
           onRemove={(layer) => void edit((now) => removePointingOverride(now, layer, deviceId))}
         />
-        <div className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
+        <div className="min-w-0 p-4 max-sm:shrink-0 sm:flex-1 sm:overflow-y-auto sm:p-6">
           <ModeEditor
             mode={mode}
             offered={offeredPointingKinds(bundle.pointingCapabilities?.mode_flags ?? 0, pointingKindsUsed(config))}
@@ -168,7 +174,7 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
   }
 
   return (
-    <Frame label={label} tall={configured} summary={mode ? (selected === null ? summary(mode) : term("pad.layerSummary", { layer: layerName(selected), summary: summary(mode) })) : undefined}>
+    <Frame label={label} tall={configured} layer={mode && selected !== null ? term("pad.onLayerShort", { layer: layerName(selected) }) : undefined} summary={mode ? (selected === null ? summary(mode) : term("pad.layerSummary", { layer: layerName(selected), summary: summary(mode) })) : undefined}>
       {body}
       {configured && other !== null && (
         <div className="flex shrink-0 items-center border-t border-line px-4 py-3 sm:px-6">
