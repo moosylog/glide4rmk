@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted; refines 0071 and 0087. Todo 83 (`docs/plans/reviewer-points.md`, point 3 of the architecture evaluation).
+**History:** Accepted; refines 0071 and 0087. Todo 83.
 
 ## Context
 

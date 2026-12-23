@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted. Todo 80 (`docs/plans/reviewer-points.md`).
+**History:** Accepted. Todo 80.
 
 ## Context
 

@@ -6,7 +6,7 @@
 
 ## Context
 
-ADR 0018 made the draft the difference between two images, but only `base` is stored. What you want lives in about thirty fields beside it (`layers`, `encoders` as a `layer:id` record, the slot tables, `macroOps`, the settings, a lighting draft per layer, the rule draft, the pointing draft, the wanted parts inside `lightingState`, `lightingOutputMode`, `lightingExtension` and `extensionParams`), and `wantOf`/`withWant` (`workbench/draft/want.ts`) translate in both directions on every edit, read and Undo. `draftOf` memoises on a list of 24 field names kept in step by hand. A new keyboard item touches the image, a state field and the bundle's, `initial-state.ts`, three places in `want.ts`, reducer cases, a planner and a writer; a missed line in `want.ts` is a silent draft bug (`docs/architecture-evaluation.md`, idea 1).
+ADR 0018 made the draft the difference between two images, but only `base` is stored. What you want lives in about thirty fields beside it (`layers`, `encoders` as a `layer:id` record, the slot tables, `macroOps`, the settings, a lighting draft per layer, the rule draft, the pointing draft, the wanted parts inside `lightingState`, `lightingOutputMode`, `lightingExtension` and `extensionParams`), and `wantOf`/`withWant` (`workbench/draft/want.ts`) translate in both directions on every edit, read and Undo. `draftOf` memoises on a list of 24 field names kept in step by hand. A new keyboard item touches the image, a state field and the bundle's, `initial-state.ts`, three places in `want.ts`, reducer cases, a planner and a writer; a missed line in `want.ts` is a silent draft bug.
 
 ## Decision
 

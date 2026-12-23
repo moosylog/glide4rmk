@@ -1,6 +1,6 @@
 # Screen specs
 
-One page per screen: what it is for, a rough drawing, its parts, its states, the exact messages it shows, what adapts to the keyboard, and the tests that hold it. Written from the code; when a page and the code disagree, the code and its tests decide and the page is fixed in the same change. How GLIDE4RMK looks in general is the [style guide](../../STYLE-GUIDE.md); which screens exist is `src/ui/areas.ts`.
+One page per screen: what it is for, a rough drawing, its parts, its states, the exact messages it shows, what adapts to the keyboard, and the tests that hold it. Written from the code; when a page and the code disagree, the code and its tests decide and the page is fixed in the same change. A change that leaves a screen's promises as they were leaves its page alone. How GLIDE4RMK looks in general is the [style guide](../../STYLE-GUIDE.md); which screens exist is `src/ui/areas.ts`.
 
 | Page | Covers |
 |---|---|

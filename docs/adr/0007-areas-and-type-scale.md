@@ -6,7 +6,7 @@
 
 ## Context
 
-The workbench had seven modes named after protocol surfaces (Keymap, Lighting, Effects, Live, Profiles, Advanced, Device). Usage sat inside Advanced, file actions sat in the top bar, and text used sixteen free pixel sizes. The UX brief (`docs/ux-brief.md` §4 and §6) proposes organizing by what the person is doing and naming the sizes.
+The workbench had seven modes named after protocol surfaces (Keymap, Lighting, Effects, Live, Profiles, Advanced, Device). Usage sat inside Advanced, file actions sat in the top bar, and text used sixteen free pixel sizes. The UX brief of the redesign (§4 and §6, in git history) proposes organizing by what the person is doing and naming the sizes.
 
 ## Decision
 

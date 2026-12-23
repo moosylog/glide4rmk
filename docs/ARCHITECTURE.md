@@ -27,7 +27,7 @@ The workbench holds two pictures of the keyboard as `KeyboardImage`s (`sync/imag
 
 ## Why it holds
 
-Each idea removes a class of bugs instead of fixing them one at a time. Where an idea is only partly true in the code, [architecture-evaluation.md](architecture-evaluation.md) shows where, and [todo.md](todo.md) has the item.
+Each idea removes a class of bugs instead of fixing them one at a time. Where an idea is only partly true in the code, [todo.md](todo.md) has the item.
 
 1. **Two pictures; a change is their difference** (ADR 0018, 0022). Review & send, Send, Discard, the kept draft and Undo all read the same two images, so there is no second bookkeeping to drift. Both are stored: `state.base` and `state.want` (ADR 0058, `workbench/draft/base.ts`); screens read `want` directly or through `workbench/wanted.ts`.
 2. **One way to the keyboard** (ADR 0012, 0021; [specs/sync.md](specs/sync.md)). Read fresh, check nobody changed the same thing, write only what differs, read back.
@@ -90,7 +90,7 @@ A baseline may only shrink: a fixed entry must be removed from it, and a new vio
 
 ## Known limits
 
-Each is a todo item; the evidence is in [architecture-evaluation.md](architecture-evaluation.md).
+Each is a todo item.
 
 - The simulated board is the only keyboard the tests know (todo 22, 78); a real keyboard is checked against the session contract by hand (`src/session/contract.ts`).
 - A caller without the screens reads through the queries (`workbench/queries.ts`) and calls through `catalog()` (`workbench/calls.ts`), file imports included, and `workbench/offer.ts` lists both as tools for an assistant, which `ui/webmcp.ts` registers while the Assistant setting is on (ADR 0090).

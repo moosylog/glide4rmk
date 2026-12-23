@@ -1,5 +1,5 @@
 // The app's areas, organized by what the person is doing rather than by
-// protocol surface (docs/ux-brief.md §4): the keymap (the main screen, as in
+// protocol surface: the keymap (the main screen, as in
 // GLIDE) and the screens the top bar opens over it. Files are the top bar's
 // Open and Save. Each area holds sections; a section
 // is one screen. Which areas and sections exist comes from what the keyboard

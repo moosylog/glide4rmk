@@ -6,7 +6,7 @@
 
 ## Context
 
-No screen showed the whole result of the lights: the board drew stored key lights and built-in cells only, the key editor's tab added status lights, and none showed an effect, the background, brightness or "Lights off" (`docs/plans/rgb-ux.md` §1).
+No screen showed the whole result of the lights: the board drew stored key lights and built-in cells only, the key editor's tab added status lights, and none showed an effect, the background, brightness or "Lights off".
 
 ## Decision
 

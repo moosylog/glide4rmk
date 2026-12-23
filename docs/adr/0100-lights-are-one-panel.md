@@ -6,7 +6,7 @@
 
 ## Context
 
-With the Lights panel complete (ADR 0099), Layout properties' four lighting tabs, the sun button's two entries and the key editor's Key lighting tab did the same things a second time (`docs/plans/rgb-ux.md`).
+With the Lights panel complete (ADR 0099), Layout properties' four lighting tabs, the sun button's two entries and the key editor's Key lighting tab did the same things a second time.
 
 ## Decision
 

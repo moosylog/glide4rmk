@@ -4,7 +4,7 @@
 
 ## Context
 
-The board is to show what the lights do, effects included (`docs/plans/rgb-ux.md`). A keyboard without an opened connection has no frame to read, and a connected one is too slow to animate from. The effects are twelve pieces of stateful code and, for Custom, a program the keyboard runs.
+The board is to show what the lights do, effects included. A keyboard without an opened connection has no frame to read, and a connected one is too slow to animate from. The effects are twelve pieces of stateful code and, for Custom, a program the keyboard runs.
 
 ## Decision
 

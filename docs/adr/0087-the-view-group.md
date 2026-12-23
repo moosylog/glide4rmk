@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted; amends 0032 and 0085. Step S7, the last, of todo 74 (`docs/plans/reviewer-points.md`).
+**History:** Accepted; amends 0032 and 0085. Step S7, the last, of todo 74.
 
 ## Context
 

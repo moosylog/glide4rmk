@@ -25,7 +25,7 @@ const ADR_FILES = readdirSync(join(ROOT, "docs/adr")).filter((name) => /^\d{4}-.
 const ADRS = new Set(ADR_FILES.map((name) => name.slice(0, 4)));
 
 /** Pages that also name another repository's files (GLIDE's, RMK's), so their paths are not checked. */
-const OTHER_REPOS = new Set(["docs/glide-parity.md", "docs/more-rmk-keyboards.md", "docs/ux-brief.md"]);
+const OTHER_REPOS = new Set(["docs/glide-parity.md", "docs/more-rmk-keyboards.md"]);
 /** Names that are not files of this repository on purpose. */
 const ELSEWHERE = new Set(["src/vendor/rynk-wasm", "vendor/", "vendor/rynk-wasm", "wasm-out/", "dist/", "result/", "node_modules/"]);
 

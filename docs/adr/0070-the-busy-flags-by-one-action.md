@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted; amends 0032. Step S4 of todo 74 (`docs/plans/reviewer-points.md`).
+**History:** Accepted; amends 0032. Step S4 of todo 74.
 
 ## Context
 

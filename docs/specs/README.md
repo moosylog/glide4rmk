@@ -1,6 +1,6 @@
 # Module specs
 
-One page per module: what it promises, its files and the tests that hold it. Written from the code; when a page and the code disagree, the tests decide and the page is fixed in the same change. Screens have their own pages in [ui/](ui/README.md).
+One page per module: what it promises, its files and the tests that hold it. Written from the code; when a page and the code disagree, the tests decide and the page is fixed in the same change. A change that leaves a module's promises as they were leaves its page alone. Screens have their own pages in [ui/](ui/README.md).
 
 | Module | Spec | Code |
 |---|---|---|

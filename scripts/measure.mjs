@@ -1,4 +1,4 @@
-// One command for the Measurements table of docs/architecture-evaluation.md (todo 104):
+// Size, boundary, test, type check and CI numbers, printed as a Markdown table:
 //   npm run measure                    every row (the whole suite and tsc run: about 5 minutes on 2 cores)
 //   npm run measure -- --quick         only the rows that take seconds (no tests, tsc, t:related)
 //   npm run measure -- --related src/model/key-slots.ts,src/workbench/reducer.ts

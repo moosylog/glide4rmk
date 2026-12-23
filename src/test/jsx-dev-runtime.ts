@@ -1,4 +1,4 @@
-// Todo 101. In tests `react/jsx-dev-runtime` (vite.config.ts alias) is React's
+// In tests `react/jsx-dev-runtime` (vite.config.ts alias) is React's
 // production element factory: the development one captures an Error stack for
 // every element (about 12% of a screen test), which no test reads. React DOM
 // stays the development build, so its warnings and `act` are unchanged.

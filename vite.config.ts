@@ -83,7 +83,7 @@ export default defineConfig({
     // Both wasm modules loaded once per test file, as openBundle loads them
     // before any workbench opens in the app; simulated boards without latency.
     setupFiles: ["src/test/setup.ts"],
-    // Todo 101. Vitest leaves one core to itself (one worker on 2 cores); the
+    // Vitest leaves one core to itself (one worker on 2 cores); the
     // test files are the work, so use every core. Threads start faster than
     // forked processes; isolation stays on (a shared module cache breaks the
     // stores and the wasm state). The transformed modules are kept on disk

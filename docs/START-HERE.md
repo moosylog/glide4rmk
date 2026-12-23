@@ -19,22 +19,7 @@ With Nix, `nix develop` then `just` lists everything: `just dev-mocks`, `just ch
 
 ## Where things live
 
-| Folder | What is in it |
-|---|---|
-| `src/ui/` | The screens (React). They read the workbench and call `io`; they never write to a keyboard |
-| `src/workbench/` | The open workbench without a screen: state, reducer, `io`, the draft, opening a keyboard |
-| `src/operations/` | Named changes, image in, image out; the catalog Flows call; `flows/`, the `.flows` runner |
-| `src/sync/` | The write path: read, plan the difference, write, read back |
-| `src/domain/` | The reference graph (who refers to what) and Guard's rules |
-| `src/model/` | Plain data and pure functions: keys, slots, macros, lighting, board profiles (`model/boards/`) |
-| `src/config/` | Layout files in and out (TOML, MoErgo JSON) |
-| `src/capabilities/` | What a connected keyboard can do, from its firmware's answers |
-| `src/session/` | The one interface to a keyboard; transports, the simulated boards (`mock/`) and files (`offline/`) behind it |
-| `src/architecture/` | The tests that keep the architecture: layers, probing, dispatching, board facts, wording, file size, the ADR index |
-| `src/test/` | Test harnesses: `state.ts` (a state), `harness.ts` (core), `workbench.tsx` (render), `mount.tsx` (click) |
-| `flows/` | Flows: `.flows` files, one folder per board and `shared/` ([how to write one](../flows/README.md)) |
-| `src-tauri/` | The desktop and Android apps, with native HID and BLE transports |
-| `nix/`, `flake.nix` | How the WASM clients and the site are built; patches to the MoErgo converter, the effect wrapper (`nix/effect-frames`, ADR 0098) |
+The app is `src/`, a folder per layer: [ARCHITECTURE.md](ARCHITECTURE.md) says what each does. Beside it: `flows/` (the `.flows` files, one folder per board and `shared/`, [how to write one](../flows/README.md)), `src-tauri/` (the desktop and Android apps) and `nix/` with `flake.nix` (how the WASM clients and the site are built).
 
 ## Which page to read
 
@@ -46,13 +31,9 @@ With Nix, `nix develop` then `just` lists everything: `just dev-mocks`, `just ch
 | [specs/ui/](specs/ui/README.md) | Before changing a screen: its drawing, parts, states, messages and tests |
 | [STYLE-GUIDE.md](STYLE-GUIDE.md) | Before adding anything people see: colours, type, words, modifiers, Guard's voice |
 | [todo.md](todo.md) | To pick work: the one list of what is left |
-| [architecture-evaluation.md](architecture-evaluation.md) | To see where the architecture leaks, with the evidence |
-| [plans/reviewer-points.md](plans/reviewer-points.md) | Before working on the reviewer's points or WebMCP: what is still true, and in what order to fix it |
-| [plans/glide-interface-study.md](plans/glide-interface-study.md) | Before changing how a screen looks or reads: where GLIDE's is better, what to take |
-| [plans/rgb-ux.md](plans/rgb-ux.md) | Before changing how lighting is shown: why there is one Lights view, and what is still open |
 | [glide-parity.md](glide-parity.md) | Before porting from GLIDE: what came from it, from which commit |
-| [glossary.md](glossary.md), [wording.md](wording.md) | For a word, and for where each screen stands with the two voices |
-| [ux-brief.md](ux-brief.md), [more-rmk-keyboards.md](more-rmk-keyboards.md) | The UX brief; what more RMK boards would take |
+| [glossary.md](glossary.md), [wording.md](wording.md) | For a word, and for what the two voices do not cover yet |
+| [more-rmk-keyboards.md](more-rmk-keyboards.md) | What more RMK boards would take |
 | [../AGENTS.md](../AGENTS.md), [../CLAUDE.md](../CLAUDE.md) | Always, if you are an AI assistant: the working rules in full |
 
 ## The five rules that matter

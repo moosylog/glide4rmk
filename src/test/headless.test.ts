@@ -1,4 +1,4 @@
-// Everything a person does in the app, done without the screens (docs/plans/reviewer-points.md): open a simulated keyboard and a layout file,
+// Everything a person does in the app, done without the screens: open a simulated keyboard and a layout file,
 // read the state as a Flow or an assistant reads it, run an operation through
 // Guard (and answer Guard's question without a dialog), send in Draft and in
 // Live, Undo, run a Flow, and call anything by name with JSON input, its shape
