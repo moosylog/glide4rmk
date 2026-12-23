@@ -63,7 +63,7 @@ describe("the effects in the Lights panel", () => {
   it("shows a card for each of the firmware's effects, the staged one pressed", async () => {
     await onBoard(glove80Board, (bundle) => {
       const html = draw(bundle);
-      expect(cards(html, "Effect").map((card) => card.name)).toEqual(pack.effects);
+      expect(cards(html, "Effect").map((card) => card.name)).toEqual(["None", ...pack.effects]);
       expect(pressed(html, "Effect")).toEqual([pack.effects[pack.initial.effect]]);
       expect(html).toContain("Palette");
       for (const palette of pack.palettes) expect(html).toContain(`>${palette}</option>`);
@@ -99,7 +99,7 @@ describe("the effects in the Lights panel", () => {
     await onBoard({ ...glove80Board, extensionEffects: { ...pack, overlay: undefined } }, (bundle) => {
       const html = draw(bundle);
       expect(html).not.toContain(OVERLAY);
-      expect(cards(html, "Effect")).toHaveLength(pack.effects.length);
+      expect(cards(html, "Effect")).toHaveLength(pack.effects.length + 1);
     });
   });
 

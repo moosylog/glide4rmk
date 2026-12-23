@@ -53,7 +53,7 @@ export function LightsEffectsTab({ fx }: { fx: EffectsDraft }) {
   return (
     <div className="flex flex-col gap-3">
       <BigSwitch name={term("rgb.effect")} state={fx.on ? running : term("state.off")} on={fx.on} onChange={fx.setOn} />
-      <fieldset disabled={!fx.on} className={fx.on ? "flex min-w-0 flex-col gap-3" : "flex min-w-0 flex-col gap-3 opacity-50"}>
+      <fieldset disabled={!fx.on} className={fx.on ? "min-w-0" : "min-w-0 opacity-50"}>
         {/* Two columns when the tab has room for both, whatever the screen's width. */}
         <div className="@container">
           <div className="grid gap-x-6 gap-y-2 @md:grid-cols-2">
@@ -61,6 +61,8 @@ export function LightsEffectsTab({ fx }: { fx: EffectsDraft }) {
             <Slider label="Speed" percent value={draft.speed} onChange={(speed) => fx.slide({ ...draft, speed })} onRelease={(speed) => setDraft({ ...draft, speed })} />
           </div>
         </div>
+      </fieldset>
+      {/* The cards stay pickable while the effects are off: a pick switches them on. */}
         {/* A running effect with a hue of its own says so here: the palette alone does not color it. */}
         {fx.blocks.map((block) =>
           block.items.some(isHue) ? (
@@ -82,18 +84,18 @@ export function LightsEffectsTab({ fx }: { fx: EffectsDraft }) {
             </div>
           ) : null,
         )}
-        <EffectGallery play={{ palette: draft.palette, speed: draft.speed, off: !fx.on || dark }} label={term("rgb.effect")} names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} missingCustom={missingCustom} />
+        <EffectGallery play={{ palette: draft.palette, speed: draft.speed, off: dark }} label={term("rgb.effect")} names={fx.effects} value={fx.on ? draft.effect : undefined} onPick={fx.pickEffect} empty={{ name: "None", onPick: () => fx.pickEffect(undefined) }} missingCustom={missingCustom} />
         {fx.hasOverlaySlot && (
           <details className="rounded-lg border border-line-soft bg-well px-3 py-2" data-second-effect>
             <summary className="cursor-pointer text-small font-semibold text-mute">{term("rgb.overlay")}</summary>
             <div className="mt-2">
               <EffectGallery
-                play={{ palette: draft.palette, speed: draft.speed, off: !fx.on || dark }}
+                play={{ palette: draft.palette, speed: draft.speed, off: dark }}
                 label={term("rgb.overlayLine")}
                 names={fx.effects}
                 value={fx.overlayDraft}
-                onPick={fx.setOverlayDraft}
-                empty={{ name: "None", onPick: () => fx.setOverlayDraft(undefined) }}
+                onPick={fx.pickSecond}
+                empty={{ name: "None", onPick: () => fx.pickSecond(undefined) }}
               />
             </div>
           </details>
@@ -104,6 +106,7 @@ export function LightsEffectsTab({ fx }: { fx: EffectsDraft }) {
           </p>
         )}
         <StudioLine picked={[draft.effect, second]} />
+      <fieldset disabled={!fx.on} className={fx.on ? "flex min-w-0 flex-col gap-3" : "flex min-w-0 flex-col gap-3 opacity-50"}>
         <SectionLabel>{term("lights.effectSettings")}</SectionLabel>
         <Slider label={term("lights.effectBrightness")} percent min={1} value={draft.value} onChange={(value) => fx.slide({ ...draft, value })} onRelease={(value) => setDraft({ ...draft, value })} />
         <EffectSettings fx={fx} />

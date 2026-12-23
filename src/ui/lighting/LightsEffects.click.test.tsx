@@ -101,3 +101,36 @@ describe("the second effect", () => {
     expect(await onBoard()).toBeUndefined();
   });
 });
+
+describe("switching an effect off", () => {
+  async function open() {
+    const page = await mountWorkbench(<LightsEffects />, { board: memorySession(glove80Board, "mock"), mode: "draft" });
+    const slot = (second: boolean) => [...page.page.querySelectorAll<HTMLButtonElement>("button[aria-pressed]")].filter((card) => !!card.closest("[data-second-effect]") === second);
+    const card = (name: string, second = false) => slot(second).find((each) => each.textContent?.startsWith(name))!;
+    const chosen = (second = false) => slot(second).filter((each) => each.getAttribute("aria-pressed") === "true").map((each) => each.textContent);
+    return { page, card, chosen };
+  }
+
+  it("is a second click on its card, or None, for either one; a pick switches on again", async () => {
+    const { page, card, chosen } = await open();
+    await page.click(card("Flow"));
+    await page.click(card("Vortex", true));
+    await page.click(card("Vortex", true));
+    expect(chosen(true)).toEqual(["None"]);
+    await page.click(card("Flow"));
+    expect(chosen()).toEqual(["None"]);
+    expect(page.state().want.extension?.value).toBe(0);
+    await page.click(card("Gradient"));
+    expect(chosen()).toEqual(["Gradient"]);
+    expect(page.state().want.extension?.value).toBeGreaterThan(0);
+  });
+
+  it("moves the second effect down when the first gets None", async () => {
+    const { page, card, chosen } = await open();
+    await page.click(card("Flow"));
+    await page.click(card("Vortex", true));
+    await page.click(card("None"));
+    expect(chosen()).toEqual(["Vortex"]);
+    expect(chosen(true)).toEqual(["None"]);
+  });
+});

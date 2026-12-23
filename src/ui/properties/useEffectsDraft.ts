@@ -81,6 +81,18 @@ export function useEffectsDraft() {
     if (next) void io.setExtensionState({ ...next }, params, second ?? undefined);
   };
 
+  /** A card of the first slot, or None (undefined). The chosen one again is
+   *  None too. The firmware always has a first effect, so emptying it moves the
+   *  second one down, or switches the effects off where there is none. */
+  const pickEffect = (picked: number | undefined) => {
+    if (!device) return;
+    const on = device.value > 0;
+    if (picked !== undefined && !(on && picked === device.effect)) commit({ ...device, effect: picked, value: on ? device.value : lastOn.current });
+    else if (!on) return;
+    else if (overlayDraft !== undefined) commit({ ...device, effect: overlayDraft }, [], null);
+    else commit({ ...device, value: 0 });
+  };
+
   return {
     /** Null when the firmware has no effects. */
     draft,
@@ -89,7 +101,9 @@ export function useEffectsDraft() {
     /** A slider on its way: shown, not stored. */
     slide: (next: LightingExtensionState) => setSliding({ state: next }),
     overlayDraft,
-    setOverlayDraft: (second: number | undefined) => commit(device, [], second ?? null),
+    pickEffect,
+    /** A card of the second slot, or None; the chosen one again is None too. */
+    pickSecond: (second: number | undefined) => commit(device, [], second === overlayDraft ? null : (second ?? null)),
     hasOverlaySlot: extensionLayers !== null,
     blocks,
     effects,

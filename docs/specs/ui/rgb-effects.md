@@ -29,7 +29,7 @@ The firmware's effects across the whole keyboard, and the background under every
 
 ## States
 
-- **Effects** where the firmware has them (`lighting.extension`): the switch (value 0 is off), the effect, the second effect with None where the firmware has a second slot (closed until opened, "Plays on top of the first."), palette, brightness, speed, each picked effect's settings. Greyed out while off.
+- **Effects** where the firmware has them (`lighting.extension`): the switch (value 0 is off), the effect and the second effect, each with None where the firmware has a second slot (closed until opened, "Plays on top of the first."), palette, brightness, speed, each picked effect's settings. A click on the chosen card is None. None for the first effect moves the second down, or switches the effects off where there is none (the firmware always has a first). While off, palette, speed and settings are greyed; the cards stay, and a pick switches the effects on.
 - **Groups:** the cards of each gallery are under **Continuous effects**, **Effects on key press** and **Other effects** (Custom, and any name the app does not know): `groupedEffects`, `src/model/lighting/effect-kinds.ts`.
 - **Two effects:** the switch reads "Flow + Reactive". A second effect that moves on its own, Rain excepted, shows "{second} can hide most of {first}."; it never blocks.
 - **Custom** without an uploaded program says "nothing uploaded yet". On firmware without Custom its card is greyed, with "Custom is not in this keyboard's firmware." and **Open RGB Studio**.
