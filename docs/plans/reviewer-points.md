@@ -1,19 +1,19 @@
 # Plan: the open architecture work
 
-**Status:** Accepted. What is left of the reviewer's points (`docs/architecture-evaluation.md` says why); a step is removed here, and its todo item with it, in the pull request that does it. Where this page and the code differ, the code wins.
+**Status:** Accepted. What is left of the reviewer's points (`docs/architecture-evaluation.md` says why); a step is removed here, and its todo item with it, in the commit that does it. Where this page and the code differ, the code wins.
 
 The aim behind every step: RMK and Rynk will keep changing and more boards will come, so each thing is defined once (a keyboard item, a board, a wire type, a capacity, a Guard rule, a domain type), and the workbench works the same with or without the screens, so WebMCP, Flows and the screens are three callers of one thing.
 
 ## Order
 
-One PR per step, each from `master`.
+One step at a time.
 
 | # | Step | Todo | Size | Why here |
 |---|---|---|---|---|
 | 1 | Cut the whole-suite time, second half (the whole suite 91 s; `t:related` on a core file 73 s, still 80% of it) | 101 | M | Every later step and every push pays it |
 | — | A real keyboard replayed (the recording, the replay and the round trip on a replay are done; left: a Glove80's own transcripts) | 78, with 22 | M | Independent of the rest; needs a Glove80 |
 
-**The next PR:** todo 101 (the others in the table follow one per session; todo 78's "Left" line needs a Glove80).
+**Next:** todo 101 (the others in the table follow one per session; todo 78's "Left" line needs a Glove80).
 
 ## A real keyboard's answers, replayed (todo 78, with 22)
 

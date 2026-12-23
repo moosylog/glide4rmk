@@ -3,6 +3,7 @@
 A browser workbench for RMK/Rynk keyboards (Glove80, Go60 and plain RMK boards): edit the keymap, lighting and device settings live or in a file. The look and organization follow GLIDE: its colours, key drawing, top bar, side panel and key editor.
 
 ## Rules
+- A change to a screen is looked at in a real browser, desktop and phone, before it is pushed.
 - Leave every file you touch at least as clean as you found it.
 - Every change keeps the guards green. Do not add to a baseline or an allow-list to make a test pass; fix the code.
 - A decision that shapes the code goes in an ADR (`docs/adr/`, next number, one page, with a `**Status:**` line); `npm run docs` lists it in the README's table, which is never edited by hand.
@@ -38,10 +39,10 @@ A browser workbench for RMK/Rynk keyboards (Glove80, Go60 and plain RMK boards):
 
 ## Checking work
 - A session starts with `scripts/setup-session.sh`: the WASM clients CI built (the release `wasm-<WASM_KEY>`, else the branch `ci/vendor-wasm-out`; ADR 0082) into `src/vendor`, never committed, and `npm ci` when needed; it warns when they were built from another flake. With Nix, `npm run wasm` builds them; it and the pre-scripts of `npm test`/`build`/`dev` skip Nix when `src/vendor/WASM_KEY` matches the flake.
-- Then `npx tsc -b`, `npx oxlint` and the tests. `npm run t -- <paths>` prints only failures and totals; `npm run t:related -- <files>` runs only the tests whose imports reach the files you changed; run those, and the whole suite before a large merge. `just check` runs lint, tests and the production build.
-- The browser smoke test (`tests/e2e/smoke.spec.ts`, Playwright, Chromium only): `npm run e2e` installs Playwright's Chromium (only this script does, never the setup), builds with the simulated boards and checks that each opens, a key changes, Send writes it (on a desktop and on a phone) and the page logs no error. `E2E_CHROMIUM=/path/to/chrome npm run e2e` uses a browser already installed (where Playwright's download is blocked); `npm run e2e -- --headed` to watch. Checks runs it on every pull request.
+- Then `npx tsc -b`, `npx oxlint` and the tests. `npm run t -- <paths>` prints only failures and totals; `npm run t:related -- <files>` runs only the tests whose imports reach the files you changed; run those, and the whole suite before a large change. `just check` runs lint, tests and the production build.
+- The browser smoke test (`tests/e2e/smoke.spec.ts`, Playwright, Chromium only): `npm run e2e` installs Playwright's Chromium (only this script does, never the setup), builds with the simulated boards and checks that each opens, a key changes, Send writes it (on a desktop and on a phone) and the page logs no error. `E2E_CHROMIUM=/path/to/chrome npm run e2e` uses a browser already installed (where Playwright's download is blocked); `npm run e2e -- --headed` to watch. Checks runs it on every push to `master`.
 - Search only in `src/` and `docs/`; `.rgignore` hides golden files and fixtures (open one by path when needed).
 - When a change touches a module that writes to the keyboard, move its writes onto the one path in the same change (ADR 0013); never add a write that bypasses Guard and the draft.
 
 ## Docs
-Start at `docs/START-HERE.md`; it says which page to read when. Per change: a decision gets an ADR (`docs/adr/`, then `npm run docs`); a module or screen you change gets its page in `docs/specs/` updated in the same PR; a `docs/todo.md` item is removed in the PR that does it (with its step in `docs/plans/reviewer-points.md` and its point in `docs/architecture-evaluation.md`); a GLIDE port updates its row in `docs/glide-parity.md` (`scripts/glide-since.sh <feature>`). No line counts outside `docs/architecture-evaluation.md`'s dated section, and no log of what shipped.
+Start at `docs/START-HERE.md`; it says which page to read when. Per change: a decision gets an ADR (`docs/adr/`, then `npm run docs`); a module or screen you change gets its page in `docs/specs/` updated in the same commit; a `docs/todo.md` item is removed in the commit that does it (with its step in `docs/plans/reviewer-points.md` and its point in `docs/architecture-evaluation.md`); a GLIDE port updates its row in `docs/glide-parity.md` (`scripts/glide-since.sh <feature>`). No line counts outside `docs/architecture-evaluation.md`'s dated section, and no log of what shipped.
