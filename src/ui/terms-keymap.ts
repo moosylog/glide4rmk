@@ -70,12 +70,12 @@ export const KEYMAP_TERMS = {
     technical:
       "Converts a PC-style keymap to its macOS counterpart (and back — the swap is its own inverse). Rewrites every binding that names Ctrl or GUI: keys on all layers, combos, morse slots, forks, and macro steps. One step to undo.",
     friendly:
-      "Switches a PC layout to macOS shortcuts (and back — running it again swaps back). Updates every key, combo, tap pattern, conditional key, and macro that uses Ctrl or Command / Win. One step to undo.",
+      "Switches a PC layout to macOS shortcuts (and back — running it again swaps back). Updates every key, combo, tap pattern, modifier swap, and macro that uses Ctrl or Command / Win. One step to undo.",
   },
   "transform.osSwap.run": { technical: "Swap everywhere", friendly: "Swap shortcuts" },
   "transform.breakdown": {
     technical: "{keys} key {keyWord}, {tables} combo/morse/fork/macro {tableWord}",
-    friendly: "{keys} {keyWord}, {tables} combo, tap pattern, conditional key or macro {tableWord}",
+    friendly: "{keys} {keyWord}, {tables} combo, tap pattern, modifier swap or macro {tableWord}",
   },
   "transform.failed": { technical: "Transform failed: {message}", friendly: "Quick change failed: {message}" },
 
@@ -90,8 +90,8 @@ export const KEYMAP_TERMS = {
   "review.encoderMany": { technical: "{count} encoders", friendly: "{count} knobs" },
   "review.morseOne": { technical: "1 entry", friendly: "1 tap pattern" },
   "review.morseMany": { technical: "{count} entries", friendly: "{count} tap patterns" },
-  "review.forkOne": { technical: "1 fork", friendly: "1 conditional key" },
-  "review.forkMany": { technical: "{count} forks", friendly: "{count} conditional keys" },
+  "review.forkOne": { technical: "1 fork", friendly: "1 modifier swap" },
+  "review.forkMany": { technical: "{count} forks", friendly: "{count} modifier swaps" },
   "review.layerNames": { technical: "Layer names and order", friendly: "Layer names and order" },
   "review.layersChanged": { technical: "Layers: {parts}", friendly: "Layers: {parts}" },
   "review.profiles": { technical: "Tap-hold profiles", friendly: "Tap timing" },

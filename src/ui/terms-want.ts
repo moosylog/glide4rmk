@@ -41,7 +41,7 @@ export const WANT_TERMS = {
   "want.forks": { technical: "Make a key send something else while Shift is held (fork)", friendly: "Make a key send something else while Shift is held" },
   "want.forks.tip": {
     technical: "Make a fork in Forks: what the key sends, and what it sends instead while Shift or another modifier is held.",
-    friendly: "Make one in Conditional keys: what the key sends, and what it sends instead while Shift or another modifier is held.",
+    friendly: "Make one in Modifier Swap: what the key sends, and what it sends instead while Shift or another modifier is held.",
   },
   "want.profiles": { technical: "Tune how long a key must be held (tap-hold profiles)", friendly: "Tune how long a key must be held" },
   "want.profiles.tip": { technical: "Profiles holds the tap-hold timings keys share.", friendly: "Tap timing holds the timings keys share." },

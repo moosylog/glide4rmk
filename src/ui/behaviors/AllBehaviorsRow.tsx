@@ -45,7 +45,7 @@ function Details({ row, onDescription, onPlace, onThing }: { row: LibraryRow } &
   return (
     <div className="flex flex-col gap-2 border-t border-line-soft px-3 py-2.5 pl-10 text-small text-faint">
       <label className="flex items-center gap-2">
-        <span className="w-16 shrink-0 text-mute">Description</span>
+        <span className="w-16 shrink-0 text-mute">{term("behavior.description")}</span>
         <TextInput
           value={description}
           placeholder="What it is for"

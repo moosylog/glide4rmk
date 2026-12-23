@@ -107,7 +107,7 @@ export function EditorShell(props: EditorShellProps) {
           onName={onName}
           placeholder={namePlaceholder}
           subline={subtitle}
-          open={phoneOpen ? (cards.find((card) => card.id === selected)?.value ?? subtitle) : null}
+          open={phoneOpen ? (cards.find((card) => card.id === selected)?.label ?? cards.find((card) => card.id === selected)?.value ?? subtitle) : null}
           onBack={() => setPhoneOpen(false)}
           onClose={() => void leave()}
         />

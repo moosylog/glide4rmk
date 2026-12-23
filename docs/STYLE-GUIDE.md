@@ -32,7 +32,7 @@ No other size, Tailwind's own (`text-xs`) or free (`text-[11px]`). Fonts: Inter 
 ## Words (`src/architecture/wording.test.ts`, `src/ui/wording-screens.test.tsx`, `src/ui/terms.test.ts`)
 
 - **The app's own words come from `useTerms`** (`src/ui/terms.ts`); no screen writes a word the table holds, in either voice.
-- **Two voices** (ADR 0006, 0040): RMK's (Morse, Forks, Profiles, LED) and Friendly (Tap patterns, Conditional keys, Tap timing, Key). The Friendly | RMK pill (`src/ui/WordingPill.tsx`) switches them on the screen in use. A screen you touch is tested in both (`VOICES`, `speak`, `src/test/voices.ts`). Where each screen stands: [wording.md](wording.md).
+- **Two voices** (ADR 0006, 0040): RMK's (Morse, Forks, Profiles, LED) and Friendly (Tap patterns, Modifier Swap, Tap timing, Key). The Friendly | RMK pill (`src/ui/WordingPill.tsx`) switches them on the screen in use. A screen you touch is tested in both (`VOICES`, `speak`, `src/test/voices.ts`). Where each screen stands: [wording.md](wording.md).
 - **A word that is also a plain word elsewhere** (Tap, Hold, Delete) gets a term of its own only where the voices differ.
 - **Less text.** A control that explains itself needs no hint. *(No test.)*
 

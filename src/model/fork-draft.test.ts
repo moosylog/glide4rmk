@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Fork, KeyAction } from "./wire";
 import { emptyFork, noModifiers } from "./slots";
-import { forkProblem, groupKept, heldGroups, keysUsingFork, nextSide, withGroupKept, withHeldGroup, withOutputsSwapped } from "./fork-draft";
+import { forkProblem, groupKept, heldGroups, keysUsingFork, withGroupKept, withHeldGroup, withOutputsSwapped } from "./fork-draft";
 
 const key = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 
@@ -35,9 +35,6 @@ describe("a fork's held modifiers, as its sentence names them", () => {
     expect(withHeldGroup(on, "ctrl", null).modifiers).toEqual(noModifiers());
   });
 
-  it("go round off, either side, left, right as a chip is clicked", () => {
-    expect([undefined, "both", "left", "right"].map((side) => nextSide(side as never))).toEqual(["both", "left", "right", null]);
-  });
 });
 
 describe("a fork's held modifier used up or passed on", () => {

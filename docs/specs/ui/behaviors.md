@@ -28,14 +28,14 @@ Side panel                                  All your behaviors (a section)
 | Library in the side panel: entry row, kind tabs, Create, Paste, search, rows | `src/ui/behaviors/BehaviorLibrary.tsx`, `BehaviorRows.tsx`, `BehaviorRow.tsx` |
 | All your behaviors: filters, search, kinds, sort, rows that open to their uses, select and delete the unused, Copy and Paste | `src/ui/behaviors/AllBehaviors.tsx`, `AllBehaviorsRow.tsx`, `all-behaviors.ts` |
 | A kind's list (Profiles with the default profile's row) | `src/ui/behaviors/KindList.tsx`, `profile-default` |
-| The editor shell and each kind's editor; one picker | `src/ui/behaviors/editor/` (`EditorShell.tsx`, `EditorHeader.tsx`, `EditorCards.tsx`, `KindIcon.tsx`, `BehaviorPicker.tsx`, `MacroEditor.tsx`, `MorseEditor.tsx`, `ForkEditor.tsx`, `ProfileEditor.tsx`, `HoldTriggerKeys.tsx`) |
+| The editor shell and each kind's editor; one picker | `src/ui/behaviors/editor/` (`EditorShell.tsx`, `EditorHeader.tsx`, `EditorCards.tsx`, `KindIcon.tsx`, `BehaviorPicker.tsx`, `MacroEditor.tsx`, `MorseEditor.tsx`, `ForkEditor.tsx`, `ForkHeld.tsx`, `ProfileEditor.tsx`, `HoldTriggerKeys.tsx`) |
 | Rows built from the usage report | `src/workbench/behavior-rows.ts` (which rows, how used, what they store; `behaviorRowsInputOf` for callers without a screen), worded by `src/ui/behaviors/library.ts` |
 | Behavior details window (Friendly, RMK, JSON) | `src/ui/details/RowDetails.tsx` (`BehaviorDetails`, `behavior-details`), `src/workbench/row-reports.ts`, `row-reports-file.ts` |
 | Names and descriptions kept per keyboard | `src/workbench/keeping.ts` (ADR 0072), `src/model/behavior-labels.ts` |
 
 ## The editor window
 
-GLIDE's (`EditorShell`). The head has the kind's icon, "Your name for this …" (in plain words the firmware's own word follows) over the name on a line, and under it which one it is. The left column is "Actions" with the wording pill: the behavior's own card (its kind in small capitals), kept in sight, then its patterns or outputs indented on a tree line, each with a small label over what it does; cards that can swap have a grip. The selected card's editor is on the right. On a phone the cards come first and a card opens full screen, with Back and the card's name in the head.
+GLIDE's (`EditorShell`). The head has the kind's icon, "Your name for this …" (in plain words the firmware's own word follows) over the name on a line, and under it which one it is. The left column is "Actions" with the wording pill: the behavior's own card (its kind in small capitals), kept in sight, then its parts, patterns or outputs indented on a tree line, each with a small label over what it does; cards that can swap have a grip. The selected card's editor is on the right. On a phone the cards come first and a card opens full screen, with Back and the card's name in the head.
 
 ## The mini picker
 
@@ -52,12 +52,12 @@ GLIDE's (`EditorShell`). The head has the kind's icon, "Your name for this …" 
 
 - Filters: "Everything", "Not used", "In use". Usage words from `src/ui/terms.ts`: "{count}×", "not used", "only unused use it" (RMK) / "used only by unused ones" (Friendly), "Select all not used ({count})", "Delete {count} not used".
 - Row menus in the Behavior Library, each kind's list and All your behaviors offer "Show details…", opening the read-only Friendly, RMK and JSON details window for that macro, tap pattern, fork or profile.
-- The fork editor is GLIDE's mod-morph editor in RMK's words. It opens on a summary ("Normally Esc, with Shift ~", on how many keys it is used, a description field), then one sentence ("When you press [key] with [Shift] held, it sends [this], otherwise [that]"); each held modifier is a chip that goes round off, either side, left only, right only (`withHeldGroup` takes a side, `model/fork-draft.ts`); the "Becomes" card is "With Shift held" once one is chosen; and used up or passed on is one chip per held modifier. A fork keeps its own trigger and matches LEDs and mouse buttons too, so "More conditions" holds the rest of what it matches ("While any of these", "Unless any of these", "Keep held"). The keys that use a fork are the keys that send its trigger.
+- The fork editor is made as GLIDE's Modifier Swap, which is also its name in plain words ("Modifier Swap"; RMK's voice says Fork). Its cards: what it does in one line with the number of keys it is used on (its editor: the description), "Which key" (a fork keeps its own trigger: it changes every key that sends it), "Normally", and "With Shift held" (used up or passed on); the last two swap by dragging. The "With … held" editor has four wide modifier buttons ("Left or right only" shows the eight sides), "Keep the modifier held?" with one pill per held modifier, the mini picker, and "More settings" for the rest a fork matches (LEDs, mouse buttons, "Unless any of these", every kept modifier).
 - Every edit is an operation (`add_behavior`, `update_behavior`, `rename_behavior`, `delete_behavior`, `delete_unused_behaviors`, `paste_behaviors`): one Undo step, judged by Guard. Deleting what is still used asks first, with Guard's label and Show me.
 
 ## What adapts
 
-The kinds come from the capabilities `behaviors.macros`, `.morse`, `.forks`, `.profiles`; hold-trigger keys from `behaviors.profiles.holdTriggers` (without it the card says this firmware has none); the words from the voice (Morse / Tap patterns, Forks / Conditional keys, Profiles / Tap timing).
+The kinds come from the capabilities `behaviors.macros`, `.morse`, `.forks`, `.profiles`; hold-trigger keys from `behaviors.profiles.holdTriggers` (without it the card says this firmware has none); the words from the voice (Morse / Tap patterns, Forks / Modifier Swap, Profiles / Tap timing).
 
 ## Tests
 

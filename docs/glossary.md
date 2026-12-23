@@ -32,7 +32,7 @@ One word, one meaning. Code, docs and screens use these terms. The app's own wor
 - **Custom (timing):** a key light's effect with its timing in numbers: Period, Duty (Blink, in percent) or Step (Breathe), Phase. The named speeds are Fast, Normal and Slow.
 - **Battery bar:** three to eight selected keys given one status light together: they light one after the other as a half's battery fills (the Key tab's Shows, Battery bar).
 - **Magic layer:** MoErgo's layer for controlling the keyboard (Bluetooth, USB, RGB, Bootloader), with its status lights while held; on a Glove80 or Go60 the "MoErgo Magic layer" Flow sets up the layer named Magic, or adds one (ADR 0035, 0038).
-- **Behavior:** a numbered slot RMK stores that keys refer to: a macro, a Morse entry / Tap pattern, a Fork / Conditional key, or a Profile / Tap timing. Listed in the Behavior Library (ADR 0020).
+- **Behavior:** a numbered slot RMK stores that keys refer to: a macro, a Morse entry / Tap pattern, a Fork / Modifier Swap, or a Profile / Tap timing. Listed in the Behavior Library (ADR 0020).
 - **Hold-trigger keys** (RMK: positional hold triggers; friendly: which keys can make it a hold): the keys whose press turns a pending tap-hold of a profile into a hold. Chosen on a board in the profile's editor; none follows the board default, an empty board default lets every key (ADR 0051).
 - **Label:** a behavior's name and description. The keyboard stores none (a profile's name excepted); labels live beside what you want, in the browser per keyboard and in the layout file (ADR 0020).
-- **Voice:** the app's words in RMK's terms (Morse, Forks, Profiles, LED) or Friendly ones (Tap patterns, Conditional keys, Tap timing, Key), switched by the Friendly | RMK pill (ADR 0006, 0040).
+- **Voice:** the app's words in RMK's terms (Morse, Forks, Profiles, LED) or Friendly ones (Tap patterns, Modifier Swap, Tap timing, Key), switched by the Friendly | RMK pill (ADR 0006, 0040).

@@ -1,36 +1,33 @@
-// The fork editor in the editor shell (ADR 0020), as GLIDE's mod-morph
-// builder: one sentence, "When you press [key] with [Shift] held, it sends
-// [this], otherwise [that]" (ForkSentence), with each key a key face that opens
-// the picker below it, and the modifiers as chips. The cards are the same three
-// keys and More conditions (LEDs, mouse buttons, what stops it, what it keeps).
+// The fork editor in the editor shell (ADR 0020), made as GLIDE's Modifier
+// Swap: the cards are what it does in one line (with its description), the key
+// it changes, what that sends normally and what it sends with the modifiers
+// held. A fork keeps its own trigger: it changes every key that sends it.
 
 import { useState } from "react";
 import type { Fork, KeyAction } from "../../../model/action-types";
 import { emptyFork } from "../../../model/slots";
 import { labelAt } from "../../../model/behavior-labels";
 import { same } from "../../../model/deep-equal";
-import { forkProblem, groupKept, heldGroups, keysUsingFork, withGroupKept, withOutputsSwapped } from "../../../model/fork-draft";
+import { forkProblem, groupKept, heldGroups, keysUsingFork, withOutputsSwapped } from "../../../model/fork-draft";
 import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
-import { SectionLabel } from "../../kit";
+import { SectionLabel, TextInput } from "../../kit";
 import { BehaviorPicker } from "./BehaviorPicker";
 import type { Pick } from "../../keymap/pickKey";
-import { ModGrid } from "../../keymap/ModGrid";
-import { StateBitsEditor } from "../../advanced/bits";
-import { modifierLook } from "../../keyface/modifiers";
 import { useOs } from "../../preferences";
-import { cx } from "../../kit";
 import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
 import { EditorShell, type EditorCard } from "./EditorShell";
-import { FORK_PARTS, ForkSentence } from "./ForkSentence";
-import { ForkSummary } from "./ForkSummary";
+import { ForkHeld, ForkMore } from "./ForkHeld";
 import { heldWords } from "./fork-words";
 import { useApply } from "./useApply";
 
 /** What the picker shows for a fork's key or output: one action, Same as layer
  *  below or a tap pattern; null for a binding it has no tile for (a tap-hold). */
+type ForkPart = "trigger" | "negative_output" | "positive_output";
+const ROOT = "summary";
+
 function pickOf(binding: KeyAction): Pick | null {
   if (binding === "No" || binding === "Transparent") return binding;
   if (typeof binding !== "object") return null;
@@ -59,25 +56,42 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
   const ownDescription = slot === null ? "" : (labelAt(state.notes.labels, "forks", slot)?.description ?? "");
   const [description, setDescription] = useState(ownDescription);
   const os = useOs();
-  const [selected, setSelected] = useState<string>("trigger");
+  // A new one starts on the key it changes, a made one on what it sends with the modifiers held.
+  const [selected, setSelected] = useState<string>(slot === null ? "trigger" : "positive_output");
   const apply = useApply("forks", slot);
   const one = termFor(LIBRARY_KINDS.forks.one, wording);
+  const groups = heldGroups(draft.match_any);
   const held = heldWords(draft, os).join(" or ");
+  const heldOr = held || term("fork.aModifier");
+  const glyph = (binding: KeyAction) => keyText.glyph(binding).text || term("action.none");
+  const summary = held
+    ? term("fork.summary", { normal: glyph(draft.negative_output), held, becomes: glyph(draft.positive_output) })
+    : term("fork.summaryNone");
+  const uses = keysUsingFork(state.want.layers, draft);
+  const passed = groups.some(({ group }) => groupKept(draft, group));
 
   const cards: EditorCard[] = [
-    ...FORK_PARTS.map(({ id, term: label }) => ({
-      id,
-      // What it sends with the modifiers and otherwise swap, as GLIDE's mod-morph cases.
-      swap: id !== "trigger",
-      label: id === "positive_output" && held ? term("fork.withHeldCard", { held }) : term(label),
-      value: keyText.glyph(draft[id]).text || term("action.none"),
-    })),
-    { id: "more", value: term("fork.more") },
+    { id: ROOT, root: true, label: one, value: summary, sub: term(uses === 0 ? "fork.usedNone" : uses === 1 ? "fork.usedOne" : "fork.usedMany", { count: uses }) },
+    { id: "trigger", label: term("fork.trigger"), value: glyph(draft.trigger) },
+    // What it sends with the modifiers and otherwise swap, as GLIDE's mod-morph cases.
+    { id: "negative_output", swap: true, label: term("fork.negative"), value: glyph(draft.negative_output) },
+    {
+      id: "positive_output",
+      swap: true,
+      label: term("fork.withHeldCard", { held: heldOr }),
+      value: glyph(draft.positive_output),
+      sub: held ? `${held} · ${term(passed ? "fork.passedOn" : "fork.usedUp")}` : term("fork.noModifier"),
+    },
   ];
-  const part = FORK_PARTS.find((entry) => entry.id === selected)?.id ?? null;
+  const part = selected === ROOT ? null : (selected as ForkPart);
   const edit = setDraft;
   /** What a key or output sends, in plain words: one action as the keys say it, a whole binding described. */
   const plain = (binding: KeyAction) => (typeof binding === "object" && "Single" in binding ? keyText.label(binding.Single) : keyText.describe(binding));
+  const headings: Record<ForkPart, string> = {
+    trigger: term("fork.trigger"),
+    negative_output: term("fork.sendNormally"),
+    positive_output: term("fork.sendHeld", { held: heldOr }),
+  };
 
   return (
     <EditorShell
@@ -95,15 +109,17 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
       onClose={onClose}
       onSwap={() => edit(withOutputsSwapped(draft))}
     >
-      <ForkSummary fork={draft} uses={keysUsingFork(state.want.layers, draft)} description={description} onDescription={setDescription} />
-      <ForkSentence fork={draft} selected={part} onSelect={setSelected} onChange={edit} />
-      <PassedOn fork={draft} onChange={edit} />
-      <p className="text-small leading-relaxed text-mute">{term("fork.intro")}</p>
-      {part ? (
+      {part === null ? (
         <>
-          {pickOf(draft[part]) === null && (
-            <p className="text-small text-mute">{term("fork.wholeBinding", { binding: keyText.describe(draft[part]) })}</p>
-          )}
+          <SectionLabel>{term("behavior.description")}</SectionLabel>
+          <TextInput value={description} onChange={(event) => setDescription(event.target.value)} placeholder={term("fork.descriptionHint")} aria-label={term("behavior.description")} />
+        </>
+      ) : (
+        <>
+          {part === "positive_output" && <ForkHeld fork={draft} becomes={glyph(draft.positive_output)} onChange={edit} />}
+          <SectionLabel>{headings[part]}</SectionLabel>
+          {part === "trigger" && <p className="-mt-2 text-small text-mute">{term("fork.triggerHint")}</p>}
+          {pickOf(draft[part]) === null && <p className="text-small text-mute">{term("fork.wholeBinding", { binding: keyText.describe(draft[part]) })}</p>}
           <BehaviorPicker
             value={pickOf(draft[part])}
             text={plain(draft[part]) || term("action.none")}
@@ -111,53 +127,9 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
             wholeKey
             onPick={(pick) => edit({ ...draft, [part]: bindingOf(pick) })}
           />
+          {part === "positive_output" && <ForkMore fork={draft} onChange={edit} />}
         </>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <SectionLabel>{term("fork.match")}</SectionLabel>
-            <StateBitsEditor value={draft.match_any} onChange={(match_any) => edit({ ...draft, match_any })} />
-          </div>
-          <div className="flex flex-col gap-2">
-            <SectionLabel>{term("fork.suppress")}</SectionLabel>
-            <StateBitsEditor value={draft.match_none} onChange={(match_none) => edit({ ...draft, match_none })} />
-          </div>
-          <div className="flex flex-col gap-2">
-            <SectionLabel>{term("fork.keep")}</SectionLabel>
-            <ModGrid mods={draft.kept_modifiers} onChange={(kept_modifiers) => edit({ ...draft, kept_modifiers })} />
-            <p className="text-small text-mute">{term("fork.keepNote")}</p>
-          </div>
-        </div>
       )}
     </EditorShell>
-  );
-}
-
-/** Used up or passed on, one chip per held modifier: passed on, the computer gets the modifier too, like Shift+A. */
-function PassedOn({ fork, onChange }: { fork: Fork; onChange: (next: Fork) => void }) {
-  const term = useTerms();
-  const os = useOs();
-  const groups = heldGroups(fork.match_any);
-  if (groups.length === 0) return null;
-  return (
-    <div role="group" aria-label={term("fork.heldGroup")} className="flex flex-wrap items-center gap-1.5">
-      {groups.map(({ group }) => {
-        const kept = groupKept(fork, group);
-        return (
-          <button
-            key={group}
-            type="button"
-            aria-pressed={kept}
-            onClick={() => onChange(withGroupKept(fork, group, !kept))}
-            className={cx(
-              "h-7 cursor-pointer rounded-full border px-3 text-small font-semibold transition-colors",
-              kept ? "border-accent bg-accent-dim/40 text-accent" : "border-line-strong text-mute hover:text-ink",
-            )}
-          >
-            {modifierLook(group, os).word} · {term(kept ? "fork.passedOn" : "fork.usedUp")}
-          </button>
-        );
-      })}
-    </div>
   );
 }

@@ -1,6 +1,6 @@
 // How a fork names the modifiers it holds: in the computer's names, with the
-// side when only one is held ("Left Shift"). Shared by the sentence, the
-// summary and the "With Shift held" card.
+// side when only one is held ("Left Shift"). Shared by the cards, the
+// buttons and the pills.
 
 import type { Fork } from "../../../model/action-types";
 import { heldGroups, type HeldSide } from "../../../model/fork-draft";

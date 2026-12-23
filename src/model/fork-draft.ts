@@ -37,11 +37,6 @@ export function withHeldGroup(bits: StateBits, group: ModifierGroup, side: HeldS
   return { ...bits, modifiers: { ...bits.modifiers, [`left_${group}`]: left, [`right_${group}`]: right } };
 }
 
-/** What a chip's click does next: off, either side, left, right, off again. */
-export function nextSide(side: HeldSide | undefined): HeldSide | null {
-  return side === undefined ? "both" : side === "both" ? "left" : side === "left" ? "right" : null;
-}
-
 /** Whether the modifier a group holds is passed on with the output (kept) rather than used up. */
 export function groupKept(fork: Fork, group: ModifierGroup): boolean {
   return Boolean(fork.kept_modifiers[`left_${group}`] || fork.kept_modifiers[`right_${group}`]);

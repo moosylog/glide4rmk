@@ -62,7 +62,7 @@ const PLACES = {
   combos: { go: { section: "keymap" }, needs: "combos", keywords: ["combo", "combos", "chord", "press together", "keys together", "two keys at once", "same time", "simultaneous"] },
   morse: { go: { section: "morse" }, keywords: ["tap dance", "double tap", "doubletap", "triple tap", "tap twice", "tap pattern", "tap patterns", "morse", "second action"] },
   macros: { go: { section: "macros" }, keywords: ["macro", "macros", "type text", "text", "sequence", "string", "snippet", "type a word", "email address", "signature"] },
-  forks: { go: { section: "forks" }, keywords: ["fork", "forks", "shift", "shifted", "with shift", "when shifted", "different when shifted", "conditional", "conditional key"] },
+  forks: { go: { section: "forks" }, keywords: ["fork", "forks", "shift", "shifted", "with shift", "when shifted", "different when shifted", "conditional", "conditional key", "modifier swap"] },
   profiles: { go: { section: "profiles" }, keywords: ["timing", "tap timing", "hold timeout", "tapping term", "too fast", "too slow", "misfire", "accidental", "profile", "timeout"] },
   usage: { go: { section: "usage" }, keywords: ["behavior", "behaviors", "behaviour", "behaviours", "all behaviors", "library", "where used", "unused", "which keys use"] },
   transforms: { go: { section: "transforms" }, keywords: ["mac", "macos", "windows", "linux", "ctrl", "cmd", "command", "gui", "dual os", "swap ctrl", "operating system", "os"] },
