@@ -8,7 +8,7 @@ GLIDE is the standard for Key details (ADR 0041), and GLIDE4RMK's Friendly view 
 
 ## Decision
 
-This replaces ADR 0041's wording of the Friendly view; its report, three views and copying stand.
+This replaces ADR 0041's wording of the Friendly view and its window's layout; its report, three views and what is copied stand.
 
 - **GLIDE's report** (`ui/keymap/keyFriendly.ts`, `keyParts.ts`): "Layer · key — what it does", or the behavior's name, description and parts; then On the key, Combos, Reached from and Notes (at most six in a list, empty sections left out) and a footer with the app's build and the keyboard. It is plain English in both voices, as GLIDE's Friendly tab is.
 - **The Behavior line** of a tap-hold is its timing profile's name; on default timing Mod-tap, Layer-tap or Tap-hold.
@@ -18,6 +18,8 @@ This replaces ADR 0041's wording of the Friendly view; its report, three views a
 - **RMK's own keys** follow GLIDE's style: "set default layer X", "layer while held X with Ctrl", "Bluetooth clear all profiles", "output OutputUsb", "RGB RgbSpi".
 - **Kept beyond GLIDE:** the key's light as a line in On the key, and combos that turn the layer on in Reached from, by name.
 - **Not in RMK's layouts:** a key's text color and note, so those lines never appear.
+
+- **GLIDE's window** (`ui/details/DetailsDialog.tsx`, shared by key, layer, combo and behavior details): the header with the view switch, one reading area of a fixed height, "Show Markdown", and Copy that reads "Copied". A key's header is its picture, its place and "Key LH C5R3"; a thumb reads "Left hand · thumb key 4".
 
 ## Alternatives
 

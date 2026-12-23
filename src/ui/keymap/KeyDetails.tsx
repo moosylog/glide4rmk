@@ -21,6 +21,7 @@ import { useCapabilities } from "../use-capabilities";
 import { useKeyText } from "../useKeyText";
 import { keyFriendly } from "./keyFriendly";
 import { layerMetadataOf, morseProfilesOf } from "../../workbench/wanted";
+import { KeyDetailsHeader } from "./KeyDetailsHeader";
 import { useLayoutFile } from "./useLayoutFile";
 
 export function KeyDetails({ keyView, layer, onClose }: { keyView: KeyView; layer: number; onClose: () => void }) {
@@ -65,8 +66,7 @@ export function KeyDetails({ keyView, layer, onClose }: { keyView: KeyView; laye
 
   return (
     <DetailsDialog
-      title={keyView.address ?? `Row ${keyView.row}, column ${keyView.col}`}
-      subtitle={report.layer.name}
+      header={<KeyDetailsHeader keyView={keyView} action={report.action} decoration={report.decoration} />}
       ariaLabel="Key details"
       copiedMessage="Key details copied"
       testId="key-details"

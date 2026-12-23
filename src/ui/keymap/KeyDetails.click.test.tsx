@@ -49,6 +49,26 @@ describe("Key details", () => {
     await page.unmount();
   });
 
+  it("heads the window with the key's place, and shows the Markdown on asking", async () => {
+    setWording("friendly");
+    const page = await detailsOf(3, 1);
+    expect(dialog(page)?.querySelector("h2")?.textContent).toBe("Left hand · row 4, column 5");
+    expect(dialog(page)?.textContent).toContain("Key LH C5R4");
+    await page.click(page.button("Show Markdown"));
+    expect(page.page.querySelector<HTMLTextAreaElement>('[data-testid="key-details-source"]')?.value).toContain("**Base · LH C5R4**");
+    await page.click(page.button("Show formatted"));
+    expect(page.page.querySelector('[data-testid="key-details-friendly"]')).not.toBeNull();
+    await page.unmount();
+  });
+
+  it("says Copied for a moment after copying", async () => {
+    vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const page = await detailsOf(3, 1);
+    await page.click(page.button(/^Copy $/));
+    await page.until(() => /Copied/.test(dialog(page)?.textContent ?? ""), "Copied");
+    await page.unmount();
+  });
+
   it("copies the view on show, and closes with Escape", async () => {
     const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     const page = await detailsOf(3, 1);

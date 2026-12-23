@@ -14,7 +14,7 @@ import { useWorkbench } from "../state";
 import { termFor, useTerms, useWording } from "../terms";
 import { useKeyText } from "../useKeyText";
 import { sectionsMarkdown } from "../keymap/keyDetailsText";
-import { DetailsDialog } from "./DetailsDialog";
+import { DetailsDialog, DetailsTitle } from "./DetailsDialog";
 import { Sections } from "./Sections";
 import { behaviorDetailsSections, comboDetailsSections, layerDetailsSections, type RowDetailsWords } from "./rowDetailsText";
 
@@ -52,8 +52,7 @@ export function LayerDetails({ layer, onClose }: { layer: number; onClose: () =>
 
   return (
     <DetailsDialog
-      title={report.name}
-      subtitle={`Layer ${report.index}${report.isDefault ? " · default" : ""}`}
+      header={<DetailsTitle title={report.name} subtitle={`Layer ${report.index}${report.isDefault ? " · default" : ""}`} />}
       ariaLabel="Layer details"
       copiedMessage="Layer details copied"
       testId="layer-details"
@@ -80,8 +79,7 @@ export function ComboDetails({ slot, onClose }: { slot: number; onClose: () => v
 
   return (
     <DetailsDialog
-      title={report.name ?? slotTag}
-      subtitle={report.name ? slotTag : undefined}
+      header={<DetailsTitle title={report.name ?? slotTag} subtitle={report.name ? slotTag : undefined} />}
       ariaLabel="Combo details"
       copiedMessage="Combo details copied"
       testId="combo-details"
@@ -108,8 +106,7 @@ export function BehaviorDetails({ kind, index, onClose }: { kind: BehaviorKind; 
 
   return (
     <DetailsDialog
-      title={report.name ?? `${kindLabel} ${index}`}
-      subtitle={report.name ? `${kindLabel} ${index}` : undefined}
+      header={<DetailsTitle title={report.name ?? `${kindLabel} ${index}`} subtitle={report.name ? `${kindLabel} ${index}` : undefined} />}
       ariaLabel="Behavior details"
       copiedMessage="Behavior details copied"
       testId="behavior-details"

@@ -5,6 +5,7 @@
 import type { KeyView } from "../../model/keyboard";
 import type { KeyGlyph } from "../labels";
 import { CAP_INSET } from "./geometry";
+import type { KeyDecor } from "./decor";
 import { KeyLabel } from "./keys";
 
 const VIEW: KeyView = {
@@ -15,10 +16,10 @@ const VIEW: KeyView = {
 };
 const CAP = 1 - CAP_INSET * 2;
 
-export function KeyPreview({ glyph }: { glyph: KeyGlyph }) {
+export function KeyPreview({ glyph, appearance }: { glyph: KeyGlyph; appearance?: KeyDecor["appearance"] }) {
   return (
     <svg viewBox={`${CAP_INSET} ${CAP_INSET} ${CAP} ${CAP}`} className="size-full" aria-hidden>
-      <KeyLabel view={VIEW} decor={{ glyph }} />
+      <KeyLabel view={VIEW} decor={{ glyph, appearance }} />
     </svg>
   );
 }
