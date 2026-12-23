@@ -9,6 +9,13 @@ describe("the picture of a layer", () => {
     expect(resolveCssVars("fill: var(--missing, red); a: var(--empty)", lookup)).toBe("fill: red; a: none");
   });
 
+  it("stays valid SVG when a value has double quotes, as a font list does", () => {
+    const lookup = () => '"Inter", system-ui, "Segoe UI", sans-serif';
+    expect(resolveCssVars('<text font-family="var(--font-sans)">A</text>', lookup)).toBe(
+      `<text font-family="'Inter', system-ui, 'Segoe UI', sans-serif">A</text>`,
+    );
+  });
+
   it("is named for the layout and the layer, with characters any system keeps", () => {
     expect(pictureFileName("My layout.json", "Base")).toBe("My_layout-Base.png");
     expect(pictureFileName("", "")).toBe("layout.png");

@@ -2,13 +2,15 @@
 // reads its colours from CSS variables, which a picture made from the SVG alone
 // cannot see; they are written in first (ADR 0096).
 
-/** `var(--name)` and `var(--name, fallback)` replaced by their values, however deep they nest. */
+/** `var(--name)` and `var(--name, fallback)` replaced by their values, however deep they nest. A double quote in a value becomes a single one: the value often lands inside an attribute. */
 export function resolveCssVars(markup: string, lookup: (name: string) => string): string {
   const pattern = /var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*?))?\s*\)/g;
   let text = markup;
   for (let pass = 0; pass < 6 && pattern.test(text); pass++) {
     pattern.lastIndex = 0;
-    text = text.replace(pattern, (_all, name: string, fallback?: string) => lookup(name).trim() || fallback?.trim() || "none");
+    text = text.replace(pattern, (_all, name: string, fallback?: string) =>
+      (lookup(name).trim() || fallback?.trim() || "none").replaceAll('"', "'"),
+    );
     pattern.lastIndex = 0;
   }
   return text;
