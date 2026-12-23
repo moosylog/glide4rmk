@@ -28,7 +28,7 @@ export interface OfferedModes {
 
 /** GLIDE's choice: the modes in a well, the chosen one filled with the accent; each its icon over the word the pad on the keyboard says. */
 function ModeChoice({ kinds, value, label, onPick }: { kinds: PointingModeKind[]; value: PointingModeKind; label: string; onPick: (kind: PointingModeKind) => void }) {
-  const { word } = usePadWords();
+  const { word, term } = usePadWords();
   return (
     <div role="group" aria-label={label} className="grid shrink-0 grid-cols-4 gap-1 rounded-xl border border-line bg-raised p-1 sm:grid-cols-7">
       {kinds.map((kind) => (
@@ -37,6 +37,7 @@ function ModeChoice({ kinds, value, label, onPick }: { kinds: PointingModeKind[]
           type="button"
           data-testid={`pad-mode-${kind}`}
           aria-pressed={kind === value}
+          title={term(`pad.explain.${kind}` as TermId)}
           onClick={() => onPick(kind)}
           className={cx(
             "flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-center text-small font-semibold transition-colors duration-120",

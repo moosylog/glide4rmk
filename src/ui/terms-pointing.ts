@@ -12,6 +12,8 @@ export const POINTING_TERMS = {
   // The window's rail.
   "pad.default": { technical: "Other layers", friendly: "Other layers" },
   "pad.defaultAll": { technical: "Every layer", friendly: "Every layer" },
+  "pad.aboutLayers": { technical: "About layers", friendly: "About layers" },
+  "pad.layersSay": { technical: "A layer is another set of keys you switch to. Add one to have this do something else while it is on.", friendly: "A layer is another set of keys you switch to. Add one to have this do something else while it is on." },
   "pad.addLayer": { technical: "+ Add layer…", friendly: "+ Add layer…" },
   "pad.removeLayer": { technical: "Use the default on {layer} again", friendly: "Use the default on {layer} again" },
   "pad.onLayerShort": { technical: "On {layer}", friendly: "On {layer}" },
@@ -115,10 +117,10 @@ export const POINTING_TERMS = {
   "pad.button.none": { technical: "Nothing", friendly: "Nothing" },
   "pad.button.other": { technical: "Another button, kept as it is", friendly: "Another button, kept as it is" },
   // Settings the window does not show.
-  "pad.hiddenOne": { technical: "1 advanced setting is kept as it is, not shown here.", friendly: "1 advanced setting is kept as it is, not shown here." },
-  "pad.hiddenMany": { technical: "{count} advanced settings are kept as they are, not shown here.", friendly: "{count} advanced settings are kept as they are, not shown here." },
+  "pad.hiddenOne": { technical: "1 advanced setting is kept as it is. Nothing to do.", friendly: "1 advanced setting is kept as it is. Nothing to do." },
+  "pad.hiddenMany": { technical: "{count} advanced settings are kept as they are. Nothing to do.", friendly: "{count} advanced settings are kept as they are. Nothing to do." },
   // When the keyboard's settings could not be read, or it has none.
-  "pad.readFailed": { technical: "Could not read the pointing configuration: {error}", friendly: "Could not read this keyboard's settings for it: {error}" },
+  "pad.readFailed": { technical: "Pointing configuration not read: check the connection, then read again. ({error})", friendly: "Nothing to show yet: check that the keyboard is connected, then read again. ({error})" },
   "pad.retry": { technical: "Read again", friendly: "Read again" },
   "pad.notSetUp": { technical: "No settings yet: it works as the firmware sets it up.", friendly: "No settings yet: it works as the keyboard sets it up." },
   "pad.setUp": { technical: "Set up", friendly: "Set up" },

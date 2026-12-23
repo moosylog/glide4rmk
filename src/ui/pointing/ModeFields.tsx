@@ -17,6 +17,7 @@ import {
   type PointingMotion,
 } from "../../model/pointing-settings";
 import { SectionLabel, cx } from "../kit";
+import { CheckMark } from "./CheckMark";
 import { MouseDrawing } from "./MouseDrawing";
 import { usePadWords } from "./padWords";
 
@@ -31,7 +32,8 @@ const OFF = "border-line bg-raised text-mute hover:text-ink";
 /** A choice that is on or off, as GLIDE's toggle buttons. */
 function Toggle({ on, onClick, testId, children }: { on: boolean; onClick: () => void; testId: string; children: ReactNode }) {
   return (
-    <button type="button" data-testid={testId} aria-pressed={on} onClick={onClick} className={cx(TOGGLE, "py-1.5", on ? ON : OFF)}>
+    <button type="button" data-testid={testId} aria-pressed={on} onClick={onClick} className={cx(TOGGLE, "gap-1.5 py-1.5", on ? ON : OFF)}>
+      <CheckMark on={on} />
       {children}
     </button>
   );
@@ -87,7 +89,10 @@ export function DirectionField({ mode, onChange }: { mode: PointingMode; onChang
                 <ResultIcon motion={motion} />
                 <Arrow to={to} />
               </span>
-              <span>{term(`pad.axis.${axis}`)}</span>
+              <span className="flex items-center gap-1.5">
+                <CheckMark on={on} />
+                {term(`pad.axis.${axis}`)}
+              </span>
             </button>
           );
         })}

@@ -10,6 +10,7 @@ import { PickKeycode } from "../keymap/PickKey";
 import { cx } from "../kit";
 import type { TermId } from "../terms";
 import { useKeyText } from "../useKeyText";
+import { intoView } from "./intoView";
 import { MouseDrawing } from "./MouseDrawing";
 import { usePadWords } from "./padWords";
 
@@ -42,7 +43,7 @@ export function KeyPad({ mode, onChange }: { mode: PointingMode; onChange: (mode
       onClick={() => setOpen(open === field ? null : field)}
       className={cx(
         PLACE[field],
-        "flex h-14 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border bg-raised px-1 shadow-sm transition-colors duration-120 hover:border-line-strong",
+        "flex h-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border bg-raised px-1 shadow-sm transition-colors duration-120 hover:border-line-strong",
         open === field ? "border-accent" : "border-line",
         off(field) && "opacity-40",
       )}
@@ -60,12 +61,12 @@ export function KeyPad({ mode, onChange }: { mode: PointingMode; onChange: (mode
     }}>
       <div className="grid w-full grid-cols-3 grid-rows-3 gap-1.5">
         {keys.map(({ field, code }) => cap(field, code))}
-        <div className="col-start-2 row-start-2 flex h-14 items-center justify-center">
+        <div className="col-start-2 row-start-2 flex h-11 items-center justify-center">
           <MouseDrawing selected="none" className="pad-mouse h-10 w-7 text-faint" />
         </div>
       </div>
       {open && (
-        <div className="rounded-lg border border-line-soft bg-well p-2 [&_.overflow-x-auto]:shrink-0">
+        <div ref={intoView} className="rounded-lg border border-line-soft bg-well p-2 [&_.overflow-x-auto]:shrink-0">
           <div className="mb-1.5 text-small font-semibold text-mute">{term(`pad.key.${open}` as TermId)}</div>
           <PickKeycode
             onPick={(code) => {

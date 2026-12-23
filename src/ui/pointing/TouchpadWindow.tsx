@@ -63,7 +63,7 @@ function Frame({ label, summary, layer, tall, children }: { label: string; summa
         aria-label={label}
         data-testid="touchpad-window"
         onPointerDown={(event) => event.stopPropagation()}
-        className={cx("flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl outline-none border border-line-strong bg-panel shadow-2xl", tall && "h-[42rem]")}
+        className={cx("flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl outline-none border border-line-strong bg-panel shadow-2xl", tall && "h-[46rem]")}
       >
         <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-4 sm:px-6">
           <MouseDrawing selected="left" className="pad-mouse h-6 w-4 shrink-0 text-accent" />

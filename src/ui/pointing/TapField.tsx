@@ -12,6 +12,7 @@ import { PickKeycode } from "../keymap/PickKey";
 import { SectionLabel, cx } from "../kit";
 import { useKeyText } from "../useKeyText";
 import { ButtonPicker, type Fixed } from "./ButtonPicker";
+import { intoView } from "./intoView";
 import { usePadWords } from "./padWords";
 
 /** A fingertip touching: what "tap" looks like. */
@@ -54,14 +55,17 @@ export function TapField({ mode, tapButtons, onChange }: { mode: PointingMode; t
           title={term("pad.key.keycode_tap")}
           onClick={() => setPicking(!picking)}
           className={cx(
-            "flex h-14 w-28 cursor-pointer items-center justify-center rounded-lg border bg-raised px-1 shadow-sm hover:border-line-strong",
+            "flex h-14 w-28 cursor-pointer items-center justify-center gap-2 rounded-lg border bg-raised px-1 shadow-sm hover:border-line-strong",
             picking ? "border-accent" : "border-line",
           )}
         >
-          <span className="max-w-full truncate font-mono text-ui font-semibold text-ink">{name}</span>
+          <span className="min-w-0 truncate font-mono text-ui font-semibold text-ink">{name}</span>
+          <svg className="size-3.5 shrink-0 text-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4" />
+          </svg>
         </button>
         {picking && (
-          <div className="rounded-lg border border-line-soft bg-well p-2 [&_.overflow-x-auto]:shrink-0">
+          <div ref={intoView} className="rounded-lg border border-line-soft bg-well p-2 [&_.overflow-x-auto]:shrink-0">
             <PickKeycode
               onPick={(code) => {
                 onChange(withPointingKey(mode, "keycode_tap", code));

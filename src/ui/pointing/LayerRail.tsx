@@ -7,6 +7,7 @@ import type { PointingMode } from "../../model/action-types";
 import { TrashIcon } from "../icons";
 import { cx } from "../kit";
 import { pointingRowKind } from "../../model/pointing-settings";
+import { useInfo } from "./Info";
 import { ModeIcon } from "./ModeIcon";
 import { usePadWords } from "./padWords";
 
@@ -37,6 +38,7 @@ export function LayerRail({
   onRemove: (layer: number) => void;
 }) {
   const { term, summary } = usePadWords();
+  const about = useInfo(term("pad.aboutLayers"), term("pad.layersSay"));
   const rowClass = (on: boolean) => cx("rounded-lg transition-colors duration-120", on ? "bg-accent-fill text-on-accent shadow-sm" : "text-ink hover:bg-raised");
   const sub = (on: boolean) => cx("block truncate text-caption font-medium", on ? "text-on-accent" : "text-faint");
   const overrides = rows.filter((row) => row.layer !== null);
@@ -79,13 +81,14 @@ export function LayerRail({
           </div>
         );
       })}
+      <div className="mt-1 flex items-center gap-1">
       {addable.length > 0 && !noRoom && (
         <select
           data-testid="pad-add-layer"
           aria-label={term("pad.addLayer")}
           value=""
           onChange={(event) => onAdd(Number(event.target.value))}
-          className="mt-1 w-full cursor-pointer rounded-lg border border-dashed border-line bg-well px-2.5 py-2 text-body font-semibold text-mute hover:text-ink"
+          className="min-w-0 flex-1 cursor-pointer rounded-lg border border-dashed border-line bg-well px-2.5 py-2 text-body font-semibold text-mute hover:text-ink"
         >
           <option value="" disabled>
             {term("pad.addLayer")}
@@ -97,6 +100,9 @@ export function LayerRail({
           ))}
         </select>
       )}
+        <span className="ml-auto">{about.button}</span>
+      </div>
+      {about.note}
       {noRoom && <p className="mt-1 px-1 text-caption text-faint">{noRoom}</p>}
     </div>
   );
