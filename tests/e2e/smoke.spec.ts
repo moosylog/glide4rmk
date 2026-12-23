@@ -68,7 +68,11 @@ test("The tabs under the board: all in sight, or a triangle away", async ({ page
     await expect(last).toBeAttached();
   };
 
-  await open(900);
+  await open(1000);
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(down).toHaveCount(0);
+  // Wider letters wrap the labels, as another machine's fonts may: the panel follows.
+  await page.addStyleTag({ content: '[role="tab"] { letter-spacing: 0.1em }' });
   await expect(last).toBeInViewport({ ratio: 1 });
   await expect(down).toHaveCount(0);
 

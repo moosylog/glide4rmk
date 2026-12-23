@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "../kit";
 import { WideTriangleIcon } from "../icons";
+import { reportTabColumnHeight } from "./tabColumnHeight";
 
 export function TabColumn({ column, selected, className, listClassName, children }: {
   /** Whether the tabs may stand in a column (not with the editor beside). */
@@ -23,9 +24,18 @@ export function TabColumn({ column, selected, className, listClassName, children
     if (!box) return;
     const up = box.scrollTop > 1;
     const down = box.scrollTop + box.clientHeight < box.scrollHeight - 1;
-    const over = box.scrollHeight > box.clientHeight + 1;
+    const first = box.firstElementChild;
+    const last = box.lastElementChild;
+    if (column && first && last) {
+      // The tabs, the list's padding around them and the panel's top line.
+      const { paddingTop, paddingBottom, flexDirection } = getComputedStyle(box);
+      const tabs = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
+      if (flexDirection === "column" && tabs > 0) reportTabColumnHeight(tabs + parseFloat(paddingTop) + parseFloat(paddingBottom) + 1);
+    }
+    // Against the whole box, triangles included: they go again when the panel grows to fit.
+    const over = box.scrollHeight > (box.parentElement ?? box).clientHeight + 1;
     setMore((now) => (now.over === over && now.up === up && now.down === down ? now : { over, up, down }));
-  }, []);
+  }, [column]);
 
   useEffect(() => {
     measure();
@@ -34,7 +44,8 @@ export function TabColumn({ column, selected, className, listClassName, children
     const box = list.current;
     if (!box || typeof ResizeObserver === "undefined") return;
     const watch = new ResizeObserver(measure);
-    watch.observe(box);
+    // The groups too: a font that arrives late makes them taller.
+    for (const each of [box, ...box.children]) watch.observe(each);
     return () => watch.disconnect();
   }, [measure]);
   // Only the list moves: scrollIntoView would move the page too. Again once the

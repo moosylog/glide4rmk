@@ -17,16 +17,23 @@ function stored(key: string): number | null {
 /** A pane size in px, kept between `min` and `max` and remembered under `key`. */
 export function usePaneSize(key: string, initial: number, min: number, max: number) {
   const clamp = useCallback((value: number) => Math.round(Math.min(max, Math.max(min, value))), [min, max]);
-  const [size, setSizeState] = useState(() => clamp(stored(key) ?? initial));
+  // Until someone drags it the pane follows `initial`, which may be measured
+  // only after the first frame.
+  const [chosen, setChosen] = useState(() => stored(key));
+  const size = clamp(chosen ?? initial);
   const setSize = useCallback(
     (value: number) => {
       const next = clamp(value);
-      setSizeState(next);
+      setChosen(next);
       writeSetting(key, String(next));
     },
     [clamp, key],
   );
-  return { size, setSize, reset: () => setSize(initial), min, max };
+  const reset = useCallback(() => {
+    setChosen(null);
+    writeSetting(key, "");
+  }, [key]);
+  return { size, setSize, reset, min, max };
 }
 
 /**

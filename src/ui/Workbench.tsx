@@ -54,8 +54,7 @@ function SectionLoading() {
 }
 import { LIBRARY_ORDER } from "./behaviors/library";
 import { ResizeHandle, usePaneSize } from "./panes";
-import { KEY_TABS } from "./keymap/editorTabs";
-import { useEditorTabs } from "./lighting/useEditorTabs";
+import { useTabColumnHeight } from "./keymap/tabColumnHeight";
 import { browserStorage, SETTING_KEYS } from "./settings";
 import { InspectorShell, cx } from "./kit";
 import { historyShortcut } from "../model/history";
@@ -130,13 +129,12 @@ export function KeymapScreen() {
   // On a narrow screen the editor goes under the board and the page scrolls:
   // squeezed into one screen, the panel would cover the board and lose its heading.
   const stacked = "max-lg:flex-none";
-  // With the light tabs the column is seven tabs high: the panel starts tall
-  // enough for all of them, where the window leaves the board its room. Lower
-  // than that, the column scrolls (keymap/TabColumn.tsx). The browser test fails
-  // if the column outgrows ALL_TABS_HIGH.
-  const lit = useEditorTabs().length > KEY_TABS.length;
+  // The panel starts tall enough for the whole column of tabs, where the window
+  // leaves the board its room. Lower than that, the column scrolls
+  // (keymap/TabColumn.tsx).
+  const column = useTabColumnHeight();
   const windowHeight = typeof window === "undefined" ? 0 : window.innerHeight;
-  const tall = lit ? Math.max(PANEL_HIGH, Math.min(ALL_TABS_HIGH, windowHeight - BOARD_ROOM)) : PANEL_HIGH;
+  const tall = Math.max(PANEL_HIGH, Math.min(column, windowHeight - BOARD_ROOM));
   const heightPane = usePaneSize(SETTING_KEYS.keyEditorHeight, tall, 180, 640);
   const widthPane = usePaneSize(SETTING_KEYS.keyEditorWidth, 480, 360, 760);
   const codeDockPane = usePaneSize(SETTING_KEYS.codeDockWidth, 380, 260, 720);
@@ -211,10 +209,9 @@ function DocumentTransferProvider({ children, openFile }: { children: ReactNode;
   return <DocumentTransferContext value={transfer}>{children}</DocumentTransferContext>;
 }
 
-/** The panel under the board: its usual height, the height that holds all seven
- *  tabs, and what the top bar and a usable board take of the window. */
+/** The panel under the board: its usual height, and what the top bar and a
+ *  usable board take of the window. */
 const PANEL_HIGH = 310;
-const ALL_TABS_HIGH = 488;
 const BOARD_ROOM = 372;
 
 export function Workbench({
