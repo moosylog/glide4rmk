@@ -70,7 +70,7 @@ describe("a file's decorations", () => {
 describe("a layout with decorations through the workbench", () => {
   it("is exported with the decorations the layout has", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ state, io }) => {
-      io.setDecorations({ "0.0": { background: "#112233", label: "Hi" } });
+      io.setNotes({ decorations: { "0.0": { background: "#112233", label: "Hi" } } });
       const text = exportDocument(state(), catalog, "moergo-json");
       expect(decorationsFromFile(text, "moergo-json")).toEqual({ "0.0": { background: "#112233", label: "Hi" } });
       expect(renderDocument(snapshotFromState(state()), catalog, "moergo-json")).not.toContain("#112233");

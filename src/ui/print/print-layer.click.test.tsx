@@ -12,10 +12,10 @@ describe("the sheet of a layer", () => {
   it("draws the colour, label and picture given to keys, and the layer's name", async () => {
     const page = await mountWorkbench(<LayerSheet layer={0} />, { fixture: "tailorkey", mode: "draft" });
     expect(page.page.innerHTML).not.toContain('fill="#ffecb3"');
-    await page.bench.io.setDecorations({
+    await page.bench.io.setNotes({ decorations: {
       "0.29": { background: "#ffecb3", label: "Hello" },
       "0.30": { icon: "fa-angle-double-up" },
-    });
+    } });
     await page.wait(0);
     const html = page.page.innerHTML;
     expect(html).toContain('fill="#ffecb3"');

@@ -29,7 +29,7 @@ describe("key groups the person marks", () => {
         .map(({ row, col }) => ({ row, col }));
       expect(home).toHaveLength(8);
       const sent = bench.dispatched.length;
-      io.setKeyGroups(withGroupMarked(state().notes.keyGroups, "home_row", home));
+      io.setNotes({ keyGroups: withGroupMarked(state().notes.keyGroups, "home_row", home) });
       expect(state().history.past).toHaveLength(1);
       expect(state().basedOn).toEqual([]);
       expect(bench.dispatched.slice(sent).map(({ type }) => type)).toEqual(["notesSet"]);
@@ -50,7 +50,7 @@ describe("key groups the person marks", () => {
 
   it("are not the groups of a board the registry knows: a Glove80 file keeps its own", async () => {
     await withTestWorkbench({ fixture: "plain", board: { lighting: false, pointing: false } }, { mode: "draft" }, async (bench) => {
-      bench.io.setKeyGroups({ home_row: [{ row: 0, col: 0 }] });
+      bench.io.setNotes({ keyGroups: { home_row: [{ row: 0, col: 0 }] } });
       expect(bench.flows.board.groups).toBe(GLOVE80_KEY_GROUPS);
     });
   });
@@ -58,7 +58,7 @@ describe("key groups the person marks", () => {
   it("are saved with the layout and read back", async () => {
     await withTestWorkbench({ fixture: "plain", board: { lighting: false, pointing: false } }, { mode: "draft" }, async ({ io, state }) => {
       const marks = { thumbs: [{ row: 5, col: 3 }, { row: 5, col: 10 }] };
-      io.setKeyGroups(marks);
+      io.setNotes({ keyGroups: marks });
       for (const format of ["toml", "moergo-json"] as const) {
         expect(keyGroupsFromFile(exportDocument(state(), offlineGlove80Catalog(), format), format)).toEqual(marks);
       }

@@ -12,7 +12,6 @@ import { layerSlotMapping, layerStructure, type LayerStructure } from "../../mod
 import { sameValue } from "../../model/deep-equal";
 import type { LayerMapping } from "../../model/layer-mapping";
 import type { KeyboardImage, SyncItem } from "../../sync";
-import { followLayers, type Decorations } from "../../model/decorations";
 import { itemRecordOf } from "../../sync/kinds/records";
 
 export interface LayerChange {
@@ -60,12 +59,13 @@ export function onlyRewritten(change: LayerChange, item: SyncItem, before: unkno
   return forward !== null && sameValue(forward.value, after);
 }
 
-/** The decorations once the layers go from `from`'s to `to`'s other than by a
- *  layer operation (a discard or a forgotten draft takes a layer change back):
- *  each layer's go with it, matched by name (ADR 0062, 0094). */
-export function decorationsFollowing(decorations: Decorations, from: KeyboardImage, to: KeyboardImage): Decorations {
-  if (!layerStructure(from.metadata, to.metadata)) return decorations;
+/** The order (destination → source slot) that takes the layers from `from`'s to
+ *  `to`'s other than by a layer operation (a discard, a forgotten draft), matched
+ *  by name, so what is kept per key can go with them (ADR 0062, 0094); null when
+ *  no layer moves. */
+export function orderTakingBack(from: KeyboardImage, to: KeyboardImage): number[] | null {
+  if (!layerStructure(from.metadata, to.metadata)) return null;
   const order = to.metadata.map(() => -1);
   layerSlotMapping(from.metadata, to.metadata).forEach((destination, source) => (order[destination] = source));
-  return followLayers(decorations, order);
+  return order;
 }

@@ -23,11 +23,9 @@ import { same } from "../model/deep-equal";
 import type { KeyboardImage } from "../sync/image";
 import { parseDocument, renderDocument, snapshotFromState } from "./document";
 import type { ConfigFormat, ExtensionCatalog, ImportNote, RuntimeSnapshot } from "./document";
-import { withTomlLabels } from "./behavior-labels";
-import { withModules } from "./add-ons";
-import { withKeyGroups } from "./key-groups";
 import { layoutOnto, type ImportedLayout } from "./import-layout";
-import { decorationNotes, withDecorations } from "./decorations";
+import { decorationNotes } from "./decorations";
+import { withNotesInFile } from "./layout-notes";
 import { checkSaved, type SavedCheck } from "./saved-check";
 import { bleProfilesOf, firmwareFactsOf, resolveCapabilities } from "../capabilities";
 
@@ -208,12 +206,8 @@ function rendered(
   const reports = { ...state.reports, lighting: { ...state.reports.lighting, params } };
   const snapshot = layersInUse(snapshotFromState({ want: state.want, reports }, bluetoothNameOf(previous, catalog, topology)));
   const text = renderDocument(snapshot, catalog, format, previous);
-  // What the keyboard does not store: the behaviors' names and descriptions
-  // (ADR 0020), the add-on modules the layout turns on (ADR 0028) and the key
-  // groups the person marked (ADR 0057) and the keys' decorations (ADR 0094).
-  const labelled = format === "toml" ? withTomlLabels(text, state.notes.labels) : text;
-  const noted = withKeyGroups(withModules(labelled, format, state.notes.modules), format, state.notes.keyGroups);
-  return { text: withDecorations(noted, format, state.notes.decorations), snapshot };
+  // With the layout notes, which the keyboard does not store (layout-notes.ts).
+  return { text: withNotesInFile(text, format, state.notes), snapshot };
 }
 
 /** A file lists the layers in use: vacant slots after the last one are left out,

@@ -22,7 +22,7 @@ describe("key decorations", () => {
   it("are one Undo step each and are not sent", async () => {
     await withTestWorkbench(board, { mode: "live" }, async ({ io, state, dispatched }) => {
       const sent = dispatched.length;
-      io.setDecorations({ "0.3": { background: "#ffecb3", label: "Esc" } });
+      io.setNotes({ decorations: { "0.3": { background: "#ffecb3", label: "Esc" } } });
       expect(dispatched.slice(sent).map(({ type }) => type)).toEqual(["notesSet"]);
       expect(state().notes.decorations).toEqual({ "0.3": { background: "#ffecb3", label: "Esc" } });
       expect(state().history.past).toHaveLength(1);
@@ -36,7 +36,7 @@ describe("key decorations", () => {
 
   it("go with their layer when it moves, and are gone with a deleted layer", async () => {
     await withTestWorkbench(board, { mode: "live" }, async ({ io, state }) => {
-      io.setDecorations({ "1.0": { label: "one" }, "2.5": { label: "two" }, "3.1": { label: "three" } });
+      io.setNotes({ decorations: { "1.0": { label: "one" }, "2.5": { label: "two" }, "3.1": { label: "three" } } });
       expect(await io.moveLayer(1, 2)).toMatchObject({ ok: true });
       expect(state().notes.decorations).toEqual({ "2.0": { label: "one" }, "1.5": { label: "two" }, "3.1": { label: "three" } });
       await io.travel("undo");
@@ -53,7 +53,7 @@ describe("key decorations", () => {
     ["discarding the layers group", (io: WorkbenchIo, state: () => WorkbenchState) => io.discard(draftGroups(state()).find(({ area }) => area === "layers")!)],
   ])("go back with their layer on %s after a drafted move", async (_, discard) => {
     await withTestWorkbench(board, { mode: "draft" }, async ({ io, state }) => {
-      io.setDecorations(marked);
+      io.setNotes({ decorations: marked });
       expect(await io.moveLayer(1, 2)).toMatchObject({ ok: true });
       expect(await discard(io, state)).toMatchObject({ ok: true });
       expect(state().notes.decorations).toEqual(marked);
@@ -67,7 +67,7 @@ describe("key decorations", () => {
     const kept = new Map<string, string>();
     const storage: WorkbenchStorage = { read: (kind) => kept.get(kind) ?? null, write: (kind, _serial, value) => void kept.set(kind, value) };
     await withTestWorkbench(board, { mode: "draft", storage }, async ({ io, host }) => {
-      io.setDecorations(marked);
+      io.setNotes({ decorations: marked });
       expect(await io.moveLayer(1, 2)).toMatchObject({ ok: true });
       host.end();
     });

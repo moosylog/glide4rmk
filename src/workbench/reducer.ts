@@ -6,7 +6,7 @@
 
 import type { WorkbenchAction, WorkbenchState } from "./state";
 import { selectionWith } from "../model/key-selection";
-import { followLayers } from "../model/decorations";
+import { notesFollowing } from "../config/layout-notes";
 import { busyOf, withBusy } from "../model/busy-state";
 import { withLink } from "../model/link-state";
 import { withView } from "./view-state";
@@ -17,7 +17,7 @@ import { applyPatch, itemKey, patchBetween, withValues, type SyncItem } from "..
 import { recordStep, travel } from "./draft/history";
 import { atBase, withBasisInUse, withStored, withWant } from "./draft/base";
 import { labelsFor } from "./labels";
-import { decorationsFollowing } from "./draft/layer-change";
+import { orderTakingBack } from "./draft/layer-change";
 import { notesOf, withNotes } from "./notes";
 import { isLightingAction, reduceLighting } from "./reduce-lighting";
 
@@ -27,10 +27,10 @@ function movedLayer(layer: number, order: readonly number[]): number {
   return moved >= 0 ? moved : Math.min(layer, order.length - 1);
 }
 
-/** `after` with the keys' decorations moved back with their layers, when it took a layer change back. */
+/** `after` with what is kept per key moved back with its layer, when it took a layer change back. */
 function layersTakenBack(before: WorkbenchState, after: WorkbenchState): WorkbenchState {
-  const decorations = decorationsFollowing(before.notes.decorations, before.want, after.want);
-  return decorations === before.notes.decorations ? after : withNotes(after, { decorations });
+  const order = orderTakingBack(before.want, after.want);
+  return order ? withNotes(after, notesFollowing(before.notes, order)) : after;
 }
 
 /** The error a drafted item of this kind clears: a new edit is a new try. */
@@ -110,8 +110,8 @@ export function makeWorkbenchReducer() {
       case "notesSet":
         return withNotes(state, act.notes);
       case "commit": {
-        // A layer rewrite takes the keys' decorations with their layers (ADR 0094).
-        const followed = act.layerOrder ? { decorations: followLayers(state.notes.decorations, act.layerOrder), ...act.notes } : act.notes;
+        // A layer rewrite takes what is kept per key with its layer (ADR 0094).
+        const followed = act.layerOrder ? { ...notesFollowing(state.notes, act.layerOrder), ...act.notes } : act.notes;
         const next = withNotes(withWant(state, act.image), followed ?? {});
         return act.layerOrder ? withView(next, { uiLayer: movedLayer(state.view.uiLayer, act.layerOrder), selection: null }) : next;
       }

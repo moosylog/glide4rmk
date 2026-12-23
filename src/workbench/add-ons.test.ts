@@ -18,7 +18,7 @@ describe("the Glove80's touchpad modules", () => {
   it("are one Undo step each, and change no key", async () => {
     await onGlove80(async ({ io, state }) => {
       const keys = state().want.layers;
-      io.setModules(["lh-cirque", "rh-cirque"]);
+      io.setNotes({ modules: ["lh-cirque", "rh-cirque"] });
       expect(state().notes.modules).toEqual(["lh-cirque", "rh-cirque"]);
       expect(state().history.past).toHaveLength(1);
       expect(state().want.layers).toBe(keys);
@@ -31,7 +31,7 @@ describe("the Glove80's touchpad modules", () => {
 
   it("are saved with the layout and read back (MoErgo JSON: config/add-ons.test.ts)", async () => {
     await onGlove80(async ({ io, state }) => {
-      io.setModules(["rh-cirque"]);
+      io.setNotes({ modules: ["rh-cirque"] });
       const toml = exportDocument(state(), offlineGlove80Catalog(), "toml");
       expect(toml.split("\n")[0]).toBe('# hardware_modules = "rh-cirque"');
       expect(modulesFromFile(toml, "toml")).toEqual(["rh-cirque"]);

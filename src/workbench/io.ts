@@ -8,8 +8,6 @@
 // io-settings, io-import, io-drafts, io-device); this file is the
 // contract and puts them together.
 
-import type { MarkedKeyGroups } from "../model/boards/marked-groups";
-import type { Decorations } from "../model/decorations";
 import type {
   BehaviorConfig,
   EncoderAction,
@@ -33,7 +31,7 @@ import type { InputOf, OperationName } from "../operations";
 import { applyOperation, type Judge } from "./apply";
 import { guardOf } from "./guard";
 import type { LayoutImport } from "../config/transfer";
-import type { LayoutNotes } from "../model/history";
+import type { LayoutNotes } from "../config/layout-notes";
 import { importLayout, type LayoutImported } from "./io-import";
 import type { FlowEnvironment, FlowRun } from "./flows";
 import type { Flow } from "../operations/flows";
@@ -63,14 +61,9 @@ export interface WorkbenchIo {
   /** An operation (ADR 0019) on what you want: judged by Guard, one commit and
    *  one Undo step; in Draft it waits for Send, in Live it is sent at once, all or nothing. */
   apply<Name extends OperationName>(name: Name, input: InputOf<Name>): Promise<IoWriteResult>;
-  /** The add-on modules the layout turns on (ADR 0028): one Undo step; the
+  /** Layout notes (config/layout-notes.ts) set by hand: one Undo step; the
    *  keyboard is not written, the layout file keeps them. */
-  setModules(modules: readonly string[]): void;
-  /** The key groups the person marks on a board the registry does not know
-   *  (ADR 0057): one Undo step, kept in the layout file, never sent. */
-  setKeyGroups(marks: MarkedKeyGroups): void;
-  /** The colours, labels and pictures of keys (ADR 0094): one Undo step, kept in the layout file, never sent. */
-  setDecorations(decorations: Decorations): void;
+  setNotes(notes: Partial<LayoutNotes>): void;
   /** A layout file over what you want, committed as an operation's result is;
    *  `notes`: what the file keeps beside the keys (behavior labels, add-on modules, marked key groups, key decorations). */
   importLayout(file: LayoutImport, notes?: Partial<LayoutNotes>): Promise<LayoutImported>;
@@ -288,9 +281,7 @@ export function makeIo(
   const context: IoContext = { session, getState, dispatch, cols, features, judge: judge ?? guardOf(cols), ledNodes, draft, realtime, confirmOverwrite };
   return {
     apply: (name, input) => applyOperation(context, name, input),
-    setModules: (modules) => dispatch({ type: "notesSet", notes: { modules } }),
-    setKeyGroups: (keyGroups) => dispatch({ type: "notesSet", notes: { keyGroups } }),
-    setDecorations: (decorations) => dispatch({ type: "notesSet", notes: { decorations } }),
+    setNotes: (notes) => dispatch({ type: "notesSet", notes }),
     importLayout: (file, notes) => importLayout(context, file, notes),
     runFlow: async (flow, values, env) => (await import("./flows")).runFlow(context, flow, values, env),
     realtimeSettled: () => realtime.settled(),

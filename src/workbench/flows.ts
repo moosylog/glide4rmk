@@ -26,7 +26,7 @@ import { movedSince } from "./guard-io";
 import { refused } from "./io-result";
 import type { IoContext } from "./io";
 import type { ConnectedBundle } from "../session/bundle";
-import type { LayoutNotes } from "../model/history";
+import type { LayoutNotes } from "../config/layout-notes";
 import { resolveBoardProfile } from "../model/boards/profiles";
 import { addOnKinds } from "../model/boards/add-ons";
 import { groupsFromMarks, type MarkedKeyGroups } from "../model/boards/marked-groups";

@@ -28,7 +28,7 @@ import { partOf, WHOLE_ITEMS } from "../sync/kinds";
 import { ITEM_RECORDS } from "../sync/kinds/records";
 import type { FileReports, FileSection } from "../sync/kinds/indexed";
 import type { KeyboardImage } from "../sync/image";
-import type { LayoutNotes } from "../model/history";
+import type { LayoutNotes } from "./layout-notes";
 import type { Reports } from "../model/reports";
 import { withBlinkDuties } from "../model/lighting/effect";
 import { withFileBlinkDuties } from "./blink-duty";

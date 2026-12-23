@@ -50,9 +50,9 @@ export function KeyAppearance() {
   const change = (next: Partial<KeyDecoration>) => {
     const merged = { ...given, ...next };
     if (JSON.stringify(merged) === JSON.stringify(given ?? {})) return;
-    io.setDecorations(withDecoration(state.notes.decorations, layer, offset, merged));
+    io.setNotes({ decorations: withDecoration(state.notes.decorations, layer, offset, merged) });
   };
-  const clear = () => io.setDecorations(withDecoration(state.notes.decorations, layer, offset, undefined));
+  const clear = () => io.setNotes({ decorations: withDecoration(state.notes.decorations, layer, offset, undefined) });
 
   return (
     <div className="flex flex-col gap-3">

@@ -25,8 +25,8 @@ describe("what a workbench keeps for its keyboard", () => {
       expect(storage.kept.get("draft")).toBeUndefined();
       vi.advanceTimersByTime(400);
       expect(JSON.parse(storage.kept.get("draft")!)).toMatchObject({ size: 1 });
-      expect(storage.kept.get("layoutModules")).toContain("trackball");
-      expect(storage.kept.has("behaviorLabels")).toBe(false); // unchanged, not written
+      expect(storage.kept.get("modules")).toContain("trackball");
+      expect(storage.kept.has("labels")).toBe(false); // unchanged, not written
       expect(host.keeping.earlier()).toBeNull();
     });
   });

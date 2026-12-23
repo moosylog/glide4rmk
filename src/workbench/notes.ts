@@ -1,9 +1,10 @@
-// The layout's notes (model/history.ts, `LayoutNotes`): what a layout keeps that
-// the keyboard does not. Commits, imports, loads and the history carry them as
-// one value, and so does the state (`state.notes`, todo 74 S2): a new note is a
-// field of `LayoutNotes` and a line in `withNotes`.
+// The layout's notes in the open workbench (`state.notes`). Commits, imports,
+// loads and the history carry them as one value. Which notes there are, and how
+// each is kept and written to a file, is declared once in config/layout-notes.ts:
+// a new note is made there, and nothing here or in what carries them changes.
 
-import type { LayoutNotes } from "../model/history";
+import type { LayoutNotes } from "../config/layout-notes";
+import { notesIn } from "../config/layout-notes";
 import type { WorkbenchState } from "./state";
 import { sameValue } from "../model/deep-equal";
 
@@ -11,16 +12,7 @@ export const notesOf = (state: WorkbenchState): LayoutNotes => state.notes;
 
 /** The state with the notes given; the rest kept. */
 export function withNotes(state: WorkbenchState, notes: Partial<LayoutNotes>): WorkbenchState {
-  const now = state.notes;
-  return {
-    ...state,
-    notes: {
-      labels: notes.labels ?? now.labels,
-      modules: notes.modules ? [...notes.modules] : now.modules,
-      keyGroups: notes.keyGroups ?? now.keyGroups,
-      decorations: notes.decorations ?? now.decorations,
-    },
-  };
+  return { ...state, notes: { ...state.notes, ...notesIn(notes) } };
 }
 
 /** What puts a change's notes back when it could not be sent: each note it

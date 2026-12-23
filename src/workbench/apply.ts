@@ -13,7 +13,7 @@ import { sendStaged } from "./draft/send";
 import type { IoContext } from "./io";
 import { destinationOf, refused, SENDING, type IoResult, type IoWriteResult, type Refusal } from "./io-result";
 import { movedSince } from "./guard-io";
-import type { LayoutNotes } from "../model/history";
+import { notesIn, type LayoutNotes } from "../config/layout-notes";
 import { notesChange, notesOf, notesPutBack } from "./notes";
 import { busyOf } from "../model/busy-state";
 import { inDraft } from "../model/link-state";
@@ -105,10 +105,10 @@ export async function commitImage(context: IoContext, make: (state: WorkbenchSta
   }
 }
 
-/** The layout notes an operation's result changed (labels: ADR 0020; decorations: ADR 0094); none when it changed none. */
-export function notesOfResult(result: { labels?: LayoutNotes["labels"]; decorations?: LayoutNotes["decorations"] }): Partial<LayoutNotes> | undefined {
-  if (!result.labels && !result.decorations) return undefined;
-  return { ...(result.labels && { labels: result.labels }), ...(result.decorations && { decorations: result.decorations }) };
+/** The layout notes an operation's result changed; none when it changed none. */
+export function notesOfResult(result: Partial<LayoutNotes>): Partial<LayoutNotes> | undefined {
+  const notes = notesIn(result);
+  return Object.keys(notes).length > 0 ? notes : undefined;
 }
 
 /** Runs an operation on what you want and commits its result. */

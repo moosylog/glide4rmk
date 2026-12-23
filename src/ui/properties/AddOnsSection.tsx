@@ -33,7 +33,7 @@ export function AddOnsSection({ label }: { label: string }) {
               name={place.label}
               state={fitted.has(place.id) ? `Fitted: the ${place.noun} module, saved with this layout` : `Not fitted`}
               on={fitted.has(place.id)}
-              onChange={(on) => io.setModules(withPlace(places, state.notes.modules, place, on))}
+              onChange={(on) => io.setNotes({ modules: withPlace(places, state.notes.modules, place, on) })}
             />
           ),
         )}

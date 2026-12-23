@@ -3,7 +3,7 @@
 // Draft it waits for Send, in Live it is sent at once through Send's path.
 
 import type { ImportedLayout, LayoutImport } from "../config/transfer";
-import type { LayoutNotes } from "../model/history";
+import type { LayoutNotes } from "../config/layout-notes";
 import { errorMessage } from "../session/errors";
 import { isUnsupportedError } from "../session/unsupported";
 import { commitImage } from "./apply";

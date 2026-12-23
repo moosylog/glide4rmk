@@ -47,12 +47,12 @@ export function KeyGroupsSection({ label }: { label: string }) {
                   variant="outline"
                   disabled={chosen.length === 0}
                   reason={chosen.length === 0 ? "Select the keys on the keymap first" : undefined}
-                  onClick={() => io.setKeyGroups(withGroupMarked(state.notes.keyGroups, name, chosen))}
+                  onClick={() => io.setNotes({ keyGroups: withGroupMarked(state.notes.keyGroups, name, chosen) })}
                 >
                   {chosen.length ? `Mark ${keys(chosen.length)}` : "Mark"}
                 </Button>
                 {marked > 0 && (
-                  <Button variant="ghost" onClick={() => io.setKeyGroups(withGroupMarked(state.notes.keyGroups, name, []))}>
+                  <Button variant="ghost" onClick={() => io.setNotes({ keyGroups: withGroupMarked(state.notes.keyGroups, name, []) })}>
                     Clear
                   </Button>
                 )}

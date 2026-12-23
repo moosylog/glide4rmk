@@ -2,9 +2,11 @@
 // lighting presets): one place that reads and writes them, never throwing (a
 // private window may refuse storage; the app then simply forgets), and one way
 // to make a setting a small store screens can subscribe to. Every key is
-// listed here, so what the app keeps is visible in one place.
+// listed here, so what the app keeps is visible in one place; a layout note's
+// key is in its declaration (config/layout-notes.ts).
 
-import type { WorkbenchStorage } from "../workbench/keeping";
+import { LAYOUT_NOTES } from "../config/layout-notes";
+import type { KeptKind, WorkbenchStorage } from "../workbench/keeping";
 
 /** Every key the app keeps. Do not rename one: people would lose the setting. */
 export const SETTING_KEYS = {
@@ -33,14 +35,6 @@ export const SETTING_KEYS = {
   studioEffect: "rynk:studio-effect",
   /** Changes not yet sent to a keyboard, kept per device (ADR 0010). */
   draft: (serial: string) => `rynk:draft:${serial || "unknown"}`,
-  /** Behavior names and descriptions, per device (ADR 0020). */
-  behaviorLabels: (serial: string) => `rynk:behavior-labels:${serial || "unknown"}`,
-  /** The add-on modules a connected keyboard's layout turns on (ADR 0028). */
-  layoutModules: (serial: string) => `rynk:layout-modules:${serial || "unknown"}`,
-  /** The key groups the person marked on a connected keyboard the registry does not know (ADR 0057). */
-  layoutKeyGroups: (serial: string) => `rynk:layout-key-groups:${serial || "unknown"}`,
-  /** The colours, labels and pictures a connected keyboard's keys carry in the layout (ADR 0094). */
-  layoutDecorations: (serial: string) => `rynk:layout-decorations:${serial || "unknown"}`,
   /** Layer lighting presets on boards without scene storage, per device. */
   layerLighting: (serial: string) => `rynkbench:layer-lighting:${serial || "unknown"}`,
   /** The key mapping the person made for Convert, per pair of boards. */
@@ -102,9 +96,12 @@ export function createSetting<T>(
   };
 }
 
+const keptKey = (kind: KeptKind, serial: string) =>
+  kind === "draft" ? SETTING_KEYS.draft(serial) : `${LAYOUT_NOTES[kind].storageKey}:${serial || "unknown"}`;
+
 /** The workbench's storage in this browser (workbench/keeping.ts): the draft and
  *  the layout notes, per keyboard, under their keys here. */
 export const browserStorage: WorkbenchStorage = {
-  read: (kind, serial) => readSetting(SETTING_KEYS[kind](serial)),
-  write: (kind, serial, value) => writeSetting(SETTING_KEYS[kind](serial), value),
+  read: (kind, serial) => readSetting(keptKey(kind, serial)),
+  write: (kind, serial, value) => writeSetting(keptKey(kind, serial), value),
 };

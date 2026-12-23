@@ -1,7 +1,7 @@
 // The history's shape (ADR 0018; the rules are in draft/history.ts).
 
 import type { PatchEntry } from "../sync";
-import type { LayoutNotes } from "../model/history";
+import type { LayoutNotes } from "../config/layout-notes";
 
 /** The layout notes before and after a commit that changed them. */
 export interface NotesChange {

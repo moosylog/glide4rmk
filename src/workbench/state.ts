@@ -12,7 +12,7 @@ import type {
 import type { KeyboardImage, PatchEntry, SyncItem } from "../sync";
 import type { History } from "./history-types";
 import type { Mode, Selection, View } from "../model/view-types";
-import type { LayoutNotes } from "../model/history";
+import type { LayoutNotes } from "../config/layout-notes";
 import type { BusyFlags } from "../model/busy-state";
 import type { Link, LinkMode } from "../model/link-state";
 import type { ReportedPart, Reports } from "../model/reports";

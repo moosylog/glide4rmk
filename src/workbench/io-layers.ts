@@ -10,7 +10,7 @@ import { partsOf, readImage, type KeyboardImage } from "../sync";
 import { runOperation, type OperationFacts, type OperationResult } from "../operations";
 import { errorMessage } from "../session/errors";
 import { sameValue } from "../model/deep-equal";
-import { applyOperation, commitValues, commitImage, factsOf } from "./apply";
+import { applyOperation, commitValues, commitImage, factsOf, notesOfResult } from "./apply";
 import { draftEditCount, pointingDraftDirty } from "./draft/selectors";
 import { draftOf, readValues } from "./draft/base";
 import type { IoContext, IoFeatures, IoWriteResult, WorkbenchIo } from "./io";
@@ -92,7 +92,7 @@ export function layerIo(context: IoContext): LayerIo {
         const result = operation(state.want, facts);
         if (!result.ok) return refused("invalid", result.message);
         said = result.notes;
-        return { ok: true, image: result.image, layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } };
+        return { ok: true, image: result.image, layerOrder: result.layerOrder, notes: notesOfResult(result) };
       });
       if (!applied.ok) return rejectLayerOperation(applied.reason, applied.message);
       dispatch({ type: "busy", busy: finished("layer", null) });

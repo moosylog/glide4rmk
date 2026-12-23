@@ -1,16 +1,13 @@
 // Importing a layout file onto the open layout (ADR 0023, 0079): read the
 // file with the board's file tools (its format, the names the keyboard gives
 // its effects, a conversion from the other MoErgo board), take what it keeps
-// beside the keys (behavior names, add-on modules, marked key groups), and
+// beside the keys (the layout notes, config/layout-notes.ts), and
 // commit it through `io.importLayout`, judged by Guard once, one Undo step.
 // The top bar's Open and the `import_layout` call both come here; the screen
 // keeps its words, its report and its file picker.
 
-import { modulesFromFile } from "../config/add-ons";
 import { loadDocumentAdapter, NO_FILE_TOOLS } from "../config/adapters";
-import { labelsFromToml } from "../config/behavior-labels";
-import { keyGroupsFromFile } from "../config/key-groups";
-import { decorationsFromFile } from "../config/decorations";
+import { notesFromFile } from "../config/layout-notes";
 import type { ImportedLayout, LayoutImport } from "../config/transfer";
 import type { WorkbenchState } from "./state";
 import type { ConnectedBundle } from "../session/bundle";
@@ -44,16 +41,8 @@ export async function importLayoutFile({ bundle, state, io }: ImportContext, tex
   } catch (error) {
     return refused("invalid", said(error));
   }
-  // The file's names for its behaviors come with them (ADR 0020), and so do
-  // its add-on modules (ADR 0028) and the key groups it marks (ADR 0057) and its keys' decorations (ADR 0094); a
-  // file for the other board keeps its own.
-  const own = !file.converted;
-  const notes = {
-    labels: own && file.format === "toml" ? labelsFromToml(text) : undefined,
-    modules: own ? modulesFromFile(text, file.format) : undefined,
-    keyGroups: own ? keyGroupsFromFile(text, file.format) : undefined,
-    decorations: own ? decorationsFromFile(text, file.format) : undefined,
-  };
+  // The file's layout notes come with it; a file for the other board keeps its own.
+  const notes = file.converted ? {} : notesFromFile(text, file.format);
   try {
     const { layout, written } = await io.importLayout(file, notes);
     return written.ok ? { ok: true, went: written.went, file, layout } : written;

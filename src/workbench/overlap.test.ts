@@ -144,7 +144,7 @@ describe("overlapping changes", () => {
   it("in Live, a failed send keeps a note set while it ran", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "live" }, async ({ io, session, state }) => {
       vi.spyOn(session.keymap, "setLayerMetadata").mockImplementationOnce(async () => {
-        io.setModules(["kept-module"]);
+        io.setNotes({ modules: ["kept-module"] });
         throw new Error("busy");
       });
       expect(await io.renameLayer(0, "Renamed")).toMatchObject({ ok: false });

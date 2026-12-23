@@ -9,20 +9,12 @@
 
 import type { WorkbenchState } from "./state";
 import type { ConnectedBundle } from "../session/bundle";
-import type { LayoutNotes } from "../model/history";
-import { labelsFromText, labelsToText } from "../model/behavior-labels";
-import { readModules, writeModules } from "../model/boards/add-ons";
-import { readMarkedGroups, writeMarkedGroups } from "../model/boards/marked-groups";
-import { readDecorations, writeDecorations } from "../model/decorations";
-import { labelsFromToml } from "../config/behavior-labels";
-import { modulesFromFile } from "../config/add-ons";
-import { keyGroupsFromFile } from "../config/key-groups";
-import { decorationsFromFile } from "../config/decorations";
+import { LAYOUT_NOTES, NOTE_NAMES, type LayoutNotes, type NoteName } from "../config/layout-notes";
 import { draftSnapshot, parseStoredDraft, type KeptDraft } from "./draft/changes";
 import { later } from "./later";
 
-/** What is kept per keyboard. */
-export type KeptKind = "draft" | "behaviorLabels" | "layoutModules" | "layoutKeyGroups" | "layoutDecorations";
+/** What is kept per keyboard: the draft and each layout note. */
+export type KeptKind = "draft" | NoteName;
 
 /** Where a workbench keeps things for a keyboard, by its serial; never throws. */
 export interface WorkbenchStorage {
@@ -43,33 +35,18 @@ export interface WorkbenchKeeping {
 /** How long after a change the draft and the notes are saved. */
 const KEEP_AFTER_MS = 400;
 
-/** One note: its kind of storage, how a file and the storage give it, and how it is written. */
-const NOTES = {
-  labels: { kind: "behaviorLabels", fromFile: (text: string, format: string) => (format === "toml" ? labelsFromToml(text) : undefined), read: labelsFromText, write: labelsToText },
-  modules: { kind: "layoutModules", fromFile: modulesFromFile, read: readModules, write: writeModules },
-  keyGroups: { kind: "layoutKeyGroups", fromFile: keyGroupsFromFile, read: readMarkedGroups, write: writeMarkedGroups },
-  decorations: { kind: "layoutDecorations", fromFile: decorationsFromFile, read: readDecorations, write: writeDecorations },
-} as const satisfies { [K in keyof LayoutNotes]: unknown };
-
-type NoteName = keyof typeof NOTES;
-const NOTE_NAMES = Object.keys(NOTES) as NoteName[];
-
 /** The notes a workbench opens with: a file's own, or those kept for the keyboard. */
 export function notesOnOpen(bundle: ConnectedBundle, storage?: WorkbenchStorage): Partial<LayoutNotes> {
   const serial = bundle.info.serial_number;
-  const notes: Record<string, unknown> = {};
+  const read = <K extends NoteName>(name: K, text: string | null) => LAYOUT_NOTES[name].read(text);
   if (bundle.session.kind === "offline") {
     const file = bundle.workspace;
-    for (const name of NOTE_NAMES) {
-      const fromFile = file?.sourceText ? NOTES[name].fromFile(file.sourceText, file.format) : undefined;
-      // A file without labels keeps none; one without modules or groups has the defaults.
-      if (fromFile !== undefined) notes[name] = fromFile;
-      else if (name !== "labels") notes[name] = NOTES[name].read(null);
-    }
-  } else if (storage) {
-    for (const name of NOTE_NAMES) notes[name] = NOTES[name].read(storage.read(NOTES[name].kind, serial));
+    // A note the file cannot hold, or does not say, is empty.
+    return Object.fromEntries(
+      NOTE_NAMES.map((name) => [name, (file?.sourceText ? LAYOUT_NOTES[name].fromFile(file.sourceText, file.format) : undefined) ?? read(name, null)]),
+    );
   }
-  return notes as Partial<LayoutNotes>;
+  return storage ? Object.fromEntries(NOTE_NAMES.map((name) => [name, read(name, storage.read(name, serial))])) : {};
 }
 
 /** Keeps a connected keyboard's draft and notes in `storage`, a moment after each change. */
@@ -114,7 +91,8 @@ export function keepWorkbench(
         const changed = NOTE_NAMES.filter((name) => now.notes[name] !== before[name]);
         saveNotes.schedule(() => {
           const notes = state().notes;
-          for (const name of changed) storage.write(NOTES[name].kind, serial, NOTES[name].write(notes[name] as never));
+          const write = <K extends NoteName>(name: K) => storage.write(name, serial, LAYOUT_NOTES[name].write(notes[name]));
+          changed.forEach(write);
         });
       }
       seen = { base: now.base, want: now.want, basedOn: now.basedOn, notes: now.notes };

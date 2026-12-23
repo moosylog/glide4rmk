@@ -1,19 +1,5 @@
-// What a layout keeps beside its keys, and the keyboard shortcuts for Undo and
-// Redo. The history's own shape is workbench/history-types.ts (ADR 0018).
-
-import type { BehaviorLabels } from "./behavior-labels";
-import type { MarkedKeyGroups } from "./boards/marked-groups";
-import type { Decorations } from "./decorations";
-
-/** What a layout keeps that the keyboard does not: its behavior labels
- *  (ADR 0020), the add-on modules it turns on (ADR 0028), the key groups
- *  the person marked (ADR 0057) and the keys' decorations (ADR 0094). */
-export interface LayoutNotes {
-  labels: BehaviorLabels;
-  modules: readonly string[];
-  keyGroups: MarkedKeyGroups;
-  decorations: Decorations;
-}
+// The keyboard shortcuts for Undo and Redo. The history's own shape is
+// workbench/history-types.ts (ADR 0018).
 
 export type HistoryShortcut = "undo" | "redo";
 

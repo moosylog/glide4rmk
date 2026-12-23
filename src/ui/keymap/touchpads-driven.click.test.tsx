@@ -41,9 +41,9 @@ describe("touchpad modules the firmware drives", () => {
     expect(page.state().want.pointing!.devices.map(({ device_id }) => device_id)).toContain(1);
     await page.click(testId(page, "touchpad-close")!);
 
-    await page.run(() => page.bench.io.setModules(["cirque"]));
+    await page.run(() => page.bench.io.setNotes({ modules: ["cirque"] }));
     expect(pads(page)).toEqual(["left-touchpad", "right-touchpad"]);
-    await page.run(() => page.bench.io.setModules([]));
+    await page.run(() => page.bench.io.setNotes({ modules: [] }));
     expect(pads(page)).toEqual([]);
   });
 });
