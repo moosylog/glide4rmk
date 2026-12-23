@@ -129,4 +129,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0111](0111-try-out-is-removed.md) | Try out is removed: nothing lights the keyboard past Draft | Accepted |
 | [0112](0112-the-board-follows-the-open-light-tab.md) | The board shows only the open tab's lights | Accepted |
 | [0113](0113-one-list-of-tabs.md) | One list of tabs under the board | Accepted |
+| [0114](0114-the-pointing-window-shows-before-it-tells.md) | The pointing window shows before it tells | Accepted |
 <!-- /adr-index -->
