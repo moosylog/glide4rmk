@@ -32,7 +32,7 @@ describe("KeyboardCanvas pointing devices", () => {
 
     expect(markup).toContain('data-pointing-device-id="0"');
     expect(markup).toContain('role="button"');
-    expect(markup).toContain('aria-label="Edit Left touchpad"');
+    expect(markup).toContain('aria-label="Edit Left touchpad: Tap to drag · slow"');
     expect(markup).toContain("Left touchpad: Tap to drag · slow");
     expect(markup).toContain('data-pad-legend="Drag"');
     expect(markup).toContain('data-part="right" class="mouse-part is-selected"');

@@ -1,7 +1,8 @@
 // What a touchpad does, drawn inside the pad on the canvas as GLIDE draws it
 // (its TouchpadLegend): the mode's icon, its word, and under it the mouse with
-// the button the pad uses lit, or arrow keys for a pad that presses keys. The
-// whole sentence is the pad's tooltip; "click to configure" shows on hover.
+// the button the pad uses lit, or arrow keys for a pad that presses keys. A
+// pencil at the bottom says it can be changed, always, so a touch screen shows
+// it too. The whole sentence, and "click to configure", are its tooltip.
 // In SVG units around the pad's centre (canvas/devices.tsx).
 
 import type { PadLegendView } from "../canvas/decor";
@@ -21,27 +22,27 @@ function ArrowKeys({ x, y, size }: { x: number; y: number; size: number }) {
 }
 
 export function PadLegend({ x, y, radius, legend, selected }: { x: number; y: number; radius: number; legend: PadLegendView; selected: boolean }) {
-  const icon = radius * 0.4;
+  const icon = radius * 0.5;
   const tap = legend.kind !== null && (legend.button !== null || legend.keys);
-  const top = tap ? y - radius * 0.36 : y - radius * 0.2;
+  const top = tap ? y - radius * 0.42 : y - radius * 0.22;
   const ink = selected ? "var(--color-accent)" : "var(--color-cap-ink)";
   return (
     <g pointerEvents="none" style={{ color: ink }} data-pad-legend={legend.kind ?? "unread"}>
       <svg x={x - icon / 2} y={top - icon / 2} width={icon} height={icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
         {legend.kind ? <ModeIconPaths kind={legend.kind} /> : <PadIconPaths />}
       </svg>
-      <text x={x} y={top + icon * 0.85} fontSize={radius * 0.19} fontWeight={600} fill={ink} {...TEXT}>
+      <text x={x} y={top + icon * 0.85} fontSize={radius * 0.22} fontWeight={600} fill={ink} {...TEXT}>
         {legend.word}
       </text>
       {tap && legend.button !== null && legend.button !== "none" && (
-        <svg x={x - radius * 0.1} y={y + radius * 0.2} width={radius * 0.2} height={radius * 0.3} viewBox={MOUSE_VIEWBOX} className="pad-mouse">
+        <svg x={x - radius * 0.14} y={y + radius * 0.19} width={radius * 0.28} height={radius * 0.42} viewBox={MOUSE_VIEWBOX} className="pad-mouse">
           <MouseParts selected={legend.button} />
         </svg>
       )}
-      {tap && legend.keys && <ArrowKeys x={x} y={y + radius * 0.36} size={radius * 0.36} />}
-      <text className="pad-hint" x={x} y={y + radius * 0.72} fontSize={radius * 0.11} fill="var(--color-cap-ink-dim)" {...TEXT}>
-        {legend.hint}
-      </text>
+      {tap && legend.keys && <ArrowKeys x={x} y={y + radius * 0.38} size={radius * 0.42} />}
+      <svg className="pad-edit" x={x - radius * 0.1} y={y + radius * 0.68} width={radius * 0.2} height={radius * 0.2} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4" />
+      </svg>
     </g>
   );
 }

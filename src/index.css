@@ -315,12 +315,13 @@ a:focus-visible,
 .pad-mouse .mouse-body, .pad-mouse .mouse-part, .pad-mouse .mouse-outline { fill: none; stroke: currentColor; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
 .pad-mouse .mouse-part.is-selected { fill: var(--color-accent); stroke: currentColor; }
 
-/* A touchpad on the canvas: "click to configure" shows while it is pointed at. */
-.pad-hint { opacity: 0; transition: opacity 150ms var(--ease-out-soft); }
-.key-group:not(.key-static):hover .pad-hint,
-.key-group:not(.key-static):focus-visible .pad-hint { opacity: 1; }
+/* A pointing device on the canvas: its pencil, lit while it is pointed at. */
+.pad-edit { opacity: 0.6; transition: opacity 150ms var(--ease-out-soft); }
+.key-group:not(.key-static):hover .pad-edit,
+.key-group:not(.key-static):focus-visible .pad-edit { opacity: 1; color: var(--color-accent); }
+.key-static .pad-edit { display: none; }
 
-/* The pictures of what a touchpad mode does (ui/pointing/PadDemo.tsx): each
+/* The pictures of what a pointing mode does (ui/pointing/PadDemo.tsx): each
    part moves from where it starts to where it rests, waits, and starts again.
    Without motion it stays on the resting frame, which tells the same. */
 .pad-demo-move { animation: pad-demo-move 2.4s var(--ease-out-soft) infinite; }

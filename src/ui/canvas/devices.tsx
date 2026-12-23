@@ -120,7 +120,7 @@ export function PointingDeviceShape({
       className={`key-group${interactive ? "" : " key-static"}`}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}
-      aria-label={interactive ? `Edit ${device.label}` : device.label}
+      aria-label={interactive ? `Edit ${device.label}${decor.legend ? `: ${decor.legend.summary}` : ""}` : device.label}
       onClick={interactive ? activate : undefined}
       onKeyDown={
         interactive
@@ -132,7 +132,7 @@ export function PointingDeviceShape({
           : undefined
       }
     >
-      <title>{decor.legend ? `${device.label}: ${decor.legend.summary}` : device.label}</title>
+      <title>{decor.legend ? `${device.label}: ${decor.legend.summary}${interactive ? ` · ${decor.legend.hint}` : ""}` : device.label}</title>
       {/* A round keycap, as GLIDE draws the Go60's pads: the keys' gradient, relief and shadow. */}
       <circle cx={device.x} cy={device.y + CAP_DROP} r={device.radius} fill="var(--color-cap-side)" />
       <g className="key-lift">
