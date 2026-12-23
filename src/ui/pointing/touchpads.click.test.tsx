@@ -129,6 +129,23 @@ describe("the Go60's touchpads", () => {
     expect(windowOpen(page)).toBeNull();
   });
 
+  it("holds the keyboard: focus moves in, Escape puts a key picker away before the window", async () => {
+    const page = await mountWorkbench(<KeymapCenter />, { board: memorySession(offlineBoard("go60"), "mock"), mode: "draft" });
+    const escape = (from: Element) => page.run(() => void from.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    await page.click(pad(page, 0)!);
+    const dialog = page.page.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(document.activeElement).toBe(dialog);
+    await page.click(testId(page, "pad-mode-Caret")!);
+    await page.click(testId(page, "pad-key-keycode_up")!);
+    expect(testId(page, "pad-key-keycode_up")!.getAttribute("aria-expanded")).toBe("true");
+    await escape(testId(page, "pad-key-keycode_up")!);
+    expect(testId(page, "pad-key-keycode_up")!.getAttribute("aria-expanded")).toBe("false");
+    expect(windowOpen(page)).not.toBeNull();
+    await escape(testId(page, "pad-key-keycode_up")!);
+    expect(windowOpen(page)).toBeNull();
+  });
+
   it.each([
     ["the Go60 keyboard", () => mountWorkbench(<KeymapCenter />, { board: memorySession(offlineBoard("go60"), "mock"), mode: "draft" }), 2],
     ["a Go60 file", () => mountWorkbench(<KeymapCenter />, { fixture: "go60-magic", mode: "draft" }), 2],

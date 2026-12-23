@@ -115,18 +115,12 @@ export const POINTING_TERMS = {
   "pad.button.none": { technical: "Nothing", friendly: "Nothing" },
   "pad.button.other": { technical: "Another button, kept as it is", friendly: "Another button, kept as it is" },
   // Settings the window does not show.
-  "pad.hiddenOne": {
-    technical: "This setup also has 1 advanced setting not shown here; it is kept exactly as it is.",
-    friendly: "This setup also has 1 advanced setting not shown here; it is kept exactly as it is.",
-  },
-  "pad.hiddenMany": {
-    technical: "This setup also has {count} advanced settings not shown here; they are kept exactly as they are.",
-    friendly: "This setup also has {count} advanced settings not shown here; they are kept exactly as they are.",
-  },
+  "pad.hiddenOne": { technical: "1 advanced setting is kept as it is, not shown here.", friendly: "1 advanced setting is kept as it is, not shown here." },
+  "pad.hiddenMany": { technical: "{count} advanced settings are kept as they are, not shown here.", friendly: "{count} advanced settings are kept as they are, not shown here." },
   // When the keyboard's settings could not be read, or it has none.
-  "pad.readFailed": { technical: "Could not read this keyboard's pointing configuration: {error}", friendly: "Could not read this keyboard's touchpad settings: {error}" },
+  "pad.readFailed": { technical: "Could not read the pointing configuration: {error}", friendly: "Could not read this keyboard's settings for it: {error}" },
   "pad.retry": { technical: "Read again", friendly: "Read again" },
-  "pad.notSetUp": { technical: "No settings yet: it works as the keyboard's firmware sets it up.", friendly: "No settings yet: it works as the keyboard sets it up." },
-  "pad.setUp": { technical: "Set it up here", friendly: "Set it up here" },
+  "pad.notSetUp": { technical: "No settings yet: it works as the firmware sets it up.", friendly: "No settings yet: it works as the keyboard sets it up." },
+  "pad.setUp": { technical: "Set up", friendly: "Set up" },
   "pad.noConfig": { technical: "This firmware does not expose runtime pointing configuration, so this device cannot be set up here.", friendly: "This keyboard does not let this device be set up from here." },
 } as const satisfies Record<string, Term>;

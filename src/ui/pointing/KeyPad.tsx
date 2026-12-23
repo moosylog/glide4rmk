@@ -52,7 +52,12 @@ export function KeyPad({ mode, onChange }: { mode: PointingMode; onChange: (mode
   );
 
   return (
-    <div className="flex w-full max-w-60 flex-col gap-2" data-testid="pad-keys" role="group" aria-label={term("pad.keys")}>
+    <div className="flex w-full max-w-60 flex-col gap-2" data-testid="pad-keys" role="group" aria-label={term("pad.keys")} onKeyDown={(event) => {
+      // Escape puts the key picker away first, not the window.
+      if (event.key !== "Escape" || !open) return;
+      event.stopPropagation();
+      setOpen(null);
+    }}>
       <div className="grid w-full grid-cols-3 grid-rows-3 gap-1.5">
         {keys.map(({ field, code }) => cap(field, code))}
         <div className="col-start-2 row-start-2 flex h-14 items-center justify-center">

@@ -82,7 +82,16 @@ export function TapField({ mode, tapButtons, onChange }: { mode: PointingMode; t
     );
   }
   return (
-    <div className="flex min-w-0 flex-col gap-2" data-testid="pad-tap">
+    <div
+      className="flex min-w-0 flex-col gap-2"
+      data-testid="pad-tap"
+      onKeyDown={(event) => {
+        // Escape puts the key picker away first, not the window.
+        if (event.key !== "Escape" || !picking) return;
+        event.stopPropagation();
+        setPicking(false);
+      }}
+    >
       <div className="flex items-center gap-2">
         {!holds && <TapIcon />}
         <SectionLabel>{title}</SectionLabel>

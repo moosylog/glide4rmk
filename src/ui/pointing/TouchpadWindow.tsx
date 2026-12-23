@@ -32,6 +32,7 @@ import { LayerRail } from "./LayerRail";
 import { ModeEditor } from "./ModeEditor";
 import { MouseDrawing } from "./MouseDrawing";
 import { usePadLabel, usePadWords } from "./padWords";
+import { useDialogFocus } from "./useDialogFocus";
 import { closeTouchpad, useOpenTouchpad } from "./touchpadWindow";
 
 export function TouchpadWindow() {
@@ -52,14 +53,17 @@ export function TouchpadWindow() {
 /** The window's frame: the pad's icon, name and summary, its ×, the body. */
 /** `tall`: a fixed height, so the choices stay put while the mode changes what is under them. */
 function Frame({ label, summary, layer, tall, children }: { label: string; summary?: string; layer?: string; tall?: boolean; children: ReactNode }) {
+  const focus = useDialogFocus();
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-well/80 p-4 backdrop-blur-md" onPointerDown={closeTouchpad}>
       <div
+        {...focus}
         role="dialog"
+        aria-modal="true"
         aria-label={label}
         data-testid="touchpad-window"
         onPointerDown={(event) => event.stopPropagation()}
-        className={cx("flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-2xl", tall && "h-[42rem]")}
+        className={cx("flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl outline-none border border-line-strong bg-panel shadow-2xl", tall && "h-[42rem]")}
       >
         <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-4 sm:px-6">
           <MouseDrawing selected="left" className="pad-mouse h-6 w-4 shrink-0 text-accent" />
@@ -82,13 +86,24 @@ function Frame({ label, summary, layer, tall, children }: { label: string; summa
             data-testid="touchpad-close"
             onClick={closeTouchpad}
             aria-label="Close"
-            className="flex size-7 cursor-pointer items-center justify-center rounded-md text-faint hover:bg-hover hover:text-ink"
+            className="flex size-9 cursor-pointer items-center justify-center rounded-md text-mute hover:bg-hover hover:text-ink"
           >
-            <CloseIcon size={11} />
+            <CloseIcon size={14} />
           </button>
         </div>
         {children}
       </div>
+    </div>
+  );
+}
+
+/** The window with nothing to set: a mouse, warning-marked where something went wrong, why, and the way on. */
+function Without({ tone, says, children }: { tone?: "warn"; says: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 p-6 text-center">
+      {tone ? <WarningIcon size={32} className="text-warn" /> : <MouseDrawing selected="none" className="pad-mouse h-14 w-10 text-mute" />}
+      <p className={cx("max-w-md text-body", tone ? "text-warn" : "text-mute")}>{says}</p>
+      {children}
     </div>
   );
 }
@@ -130,23 +145,21 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
   let body;
   if (!config) {
     body = busy.pointingError ? (
-      <div className="flex flex-col gap-2 p-6 text-body text-warn">
-        <span>{term("pad.readFailed", { error: busy.pointingError })}</span>
-        <Button variant="ghost" className="self-start" disabled={busy.pointingBusy} onClick={() => void io.reloadPointingConfig()}>
-          {busy.pointingBusy && <SpinnerIcon size={13} />} {term("pad.retry")}
+      <Without tone="warn" says={term("pad.readFailed", { error: busy.pointingError })}>
+        <Button variant="outline" disabled={busy.pointingBusy} onClick={() => void io.reloadPointingConfig()}>
+          {busy.pointingBusy ? <SpinnerIcon size={13} /> : <span aria-hidden="true">↻</span>} {term("pad.retry")}
         </Button>
-      </div>
+      </Without>
     ) : (
-      <p className="p-6 text-body text-warn">{term("pad.noConfig")}</p>
+      <Without tone="warn" says={term("pad.noConfig")} />
     );
   } else if (!configured || !mode) {
     body = (
-      <div className="flex flex-col gap-3 p-6 text-body text-mute">
-        <span>{term("pad.notSetUp", { id: String(deviceId) })}</span>
-        <Button variant="primary" className="self-start" onClick={() => void edit((now) => addPointingDevice(now, deviceId))}>
-          {term("pad.setUp", { id: String(deviceId) })}
+      <Without says={term("pad.notSetUp")}>
+        <Button variant="primary" onClick={() => void edit((now) => addPointingDevice(now, deviceId))}>
+          {term("pad.setUp")}
         </Button>
-      </div>
+      </Without>
     );
   } else {
     body = (
@@ -174,7 +187,7 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
   }
 
   return (
-    <Frame label={label} tall={configured} layer={mode && selected !== null ? term("pad.onLayerShort", { layer: layerName(selected) }) : undefined} summary={mode ? (selected === null ? summary(mode) : term("pad.layerSummary", { layer: layerName(selected), summary: summary(mode) })) : undefined}>
+    <Frame label={label} tall={!!mode && configured} layer={mode && selected !== null ? term("pad.onLayerShort", { layer: layerName(selected) }) : undefined} summary={mode ? (selected === null ? summary(mode) : term("pad.layerSummary", { layer: layerName(selected), summary: summary(mode) })) : undefined}>
       {body}
       {configured && other !== null && (
         <div className="flex shrink-0 items-center border-t border-line px-4 py-3 sm:px-6">
@@ -183,7 +196,7 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
             data-testid="touchpad-swap"
             title={term("pad.swapTitle", { other: padLabel(other) })}
             onClick={() => void edit((now) => swapPointingDevices(now, deviceId, other))}
-            className="flex cursor-pointer items-center gap-1.5 text-small font-semibold text-mute hover:text-ink"
+            className="flex min-h-8 cursor-pointer items-center gap-1.5 text-small font-semibold text-mute hover:text-ink"
           >
             <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M7 7h12l-3-3M17 17H5l3 3" />
@@ -193,7 +206,7 @@ function TouchpadDialog({ deviceId }: { deviceId: number }) {
         </div>
       )}
       {error && (
-        <div className="flex items-start gap-2 border-t border-danger/40 bg-danger-dim/20 px-4 py-2 text-small text-danger sm:px-6">
+        <div role="alert" className="flex items-start gap-2 border-t border-danger/40 bg-danger-dim/20 px-4 py-2 text-small text-danger sm:px-6">
           <WarningIcon size={13} className="mt-0.5 shrink-0" />
           <span className="min-w-0 flex-1">{error}</span>
         </div>

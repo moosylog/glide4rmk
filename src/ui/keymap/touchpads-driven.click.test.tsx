@@ -35,7 +35,7 @@ describe("touchpad modules the firmware drives", () => {
     expect(pad.querySelector("circle")!.getAttribute("cx")).toBe("10.7");
     await page.click(pad);
     expect(testId(page, "touchpad-window")).not.toBeNull();
-    await page.click(page.button("Set it up here"));
+    await page.click(page.button("Set up"));
     await page.until(() => testId(page, "pad-mode-Scroll") !== null, "the modes");
     await page.click(testId(page, "pad-mode-Scroll")!);
     expect(page.state().want.pointing!.devices.map(({ device_id }) => device_id)).toContain(1);

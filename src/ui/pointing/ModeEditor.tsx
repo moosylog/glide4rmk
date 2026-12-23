@@ -139,7 +139,10 @@ export function ModeEditor({ mode, offered, onChange, onReset }: { mode: Pointin
       </div>
 
       {hidden > 0 && (
-        <p data-testid="pad-hidden" className="text-small italic text-faint">
+        <p data-testid="pad-hidden" className="flex items-center gap-1.5 text-small text-mute">
+          <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
           {hidden === 1 ? term("pad.hiddenOne") : term("pad.hiddenMany", { count: String(hidden) })}
         </p>
       )}
