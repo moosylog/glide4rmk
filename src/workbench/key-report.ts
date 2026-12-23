@@ -10,7 +10,9 @@ import { comboHasKey, comboIsEmpty, comboLayers } from "../model/combos";
 import { keyForks, keyTiming, type KeyTiming } from "../model/key-behavior";
 import { slotsOf, type KeySlots } from "../model/key-slots";
 import { labelAt } from "../model/behavior-labels";
+import { decorationAt, type KeyDecoration } from "../model/decorations";
 import { layerName } from "../model/layer-names";
+import type { LayoutFinding } from "./layout-check";
 import type { WorkbenchState } from "./state";
 import { lightingDraftFor } from "./lighting-drafts";
 import { layerCountOf, layerMetadataOf, macroOpsOf, morseProfilesOf, timingInputOf } from "./wanted";
@@ -52,7 +54,11 @@ export interface KeyReport {
   reachedFrom: Array<{ layer: number; row: number; col: number; action: KeyAction } | { combo: number }>;
   /** Its light on this layer, as the draft has it; null without an LED or a light. */
   light: LightingOverlayCell | null;
+  /** The colour, label and picture the layout gives the key; null when it has none. */
+  decoration: KeyDecoration | null;
 }
+
+const BEHAVIOR_OF = { morse: "morse", macro: "macros", profile: "profiles", fork: "forks" } as const;
 
 type ReportState = Pick<WorkbenchState, "want" | "notes">;
 
@@ -134,7 +140,19 @@ export function buildKeyReport(state: ReportState, cols: number, place: KeyPlace
     combos,
     reachedFrom,
     light: place.led === undefined ? null : (lightingDraftFor(state, place.layer)[place.led] ?? null),
+    decoration: decorationAt(state.notes.decorations, place.layer, offset) ?? null,
   };
+}
+
+/** The layout check's findings about this key: its own, its behaviors' and its combos'. */
+export function keyFindings(findings: readonly LayoutFinding[], report: KeyReport): LayoutFinding[] {
+  return findings.filter(({ target }) => {
+    if (!target) return false;
+    if (target.kind === "key") return target.layer === report.layer.index && target.row === report.row && target.col === report.col;
+    if (target.kind === "combo") return report.combos.some(({ index }) => index === target.index);
+    if (target.kind !== "behavior") return false;
+    return report.behaviors.some((used) => BEHAVIOR_OF[used.kind] === target.behavior && used.index === target.slot);
+  });
 }
 
 /** The report as JSON: the wire values (Rynk's), for support or a note. */

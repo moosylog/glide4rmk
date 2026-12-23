@@ -130,4 +130,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0112](0112-the-board-follows-the-open-light-tab.md) | The board shows only the open tab's lights | Accepted |
 | [0113](0113-one-list-of-tabs.md) | One list of tabs under the board | Accepted |
 | [0114](0114-the-pointing-window-shows-before-it-tells.md) | The pointing window shows before it tells | Accepted |
+| [0115](0115-key-details-in-glides-words.md) | Key details in GLIDE's words | Accepted |
 <!-- /adr-index -->

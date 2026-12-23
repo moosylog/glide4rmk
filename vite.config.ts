@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -7,6 +8,18 @@ import { searchForWorkspaceRoot } from "vite";
 import { configDefaults, defineConfig } from "vitest/config";
 
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
+
+// Which build a copied report came from: the commit Cloudflare or GitHub
+// builds, else the checkout's; "local copy" outside git, as GLIDE says it.
+function appBuild(): string {
+  const commit = process.env.WORKERS_CI_COMMIT_SHA ?? process.env.GITHUB_SHA;
+  if (commit) return commit.slice(0, 7);
+  try {
+    return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { cwd: projectRoot, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return "local copy";
+  }
+}
 
 // `npm run wasm` materializes each of these as a symlink to the exact
 // flake-pinned Nix output. Vite resolves the symlink before enforcing its
@@ -21,6 +34,7 @@ const wasmRoots = ["rynk-wasm", "moergo-config-wasm", "effects-wasm"].map((pkg) 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  define: { __APP_BUILD__: JSON.stringify(appBuild()) },
   build: {
     rolldownOptions: {
       output: {

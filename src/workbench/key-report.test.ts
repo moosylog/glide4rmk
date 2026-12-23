@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { withTailorKey } from "../test/tailorkey";
-import { buildKeyReport, keyReportJson } from "./key-report";
+import { buildKeyReport, keyFindings, keyReportJson } from "./key-report";
+import type { LayoutFinding } from "./layout-check";
 
 describe("a key's report, on TailorKey", () => {
   it("names a home-row mod's hold and the timing profile it uses", async () => {
@@ -52,6 +53,24 @@ describe("a key's report, on TailorKey", () => {
       const json = JSON.parse(keyReportJson(report)) as { action: unknown; layer: { name: string } };
       expect(json.layer.name).toBe("Base");
       expect(json.action).toEqual(report.action);
+    });
+  });
+
+  it("keeps the layout check's findings about the key, its behaviors and its combos", async () => {
+    await withTailorKey(async (_io, state, _env, bundle) => {
+      const report = buildKeyReport(state(), bundle.caps.num_cols, { layer: 0, row: 3, col: 1 });
+      const finding = (id: string, target: LayoutFinding["target"]) => ({ id, target }) as LayoutFinding;
+      const about = keyFindings(
+        [
+          finding("own", { kind: "key", layer: 0, row: 3, col: 1 }),
+          finding("elsewhere", { kind: "key", layer: 1, row: 3, col: 1 }),
+          finding("timing", { kind: "behavior", behavior: "profiles", slot: 3 }),
+          finding("other-timing", { kind: "behavior", behavior: "profiles", slot: 4 }),
+          finding("layer", { kind: "layer", layer: 0 }),
+        ],
+        report,
+      );
+      expect(about.map((one) => one.id)).toEqual(["own", "timing"]);
     });
   });
 });

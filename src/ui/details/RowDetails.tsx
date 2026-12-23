@@ -13,7 +13,9 @@ import { useLayoutFile } from "../keymap/useLayoutFile";
 import { useWorkbench } from "../state";
 import { termFor, useTerms, useWording } from "../terms";
 import { useKeyText } from "../useKeyText";
+import { sectionsMarkdown } from "../keymap/keyDetailsText";
 import { DetailsDialog } from "./DetailsDialog";
+import { Sections } from "./Sections";
 import { behaviorDetailsSections, comboDetailsSections, layerDetailsSections, type RowDetailsWords } from "./rowDetailsText";
 
 function useRowDetailsWords(): RowDetailsWords {
@@ -55,7 +57,7 @@ export function LayerDetails({ layer, onClose }: { layer: number; onClose: () =>
       ariaLabel="Layer details"
       copiedMessage="Layer details copied"
       testId="layer-details"
-      sections={sections}
+      friendly={{ text: sectionsMarkdown(sections), view: <Sections sections={sections} testId="layer-details-friendly" /> }}
       rmk={rmk}
       rmkLoading={file === undefined}
       json={json}
@@ -83,7 +85,7 @@ export function ComboDetails({ slot, onClose }: { slot: number; onClose: () => v
       ariaLabel="Combo details"
       copiedMessage="Combo details copied"
       testId="combo-details"
-      sections={sections}
+      friendly={{ text: sectionsMarkdown(sections), view: <Sections sections={sections} testId="combo-details-friendly" /> }}
       rmk={rmk}
       rmkLoading={file === undefined}
       json={json}
@@ -111,7 +113,7 @@ export function BehaviorDetails({ kind, index, onClose }: { kind: BehaviorKind; 
       ariaLabel="Behavior details"
       copiedMessage="Behavior details copied"
       testId="behavior-details"
-      sections={sections}
+      friendly={{ text: sectionsMarkdown(sections), view: <Sections sections={sections} testId="behavior-details-friendly" /> }}
       rmk={rmk}
       rmkLoading={file === undefined}
       json={json}

@@ -4,13 +4,12 @@
 // opening in the voice the app speaks. Copy writes to the system clipboard,
 // never the Magic Clipboard.
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CloseIcon } from "../icons";
 import { Button, Segmented } from "../kit";
 import { showToast } from "../messages/store";
 import { useWording } from "../terms";
-import { sectionsMarkdown, type DetailsSection } from "../keymap/keyDetailsText";
 
 type View = "friendly" | "rmk" | "json";
 
@@ -20,40 +19,14 @@ const VIEWS: ReadonlyArray<{ value: View; label: string }> = [
   { value: "json", label: "JSON" },
 ];
 
-function Sections({ sections, testId }: { sections: readonly DetailsSection[]; testId: string }) {
-  const bold = (line: string) =>
-    line.split(/\*\*(.+?)\*\*/).map((part, i) =>
-      i % 2 ? (
-        <strong key={i} className="font-semibold text-ink">
-          {part}
-        </strong>
-      ) : (
-        part
-      ),
-    );
-  return (
-    <div className="flex flex-col gap-3 text-body leading-relaxed text-ink" data-testid={testId}>
-      {sections.map((section, i) => (
-        <section key={section.title ?? i} className="flex flex-col gap-1">
-          {section.title && <h3 className="text-small font-semibold uppercase tracking-widest text-faint">{section.title}</h3>}
-          {section.lines.map((line, j) => (
-            <p key={`${i}-${j}`} className={section.title ? "pl-3" : undefined}>
-              {bold(line)}
-            </p>
-          ))}
-        </section>
-      ))}
-    </div>
-  );
-}
-
 export interface DetailsDialogProps {
   title: string;
   subtitle?: string;
   ariaLabel: string;
   copiedMessage: string;
   testId: string;
-  sections: readonly DetailsSection[];
+  /** The Friendly view as it is shown, and the Markdown Copy gives. */
+  friendly: { text: string; view: ReactNode };
   rmk: string;
   rmkLoading?: boolean;
   json: string;
@@ -66,7 +39,7 @@ export function DetailsDialog({
   ariaLabel,
   copiedMessage,
   testId,
-  sections,
+  friendly,
   rmk,
   rmkLoading = false,
   json,
@@ -75,7 +48,7 @@ export function DetailsDialog({
   const wording = useWording();
   const [view, setView] = useState<View>(wording === "friendly" ? "friendly" : "rmk");
 
-  const text = view === "friendly" ? sectionsMarkdown(sections) : view === "json" ? json : rmk;
+  const text = view === "friendly" ? friendly.text : view === "json" ? json : rmk;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -120,7 +93,7 @@ export function DetailsDialog({
         </div>
         <div className="min-h-[12rem] overflow-y-auto rounded-xl border border-line bg-well p-4">
           {view === "friendly" ? (
-            <Sections sections={sections} testId={`${testId}-friendly`} />
+            friendly.view
           ) : view === "rmk" && rmkLoading ? (
             <p className="text-body text-faint">Writing the layout file…</p>
           ) : (

@@ -40,9 +40,10 @@ describe("Key details", () => {
     setWording("friendly");
     const page = await detailsOf(3, 1);
     const friendly = page.page.querySelector('[data-testid="key-details-friendly"]');
-    expect(friendly?.textContent).toContain("Base");
-    expect(friendly?.textContent).toContain("Tap timing");
-    expect(friendly?.textContent).toContain("HRM_pinky_v1_TK");
+    expect(friendly?.textContent).toContain("Base · LH C5R4");
+    expect(friendly?.textContent).toContain("Behavior HRM_pinky_v1_TK");
+    expect(friendly?.textContent).toMatch(/When held: .*When tapped: A/);
+    expect(friendly?.textContent).toContain("GLIDE4RMK ");
     await page.click(page.button("JSON"));
     expect(page.page.querySelector('[data-testid="key-details-json"]')?.textContent).toContain('"TapHold"');
     await page.unmount();
