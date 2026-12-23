@@ -25,7 +25,7 @@ export function ProfileSelect({ value, onChange }: { value: number; onChange: (p
         <option value={DEFAULT_TAP_HOLD_PROFILE}>{term("profile.default")}</option>
         {missing && <option value={value}>Missing · slot {value}</option>}
         {morseProfilesOf(state).map((entry) => (
-          <option key={entry.index} value={entry.index} title={morseProfileSummary(entry.profile)}>
+          <option key={entry.index} value={entry.index} title={morseProfileSummary(entry.profile, term)}>
             {entry.name}
           </option>
         ))}

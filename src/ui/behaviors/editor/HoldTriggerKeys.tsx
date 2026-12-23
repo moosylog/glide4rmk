@@ -11,7 +11,7 @@ import type { KeyView } from "../../../model/keyboard";
 import type { Hand } from "../../../model/boards/key-groups";
 import { otherHandOf, sameKeys, toggledKey, typingKeys } from "../../../model/hold-triggers";
 import { BoardWell, KeyboardCanvas, type KeyDecor } from "../../KeyboardCanvas";
-import { Button } from "../../kit";
+import { Button, cx } from "../../kit";
 import { useWorkbench } from "../../state";
 import { useTerms } from "../../terms";
 import { useKeyText } from "../../useKeyText";
@@ -26,6 +26,7 @@ export function HoldTriggerKeys({
   boardDefault,
   others,
   capacity,
+  inline = false,
 }: {
   /** The profile's slot; null for one not made yet (no key uses it). */
   profile: number | null;
@@ -36,6 +37,8 @@ export function HoldTriggerKeys({
   /** How many entries the other profiles take. */
   others: number;
   capacity: number;
+  /** Among other settings: the board has a height of its own instead of filling the pane. */
+  inline?: boolean;
 }) {
   const { bundle, state } = useWorkbench();
   const term = useTerms();
@@ -75,15 +78,18 @@ export function HoldTriggerKeys({
   };
 
   return (
-    <div data-testid="hold-keys" className="flex min-h-0 flex-1 flex-col gap-2">
+    <div data-testid="hold-keys" className={cx("flex flex-col gap-2", !inline && "min-h-0 flex-1")}>
+      <span className="text-body font-semibold text-ink">{term("holdKeys.title")}</span>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 flex-1 text-small text-faint">{term("holdKeys.hint")}</span>
-        {groups && hands.map(handButton)}
-        <Button variant="ghost" disabled={keys.length === 0} reason="None selected" onClick={() => onChange([])}>
-          {term("holdKeys.clear")}
-        </Button>
+        <span className="min-w-0 flex-1 basis-56 text-small text-mute">{term("holdKeys.hint")}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {groups && hands.map(handButton)}
+          <Button variant="ghost" disabled={keys.length === 0} reason="None selected" onClick={() => onChange([])}>
+            {term("holdKeys.clear")}
+          </Button>
+        </div>
       </div>
-      <div className="flex min-h-[260px] flex-1">
+      <div className={cx("flex", inline ? "h-64" : "min-h-[260px] flex-1")}>
         <BoardWell model={bundle.model}>
           <KeyboardCanvas model={bundle.model} className="h-full w-full" decorFor={decorFor} onKeyPointerDown={toggle} />
         </BoardWell>

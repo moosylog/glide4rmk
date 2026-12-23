@@ -91,7 +91,7 @@ function profileLines(profile: MorseProfile, words: DetailsWords): string[] {
   if (profile.enable_flow_tap === true) lines.push(`${words.term("timing.flow")}: on`);
   if (profile.retro_tap === true) lines.push(`${words.term("timing.retro")}: on`);
   if (profile.hold_trigger_on_release === true) lines.push(`${words.term("timing.release")}: on`);
-  return lines.length > 0 ? lines : [morseProfileSummary(profile)];
+  return lines.length > 0 ? lines : [morseProfileSummary(profile, words.term)];
 }
 
 function pushSection(sections: DetailsSection[], title: TermId, lines: readonly string[], words: DetailsWords): void {

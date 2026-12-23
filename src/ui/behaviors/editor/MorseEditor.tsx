@@ -153,7 +153,7 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
       ) : (
         <>
           <Description value={description} onChange={setDescription} placeholder={term("morse.descriptionHint")} />
-          <TimingFields value={draft.profile} onChange={(profile) => setDraft({ ...draft, profile })} />
+          <TimingFields patterns value={draft.profile} onChange={(profile) => setDraft({ ...draft, profile })} />
         </>
       )}
     </EditorShell>

@@ -44,7 +44,7 @@ GLIDE's (`EditorShell`). The head has the kind's icon, "Your name for this …" 
 ## States
 
 - **Used, not used, used only by unused ones**, from one answer (`slotUses`, ADR 0053), so a row's count and its verdict agree.
-- **An open tap pattern or timing profile** says on how many keys it is used (`usedOnKeys`, `morseUses` and `profileUses` in `model/key-slots.ts`): a tap pattern on its first card, a timing profile beside its number (a new one has none yet).
+- **An open tap pattern or timing profile** says on how many keys it is used (`usedOnKeys`, `morseUses` and `profileUses` in `model/key-slots.ts`): a tap pattern on its first card, a timing profile on its card.
 - **Hovering a row** lights the keys that use it on the layer shown.
 - **A kind the firmware lacks** has no tab or section.
 
@@ -54,11 +54,13 @@ GLIDE's (`EditorShell`). The head has the kind's icon, "Your name for this …" 
 - Row menus in the Behavior Library, each kind's list and All your behaviors offer "Show details…", opening the read-only Friendly, RMK and JSON details window for that macro, tap pattern, fork or profile.
 - The fork editor is made as GLIDE's Modifier Swap, which is also its name in plain words ("Modifier Swap"; RMK's voice says Fork). Its cards: what it does in one line with the number of keys it is used on (its editor: the description), "Which key" (a fork keeps its own trigger: it changes every key that sends it), "Normally", and "With Shift held" (used up or passed on); the last two swap by dragging. The "With … held" editor has four wide modifier buttons in GLIDE's order, Shift first ("Left or right only" shows the eight sides), "Keep the modifier held?" with one pill per held modifier, the mini picker, and "More settings" for the rest a fork matches (LEDs, mouse buttons, "Unless any of these", every kept modifier). A new one starts with Shift on and on no key; picking "Which key" also fills in "Normally", until that is set to something else.
 - The tap pattern editor is made as GLIDE's Multi-Tap. Its cards: the pattern in one line ("Single tap: Esc · Hold: Lower", with the number of keys it is used on; its editor: the description and the timing), then one per pattern, named in words ("Single tap", "Hold", "Tap, then hold"), and "Add a pattern (up to N)". It opens on the first pattern, whose editor has its taps and holds, "{pattern} sends" and the mini picker.
+- The tap timing editor is made as GLIDE's Tap or Hold. Its one card says what it sets ("Same as the keyboard default" when nothing; RMK's voice says "inherits global defaults"); its editor has the description, a box with the hold time and the decision mode as wide buttons (plain words explain only the chosen one, RMK's voice lists all), and "More settings" with the other times, the switches and, on a keyboard that keeps them, the keys that can make it a hold. A name need not be typed: a new one is filled in as "Tap timing 0" (its number), a cleared one keeps the name it had.
+- A tap pattern's timing has the same fields, with "Next tap within" beside the hold time.
 - Every edit is an operation (`add_behavior`, `update_behavior`, `rename_behavior`, `delete_behavior`, `delete_unused_behaviors`, `paste_behaviors`): one Undo step, judged by Guard. Deleting what is still used asks first, with Guard's label and Show me.
 
 ## What adapts
 
-The kinds come from the capabilities `behaviors.macros`, `.morse`, `.forks`, `.profiles`; hold-trigger keys from `behaviors.profiles.holdTriggers` (without it the card says this firmware has none); the words from the voice (Morse / Tap patterns, Forks / Modifier Swap, Profiles / Tap timing).
+The kinds come from the capabilities `behaviors.macros`, `.morse`, `.forks`, `.profiles`; hold-trigger keys from `behaviors.profiles.holdTriggers` (without it More settings, and the board default's window, say this firmware has none); the words from the voice (Morse / Tap patterns, Forks / Modifier Swap, Profiles / Tap timing).
 
 ## Tests
 

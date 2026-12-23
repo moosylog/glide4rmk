@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The tap timing fields explain themselves: a line under every field, and the
-// decision mode as buttons with a line each, in both voices, in a profile's
-// editor and a tap pattern's.
+// decision mode as buttons, in both voices, in a profile's editor and a tap
+// pattern's. The plain voice explains the chosen mode, RMK's lists them all.
 
 import { describe, expect, it } from "vitest";
 import type { Morse, MorseProfileEntry } from "../../../model/action-types";
@@ -20,6 +20,8 @@ const morseEditor = (): Promise<Mounted> =>
   mountWorkbench(<MorseEditor focus={0} onClose={() => {}} />, { board: { ...glove80Board, seedMorse: [{ ...emptyMorse(), actions: [] } as Morse] }, mode: "draft" });
 
 const HELP = Object.keys(TERMS).filter((id) => id.startsWith("timing.help.") || id.startsWith("timing.mode.")) as TermId[];
+const MODE_LINES = HELP.filter((id) => id.startsWith("timing.mode."));
+const shown = (voice: (typeof VOICES)[number]) => HELP.filter((id) => voice === "technical" || !MODE_LINES.includes(id) || id === "timing.mode.default");
 const button = (page: Mounted, label: string) => [...page.page.querySelectorAll<HTMLButtonElement>("button")].find((one) => one.textContent === label)!;
 
 describe("the tap timing fields' help lines", () => {
@@ -27,23 +29,29 @@ describe("the tap timing fields' help lines", () => {
     it(`show a line for every field and every mode in a profile (${voice})`, async () => {
       speak(voice);
       const page = await profileEditor();
-      for (const id of HELP) expect(page.page.textContent, id).toContain(termFor(id, voice));
+      for (const id of shown(voice)) expect(page.page.textContent, id).toContain(termFor(id, voice));
+      for (const id of HELP.filter((one) => !shown(voice).includes(one))) expect(page.page.textContent, id).not.toContain(termFor(id, voice));
     });
 
     it(`show them in a tap pattern's editor too (${voice})`, async () => {
       speak(voice);
       const page = await morseEditor();
-      for (const id of HELP) expect(page.page.textContent, id).toContain(termFor(id, voice));
+      for (const id of shown(voice)) expect(page.page.textContent, id).toContain(termFor(id, voice));
+      for (const id of HELP.filter((one) => !shown(voice).includes(one))) expect(page.page.textContent, id).not.toContain(termFor(id, voice));
     });
   }
 
   it("make the decision mode buttons that set it, Default clears it", async () => {
+    speak("friendly");
     const page = await profileEditor();
+    const pressed = (label: string) => button(page, label).getAttribute("aria-pressed");
     await page.click(button(page, "Hold on other press"));
-    expect(button(page, "Hold on other press").className).toContain("bg-raised");
+    expect(pressed("Hold on other press")).toBe("true");
+    expect(page.page.textContent).toContain(termFor("timing.mode.HoldOnOtherPress", "friendly"));
+    expect(page.page.textContent).not.toContain(termFor("timing.mode.default", "friendly"));
     await page.click(button(page, "Default"));
-    expect(button(page, "Default").className).toContain("bg-raised");
-    expect(button(page, "Hold on other press").className).not.toContain("bg-raised");
+    expect(pressed("Default")).toBe("true");
+    expect(pressed("Hold on other press")).toBe("false");
   });
 
   it("fold everything but the mode and the hold time until one of them is set", async () => {

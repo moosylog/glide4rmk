@@ -46,7 +46,7 @@ export function KeyBehavior({ action, doubleTapFork }: { action: KeyAction; doub
       </div>
       {timing && (
         <span className="truncate text-small text-mute">
-          {morseProfileSummary(timing.profile)}
+          {morseProfileSummary(timing.profile, term)}
           {shared}
         </span>
       )}

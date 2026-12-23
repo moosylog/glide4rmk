@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// A profile's keys that can make it a hold are a card in its editor (GLIDE's
-// hold-tap builder): a click toggles a key on the board, one click picks the
+// A profile's keys that can make it a hold are under More settings in its
+// editor (GLIDE's Tap or Hold): a click toggles a key on the board, one click picks the
 // other hand, and Apply sends them with the timing as one operation, one Undo
 // step, through the draft in Draft and Send's path in Live. A firmware that
 // keeps no such keys says so.
@@ -12,6 +12,7 @@ import { glove80Board } from "../../../session/mock/glove80";
 import type { BoardSpec } from "../../../session/mock/board";
 import { mountWorkbench, type Mounted } from "../../../test/mount";
 import { VOICES, speak } from "../../../test/voices";
+import { termFor } from "../../terms";
 import { ProfileEditor } from "./ProfileEditor";
 import { holdTriggerPositionsOf } from "../../../workbench/wanted";
 
@@ -20,17 +21,21 @@ const board: BoardSpec = { ...glove80Board, seedMorseProfiles: [fast], seedHoldT
 
 const open = (mode: "draft" | "live" = "draft", spec: BoardSpec = board): Promise<Mounted> =>
   mountWorkbench(<ProfileEditor focus={2} onClose={() => {}} />, { board: spec, mode });
-const card = (page: Mounted, id: string) => page.page.querySelector<HTMLElement>(`[data-card-id="${id}"] > button:not([data-grip])`)!;
+const more = (page: Mounted) => page.page.querySelector<HTMLDetailsElement>("details")!;
+/** Opens More settings, where the keys are; a profile with keys set has it open. */
+const openMore = async (page: Mounted) => {
+  if (!more(page).open) await page.click(more(page).querySelector<HTMLElement>("summary")!);
+};
 const summary = (page: Mounted) => page.page.querySelector('[data-testid="hold-keys-summary"]')?.textContent;
 const sent = async (page: Mounted) => (await page.bench.session.behavior.holdTriggerPositions()).positions;
 
 describe("a profile's keys that can make it a hold", () => {
   for (const voice of VOICES) {
-    it(`are a card whose board toggles a key with a click (${voice})`, async () => {
+    it(`are a board under More settings that toggles a key with a click (${voice})`, async () => {
       speak(voice);
       const page = await open();
-      expect(card(page, "keys").textContent).toMatch(voice === "friendly" ? /Which keys can make it a holdNone selected: every key/ : /Hold-trigger keysNone listed: any key triggers a hold/);
-      await page.click(card(page, "keys"));
+      expect(more(page).textContent).toMatch(voice === "friendly" ? /Which keys can make it a holdClick keys.*None selected: every key/ : /Hold-trigger keysClick keys.*None listed: any key triggers a hold/);
+      await openMore(page);
       await page.click(page.canvasKey(3, 12));
       await page.click(page.canvasKey(3, 11));
       expect(summary(page)).toBe(voice === "friendly" ? "Only 2 keys" : "2 keys listed");
@@ -56,7 +61,7 @@ describe("a profile's keys that can make it a hold", () => {
 
   it("are applied with the timing as one Undo step, in the draft until Send", async () => {
     const page = await open("draft");
-    await page.click(card(page, "keys"));
+    await openMore(page);
     await page.click(page.canvasKey(3, 12));
     const undo = page.state().history.past.length;
     await page.click(page.button(/^(Apply|Add) to /));
@@ -68,7 +73,7 @@ describe("a profile's keys that can make it a hold", () => {
 
   it("reach the keyboard at once in Live, through Send's path", async () => {
     const page = await open("live");
-    await page.click(card(page, "keys"));
+    await openMore(page);
     await page.click(page.canvasKey(3, 12));
     await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => holdTriggerPositionsOf(page.state()).length === 1, "applied");
@@ -81,17 +86,24 @@ describe("a profile's keys that can make it a hold", () => {
     const layers = structuredClone(glove80Board.defaultLayers);
     layers[0][3 * 14 + 1] = home;
     const page = await open("draft", { ...board, defaultLayers: layers });
-    await page.click(card(page, "keys"));
+    await openMore(page);
     expect(page.page.querySelector('[data-testid="hold-keys-left"]')).toBeNull();
     await page.click(page.page.querySelector<HTMLElement>('[data-testid="hold-keys-right"]')!);
     expect(summary(page)).toMatch(/24 keys/);
     expect(page.page.querySelector('[data-testid="hold-keys-right"]')?.getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("leave a new name to the app and keep the description", async () => {
+    const page = await mountWorkbench(<ProfileEditor focus="new" onClose={() => {}} />, { board, mode: "draft" });
+    await page.click(page.button(/^Add to /));
+    await page.until(() => (page.state().want.morseProfiles?.filter(Boolean).length ?? 0) === 2, "added");
+    expect(page.state().want.morseProfiles?.[0]?.name).toMatch(/^(Tap timing|Profile) 0$/);
+  });
+
   it("say so on a firmware that keeps none", async () => {
     const page = await open("draft", { ...board, holdTriggerPositionCapacity: undefined });
-    expect(card(page, "keys").textContent).toMatch(/Not in this firmware|Not on this keyboard/);
-    await page.click(card(page, "keys"));
+    expect(more(page).textContent).toContain(termFor("holdKeys.unsupported", "technical"));
+    await openMore(page);
     expect(page.page.querySelector('[data-testid="hold-keys"]')).toBeNull();
   });
 });

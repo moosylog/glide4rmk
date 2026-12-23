@@ -20,4 +20,5 @@ export const BEHAVIOR_TERMS = {
   "morse.sends": both("{pattern} sends"),
   "morse.add": both("Add a pattern (up to {max})"),
   "morse.descriptionHint": both("What does it do? e.g. Esc, Ctrl when held"),
+  "profile.descriptionHint": both("What is it for? e.g. Home row mods"),
 } as const satisfies Record<string, Term>;

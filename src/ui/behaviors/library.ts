@@ -99,7 +99,7 @@ function detailOf(stored: BehaviorStored, input: LibraryInput): string {
     case "forks":
       return forkDetail(stored.fork, input.morse, input.text);
     case "profiles":
-      return morseProfileSummary(stored.entry.profile);
+      return morseProfileSummary(stored.entry.profile, (id) => termFor(id, input.wording));
   }
 }
 

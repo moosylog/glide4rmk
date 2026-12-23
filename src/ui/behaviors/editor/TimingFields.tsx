@@ -1,8 +1,9 @@
-// Tap timing, a tap pattern's own or a profile's: every field of it (named
-// once, in model/morse-timing.ts), each left empty following the keyboard's
-// defaults. RMK's words in the technical voice.
+// Tap timing, a tap pattern's own or a profile's, made as GLIDE's Tap or Hold
+// settings: the hold time and the decision mode in a box, the rest under "More
+// settings". Every field is named once (model/morse-timing.ts) and left empty
+// follows the keyboard's defaults. RMK's words in the technical voice.
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { MorseMode, MorseProfile } from "../../../model/action-types";
 import {
   TIMING_RANGE,
@@ -11,27 +12,31 @@ import {
   type TimingMillis,
   type TimingSwitch,
 } from "../../../model/morse-timing";
-import { Segmented, TextInput, type SegmentedItem } from "../../kit";
+import { Segmented, TextInput } from "../../kit";
 import { MORSE_MODES, TIMING_RANGE_TEXT, timingLine } from "../../morse-profile";
-import { useTerms, type TermId } from "../../terms";
+import { useTerms, useWording, type TermId } from "../../terms";
+import { FieldBox, Wide } from "./parts";
+import { ChevronRightIcon } from "../../icons";
 
-const SELECT =
-  "rounded-lg border border-line bg-well px-2 py-1 text-body text-ink";
-const ROW = "flex items-center justify-between gap-3 text-body text-mute";
-const HELP = "text-small text-faint";
+const NAME = "text-body font-semibold text-ink";
+const HELP = "text-small text-mute";
+const SWITCH_STATES = [
+  { value: "default", label: "Default" },
+  { value: "on", label: "On" },
+] as const;
 
 /** The fields in the order they are shown, each with its words. */
 type Words = { term: TermId; help: TermId };
 type Field = ({ millis: TimingMillis } | { switch: TimingSwitch }) & Words;
-/** The one common field, shown after the mode. */
-const COMMON: Field = {
+const HOLD: Field = {
   millis: "hold_timeout_ms",
   term: "timing.hold",
   help: "timing.help.hold",
 };
+const GAP: Field = { millis: "gap_timeout_ms", term: "timing.gap", help: "timing.help.gap" };
 /** The rest, folded under "More settings" until one of them is set. */
 const MORE: ReadonlyArray<Field> = [
-  { millis: "gap_timeout_ms", term: "timing.gap", help: "timing.help.gap" },
+  GAP,
   {
     millis: "quick_tap_timeout_ms",
     term: "timing.quickTap",
@@ -64,133 +69,116 @@ const MORE: ReadonlyArray<Field> = [
 export function TimingFields({
   value,
   onChange,
+  patterns = false,
+  children,
+  childrenSet = false,
 }: {
   value: MorseProfile;
   onChange: (next: MorseProfile) => void;
+  /** A tap pattern's: the wait for the next tap stands with the hold time, as on GLIDE's Multi-Tap. */
+  patterns?: boolean;
+  /** More settings of the caller's own (a profile's keys), after the fields. */
+  children?: ReactNode;
+  /** Whether those are set, so "More settings" opens on them. */
+  childrenSet?: boolean;
 }) {
   const term = useTerms();
+  const wording = useWording();
   const issues = timingIssues(value);
   const millis = ({ term: label, help }: Words, key: TimingMillis) => {
     const issue = issues.find((one) => one.key === key);
     return (
-    <div key={key} className="flex flex-col gap-0.5">
-      <label className={ROW}>
-        {term(label)}
-        <span className="flex items-center gap-1.5">
+      <div key={key} className="flex flex-col gap-1.5">
+        <label className="flex flex-col gap-1.5">
+          <span className={NAME}>{term(label)} (ms)</span>
           <TextInput
             type="number"
             min={TIMING_RANGE.min}
             max={TIMING_RANGE.max}
             aria-invalid={issue !== undefined}
-            placeholder="default"
+            placeholder={term("timing.placeholder")}
             value={value[key] ?? ""}
-            onChange={(event) =>
-              onChange({
-                ...value,
-                [key]:
-                  event.target.value === ""
-                    ? undefined
-                    : Number(event.target.value),
-              })
-            }
-            className="w-24 text-right"
+            onChange={(event) => onChange({ ...value, [key]: event.target.value === "" ? undefined : Number(event.target.value) })}
+            className="w-full"
           />
-          <span className="text-faint">ms</span>
-        </span>
-      </label>
-      <p className={HELP}>
-        {term(help)} {term("timing.allowed")} {TIMING_RANGE_TEXT}.
-      </p>
-      {issue && (
-        <p role="alert" className="text-small text-danger">
-          {timingLine(issue)}
+        </label>
+        <p className="text-small text-faint">
+          {term("timing.allowed")} {TIMING_RANGE_TEXT}.
         </p>
-      )}
-    </div>
+        <p className={HELP}>{term(help)}</p>
+        {issue && (
+          <p role="alert" className="text-small text-danger">
+            {timingLine(issue)}
+          </p>
+        )}
+      </div>
     );
   };
+  // Three states, not a checkbox: left alone, a switch follows the keyboard.
   const choice = ({ term: label, help }: Words, key: TimingSwitch) => (
-    <div key={key} className="flex flex-col gap-0.5">
-      <label className={ROW}>
-        {term(label)}
-        <select
-          value={
-            value[key] === undefined ? "default" : value[key] ? "on" : "off"
-          }
-          onChange={(event) =>
-            onChange(
-              withSwitch(
-                value,
-                key,
-                event.target.value === "default"
-                  ? undefined
-                  : event.target.value === "on",
-              ),
-            )
-          }
-          className={SELECT}
-        >
-          <option value="default">Default</option>
-          <option value="on">On</option>
-          <option value="off">{term("state.off")}</option>
-        </select>
-      </label>
-      <p className={HELP}>{term(help)}</p>
+    <div key={key} data-timing={key} className="flex items-center justify-between gap-3">
+      <div>
+        <span className={NAME}>{term(label)}</span>
+        <p className={`${HELP} mt-0.5`}>{term(help)}</p>
+      </div>
+      <div role="group" aria-label={term(label)} className="shrink-0">
+        <Segmented
+          size="sm"
+          items={[...SWITCH_STATES, { value: "off", label: term("state.off") }]}
+          value={value[key] === undefined ? "default" : value[key] ? "on" : "off"}
+          onChange={(next) => onChange(withSwitch(value, key, next === "default" ? undefined : next === "on"))}
+        />
+      </div>
     </div>
   );
-  const isSet = (field: Field) =>
-    value["millis" in field ? field.millis : field.switch] !== undefined;
-  const anySet = MORE.some(isSet);
+  const main = patterns ? [HOLD, GAP] : [HOLD];
+  const rest = MORE.filter((one) => !main.includes(one));
+  const isSet = (field: Field) => value["millis" in field ? field.millis : field.switch] !== undefined;
+  const anySet = childrenSet || rest.some(isSet);
   const [shown, setShown] = useState(anySet);
   if (anySet && !shown) setShown(true);
-  const field = (one: Field) =>
-    "millis" in one ? millis(one, one.millis) : choice(one, one.switch);
-  const modes: readonly SegmentedItem<MorseMode | "default">[] = [
-    { value: "default", label: "Default" },
-    ...MORSE_MODES.map(({ id, label }) => ({ value: id, label })),
-  ];
+  const field = (one: Field) => ("millis" in one ? millis(one, one.millis) : choice(one, one.switch));
+  const modes: ReadonlyArray<{ value: MorseMode | "default"; label: string }> = [{ value: "default", label: "Default" }, ...MORSE_MODES.map(({ id, label }) => ({ value: id, label }))];
   const mode = value.mode ?? "default";
-  const modeHelp = (id: MorseMode | "default") =>
-    term(
-      id === "default"
-        ? "timing.mode.default"
-        : (`timing.mode.${id}` as TermId),
-    );
+  const modeHelp = (id: MorseMode | "default") => term(id === "default" ? "timing.mode.default" : (`timing.mode.${id}` as TermId));
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-col gap-1.5">
-        <span className={ROW}>{term("timing.mode")}</span>
-        <Segmented
-          items={modes}
-          value={mode}
-          size="sm"
-          layout="grid3"
-          onChange={(next) =>
-            onChange({ ...value, mode: next === "default" ? undefined : next })
-          }
-        />
-        <dl className="flex flex-col gap-0.5">
+    <div className="flex shrink-0 flex-col gap-4">
+      <FieldBox>
+        {main.map(field)}
+        <span className={NAME}>{term("timing.mode")}</span>
+        <div role="group" aria-label={term("timing.mode")} className="flex flex-wrap gap-2">
           {modes.map((item) => (
-            <div
-              key={item.value}
-              className={`${HELP} ${item.value === mode ? "text-ink" : ""}`}
-            >
-              <dt className="inline font-medium">{item.label}: </dt>
-              <dd className="inline">{modeHelp(item.value)}</dd>
-            </div>
+            <Wide key={item.value} on={item.value === mode} onClick={() => onChange({ ...value, mode: item.value === "default" ? undefined : item.value })}>
+              {item.label}
+            </Wide>
           ))}
-        </dl>
-      </div>
-      {field(COMMON)}
-      <details
-        open={shown}
-        onToggle={(event) => setShown(event.currentTarget.open)}
-        className="rounded-lg border border-line-soft bg-well px-3 py-2"
-      >
-        <summary className="cursor-pointer text-body font-medium text-mute">
+        </div>
+        {wording === "friendly" ? (
+          <p className={HELP}>{modeHelp(mode)}</p>
+        ) : (
+          <dl className="flex flex-col gap-0.5">
+            {modes.map((item) => (
+              <div key={item.value} className={`${HELP} ${item.value === mode ? "text-ink" : ""}`}>
+                <dt className="inline font-medium">{item.label}: </dt>
+                <dd className="inline">{modeHelp(item.value)}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </FieldBox>
+      <details open={shown} onToggle={(event) => setShown(event.currentTarget.open)} className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-1 text-small font-semibold text-mute hover:text-ink">
+          <span className="inline-block transition-transform group-open:rotate-90">
+            <ChevronRightIcon size={12} />
+          </span>
           {term("timing.more")}
         </summary>
-        <div className="mt-2 flex flex-col gap-2">{MORE.map(field)}</div>
+        <div className="mt-3">
+          <FieldBox>
+            {rest.map(field)}
+            {children}
+          </FieldBox>
+        </div>
       </details>
     </div>
   );

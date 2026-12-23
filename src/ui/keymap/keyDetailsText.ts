@@ -49,7 +49,7 @@ export function behaviorLine(used: KeyReport["behaviors"][number], words: Detail
   const own = used.name ?? `${kind} ${used.index}`;
   const named = used.name ? `${kind} ${own}` : own;
   if (used.kind === "fork") return `${named}: ${words.describe(used.fork.positive_output)} when its condition holds`;
-  if (used.kind === "profile" && used.profile) return `${named}: ${morseProfileSummary(used.profile)}`;
+  if (used.kind === "profile" && used.profile) return `${named}: ${morseProfileSummary(used.profile, words.term)}`;
   return named;
 }
 

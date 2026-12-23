@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MorseProfile } from "../model/action-types";
 import { MORSE_MODES, morseProfileSummary } from "./morse-profile";
+import { termFor, type TermId } from "./terms";
 
 const profile = (overrides: Partial<MorseProfile>): MorseProfile => ({
   unilateral_tap: undefined,
@@ -16,15 +17,22 @@ const profile = (overrides: Partial<MorseProfile>): MorseProfile => ({
   ...overrides,
 });
 
+const friendly = (id: TermId) => termFor(id, "friendly");
+
 describe("morse profile summaries", () => {
+  it("says a timing with nothing set follows the keyboard, in each voice", () => {
+    expect(morseProfileSummary(profile({}), friendly)).toBe("Same as the keyboard default");
+    expect(morseProfileSummary(profile({}), (id) => termFor(id, "technical"))).toBe("inherits global defaults");
+  });
+
   it("calls out geometry-driven opposite-hand holds", () => {
     expect(
-      morseProfileSummary(profile({ hold_timeout_ms: 180, opposite_hand_hold: true })),
+      morseProfileSummary(profile({ hold_timeout_ms: 180, opposite_hand_hold: true }), friendly),
     ).toBe("180 ms hold · opposite-hand hold");
   });
 
   it("writes a mode in words, as the editors list it", () => {
-    expect(morseProfileSummary(profile({ mode: "PermissiveHold" }))).toBe("Permissive hold");
+    expect(morseProfileSummary(profile({ mode: "PermissiveHold" }), friendly)).toBe("Permissive hold");
     expect(MORSE_MODES.map(({ label }) => label)).toEqual(["Normal", "Permissive hold", "Hold on other press", "Tap unless interrupted"]);
   });
 });

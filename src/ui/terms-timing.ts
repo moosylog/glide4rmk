@@ -6,6 +6,9 @@
 import type { Term } from "./terms";
 
 export const TIMING_TERMS = {
+  "timing.placeholder": { technical: "keyboard's own", friendly: "Keyboard default" },
+  // A timing with nothing set, in a few words (ui/morse-profile.ts).
+  "timing.inherits": { technical: "inherits global defaults", friendly: "Same as the keyboard default" },
   "timing.allowed": { technical: "Allowed:", friendly: "Anywhere from" },
   "timing.help.hold": {
     technical: "How long a key stays down before the press counts as a hold.",

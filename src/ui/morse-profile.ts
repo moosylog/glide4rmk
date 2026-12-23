@@ -28,7 +28,8 @@ export function timingProblem(profile: MorseProfile, term: (id: TermId) => strin
   return issue.kind === "range" ? `${label} must be ${TIMING_RANGE_TEXT}` : `${label} must be a whole number of ms`;
 }
 
-export function morseProfileSummary(profile: MorseProfile): string {
+/** What a timing sets, in a few words; nothing set, that it follows the keyboard. */
+export function morseProfileSummary(profile: MorseProfile, term: (id: TermId) => string): string {
   const parts: string[] = [];
   if (profile.hold_timeout_ms !== undefined) parts.push(`${profile.hold_timeout_ms} ms hold`);
   if (profile.prior_idle_time_ms !== undefined) parts.push(`${profile.prior_idle_time_ms} ms idle`);
@@ -36,7 +37,7 @@ export function morseProfileSummary(profile: MorseProfile): string {
   if (profile.opposite_hand_hold === true) parts.push("opposite-hand hold");
   if (profile.unilateral_tap === true) parts.push("unilateral tap");
   if (profile.enable_flow_tap === true) parts.push("flow tap");
-  return parts.join(" · ") || "inherits global defaults";
+  return parts.join(" · ") || term("timing.inherits");
 }
 
 /** Every morse decision mode, with the label the editors show. */

@@ -34,7 +34,7 @@ describe("the Profiles section", () => {
       expect(board?.textContent).toMatch(/2 keys/);
       await page.click(page.button("Fast"));
       expect(dialog(page)?.getAttribute("aria-label")).toMatch(/ 1( · .*)?$/);
-      expect(page.page.querySelector('[data-card-id="keys"]')).not.toBeNull();
+      expect(page.page.querySelector('[data-testid="hold-keys"]')).not.toBeNull();
     });
   }
 

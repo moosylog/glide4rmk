@@ -14,6 +14,7 @@ import { useCapability } from "../../use-capabilities";
 import { EditorShell } from "./EditorShell";
 import { HoldTriggerKeys } from "./HoldTriggerKeys";
 import { useHoldKeysSummary } from "./holdKeysSummary";
+import { FieldBox } from "./parts";
 import { holdTriggerPositionsOf } from "../../../workbench/wanted";
 
 export function BoardDefaultEditor({ onClose }: { onClose: () => void }) {
@@ -47,14 +48,17 @@ export function BoardDefaultEditor({ onClose }: { onClose: () => void }) {
       fit={!keysTable}
     >
       {keysTable ? (
-        <HoldTriggerKeys
-          profile={DEFAULT_TAP_HOLD_PROFILE}
-          keys={keys}
-          onChange={setKeys}
-          boardDefault={0}
-          others={table.filter((position) => position.profile !== DEFAULT_TAP_HOLD_PROFILE).length}
-          capacity={keysTable.slots}
-        />
+        <FieldBox>
+          <HoldTriggerKeys
+            inline
+            profile={DEFAULT_TAP_HOLD_PROFILE}
+            keys={keys}
+            onChange={setKeys}
+            boardDefault={0}
+            others={table.filter((position) => position.profile !== DEFAULT_TAP_HOLD_PROFILE).length}
+            capacity={keysTable.slots}
+          />
+        </FieldBox>
       ) : (
         <p className="text-body text-faint">{term("holdKeys.unsupported")}</p>
       )}
