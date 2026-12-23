@@ -48,6 +48,7 @@ export const POINTING_TERMS = {
   "pad.word.Keypad": { technical: "Keypad", friendly: "Keys" },
   "pad.word.CursorRemap": { technical: "Remap", friendly: "Pointer" },
   // Short summaries, on the canvas and in the title.
+  "pad.fineAim": { technical: "For fine aiming", friendly: "For fine aiming" },
   "pad.summary.Cursor": { technical: "Moves the pointer", friendly: "Moves the pointer" },
   "pad.summary.Scroll": { technical: "Scrolls", friendly: "Scrolls" },
   "pad.summary.Sniper": { technical: "Precise pointer", friendly: "Precise pointer" },

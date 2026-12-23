@@ -86,6 +86,12 @@ function ModePicture({ mode, onReset }: { mode: PointingMode; onReset: () => voi
             ))}
           </ol>
         )}
+        {/* The modes without steps say it in one short line, the pad's own words; the picture's name has the sentence. */}
+        {!steps && (
+          <span aria-hidden="true" data-testid="pad-line" className="text-small font-semibold text-ink">
+            {term(kind === "Sniper" ? "pad.fineAim" : (`pad.summary.${kind}` as TermId))}
+          </span>
+        )}
         <span className="ml-auto flex items-center gap-1">
           <button
             type="button"

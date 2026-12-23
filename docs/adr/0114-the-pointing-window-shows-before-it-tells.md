@@ -9,7 +9,7 @@ The window (touchpads today, any pointing device in principle) was complete but 
 ## Decision
 
 - The mouse is the picture for every device, since each is a mouse to the computer. No picture assumes a finger or a round pad.
-- Each mode has a moving picture (`PadDemo.tsx`): a mouse and what happens on screen. Its resting frame tells the same, so "reduce motion" loses nothing. Its sentence is the picture's name and an (i).
+- Each mode has a moving picture (`PadDemo.tsx`): a mouse and what happens on screen. Its resting frame tells the same, so "reduce motion" loses nothing. Its sentence is the picture's name and an (i). Beside it, one short line, or the steps for Drag and Hold-drag.
 - A longer explanation sits behind an (i) that a tap and the keyboard reach (`Info.tsx`), never only a tooltip. Errors, warnings and why something cannot be changed stay on screen.
 - The modes are icon tiles with the words the pads on the keyboard use, so the friendly voice says Pointer, Precise, Arrows, Hold-drag and Keys in both places. This ends "RMK's names in both voices" for the choice.
 - Where the tap's button cannot be chosen only that button shows, locked. The others were not settings.

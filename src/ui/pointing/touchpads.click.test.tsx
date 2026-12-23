@@ -77,6 +77,9 @@ describe("the Go60's touchpads", () => {
       await page.click(testId(page, `pad-mode-${kind}`)!);
       await page.until(() => pointingModeKind(modeOn(page, null)) === kind, `${kind} chosen`);
       expect(testId(page, "pad-explain")!.textContent).toBe(termFor(`pad.explain.${kind}`, "technical"));
+      // One short line beside the picture, or the steps.
+      const line = kind === "Drag" || kind === "Press" ? undefined : termFor(kind === "Sniper" ? "pad.fineAim" : `pad.summary.${kind}`, "technical");
+      expect(testId(page, "pad-line")?.textContent, kind).toBe(line);
       expect(testId(page, "pad-speed-field"), kind).not.toBeNull();
       expect(testId(page, "pad-flip-x"), kind).not.toBeNull();
       expect(testId(page, "pad-tap"), kind).not.toBeNull();
