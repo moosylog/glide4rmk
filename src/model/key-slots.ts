@@ -41,7 +41,7 @@ export const HOLD_PATTERN = elementsToPattern(["hold"]);
 export const DOUBLE_TAP_PATTERN = elementsToPattern(["tap", "tap"]);
 const SLOT_PATTERNS = new Set([TAP_PATTERN, HOLD_PATTERN, DOUBLE_TAP_PATTERN]);
 
-export function emptySlots(): SlotsOf {
+function emptySlots(): SlotsOf {
   return {
     kind: "slots",
     tap: "No",

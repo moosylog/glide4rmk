@@ -135,7 +135,7 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
  *  answer has had its link closed (`link-watchdog.ts`): nothing after the
  *  part it was storing was written, and the draft keeps all that is not
  *  read back from the keyboard once it is connected again. */
-export function stoppedMessage(error: SyncStopped): string {
+function stoppedMessage(error: SyncStopped): string {
   const part = failedPart(error.step);
   if (!(error.cause instanceof RequestTimeout)) return `${part} did not reach the keyboard: ${errorMessage(error.cause ?? error)}`;
   const seconds = Math.round(error.cause.timeoutMs / 1000);

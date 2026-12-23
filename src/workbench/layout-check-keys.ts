@@ -33,7 +33,7 @@ function emptyTapHoldKind(action: KeyAction): "taphold" | "tap" | null {
   return null;
 }
 
-export function keyActionSendsNothing(
+function keyActionSendsNothing(
   action: KeyAction,
   macros: readonly DecodedMacro[],
   morse: readonly Morse[],

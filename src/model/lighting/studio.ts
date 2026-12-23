@@ -38,7 +38,6 @@ const d = head - nx;
 const glow = d < 0.0 || d > params.width ? 0.0 : 1.0 - d / params.width;
 return \`hsl(\${params.hue}, 100%, \${glow * 50.0}%)\`;`;
 
-
 /** A key's LED and its place on the board, 0–1 across and down, as Studio measures it. */
 export interface StudioKey {
   led: number;
@@ -233,7 +232,7 @@ export function loopPeriodMs(frames: readonly StudioFrame[], frameMs: number, mi
 }
 
 /** A breathe's level (0–255) at `tMs`, as the firmware draws it, without its step rounding. */
-export function breatheLevel(periodMs: number, phaseMs: number, tMs: number): number {
+function breatheLevel(periodMs: number, phaseMs: number, tMs: number): number {
   const local = (((tMs % periodMs) + (phaseMs % periodMs)) % periodMs + periodMs) % periodMs;
   const half = periodMs / 2;
   return local < half ? (local * 255) / half : ((periodMs - local) * 255) / (periodMs - half);

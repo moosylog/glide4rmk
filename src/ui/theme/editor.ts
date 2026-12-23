@@ -45,7 +45,7 @@ export function redoDraft(history: DraftHistory): DraftHistory {
 const sameColours = (a: Main, b: Main) => MAIN_NAMES.every((name) => a[name] === b[name]);
 
 /** What the draft looks like as a theme, for its tokens, picture and warnings. */
-export const draftDef = (draft: ThemeDraft): ThemeDef => ({ name: draft.name, scheme: draft.scheme, main: draft.main });
+const draftDef = (draft: ThemeDraft): ThemeDef => ({ name: draft.name, scheme: draft.scheme, main: draft.main });
 export const draftTokens = (draft: ThemeDraft) => tokensOf(draftDef(draft));
 
 /** A draft to start from: a copy of a theme, as its own. */

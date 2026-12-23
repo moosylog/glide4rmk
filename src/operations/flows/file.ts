@@ -8,13 +8,13 @@ import { BOARD_PROFILES } from "../../model/boards/profiles";
 import { KEY_GROUP_NAMES, type KeyGroupName } from "../../model/boards/key-groups";
 import type { Board } from "../describe";
 
-export const RUNS_ON = "glide4rmk";
+const RUNS_ON = "glide4rmk";
 const UID = /^[a-z][a-z0-9_]{1,63}$/;
 const JQ_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const CHOICE_TYPES: readonly ChoiceType[] = ["select", "boolean", "number", "text"];
 /** The folders a Flow may sit in: `shared/` for every keyboard, and one per
  *  board the registry knows, named by its id, for that board only. */
-export const FLOW_FOLDERS: readonly string[] = ["shared", ...BOARD_PROFILES.map(({ id }) => id)];
+const FLOW_FOLDERS: readonly string[] = ["shared", ...BOARD_PROFILES.map(({ id }) => id)];
 
 export interface Flow {
   uid: string;

@@ -5,7 +5,7 @@ import { MORSE_MODE_IDS, TIMING_RANGE, timingIssues, type TimingIssue, type Timi
 import type { TermId } from "./terms";
 
 /** The words each field in milliseconds goes by. */
-export const TIMING_LABELS: Record<TimingMillis, TermId> = {
+const TIMING_LABELS: Record<TimingMillis, TermId> = {
   hold_timeout_ms: "timing.hold",
   gap_timeout_ms: "timing.gap",
   quick_tap_timeout_ms: "timing.quickTap",

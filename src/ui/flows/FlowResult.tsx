@@ -9,7 +9,7 @@ import { Button } from "../kit";
 import { cx } from "../cx";
 
 /** The run log, folded away: for asking for help, so it can be copied. */
-export function FlowRunLog({ log }: { log: FlowLog }) {
+function FlowRunLog({ log }: { log: FlowLog }) {
   const [open, setOpen] = useState(false);
   const [verbose, setVerbose] = useState(false);
   const [copied, setCopied] = useState(false);

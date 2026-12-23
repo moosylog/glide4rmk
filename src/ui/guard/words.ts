@@ -17,7 +17,7 @@ export interface GuardNames {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-export function placeName(ref: Ref, names: GuardNames): string {
+function placeName(ref: Ref, names: GuardNames): string {
   switch (ref.kind) {
     case "cell":
       return `${names.layerName(ref.layer)} · ${names.keyName(Math.floor(ref.offset / names.cols), ref.offset % names.cols)}`;
@@ -60,7 +60,7 @@ export function askRequest(asks: readonly GuardFinding[], names: GuardNames): Co
 }
 
 /** A drafted item in words, as the overwrite question lists it. */
-export function itemName(item: SyncItem, names: GuardNames): string {
+function itemName(item: SyncItem, names: GuardNames): string {
   switch (item.kind) {
     case "key":
       return placeName({ kind: "cell", layer: item.layer, offset: item.offset }, names);

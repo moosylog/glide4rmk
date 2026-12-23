@@ -353,5 +353,3 @@ export async function runContract(session: RynkSession, options: { writes?: bool
   }
   return results;
 }
-
-export { contractEnabled } from "./contract-flag";

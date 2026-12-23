@@ -114,7 +114,7 @@ export const sessionLog = new SessionLog();
 
 /** Console mirroring is opt-in — `localStorage.setItem("rynk:debug", "1")` —
  *  so a normal run is not drowned in per-request chatter. Always on in dev. */
-export function debugEnabled(): boolean {
+function debugEnabled(): boolean {
   try {
     if (typeof localStorage !== "undefined" && localStorage.getItem("rynk:debug") === "1")
       return true;

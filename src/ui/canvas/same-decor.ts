@@ -6,7 +6,7 @@ import type { KeyDecor } from "./decor";
 /** KeyDecor is a flat bag of values; comparing every key of both objects keeps
  *  this honest as the type grows, instead of a hand-written field list that
  *  silently stops covering it. */
-export function sameDecor(a: KeyDecor, b: KeyDecor): boolean {
+function sameDecor(a: KeyDecor, b: KeyDecor): boolean {
   for (const key of new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof KeyDecor>) {
     if (!same(a[key], b[key])) return false;
   }

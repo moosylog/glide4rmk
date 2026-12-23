@@ -149,13 +149,6 @@ export function characterWithModifiers(
   return character !== null && character !== capLabel(code) ? character : null;
 }
 
-/** A longer human name for pickers and tooltips. */
-export function hidName(code: HidKeyCode): string {
-  const sym = HID_SYMBOLS[code];
-  if (sym && sym !== code) return `${code} (${sym})`;
-  return code;
-}
-
 export function anyModifier(mods: ModifierCombination): boolean {
   return (
     mods.left_ctrl ||

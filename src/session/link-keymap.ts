@@ -144,7 +144,7 @@ export async function readForks(link: KeymapLink): Promise<Fork[]> {
   return forks;
 }
 
-export async function readSlotTable<T>(
+async function readSlotTable<T>(
   caps: DeviceCapabilities,
   total: number,
   bulk: (startIndex: number) => Promise<T[]>,

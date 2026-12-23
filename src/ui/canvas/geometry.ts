@@ -15,7 +15,7 @@ export const CAP_RELIEF = "rb-cap-relief";
 export const CAP_SHADOW = "rb-cap-shadow";
 export const LED_GLOW = "rb-led-glow";
 
-export const VIEW_PAD = 0.42;
+const VIEW_PAD = 0.42;
 
 /** Board viewBox in key-units (keys + encoders + breathing room). */
 export function boardViewBox(model: KeyboardModel): {

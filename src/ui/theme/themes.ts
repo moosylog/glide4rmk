@@ -151,7 +151,7 @@ export const allThemeIds = (): ThemeId[] => [...THEME_IDS, ...Object.keys(custom
 
 type Rgba = [number, number, number, number];
 
-export function parseColor(value: string): Rgba | null {
+function parseColor(value: string): Rgba | null {
   const hexMatch = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(value.trim());
   if (hexMatch) {
     const [r, g, b] = [0, 2, 4].map((i) => parseInt(hexMatch[1].slice(i, i + 2), 16));
@@ -167,7 +167,7 @@ const toHex = (c: Rgba) =>
   `#${c.slice(0, 3).map((n) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, "0")).join("")}`;
 
 /** `t` of the way from `a` to `b`. */
-export function mix(a: string, b: string, t: number): string {
+function mix(a: string, b: string, t: number): string {
   const x = parseColor(a);
   const y = parseColor(b);
   return x && y ? toHex(x.map((v, i) => v * (1 - t) + y[i] * t) as Rgba) : a;
@@ -203,7 +203,7 @@ function pressed(fill: string): string {
 }
 
 /** The more readable of white or near-black on a colour. */
-export const textOn = (c: string) => (contrast("#ffffff", c) >= contrast("#111111", c) ? "#ffffff" : "#111111");
+const textOn = (c: string) => (contrast("#ffffff", c) >= contrast("#111111", c) ? "#ffffff" : "#111111");
 
 /** `c` moved toward white (on dark backgrounds) or black (on light ones) until it reads on each of them. */
 function readable(c: string, backgrounds: string | string[], min: number): string {

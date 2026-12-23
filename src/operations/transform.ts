@@ -10,17 +10,17 @@ import { failed, type Operation } from "./types";
 export type TransformChoice = { transform: "ctrl-gui-swap" };
 
 /** What a transform reads of an image. */
-export function transformInputOf(image: KeyboardImage, cols: number): TransformInput {
+function transformInputOf(image: KeyboardImage, cols: number): TransformInput {
   return { layers: image.layers, cols, combos: image.combos, morse: image.morse, forks: image.forks, macroOps: image.macroOps ?? [] };
 }
 
 /** What a transform would change, for a preview. */
-export function planTransform(image: KeyboardImage, cols: number): TransformPlan {
+function planTransform(image: KeyboardImage, cols: number): TransformPlan {
   return planOsSwap(transformInputOf(image, cols));
 }
 
 /** The image with a transform's plan done. */
-export function withPlan(image: KeyboardImage, cols: number, plan: TransformPlan): KeyboardImage | string {
+function withPlan(image: KeyboardImage, cols: number, plan: TransformPlan): KeyboardImage | string {
   const keyed = withKeys(image, cols, plan.keys.map(({ after, ...place }) => ({ ...place, action: after })));
   if (typeof keyed === "string") return keyed;
   const slots = <T,>(table: readonly T[], edits: readonly { index: number; after: T }[]) => {

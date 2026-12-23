@@ -13,7 +13,7 @@ import { useWorkbench } from "../state";
 import { useEffectEngine } from "./useEffectEngine";
 
 /** About 25 frames a second. */
-export const FRAME_MS = 40;
+const FRAME_MS = 40;
 
 /** The lighting clock: whole milliseconds, as the effect code takes them. */
 export const lightClock = () => Math.floor(performance.now()) % 2 ** 32;

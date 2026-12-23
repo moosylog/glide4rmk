@@ -25,7 +25,7 @@ export interface OfferedTool {
 }
 
 /** What a tool answers while no workbench is open. */
-export const NO_WORKBENCH = {
+const NO_WORKBENCH = {
   ok: false,
   reason: "no-layout",
   message: "No keyboard or layout file is open in GLIDE4RMK. Connect a keyboard or open a layout file, then try again.",

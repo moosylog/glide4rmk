@@ -119,8 +119,6 @@ const IO_CALLS = {
   }),
 };
 
-export type CallName = OperationName | keyof typeof IO_CALLS;
-
 /** One entry of the catalog: an operation or one of the io's own calls. */
 export interface CallInfo {
   name: string;

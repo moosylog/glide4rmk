@@ -137,7 +137,7 @@ export function lightingOps(link: LightingLink, run: <T>(operation: () => Promis
   };
 }
 
-export function readTopology(link: LightingLink): Promise<LightingTopology> {
+function readTopology(link: LightingLink): Promise<LightingTopology> {
   // The pin is the capabilities record's own topology_revision, so each
   // attempt must fetch it fresh rather than from the session cache.
   return retryOnDrift("lighting topology", async () =>
@@ -145,7 +145,7 @@ export function readTopology(link: LightingLink): Promise<LightingTopology> {
   );
 }
 
-export async function readTopologyAt(link: LightingLink, caps: LightingCapabilities): Promise<LightingTopology> {
+async function readTopologyAt(link: LightingLink, caps: LightingCapabilities): Promise<LightingTopology> {
   const revision = caps.topology_revision;
   return {
     revision,
@@ -180,7 +180,7 @@ export async function readTopologyAt(link: LightingLink, caps: LightingCapabilit
 
 /** Assemble a topology-pinned list; a page under another revision aborts
  *  the read with the same marker the firmware uses for a stale pin. */
-export async function readPages<T>(
+async function readPages<T>(
   fetch: (request: LightingPageRequest) => Promise<LightingPage<T>>,
   revision: number,
   total: number,
@@ -202,17 +202,17 @@ export async function readPages<T>(
   return items;
 }
 
-export async function readSceneStatus(link: LightingLink): Promise<LightingSceneStatus> {
+async function readSceneStatus(link: LightingLink): Promise<LightingSceneStatus> {
   await link.requireLightingFeature(LAYER_SCENES, "on-device layer scenes");
   return link.client.get_lighting_scene_status();
 }
 
-export async function readSceneStyleStatus(link: LightingLink): Promise<LightingSceneStyleStatus> {
+async function readSceneStyleStatus(link: LightingLink): Promise<LightingSceneStyleStatus> {
   await link.requireLightingFeature(LAYER_SCENES, "on-device layer scenes");
   return link.client.get_lighting_scene_style_status();
 }
 
-export function readAllScenes(link: LightingLink): Promise<LightingSceneCell[]> {
+function readAllScenes(link: LightingLink): Promise<LightingSceneCell[]> {
   return readPinnedTable("scene", {
     status: async () => {
       const status = await readSceneStatus(link);
@@ -222,12 +222,12 @@ export function readAllScenes(link: LightingLink): Promise<LightingSceneCell[]> 
   });
 }
 
-export async function readCompiledSceneStatus(link: LightingLink): Promise<LightingCompiledSceneStatus> {
+async function readCompiledSceneStatus(link: LightingLink): Promise<LightingCompiledSceneStatus> {
   await link.requireLightingFeature(COMPILED_LAYER_SCENES, "compiled layer-scene readback");
   return link.client.get_lighting_compiled_scene_status();
 }
 
-export function readAllCompiledScenes(link: LightingLink): Promise<LightingSceneCell[]> {
+function readAllCompiledScenes(link: LightingLink): Promise<LightingSceneCell[]> {
   // The immutable table is topology-pinned. A firmware/topology change in
   // the middle of paging restarts from a fresh status snapshot.
   return retryOnDrift("compiled scene topology", async () => {
@@ -240,12 +240,12 @@ export function readAllCompiledScenes(link: LightingLink): Promise<LightingScene
   });
 }
 
-export async function readConditionalSceneStatus(link: LightingLink): Promise<LightingConditionalSceneStatus> {
+async function readConditionalSceneStatus(link: LightingLink): Promise<LightingConditionalSceneStatus> {
   await link.requireLightingFeature(COMPILED_CONDITIONAL_SCENES, "conditional-scene readback");
   return link.client.get_lighting_conditional_scene_status();
 }
 
-export function readAllConditionalScenes(link: LightingLink): Promise<LightingConditionalSceneCell[]> {
+function readAllConditionalScenes(link: LightingLink): Promise<LightingConditionalSceneCell[]> {
   return retryOnDrift("conditional scene topology", async () => {
     const status = await readConditionalSceneStatus(link);
     return readPages(
@@ -256,12 +256,12 @@ export function readAllConditionalScenes(link: LightingLink): Promise<LightingCo
   });
 }
 
-export async function readOutputMode(link: LightingLink): Promise<LightingOutputModeState> {
+async function readOutputMode(link: LightingLink): Promise<LightingOutputModeState> {
   await link.requireLightingFeature(OUTPUT_MODE, "lighting output-mode readback");
   return link.client.get_lighting_output_mode();
 }
 
-export async function setLightingWakeLayers(link: LightingLink, layers: number): Promise<LightingOutputModeState> {
+async function setLightingWakeLayers(link: LightingLink, layers: number): Promise<LightingOutputModeState> {
   await link.requireLightingFeature(OUTPUT_MODE, "lighting output-mode readback");
   return withRevisionRetry(
     () => link.client.get_lighting_state(),
@@ -269,17 +269,17 @@ export async function setLightingWakeLayers(link: LightingLink, layers: number):
   );
 }
 
-export async function readExtension(link: LightingLink): Promise<LightingExtension> {
+async function readExtension(link: LightingLink): Promise<LightingExtension> {
   await link.requireLightingFeature(EXTENSION_EFFECTS, "extension effects");
   return link.client.get_lighting_extension();
 }
 
-export async function readExtensionNames(link: LightingLink, kind: LightingExtensionNameKind): Promise<string[]> {
+async function readExtensionNames(link: LightingLink, kind: LightingExtensionNameKind): Promise<string[]> {
   const extension = await readExtension(link);
   return readLightingExtensionNames(link.client, kind, extension);
 }
 
-export async function readExtensionParams(link: LightingLink, effect: number): Promise<LightingExtensionParam[]> {
+async function readExtensionParams(link: LightingLink, effect: number): Promise<LightingExtensionParam[]> {
   // Feature-gate the effect pack itself; firmware that has the pack but
   // predates per-effect parameters rejects the request below, which callers
   // treat as "no parameter surface" rather than an error to surface.
@@ -287,7 +287,7 @@ export async function readExtensionParams(link: LightingLink, effect: number): P
   return readLightingExtensionParams(link.client, effect);
 }
 
-export function readRuntimeConditionalStatus(link: LightingLink): Promise<LightingRuntimeConditionalSceneStatus> {
+function readRuntimeConditionalStatus(link: LightingLink): Promise<LightingRuntimeConditionalSceneStatus> {
   return readLightingRuntimeConditionalStatus({
     get_lighting_capabilities: () => link.lightingCapabilities(),
     get_lighting_runtime_conditional_scene_status: () =>
@@ -300,7 +300,7 @@ export function readRuntimeConditionalStatus(link: LightingLink): Promise<Lighti
   });
 }
 
-export async function readAllRuntimeConditionalScenes(link: LightingLink): Promise<RuntimeLightingRule[]> {
+async function readAllRuntimeConditionalScenes(link: LightingLink): Promise<RuntimeLightingRule[]> {
   await readRuntimeConditionalStatus(link);
   if (await link.hasLightingFeature(RULES)) {
     return readLightingRules(link.client);
@@ -317,7 +317,7 @@ export async function readAllRuntimeConditionalScenes(link: LightingLink): Promi
   return cells.map(ruleFromLegacy);
 }
 
-export async function replaceRuntimeConditionalCells(link: LightingLink, cells: RuntimeLightingRule[]): Promise<LightingState> {
+async function replaceRuntimeConditionalCells(link: LightingLink, cells: RuntimeLightingRule[]): Promise<LightingState> {
   const status = await readRuntimeConditionalStatus(link);
   const client = link.client;
   if (await link.hasLightingFeature(RULES)) {
@@ -438,7 +438,7 @@ export async function replaceRuntimeConditionalCells(link: LightingLink, cells: 
   );
 }
 
-export async function replaceSceneCells(link: LightingLink, cells: LightingSceneCell[], onProgress?: CellProgress): Promise<LightingState> {
+async function replaceSceneCells(link: LightingLink, cells: LightingSceneCell[], onProgress?: CellProgress): Promise<LightingState> {
   const status = await readSceneStatus(link);
   return replaceInChunks(
     {

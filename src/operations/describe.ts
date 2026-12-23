@@ -68,12 +68,12 @@ export interface Board {
 }
 
 /** The extras of a board the registry knows nothing about: what its capabilities say. */
-export const extrasOf = (capabilities: readonly string[]): string[] => (capabilities.includes("pointing") ? ["pointing"] : []);
+const extrasOf = (capabilities: readonly string[]): string[] => (capabilities.includes("pointing") ? ["pointing"] : []);
 
 const used = (image: KeyboardImage, layer: number): boolean =>
   image.metadata.length === 0 || image.metadata[layer]?.occupied === true;
 
-export function describeBoard(board: Board, rows: number): DescribedBoard {
+function describeBoard(board: Board, rows: number): DescribedBoard {
   const capabilities = [...(board.capabilities ?? [])];
   return {
     id: board.id,

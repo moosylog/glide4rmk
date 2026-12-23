@@ -19,7 +19,7 @@ import { layerMetadataOf } from "../../workbench/wanted";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** What a step changed, in a few words. */
-export function stepLabel(step: HistoryStep, state: WorkbenchState, os: Os): string {
+function stepLabel(step: HistoryStep, state: WorkbenchState, os: Os): string {
   // A step that changed only what the layout keeps beside the keys.
   if (step.changes.length === 0 && step.notes) {
     return sameValue(step.notes.before.modules, step.notes.after.modules) ? "behavior names" : "the add-ons";

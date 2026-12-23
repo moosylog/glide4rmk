@@ -28,11 +28,11 @@ export function noModifiers(): ModifierCombination {
   };
 }
 
-export function noLeds(): LedIndicator {
+function noLeds(): LedIndicator {
   return { num_lock: false, caps_lock: false, scroll_lock: false, compose: false, kana: false };
 }
 
-export function noMouse(): MouseButtons {
+function noMouse(): MouseButtons {
   return {
     button1: false,
     button2: false,

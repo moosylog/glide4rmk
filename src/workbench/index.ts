@@ -7,7 +7,7 @@ export type { SlotKind, SlotValueOf, WorkbenchState, ExtensionParamWrite, Workbe
 export type { ConnectedBundle } from "../session/bundle";
 export type { ExtensionParamSet } from "../model/reports";
 export { initialWorkbenchState } from "./initial-state";
-export { makeWorkbenchReducer } from "./reducer";
+
 export {
   lightingBaseFor,
   lightingDraftFor,
@@ -19,26 +19,10 @@ export {
   draftEditCount,
   pointingDraftDirty,
 } from "./draft/selectors";
-export { draftOf, isDrafted, type Draft } from "./draft/base";
+export { isDrafted, type Draft } from "./draft/base";
 export type { History, HistoryStep } from "./draft/history";
-export {
-  makeIo,
-  keepingCurrent,
-  ioFeaturesFor,
-  NO_IO_FEATURES,
-  type IoFeatures,
-  type IoOptions,
-  type IoWriteResult,
-  type ChangeDestination,
-  type IoResult,
-  type Refusal,
-  type RefusalReason,
-  type KeyWrite,
-  type WorkbenchDispatch,
-  type WorkbenchIo,
-} from "./io";
-export { factsOf, ledNodesOf, passEverything, type Judge } from "./apply";
+export { type IoFeatures, type IoOptions, type IoWriteResult, type ChangeDestination, type IoResult, type Refusal, type RefusalReason, type KeyWrite, type WorkbenchDispatch, type WorkbenchIo } from "./io";
+export { ledNodesOf, type Judge } from "./apply";
 export { guardOf, type GuardVoice } from "./guard";
-export { judgeSend, judgeTravel } from "./guard-io";
-export { readBleStatus } from "./ble-status";
-export { openWorkbench, LIVE_PAUSE_MS, type HostOptions, type WorkbenchHost } from "./host";
+
+export { openWorkbench, type HostOptions, type WorkbenchHost } from "./host";

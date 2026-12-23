@@ -65,19 +65,19 @@ function buildKeys(): Go60Key[] {
 
 export const GO60_KEYS: readonly Go60Key[] = buildKeys();
 
-export const GO60_MATRIX_POSITIONS: readonly MatrixPosition[] = GO60_KEYS.map(
+const GO60_MATRIX_POSITIONS: readonly MatrixPosition[] = GO60_KEYS.map(
   ({ row, col }) => ({ row, col }),
 );
 
 export const GO60_ADDRESSES = buildMoergoAddresses(GO60_MATRIX_POSITIONS);
 
-export const GO60_LABELS: Record<string, string> = Object.fromEntries(
+const GO60_LABELS: Record<string, string> = Object.fromEntries(
   GO60_KEYS.map((key) => [`${key.row},${key.col}`, key.label]),
 );
 
 // Go60's 40 mm touchpads (GLIDE's names) sit in the open inner corner of each half, directly above
 // the curved thumb fan. Device ids match the firmware's left/right assignment.
-export const GO60_POINTING_DEVICES = [
+const GO60_POINTING_DEVICES = [
   { id: 0, label: "Left touchpad", x: 7.2, y: 3.5, radius: 1.05 },
   { id: 1, label: "Right touchpad", x: 9.8, y: 3.5, radius: 1.05 },
 ] as const;

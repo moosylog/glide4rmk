@@ -212,7 +212,7 @@ export function requireCompiledScenes(spec: BoardSpec): void {
 }
 
 /** One text for one light, whatever order its fields were written in, as the firmware compares them. */
-export const sameLight = (effect: unknown): string =>
+const sameLight = (effect: unknown): string =>
   JSON.stringify(effect, (_, value: unknown) =>
     value && typeof value === "object" && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1))) : value,
   );

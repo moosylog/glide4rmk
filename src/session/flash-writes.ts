@@ -32,7 +32,7 @@ export async function retryBusy<T>(op: () => Promise<T>): Promise<T> {
 }
 
 /** Cells of one row the firmware stores as one flash item (RMK's `KEYMAP_SEGMENT_KEYS`). */
-export const KEYMAP_SEGMENT_KEYS = 16;
+const KEYMAP_SEGMENT_KEYS = 16;
 
 /** Flash items stored by writing `count` cells from row-major offset `start` of
  *  a layer `cols` wide: one per row segment the cells fall in. */

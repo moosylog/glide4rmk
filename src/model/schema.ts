@@ -110,10 +110,6 @@ export function object<const P extends Record<string, Field>>(fields: P): Schema
 /** An object of any fields (a Flow's own inputs). */
 export const anyObject = (): Schema<Record<string, unknown>> => as({ type: "object" });
 
-/** An object keyed by whole numbers (`"3"`), each value of one kind. */
-export const byNumber = <T,>(value: Schema<T>): Schema<Record<number, T>> =>
-  as({ type: "object", propertyNames: { pattern: "^(0|[1-9][0-9]*)$" }, additionalProperties: value });
-
 /** Any one of these. */
 export const anyOf = <const S extends readonly Schema<unknown>[]>(...variants: S): Schema<Infer<S[number]>> => as({ anyOf: variants });
 

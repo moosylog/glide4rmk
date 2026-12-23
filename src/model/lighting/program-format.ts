@@ -5,15 +5,15 @@
 /** The extension effect that runs the loaded program, by the name the firmware lists it under. */
 export const PROGRAM_EFFECT = "Custom";
 
-export const PROGRAM_MAGIC = [0x52, 0x4b, 0x46, 0x58]; // "RKFX"
-export const PROGRAM_VERSION = 1;
+const PROGRAM_MAGIC = [0x52, 0x4b, 0x46, 0x58]; // "RKFX"
+const PROGRAM_VERSION = 1;
 export const PROGRAM_HEADER = 14;
 export const PROGRAM_MAX = 1024;
 export const MAX_LOCALS = 64;
 export const MAX_CONSTS = 255;
 export const MAX_STACK = 32;
 export const INSTRUCTION_BUDGET = 4096;
-export const INPUT_COUNT = 3;
+const INPUT_COUNT = 3;
 
 export const Op = {
   HALT: 0x00,
@@ -61,8 +61,6 @@ export const Op = {
   RET_RGBA: 0x50,
   RET_HSLA: 0x51,
 } as const;
-
-export type OpCode = (typeof Op)[keyof typeof Op];
 
 export interface OpInfo {
   /** Operand bytes after the opcode: a u8 index or an i16 jump offset. */

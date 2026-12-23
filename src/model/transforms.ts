@@ -53,7 +53,7 @@ function mapModifiers(spec: TransformSpec, mods: ModifierCombination): ModifierC
   return spec.modifiers ? spec.modifiers(mods) : mods;
 }
 
-export function mapAction(spec: TransformSpec, action: Action): Action {
+function mapAction(spec: TransformSpec, action: Action): Action {
   if (typeof action === "string") return action;
   if ("Key" in action) return { Key: mapKeyCode(spec, action.Key) };
   if ("Modifier" in action) return { Modifier: mapModifiers(spec, action.Modifier) };

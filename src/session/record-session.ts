@@ -19,7 +19,7 @@ function asJson(call: string, value: unknown): unknown {
 }
 
 /** The session with every request it is asked pushed to `calls`, in order. */
-export function recordSession(session: RynkSession, calls: TranscriptCall[]): RynkSession {
+function recordSession(session: RynkSession, calls: TranscriptCall[]): RynkSession {
   const wrap = (target: object, path: string): object =>
     new Proxy(target, {
       get(object, key, receiver) {

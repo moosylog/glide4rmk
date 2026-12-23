@@ -197,7 +197,7 @@ export interface IoFeatures {
   holdTriggerCapacity: number | null;
 }
 
-export const NO_IO_FEATURES: IoFeatures = {
+const NO_IO_FEATURES: IoFeatures = {
   board: null,
   bleProfiles: 0,
   splitHalves: 0,

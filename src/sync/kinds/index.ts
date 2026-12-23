@@ -72,11 +72,6 @@ export const ASKED_AT_CONNECT = Object.fromEntries(
 
 const BY_KIND = new Map<string, AnyWhole>(WHOLE_ITEMS.map((item) => [item.kind, item]));
 
-/** The record of a kind of item, when it has one. */
-export function wholeItemOf(kind: string): AnyWhole | undefined {
-  return BY_KIND.get(kind);
-}
-
 /** The record of a kind that has one. */
 export function recordOf(kind: WholeKind): AnyWhole {
   return BY_KIND.get(kind)!; // BY_KIND holds every WHOLE_ITEMS entry

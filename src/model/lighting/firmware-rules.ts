@@ -325,7 +325,7 @@ export function describeRuleConditions(
   return parts.length > 0 ? parts.join(" + ") : "always";
 }
 
-export function describeConditions(
+function describeConditions(
   cell: LightingConditionalSceneCell,
   layerLabel: (layer: number) => string = (layer) => `L${layer}`,
 ): string {

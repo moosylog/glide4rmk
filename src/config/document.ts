@@ -165,7 +165,7 @@ export function detectFormat(text: string): ConfigFormat {
  *  emitter ids against the board that has them, so every parse that can reach a
  *  keyboard passes this; a device with no lighting advertises no LEDs, and
  *  omitting it there keeps the parser's own "no topology" wording. */
-export function topologyInput(topology: LightingTopology): KeyTopologyInput | undefined {
+function topologyInput(topology: LightingTopology): KeyTopologyInput | undefined {
   if (topology.leds.length === 0) return undefined;
   return {
     revision: topology.revision,
@@ -216,4 +216,3 @@ export function renderDocument(
   // The template is read the same way, so its behaviors are found again, not replaced.
   return render_config_as(snapshot, catalog, format, previous === undefined ? undefined : asTheConverterReads(previous));
 }
-

@@ -6,7 +6,7 @@
 import type { Flow } from "./file";
 
 /** The categories in the order their tiles show, each with its icon; GLIDE's. */
-export const CATEGORY_ICONS: Readonly<Record<string, string>> = {
+const CATEGORY_ICONS: Readonly<Record<string, string>> = {
   "Modifier keys": "⌨️",
   Symbols: "🔣",
   "QWERTY alternatives": "🔠",
@@ -16,7 +16,7 @@ export const CATEGORY_ICONS: Readonly<Record<string, string>> = {
   "Looks & lighting": "💡",
   Other: "🛠️",
 };
-export const OTHER_CATEGORY_ICON = "⚙️";
+const OTHER_CATEGORY_ICON = "⚙️";
 
 const rank = (category: string): number => {
   const index = Object.keys(CATEGORY_ICONS).indexOf(category);

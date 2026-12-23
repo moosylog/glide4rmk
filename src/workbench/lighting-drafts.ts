@@ -15,7 +15,7 @@ export function paramEffects(base: number, overlay: number | undefined): number[
 
 /** One layer's stored scene cells, as an overlay-shaped draft (scenes have no
  *  TTL, so the ttl_ms slot is always empty). This is a layer draft's baseline. */
-export function layerSceneCells(
+function layerSceneCells(
   scenes: LightingSceneCell[],
   layer: number,
 ): Record<number, LightingOverlayCell> {

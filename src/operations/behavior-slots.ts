@@ -24,7 +24,7 @@ export type BehaviorValue = BehaviorValues[BehaviorKind];
 export type AnyBehavior = { [K in BehaviorKind]: { kind: K; value: BehaviorValues[K] } }[BehaviorKind];
 
 /** The longest name a tap-hold profile can have on the keyboard. */
-export const PROFILE_NAME_MAX = 32;
+const PROFILE_NAME_MAX = 32;
 
 /** Why a profile cannot have this name, beside the others' names, or null: the one rule, for the editor and the operations. */
 export function profileNameProblem(name: string, others: readonly string[] = []): string | null {
@@ -56,7 +56,7 @@ export function valueOf(image: KeyboardImage, kind: BehaviorKind, slot: number):
 }
 
 /** How many slots the kind has: macros may grow up to their slots. */
-export function slotCount(image: KeyboardImage, kind: BehaviorKind, facts: OperationFacts): number {
+function slotCount(image: KeyboardImage, kind: BehaviorKind, facts: OperationFacts): number {
   if (kind === "macros") return image.macroOps ? Math.max(image.macroOps.length, facts.macroSpace?.slots ?? 0) : 0;
   return slotsOf(image, kind)?.length ?? 0;
 }

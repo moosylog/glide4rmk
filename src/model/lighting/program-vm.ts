@@ -141,7 +141,7 @@ export function executeProgram(
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** A program's output over an unlit LED, rounded as Studio rounds its colours. */
-export function programColor(output: ProgramOutput | null): LightingRgb8 {
+function programColor(output: ProgramOutput | null): LightingRgb8 {
   const off = { r: 0, g: 0, b: 0 };
   if (!output || output.values.some(Number.isNaN)) return off;
   const [x, y, z, alpha] = output.values;

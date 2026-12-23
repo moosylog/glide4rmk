@@ -75,11 +75,6 @@ export type ReportedPart =
   | { kind: "state"; state: LightingState }
   | { kind: "params"; effect: number; items: LightingExtensionParam[] };
 
-/** The lighting reports, as screens and io read them. */
-export function lightingReportsOf(state: { readonly reports: Reports }): LightingReports {
-  return state.reports.lighting;
-}
-
 /** The lighting reports with `parts` as the keyboard now gives them. */
 export function withLightingReports<S extends { readonly reports: Reports }>(state: S, parts: Partial<LightingReports>): S {
   return { ...state, reports: { ...state.reports, lighting: { ...state.reports.lighting, ...parts } } };

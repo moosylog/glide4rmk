@@ -51,7 +51,7 @@ function following(state: WorkbenchState, base: KeyboardImage): WorkbenchState {
  *  changed keeps, in `basedOn`, the value it was based on, so Send's three-way
  *  check still sees the change made on the keyboard (ADR 0012). An item in
  *  `wrote` was written by the send this read follows: it is based on the read. */
-export function withBase(state: WorkbenchState, read: KeyboardImage, wrote: readonly SyncItem[] = []): WorkbenchState {
+function withBase(state: WorkbenchState, read: KeyboardImage, wrote: readonly SyncItem[] = []): WorkbenchState {
   const drafted = draftOf(state).keys;
   const sent = new Set(wrote.map(itemKey));
   const kept = state.basedOn.filter(({ item }) => !sent.has(itemKey(item)));

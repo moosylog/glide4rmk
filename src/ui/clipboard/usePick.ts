@@ -8,7 +8,7 @@
 import { useState, type MouseEvent } from "react";
 
 /** Ctrl or ⌘ held: a click that picks. */
-export const picks = (event: Pick<MouseEvent, "ctrlKey" | "metaKey">) => event.ctrlKey || event.metaKey;
+const picks = (event: Pick<MouseEvent, "ctrlKey" | "metaKey">) => event.ctrlKey || event.metaKey;
 
 export interface Picker<Id> {
   picked: ReadonlySet<Id>;

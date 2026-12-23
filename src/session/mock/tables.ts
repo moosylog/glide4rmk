@@ -89,7 +89,7 @@ function behaviorOptionsDefaults(spec: BoardSpec): BehaviorOptions {
 }
 
 /** A slot number inside a table, or an error naming it. */
-export function checkSlot(index: number, count: number, what: string): number {
+function checkSlot(index: number, count: number, what: string): number {
   if (!Number.isInteger(index) || index < 0 || index >= count) {
     throw new Error(`${what} slot ${index} out of range`);
   }

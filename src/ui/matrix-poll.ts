@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useWorkbench } from "./state";
 import { pressedMatrixIndices } from "./live/characters";
 
-export const MATRIX_POLL_MS = 100;
+const MATRIX_POLL_MS = 100;
 
 /**
  * Poll `get_matrix_state` while `enabled`, returning row-major indices of the

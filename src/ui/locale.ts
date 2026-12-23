@@ -5,7 +5,7 @@
 // A tiny subscribable store holds the active locale (persisted per browser).
 
 import { SETTING_KEYS, createSetting } from "./settings";
-import type { HidKeyCode, ModifierCombination } from "../model/action-types";
+import type { HidKeyCode } from "../model/action-types";
 
 /** [base, shift?, altgr?, shiftAltgr?]. A single-letter base with no explicit
  *  shift entry derives its shifted character by uppercasing. */
@@ -273,20 +273,6 @@ export function keystrokeForCharacter(
   character: string,
 ): Keystroke | null {
   return reverseIndex(locale).get(character) ?? null;
-}
-
-/** The modifier combination a keystroke's shift/AltGr layers require. */
-export function keystrokeModifiers(stroke: Keystroke): ModifierCombination {
-  return {
-    left_ctrl: false,
-    left_shift: stroke.shift,
-    left_alt: false,
-    left_gui: false,
-    right_ctrl: false,
-    right_shift: false,
-    right_alt: stroke.altgr,
-    right_gui: false,
-  };
 }
 
 // --- Active-locale store -----------------------------------------------------

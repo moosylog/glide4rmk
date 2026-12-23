@@ -1,8 +1,7 @@
 // Shared chrome primitives — one visual language for panels, chips, buttons.
 
-import { useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
-import { SpinnerIcon, WarningIcon } from "./icons";
+import { WarningIcon } from "./icons";
 import { cx } from "./cx";
 
 export function Panel({
@@ -197,80 +196,6 @@ export function Segmented<T extends string>({
   );
 }
 
-export interface UnderlineTabItem<T extends string | number> {
-  id: T;
-  label: ReactNode;
-  title?: string;
-}
-
-/** A tab strip with an underline that slides to the selected tab. Measuring is
- *  this component's job: labels are renamed and tabs appear while it is on
- *  screen, so it re-measures on layout changes rather than only on selection. */
-export function UnderlineTabs<T extends string | number>({
-  items,
-  value,
-  onChange,
-  className,
-}: {
-  items: readonly UnderlineTabItem<T>[];
-  value: T;
-  onChange: (value: T) => void;
-  className?: string;
-}) {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const [underline, setUnderline] = useState({ left: 0, width: 0 });
-  const signature = items.map((item) => String(item.id)).join("|");
-
-  useLayoutEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-    const measure = () => {
-      const tab = wrap.querySelector<HTMLButtonElement>(
-        `[data-tab="${CSS.escape(String(value))}"]`,
-      );
-      if (!tab) return;
-      const next = { left: tab.offsetLeft, width: tab.offsetWidth };
-      setUnderline((current) =>
-        current.left === next.left && current.width === next.width ? current : next,
-      );
-    };
-    measure();
-    // Tabs are renamed while the strip is on screen, so watch the labels
-    // themselves rather than only re-measuring when the selection moves.
-    const observer = new ResizeObserver(measure);
-    for (const tab of wrap.querySelectorAll("button")) observer.observe(tab);
-    return () => observer.disconnect();
-  }, [value, signature]);
-
-  return (
-    <div ref={wrapRef} className={cx("relative flex items-center gap-1", className)}>
-      {items.map((item) => (
-        <button
-          key={String(item.id)}
-          type="button"
-          data-tab={String(item.id)}
-          title={item.title}
-          onClick={() => onChange(item.id)}
-          className={cx(
-            "relative flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-ui font-medium transition-colors duration-150",
-            item.id === value ? "text-ink" : "text-faint hover:text-mute",
-          )}
-        >
-          {item.label}
-        </button>
-      ))}
-      <div
-        className="absolute -bottom-px h-0.5 rounded-full bg-accent transition-all duration-180"
-        style={{
-          left: underline.left,
-          width: underline.width,
-          transitionTimingFunction: "cubic-bezier(0.25,0.8,0.35,1)",
-        }}
-      />
-    </div>
-  );
-}
-
 /** A failed device write, reported inline above the control that caused it. */
 export function ErrorBanner({ message, className }: { message: string; className?: string }) {
   return (
@@ -279,83 +204,6 @@ export function ErrorBanner({ message, className }: { message: string; className
       <span className="min-w-0 flex-1 truncate" title={message}>
         {message}
       </span>
-    </div>
-  );
-}
-
-export interface ApplyBarAction {
-  label: ReactNode;
-  onClick: () => void;
-  disabled?: boolean;
-  title?: string;
-}
-
-/** Apply / discard for a staged draft. A `clear` action makes the bar stack:
- *  apply on its own row, the two dismissive actions beneath it. */
-export function ApplyBar({
-  apply,
-  discard,
-  clear,
-  busy,
-  compact,
-  className,
-}: {
-  apply: ApplyBarAction;
-  discard?: ApplyBarAction;
-  /** A destructive third action, e.g. clearing what is already on the device. */
-  clear?: ApplyBarAction;
-  busy?: boolean;
-  compact?: boolean;
-  className?: string;
-}) {
-  const pad = compact ? "py-1" : undefined;
-  const applyButton = (
-    <Button
-      variant="primary"
-      className={cx(!clear && "flex-1", pad)}
-      disabled={apply.disabled}
-      title={apply.title}
-      onClick={apply.onClick}
-    >
-      {busy && <SpinnerIcon size={13} />}
-      {apply.label}
-    </Button>
-  );
-  const discardButton = discard && (
-    <Button
-      variant="ghost"
-      className={cx(clear && "flex-1 whitespace-nowrap", pad)}
-      disabled={discard.disabled}
-      title={discard.title}
-      onClick={discard.onClick}
-    >
-      {discard.label}
-    </Button>
-  );
-
-  if (!clear) {
-    return (
-      <div className={cx("flex items-center gap-2", className)}>
-        {applyButton}
-        {discardButton}
-      </div>
-    );
-  }
-  return (
-    <div className={cx("flex flex-col gap-2", className)}>
-      {applyButton}
-      <div className="flex items-center gap-2">
-        {discardButton}
-        <Button
-          variant="danger"
-          className="flex-1 whitespace-nowrap"
-          disabled={clear.disabled}
-          title={clear.title}
-          onClick={clear.onClick}
-        >
-          {clear.label}
-        </Button>
-      </div>
     </div>
   );
 }

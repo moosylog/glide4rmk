@@ -64,7 +64,7 @@ function userPart(id: number, context: PartsContext, caption: string): KeyPart {
 }
 
 /** One action: GLIDE's words for its kind, and the value. */
-export function actionPart(action: Action, context: PartsContext, caption = ""): KeyPart {
+function actionPart(action: Action, context: PartsContext, caption = ""): KeyPart {
   const layer = (index: number) => layerRef(context.names, index, `Layer ${index}`);
   const key = () => part(caption, "", actionLabel(action, { os: context.os, names: context.names }));
   if (action === "No") return part(caption, "nothing");
@@ -113,7 +113,7 @@ const LEDS = [["caps_lock", "Caps Lock"], ["num_lock", "Num Lock"], ["scroll_loc
 const BUTTONS = ["left click", "right click", "middle click", "mouse 4", "mouse 5", "mouse 6", "mouse 7", "mouse 8"] as const;
 
 /** When a fork applies, as GLIDE captions a mod-morph's second case. */
-export function forkCaption(fork: Fork, os: Os): string {
+function forkCaption(fork: Fork, os: Os): string {
   const matched = (bits: StateBits) => ({
     held: [...modWords(bits.modifiers, os), ...BUTTONS.filter((_, i) => bits.mouse[`button${i + 1}` as keyof StateBits["mouse"]])],
     on: LEDS.filter(([led]) => bits.leds[led]).map(([, label]) => label),

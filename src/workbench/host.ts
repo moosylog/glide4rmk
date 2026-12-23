@@ -20,7 +20,7 @@ import type { JqRunner } from "../operations/flows";
 import { withLink } from "../model/link-state";
 
 /** How long Live waits after the last change before it sends what waits (ADR 0022). */
-export const LIVE_PAUSE_MS = 600;
+const LIVE_PAUSE_MS = 600;
 
 export interface HostOptions {
   /** Draft (the default) or Live from the start. */

@@ -9,7 +9,7 @@ import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import { useOffer } from "../use-capabilities";
 
-export const LIGHTING_FLOWS = "Looks & lighting";
+const LIGHTING_FLOWS = "Looks & lighting";
 
 export function StatusSetupsInFlows() {
   const { bundle } = useWorkbench();

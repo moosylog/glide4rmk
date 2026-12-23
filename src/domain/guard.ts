@@ -86,7 +86,7 @@ function bySubject(pairs: { subject: Ref; place: Ref }[]): Omit<GuardFinding, "r
   return [...groups.values()].map(({ subject, places }) => ({ subject, places: [...places.values()] }));
 }
 
-export const GUARD_RULES: Record<GuardRuleId, GuardRule> = {
+const GUARD_RULES: Record<GuardRuleId, GuardRule> = {
   // A key, combo or fork pointing at a layer, macro or slot that does not exist.
   "broken-reference": {
     tier: "stop",

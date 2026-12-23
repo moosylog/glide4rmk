@@ -111,7 +111,7 @@ export function EffectTimingFields({
 }
 
 /** The kind + timing half of an effect. */
-export function EffectShapeEditor({
+function EffectShapeEditor({
   kind,
   timing,
   onKind,

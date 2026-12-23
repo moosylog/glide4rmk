@@ -67,18 +67,6 @@ export function CombinatorIcon(props: IconProps) {
   );
 }
 
-/** Named tap-hold profiles: a key with a small tuning slider. */
-export function ProfilesIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <rect x="1.7" y="2.3" width="7.2" height="6.1" rx="1.3" />
-      <path d="M4.1 5.35h2.4M3.1 11.2h9.8M3.1 13.5h9.8" />
-      <circle cx="11.7" cy="5.35" r="2.1" />
-      <path d="M11.7 3.25v4.2" />
-    </svg>
-  );
-}
-
 export function FileConfigIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
@@ -322,14 +310,6 @@ export function ShieldIcon(props: IconProps) {
   );
 }
 
-export function StarIcon({ filled, ...props }: IconProps & { filled?: boolean }) {
-  return (
-    <svg {...base(props)} fill={filled ? "currentColor" : "none"}>
-      <path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" />
-    </svg>
-  );
-}
-
 export function SpinnerIcon(props: IconProps) {
   return (
     <svg {...base(props)} className={`animate-spin ${props.className ?? ""}`}>
@@ -367,25 +347,6 @@ export function CloseIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path d="M4 4l8 8M12 4l-8 8" />
-    </svg>
-  );
-}
-
-/** Live mode: an eye — this mode observes rather than edits. */
-export function EyeIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M1.5 8s2.4-4.4 6.5-4.4S14.5 8 14.5 8s-2.4 4.4-6.5 4.4S1.5 8 1.5 8z" />
-      <circle cx="8" cy="8" r="1.9" />
-    </svg>
-  );
-}
-
-export function EraserIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M9.4 2.6l4 4-6.5 6.5H4.2l-2.1-2.1a1.2 1.2 0 0 1 0-1.7z" />
-      <path d="M6.4 5.6l4 4M6.9 13.1h7" />
     </svg>
   );
 }

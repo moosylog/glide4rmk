@@ -36,7 +36,7 @@ export function macroActions(macro: DecodedMacro): Action[] {
 }
 
 /** The plain key an action presses, if that is all it does. */
-export function plainHid(action: Action): HidKeyCode | null {
+function plainHid(action: Action): HidKeyCode | null {
   return typeof action === "object" && "Key" in action && typeof action.Key === "object" && "Hid" in action.Key ? action.Key.Hid : null;
 }
 /** Characters the firmware's from_ascii understands (en-US). */

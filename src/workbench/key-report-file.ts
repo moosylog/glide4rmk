@@ -12,12 +12,12 @@ import type { KeyboardImage } from "../sync";
 import type { KeyReport } from "./key-report";
 
 /** The place of `index` among non-empty slots: how files without empty slots index it. */
-export function filledIndex<T>(items: readonly T[], empty: (item: T) => boolean, index: number): number {
+function filledIndex<T>(items: readonly T[], empty: (item: T) => boolean, index: number): number {
   return items.slice(0, index).filter((item) => !empty(item)).length;
 }
 
 /** A profile's `[behavior.morse.profiles.<name>]` table from a rendered TOML file. */
-export function profileTable(text: string, name: string | null): string | null {
+function profileTable(text: string, name: string | null): string | null {
   if (!name) return null;
   return table(text, `behavior.morse.profiles.${name}`) ?? table(text, `behavior.morse.profiles.${JSON.stringify(name)}`);
 }

@@ -12,7 +12,7 @@ export const BEHAVIOR_KINDS: readonly BehaviorKind[] = ["macros", "morse", "fork
 /** What has labels: the behaviors, and combos (a name only). */
 export type LabelKind = BehaviorKind | "combos";
 
-export const LABEL_KINDS: readonly LabelKind[] = [...BEHAVIOR_KINDS, "combos"];
+const LABEL_KINDS: readonly LabelKind[] = [...BEHAVIOR_KINDS, "combos"];
 
 export interface BehaviorLabel {
   /** Empty: the behavior shows its kind and number. A profile's name is not here. */

@@ -37,7 +37,7 @@ export function checkChoices(choices: readonly FlowChoice[], values: Readonly<Re
 
 /** One value as a jq literal: a bare boolean or number (a negative one in
  *  parentheses, or jq reads `-1 as $x | …` as `-(1 as $x | …)`), else a string. */
-export function choiceLiteral(choice: FlowChoice, value: unknown): string {
+function choiceLiteral(choice: FlowChoice, value: unknown): string {
   if (choice.type === "boolean") return value ? "true" : "false";
   if (choice.type === "number") {
     const text = String(value ?? "").trim() !== "" && Number.isFinite(Number(value)) ? String(value).trim() : String(choice.default);

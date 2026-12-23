@@ -295,7 +295,7 @@ export function removePointingOverride(
 // window never touches a multiplier, a divisor or a bit mask itself.
 
 /** The modes the window offers in its row of choices, in order. */
-export const POINTING_ROW_KINDS: readonly PointingModeKind[] = ["Cursor", "Scroll", "Sniper", "Caret", "Drag", "Press", "Keypad"];
+const POINTING_ROW_KINDS: readonly PointingModeKind[] = ["Cursor", "Scroll", "Sniper", "Caret", "Drag", "Press", "Keypad"];
 
 /** Which modes the window offers, and whether a tap's button can be chosen
  *  (CursorRemap: Cursor with its tap remapped, shown as Cursor). Either is

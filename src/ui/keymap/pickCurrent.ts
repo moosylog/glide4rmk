@@ -41,7 +41,7 @@ export function tabFor(value: Pick | null, slot: Slot): EditorTab {
 }
 
 /** Whether a tile puts exactly this value on the key. */
-export function samePick(tile: Pick, value: Pick): boolean {
+function samePick(tile: Pick, value: Pick): boolean {
   return JSON.stringify(tile) === JSON.stringify(value);
 }
 

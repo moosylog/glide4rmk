@@ -30,8 +30,6 @@ const INDEXED = [...BEFORE_WHOLE, ...AFTER_WHOLE] as const;
 export type IndexedItem = KeyItem | EncoderItem | SlotItem | LayerMetadataItem | DefaultLayerItem | LayerLightsItem | MorseProfileItem | EffectParamItem;
 /** A step a record of an indexed kind is written in. */
 export type IndexedStep = KeyStep | EncoderStep | SlotStep | LayerMetadataStep | DefaultLayerStep | LayerLightsStep | MorseProfileStep | EffectParamStep;
-/** The kinds named by index that have a record. */
-export type IndexedKind = IndexedItem["kind"];
 
 /** A part stored whole, written with its record's call. */
 export type WholeStep = { [K in WholeKind]: { kind: K; value: Stored<PartOf<K>> } }[WholeKind];

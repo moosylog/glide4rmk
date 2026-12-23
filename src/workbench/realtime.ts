@@ -20,10 +20,10 @@ import { inDraft } from "../model/link-state";
 import { sameValue } from "../model/deep-equal";
 
 // The effect program goes with them, so the Custom effect is never chosen without the program it runs (ADR 0050).
-export const REALTIME_KINDS: ReadonlySet<ItemKind> = new Set(["lightingState", "extension", "extensionOverlay", "effectParam", "program"]);
+const REALTIME_KINDS: ReadonlySet<ItemKind> = new Set(["lightingState", "extension", "extensionOverlay", "effectParam", "program"]);
 
 /** The least time between two realtime writes, in milliseconds. */
-export const REALTIME_GAP_MS = 250;
+const REALTIME_GAP_MS = 250;
 
 export interface RealtimeWriter {
   /** Commits these items to what you want and has them written soon; refused while Send writes. */
@@ -33,7 +33,7 @@ export interface RealtimeWriter {
 }
 
 /** The realtime items where what you want differs from what the keyboard holds. */
-export function realtimeChanges(base: KeyboardImage, want: KeyboardImage): Array<{ item: SyncItem; value: unknown }> {
+function realtimeChanges(base: KeyboardImage, want: KeyboardImage): Array<{ item: SyncItem; value: unknown }> {
   return differences(base, want)
     .filter(({ item }) => REALTIME_KINDS.has(item.kind))
     .map(({ item, to }) => ({ item, value: to }));

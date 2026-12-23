@@ -7,7 +7,7 @@
 
 import { bindChoices, type FlowChoice } from "./choices";
 
-export const FLOW_LIBRARY = String.raw`. as $view |
+const FLOW_LIBRARY = String.raw`. as $view |
 # The board: its named key groups (letters, home_row, thumbs, numbers, function, bottom),
 # each a list of {row, col, hand, finger}.
 def group($name): $view.board.groups[$name] // [];
@@ -55,7 +55,7 @@ def rename_layer($layer; $name): {name: "rename_layer", input: {layer: $layer, n
 `;
 
 /** How many lines the library puts before a script: a script's line numbers start after them. */
-export const FLOW_LIBRARY_LINES = FLOW_LIBRARY.split("\n").length - 1;
+const FLOW_LIBRARY_LINES = FLOW_LIBRARY.split("\n").length - 1;
 
 /** The program jq runs for a Flow: the library, the choices bound, the script. */
 export function flowProgram(

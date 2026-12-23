@@ -4,7 +4,7 @@
 import { CHECK_CATEGORIES, type CheckCategory, type CheckSeverity, type LayoutFinding } from "../../workbench/layout-check";
 import type { TermId } from "../terms";
 
-export const URGENCIES: readonly { severity: CheckSeverity; heading: TermId; lead: TermId }[] = [
+const URGENCIES: readonly { severity: CheckSeverity; heading: TermId; lead: TermId }[] = [
   { severity: "error", heading: "check.urgency.error", lead: "check.urgency.errorLead" },
   { severity: "warning", heading: "check.urgency.warning", lead: "check.urgency.warningLead" },
   { severity: "info", heading: "check.urgency.info", lead: "check.urgency.infoLead" },

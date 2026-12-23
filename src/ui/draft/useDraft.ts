@@ -109,5 +109,3 @@ export function useDraft() {
     return done.ok;
   }
 }
-
-export type Draft = ReturnType<typeof useDraft>;

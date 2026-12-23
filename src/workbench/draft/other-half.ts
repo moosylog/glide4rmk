@@ -17,7 +17,7 @@ const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 /** What the other half settles on: asked until it is current, or the keyboard
  *  does not say, or the time is up; null when it cannot be read. */
-export async function settledOtherHalf(session: RynkSession): Promise<OtherHalf | null> {
+async function settledOtherHalf(session: RynkSession): Promise<OtherHalf | null> {
   let last: OtherHalf | null = null;
   for (let waited = 0; ; waited += ASK_EVERY_MS) {
     try {

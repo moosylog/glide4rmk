@@ -84,7 +84,7 @@ function formatRef(ref: Ref, ctx: FormatContext): string {
   }
 }
 
-export function formatJumpLabel(target: CheckTarget | null, wording: Wording): string | null {
+function formatJumpLabel(target: CheckTarget | null, wording: Wording): string | null {
   if (!target) return null;
   switch (target.kind) {
     case "key":

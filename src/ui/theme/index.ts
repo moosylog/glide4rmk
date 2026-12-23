@@ -42,7 +42,7 @@ export function getTheme(): Theme {
   return themeSetting.get();
 }
 
-export function subscribeTheme(listener: () => void): () => void {
+function subscribeTheme(listener: () => void): () => void {
   return themeSetting.subscribe(listener);
 }
 

@@ -140,5 +140,3 @@ export function useKeyMoves() {
     },
   };
 }
-
-export type KeyMoves = ReturnType<typeof useKeyMoves>;

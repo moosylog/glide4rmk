@@ -47,7 +47,7 @@ const BELOW_WORKBENCH = ["session", "config", "model", "layers", "firmware", "ca
 const PURE_SYNC = ["src/sync/image", "src/sync/items", "src/sync/patch", "src/sync/plan"];
 /** The one file outside src/session that takes the Rynk wire types from the
  *  generated package; everything else takes them from it. */
-export const WIRE_SEAM = "src/model/wire";
+const WIRE_SEAM = "src/model/wire";
 /** The test loader that compiles the WASM for Node (src/test/setup.ts). */
 const WASM_LOADER = "src/test/wasm.ts";
 const CORE_LAYERS = new Set([...BELOW_WORKBENCH, "workbench"]);
@@ -164,7 +164,7 @@ const isTest = (path: string) => /\.test\.(ts|tsx)$/.test(path);
 
 /** Whether a file is source the rules apply to: production code, and tests
  *  for the rules that say so. */
-export function isChecked(path: string): boolean {
+function isChecked(path: string): boolean {
   return (
     /^src\/.*\.(ts|tsx)$/.test(path) &&
     !path.startsWith("src/vendor/") &&

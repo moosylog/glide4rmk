@@ -70,7 +70,7 @@ export type Held = { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean };
 
 /** The key that adds or removes a key: ⌘ on Apple computers, where Ctrl with
  *  a click is the secondary click, and Ctrl elsewhere. */
-export const togglesSelection = (held: Held, apple: boolean): boolean => (apple ? held.metaKey : held.ctrlKey);
+const togglesSelection = (held: Held, apple: boolean): boolean => (apple ? held.metaKey : held.ctrlKey);
 
 /** A press that opens the quick menu rather than selecting: any button but the
  *  first, and on Apple computers Ctrl with a click. */

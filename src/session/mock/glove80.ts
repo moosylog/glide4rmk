@@ -60,7 +60,7 @@ const LEGEND_ACTIONS: Record<string, KeyAction> = {
   L4: layerOn(3),
 };
 
-export function actionForLegend(label: string, rightHalf: boolean): KeyAction {
+function actionForLegend(label: string, rightHalf: boolean): KeyAction {
   switch (label) {
     case "Shift":
       return hid(rightHalf ? "RShift" : "LShift");

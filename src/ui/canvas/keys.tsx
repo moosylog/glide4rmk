@@ -44,7 +44,7 @@ export function CapDefs() {
 /* ------------------------------------------------------------------ */
 /* Key rendering                                                       */
 /* ------------------------------------------------------------------ */
-export function KeyRects({
+function KeyRects({
   shape,
   inset = 0,
   dy = 0,

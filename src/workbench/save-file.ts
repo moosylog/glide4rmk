@@ -31,7 +31,7 @@ export function saveFormats(bundle: ConnectedBundle): readonly ConfigFormat[] {
 }
 
 /** The name a saved file of `name` gets: `my-layout-glide4rmk.toml`. */
-export function saveFileName(name: string, format: ConfigFormat): string {
+function saveFileName(name: string, format: ConfigFormat): string {
   const stem =
     name
       .replace(/\.(toml|json)$/i, "")

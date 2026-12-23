@@ -41,7 +41,7 @@ export function offerWorkbench(context: CallContext): () => void {
 }
 
 /** The open workbench, or null on the start screen. */
-export const offeredWorkbench = (): CallContext | null => workbench;
+const offeredWorkbench = (): CallContext | null => workbench;
 
 /** The page's model context; null in a frame or a browser without WebMCP. */
 function modelContextOf(host: AssistantHost): ModelContext | null {

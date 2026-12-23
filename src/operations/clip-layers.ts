@@ -22,12 +22,12 @@ export interface CopyFacts {
 const layerNamesOf = (image: KeyboardImage) => image.metadata.map((slot) => (slot.occupied ? slot.name : ""));
 
 /** Every action a combo holds: what it sends, and the keys it is made of when those are actions. */
-export function comboActions(combo: ComboDefinition): KeyAction[] {
+function comboActions(combo: ComboDefinition): KeyAction[] {
   return comboIsActions(combo) ? [comboOutput(combo), ...combo.Actions.actions] : [comboOutput(combo)];
 }
 
 /** The combo with each of its actions passed through `change`. */
-export function mapComboActions(combo: ComboDefinition, change: (action: KeyAction) => KeyAction): ComboDefinition {
+function mapComboActions(combo: ComboDefinition, change: (action: KeyAction) => KeyAction): ComboDefinition {
   return comboIsActions(combo)
     ? { Actions: { ...combo.Actions, output: change(combo.Actions.output), actions: combo.Actions.actions.map(change) } }
     : { Positions: { ...combo.Positions, output: change(combo.Positions.output) } };

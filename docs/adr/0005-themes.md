@@ -10,7 +10,7 @@ The app had one dark theme, defined as named color tokens in `src/index.css`. Th
 ## Decision
 - A theme is a set of values for the same `--color-*` names. Dark stays the `@theme` default; light is a second set under `:root[data-theme="light"]`, so components, which use the token names, do not change.
 - The choice is a browser-local preference (`src/ui/theme/index.ts`, `localStorage` key `rynk:theme`) applied as `<html data-theme>` before the first render. Anything unknown means dark. The top bar has a toggle.
-- `src/ui/theme/themes.test.ts` reads `index.css` and fails if the light theme lacks a token the dark one has, or the other way round, or if a text pair falls below 4.5:1 (a dimmed keycap legend, 3:1) in either theme. The contrast math is in `src/ui/theme/contrast.ts`.
+- `src/ui/theme/themes.test.ts` reads `index.css` and fails if the light theme lacks a token the dark one has, or the other way round, or if a text pair falls below 4.5:1 (a dimmed keycap legend, 3:1) in either theme. The contrast math is in `src/ui/theme/themes.ts`.
 
 ## Alternatives
 

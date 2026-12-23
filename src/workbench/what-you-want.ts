@@ -80,7 +80,7 @@ const PLACES = {
 
 export type PlaceId = keyof typeof PLACES;
 
-export const PLACE_IDS = Object.keys(PLACES) as PlaceId[];
+const PLACE_IDS = Object.keys(PLACES) as PlaceId[];
 
 interface Candidate {
   answer: WantAnswer;

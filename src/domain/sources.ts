@@ -89,7 +89,7 @@ export function keyActionIsBound(keyAction: KeyAction): boolean {
 }
 
 /** References held by one action, in the order they appear. */
-export function actionReferences(action: Action): Reference[] {
+function actionReferences(action: Action): Reference[] {
   const carried = layerOfAction(action);
   if (carried) return [{ kind: carried.variant.kind, to: layerRef(carried.layer) }];
   if (typeof action !== "string" && "TriggerMacro" in action) {
@@ -160,7 +160,7 @@ export type SlotRefKind = "macro" | "morse" | "profile";
 export type SlotChange = (kind: SlotRefKind, index: number) => number;
 
 /** The same action with the macro it runs passed through `change`. */
-export function mapActionSlots(action: Action, change: SlotChange): Action {
+function mapActionSlots(action: Action, change: SlotChange): Action {
   if (typeof action === "string" || !("TriggerMacro" in action)) return action;
   return { TriggerMacro: change("macro", action.TriggerMacro) };
 }

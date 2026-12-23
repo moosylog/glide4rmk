@@ -1,15 +1,5 @@
-import type {
-  LightingConditionalSceneCell,
-  LightingEffect,
-  LightingOutputModeState,
-  LightingOverlayCell,
-  LightingSceneCell,
-} from "../wire";
-import type { RuntimeLightingRule } from "./runtime-rule";
+import type { LightingEffect, LightingOverlayCell, LightingSceneCell } from "../wire";
 import type { LightingTarget } from "../view-types";
-import type { FirmwareLightingPreview } from "./firmware-rules";
-import { firmwarePreviewCells } from "./firmware-rules";
-import { maskHasLayer } from "./wake-layers";
 
 /** The keyboard as it is now: its active layers over the default one. */
 export const LIVE_VIEW: LightingTarget = "overlay";
@@ -59,49 +49,4 @@ export function previewActiveLayers(
   defaultLayer: number,
 ): Set<number> {
   return target === "overlay" ? new Set(activeLayers) : new Set([defaultLayer, target]);
-}
-
-/** The conditional cells that match, compiled first and the staged runtime
- *  table last: composition follows table order and later cells win, which is
- *  how the firmware lets runtime cells override compiled ones on shared slots.
- *  Previewing the *draft* makes the rules editor WYSIWYG before Apply. */
-export function conditionalPreviewCells(
-  conditionalScenes: LightingConditionalSceneCell[],
-  runtimeConditionalDraft: RuntimeLightingRule[],
-  preview: FirmwareLightingPreview,
-): Map<number, LightingOverlayCell> {
-  return firmwarePreviewCells([], conditionalScenes, runtimeConditionalDraft, preview);
-}
-
-/** The output-mode indicator cell, which the firmware paints only while a wake
- *  layer is active. Absent when the firmware advertises no indicator. */
-export function indicatorPreviewCell(
-  outputMode: LightingOutputModeState | null,
-  activeLayers: ReadonlySet<number>,
-): { ledId: number; effect: LightingEffect } | undefined {
-  const indicator = outputMode?.indicator;
-  if (outputMode === null || indicator === undefined) return undefined;
-  if (![...activeLayers].some((layer) => maskHasLayer(outputMode.wake_layers, layer))) {
-    return undefined;
-  }
-  const effect =
-    outputMode.mode === "AlwaysOn"
-      ? indicator.always_on
-      : outputMode.mode === "AlwaysOff"
-        ? indicator.always_off
-        : indicator.powered_only;
-  return { ledId: indicator.led_id, effect };
-}
-
-/** Everything the canvas shows for one target, in firmware composition order:
- *  the target's own cells, then matching conditional rules, then the indicator. */
-export function composePreviewEffects(
-  targetEffects: Map<number, LightingEffect>,
-  conditional: Map<number, LightingOverlayCell>,
-  indicator: { ledId: number; effect: LightingEffect } | undefined,
-): Map<number, LightingEffect> {
-  const result = new Map(targetEffects);
-  for (const cell of conditional.values()) result.set(cell.led_id, cell.effect);
-  if (indicator) result.set(indicator.ledId, indicator.effect);
-  return result;
 }

@@ -105,9 +105,6 @@ async function readRecords(
   return { parts: parts as Partial<KeyboardImage>, sizes };
 }
 
-export { profileSlots } from "./kinds/morse-profile";
-
-
 /** A read image, with the layer state the layer rules need. */
 export interface ReadImage extends KeyboardImage {
   activeLayers: number[];

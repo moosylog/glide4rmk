@@ -5,10 +5,6 @@ import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
 
 const open = createWorkbenchStore(false);
 
-export function setCodeDockOpen(next: boolean): void {
-  open.set(next);
-}
-
 export function toggleCodeDock(): boolean {
   const next = !open.get();
   open.set(next);

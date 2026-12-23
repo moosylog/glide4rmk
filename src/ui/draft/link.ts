@@ -19,7 +19,7 @@ export function setLink(next: LinkState): void {
   for (const listener of listeners) listener();
 }
 
-export function getLink(): LinkState {
+function getLink(): LinkState {
   return link;
 }
 

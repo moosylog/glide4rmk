@@ -106,7 +106,7 @@ function foldIntoLayers(groups: DraftGroup[], structure: LayerStructure, rewritt
 
 /** The drafted items one group of the review window holds, with those of the groups counted
  *  in it; the layers group of a layer change also holds what the change only rewrote. */
-export function groupItems(state: WorkbenchState, group: DraftGroup): SyncItem[] {
+function groupItems(state: WorkbenchState, group: DraftGroup): SyncItem[] {
   const parts = [group, ...(group.folded ?? [])];
   const rewritten = rewrittenBy(state, layerChangeOf(state));
   const isLayerChange = group.area === "layers" && group.structure !== undefined;
@@ -155,11 +155,6 @@ export function discardValues(state: WorkbenchState, group: DraftGroup): Array<{
 }
 
 export const draftSize = (groups: readonly DraftGroup[]) => groups.reduce((sum, group) => sum + group.count, 0);
-
-/** Layers whose lighting differs from what the keyboard stores, with how many LEDs. */
-export function lightingLayers(state: WorkbenchState): Map<number, number> {
-  return new Map(draftGroups(state).filter((group) => group.area === "lighting").map((group) => [group.layer!, group.count]));
-}
 
 /* ---- kept in the browser ----------------------------------------------- */
 

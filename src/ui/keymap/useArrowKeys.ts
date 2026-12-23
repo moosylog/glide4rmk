@@ -13,7 +13,7 @@ const ARROWS: Record<string, Direction> = { ArrowLeft: "left", ArrowRight: "righ
 const OWN_ARROWS = "[role=slider], [role=radiogroup], [role=menu], [role=listbox], [role=tablist], [role=dialog]";
 
 /** Whether an arrow on `target` is the canvas's to walk with. */
-export function walksSelection(target: EventTarget | null): boolean {
+function walksSelection(target: EventTarget | null): boolean {
   if (isTextEditingTarget(target)) return false;
   const element = target as { closest?: (selector: string) => unknown } | null;
   return !element?.closest?.(OWN_ARROWS);

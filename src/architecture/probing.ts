@@ -61,7 +61,7 @@ const FEATURE_FIELDS = Object.entries(CAPS_FIELDS)
   .map(([field]) => field);
 const FEATURES = FEATURE_FIELDS.join("|");
 
-export const PROBE_RULE = "ui-never-probes-capability-fields";
+const PROBE_RULE = "ui-never-probes-capability-fields";
 
 export const PROBE_WHY =
   "Ask the capability set (useCapability / useCapabilities) what the keyboard offers, not whether a connect-time read came back null or what a raw firmware field says.";

@@ -50,7 +50,7 @@ function stringField(value: unknown, field: string): string {
   return value;
 }
 
-export function matchReleaseAsset(
+function matchReleaseAsset(
   assets: readonly GithubAsset[],
   target: FirmwareTarget,
 ): FirmwareReleaseAsset {

@@ -12,7 +12,7 @@
 
 import type { Violation } from "./boundaries";
 
-export const LIVE_WRITE_RULE = "io-writes-only-through-the-write-path";
+const LIVE_WRITE_RULE = "io-writes-only-through-the-write-path";
 
 export const LIVE_WRITE_WHY =
   "Change what you want (draft, or commitValues/commitImage in workbench/apply.ts); Send's path writes the keyboard. Only io-device.ts writes session.device (ADR 0056).";

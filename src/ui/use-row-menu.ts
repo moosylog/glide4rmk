@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 
-export const LONG_PRESS_MS = 500;
+const LONG_PRESS_MS = 500;
 
 /** Where a row menu is open, and the handlers that open it: right-click, a
  *  long press on touch, or a ⋮ button (`openFrom`). */

@@ -8,9 +8,7 @@ import type { WorkbenchState } from "../workbench/state";
 import type { ConnectedBundle } from "../session/bundle";
 import type { WorkbenchIo } from "../workbench/io";
 import type { FlowEnvironment } from "../workbench/flows";
-import { fixtureText, withTestWorkbench } from "./harness";
-
-export const TAILORKEY = fixtureText("tailorkey");
+import { withTestWorkbench } from "./harness";
 
 /** Runs `check` on TailorKey in Draft, with a Flow environment for its board. */
 export async function withTailorKey(

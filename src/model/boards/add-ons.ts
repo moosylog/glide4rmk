@@ -50,7 +50,7 @@ export const GO60_ADD_ONS: readonly AddOnPlace[] = [
 const familyOf = (module: string) => module.replace(/^[lr]h-/, "");
 
 /** Whether a layout's modules fit this place: built in, its module on, or its family on. */
-export function isFitted(place: AddOnPlace, modules: readonly string[]): boolean {
+function isFitted(place: AddOnPlace, modules: readonly string[]): boolean {
   if (place.builtIn) return true;
   return place.module !== undefined && (modules.includes(place.module) || modules.includes(familyOf(place.module)));
 }

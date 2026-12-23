@@ -14,8 +14,6 @@ export type SyncStep = IndexedStep | WholeStep;
 
 export type { WholeStep } from "./kinds/records";
 
-export type StepKind = SyncStep["kind"];
-
 /** What to write, in order, so that `from` (what the keyboard holds) becomes
  *  `to`, on a keyboard `cols` columns wide: each record's steps in its phase,
  *  the records in their list's order within a phase (the keys by whole row,

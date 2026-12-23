@@ -28,13 +28,10 @@ const OWNER: Record<WorkbenchAction["type"], "view" | "io"> = {
 
 const typesOf = (owner: "view" | "io") => (Object.keys(OWNER) as Array<WorkbenchAction["type"]>).filter((type) => OWNER[type] === owner);
 
-/** The action types a screen may dispatch. */
-export const VIEW_ACTIONS = typesOf("view");
-
 /** The action types only `io` dispatches. */
 export const IO_ACTIONS = typesOf("io");
 
-export const DISPATCH_RULE = "ui-never-dispatches-edits";
+const DISPATCH_RULE = "ui-never-dispatches-edits";
 
 export const DISPATCH_WHY =
   "A screen dispatches only `view` (show, select, selectKeys, hoverLeds); change the layout, Draft or Live, or what a keyboard reported through io (useWorkbench().io).";

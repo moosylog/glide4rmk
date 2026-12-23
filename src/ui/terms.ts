@@ -417,7 +417,7 @@ export function getSavedWording(): Wording {
   return wordingSetting.get();
 }
 
-export function subscribeWording(listener: () => void): () => void {
+function subscribeWording(listener: () => void): () => void {
   const saved = wordingSetting.subscribe(listener);
   const session = sessionWording.subscribe(listener);
   return () => {
