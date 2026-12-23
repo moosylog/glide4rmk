@@ -2,6 +2,7 @@
 // hit-testing, the production build). On each simulated board: it opens, a key
 // is clicked and changed from its quick menu, Review & send writes the change,
 // and the page logs no error on the way.
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 const BOARDS = ["Demo: Glove80", "Demo: Ortho 60", "Dev stub 4×12", "Demo: Plain 36"];
@@ -40,6 +41,46 @@ for (const board of BOARDS) {
     expect(errors).toEqual([]);
   });
 }
+
+// The picture of a layer (ADR 0096) needs a real browser: SVG with its colours
+// written in, drawn on a canvas, saved as a PNG.
+test("Save as a picture: a PNG of the layer's size, with the board drawn on it", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Demo: Glove80" }).click();
+  await expect(page.locator("svg [data-key-row][role=button]")).toHaveCount(80);
+  // The sheet is on the page only while the picture is made: its shape is noted as it appears.
+  await page.evaluate(`new MutationObserver(() => {
+    const box = document.querySelector(".print-host svg")?.getAttribute("viewBox");
+    if (box) window.sheetBox = box;
+  }).observe(document.body, { childList: true, subtree: true })`);
+
+  await page.getByRole("button", { name: "More ways to save" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Save as a picture (PNG)" }).click();
+  const file = await (await download).path();
+
+  const [, , boxWidth, boxHeight] = String(await page.evaluate("window.sheetBox")).split(" ").map(Number);
+  // The middle of the picture, below the title: how many different colours it holds.
+  const picture = await page.evaluate(
+    async (data) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const context = canvas.getContext("2d")!;
+      context.drawImage(bitmap, 0, 0);
+      const { data: pixels } = context.getImageData(bitmap.width / 4, bitmap.height / 4, bitmap.width / 2, bitmap.height / 2);
+      const colours = new Set<string>();
+      for (let at = 0; at < pixels.length; at += 4) colours.add(pixels.slice(at, at + 4).join());
+      return { width: bitmap.width, height: bitmap.height, colours: colours.size };
+    },
+    readFileSync(file).toString("base64"),
+  );
+  expect(picture.width).toBe(2000);
+  // As tall as the board's shape says, under a title band of 120 px.
+  expect(picture.height).toBe(Math.round((2000 * boxHeight!) / boxWidth!) + 120);
+  expect(picture.colours).toBeGreaterThan(2);
+  expect(errors).toEqual([]);
+});
 
 // A layout file opens on the board it is for, with no keyboard connected.
 for (const [file, keys] of [
