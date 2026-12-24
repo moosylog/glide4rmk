@@ -21,3 +21,6 @@ export function groupedEffects(names: readonly string[]): Array<{ kind: EffectKi
 /** Whether `second`, on top, can hide most of the effect under it: an effect
  *  that moves on its own lights most keys. Rain's drops leave the rest clear. */
 export const canHideBelow = (second: string) => effectKind(second) === "moving" && second !== "Rain";
+
+/** Whether a firmware's effect setting picks a color, by its advertised name ("Rain hue"). */
+export const isHueSetting = (param: { name: string }): boolean => /\bhue$/i.test(param.name);

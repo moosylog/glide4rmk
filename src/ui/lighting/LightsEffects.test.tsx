@@ -1,5 +1,5 @@
 // The Lights panel's effects (the Effects tab) on simulated boards: the
-// Effect switch first, then the firmware's own effects as cards (and those
+// Effects switch first, then the firmware's own effects as cards (and those
 // of the effect on top), its palettes, what RGB Studio left running, and the
 // background under it all.
 
@@ -55,7 +55,7 @@ describe("the effects in the Lights panel", () => {
     await onBoard(glove80Board, (bundle) => {
       const html = draw(bundle);
       const running = `${pack.effects[pack.initial.effect]} \\+ ${pack.effects[pack.overlay!]}`;
-      expect(html).toMatch(new RegExp(`role="switch" aria-checked="true".*?>Effect</span><span[^>]*>${running}<`));
+      expect(html).toMatch(new RegExp(`role="switch" aria-checked="true".*?>Effects</span><span[^>]*>${running}<`));
       expect(html).not.toContain("<fieldset disabled");
     });
   });
@@ -77,7 +77,7 @@ describe("the effects in the Lights panel", () => {
     speak(voice);
     await onBoard(glove80Board, (bundle) => {
       const html = draw(bundle);
-      expect(html).toContain(`>${termFor("rgb.overlay", voice)}</summary>`);
+      expect(html).toContain(`>${termFor("rgb.overlayNamed", voice, { effect: pack.effects[pack.overlay!] })}</summary>`);
       expect(cards(html, termFor("rgb.overlayLine", voice))[0]?.name).toBe("None");
     });
   });
@@ -107,7 +107,7 @@ describe("the effects in the Lights panel", () => {
     await onBoard(glove80Board, (bundle) => {
       const extension = bundle.lightingExtension!;
       const html = draw(bundle, { reports: { lighting: { extension: { ...extension, state: { ...extension.state, value: 0 } } } } });
-      expect(html).toMatch(/role="switch" aria-checked="false".*?>Effect<\/span><span[^>]*>Off</);
+      expect(html).toMatch(/role="switch" aria-checked="false".*?>Effects<\/span><span[^>]*>Off</);
       expect(html).toContain("<fieldset disabled");
     });
   });
@@ -119,7 +119,7 @@ describe("the effects in the Lights panel", () => {
     });
     await onBoard(ortho60Board, (bundle) => {
       const html = draw(bundle);
-      expect(html).not.toContain(">Effect</span>");
+      expect(html).not.toContain(">Effects</span>");
       expect(html).toContain("Background");
       for (const slider of ["Hue", "Saturation", "Value", "Speed"]) expect(html).toContain(`>${slider}</span>`);
     });

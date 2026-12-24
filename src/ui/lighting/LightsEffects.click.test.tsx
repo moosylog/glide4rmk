@@ -76,11 +76,14 @@ describe("the effect cards", () => {
 });
 
 describe("an effect with a color of its own", () => {
-  it("says so under the palette and shows that setting there", async () => {
+  it("shows that setting once, as Color under the effect's name", async () => {
     const page = await mountWorkbench(<LightsEffects />, { board: glove80Board, mode: "draft" });
     // The simulated board starts on Rain, which has a "Rain hue".
-    await page.until(() => page.shows("has its own color setting"), "the note");
-    expect(page.shows("Rain hue")).toBe(true);
+    await page.until(() => page.shows("Rain only"), "the effect's settings");
+    const names = [...page.page.querySelector("[data-effect-controls]")!.querySelectorAll("label > span:first-child")].map((label) => label.textContent);
+    expect(names.filter((name) => name === "Color")).toHaveLength(1);
+    expect(names).not.toContain("Rain hue");
+    expect(page.page.querySelector<HTMLDetailsElement>("[data-more-settings]")!.open).toBe(false);
   });
 });
 
@@ -123,6 +126,27 @@ describe("switching an effect off", () => {
     await page.click(card("Gradient"));
     expect(chosen()).toEqual(["Gradient"]);
     expect(page.state().want.extension?.value).toBeGreaterThan(0);
+  });
+
+  it("switches the effects on from a second effect's card", async () => {
+    const { page, card } = await open();
+    await page.click(page.page.querySelector('[role="switch"]')!);
+    expect(page.state().want.extension?.value).toBe(0);
+    await page.click(card("Vortex", true));
+    expect(page.state().want.extension?.value).toBeGreaterThan(0);
+    expect(extensionLayersOf(page.state())?.overlay).toBe(glove80Board.extensionEffects!.effects.indexOf("Vortex"));
+  });
+
+  it("has the second effect's own settings with its cards, its hue as Color", async () => {
+    const { page, card } = await open();
+    await page.click(card("Flow"));
+    await page.click(card("Rain", true));
+    const own = () => page.page.querySelector("[data-second-effect] fieldset");
+    await page.until(() => own() !== null, "the second effect's settings");
+    const names = [...own()!.querySelectorAll("label > span:first-child")].map((label) => label.textContent);
+    expect(own()!.textContent).toContain("Rain only");
+    expect(names).toContain("Color");
+    expect(names).not.toContain("Rain hue");
   });
 
   it("moves the second effect down when the first gets None", async () => {

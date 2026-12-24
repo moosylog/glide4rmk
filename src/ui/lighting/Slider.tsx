@@ -15,6 +15,7 @@ export function Slider({
   min = 0,
   max = 255,
   percent,
+  wide,
 }: {
   label: string;
   value: number;
@@ -30,6 +31,8 @@ export function Slider({
   max?: number;
   /** Show the value as a share of `max`, for brightness and speed. */
   percent?: boolean;
+  /** Room for a longer name, such as a firmware setting's. */
+  wide?: boolean;
 }) {
   const holding = useRef(false);
   const dragged = useRef<number | null>(null);
@@ -43,7 +46,7 @@ export function Slider({
   };
   return (
     <label className={cx("flex items-center gap-2.5 text-body text-mute", disabled && "opacity-40")}>
-      <span className="w-14 shrink-0">{label}</span>
+      <span className={cx("shrink-0", wide ? "w-28" : "w-14")}>{label}</span>
       <span className="relative flex min-w-0 flex-1 items-center">
         {track && (
           <span

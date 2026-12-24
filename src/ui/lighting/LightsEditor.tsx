@@ -1,6 +1,7 @@
 // The panel under the board while a light tab is open, in the key editor's own
 // shape (EditorPanel): what is chosen on the left, the row of tabs and the
-// choices on the right. Lights on or off and their brightness sit at the left on every tab.
+// choices on the right. Lights on or off and their brightness sit at the left on every tab,
+// and on Effects the effects' settings under them.
 // Effects is what plays over the whole board, Light colors gives keys their
 // light, Status lights is what follows the keyboard's state. The board shows what is picked before it is applied.
 // While the panel is open, Paint and Select work on the board.
@@ -9,6 +10,7 @@ import { useCallback, useEffect } from "react";
 import { keyPlaceName } from "../../model/key-address";
 import { selectedKeys } from "../../model/key-selection";
 import { layerName } from "../layer-names";
+import { cx } from "../cx";
 import { EditorHeading, EditorPanel } from "../keymap/EditorPanel";
 import { Button, ErrorBanner } from "../kit";
 import type { EditorTab } from "../keymap/editorTabs";
@@ -20,12 +22,15 @@ import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { useEffectsDraft, type EffectsDraft } from "../properties/useEffectsDraft";
+import { EffectControls } from "./EffectControls";
 import { LightsEffectsTab } from "./LightsEffectsTab";
 import { LightsKeyTab, LightsLayerTools } from "./LightsKeyTab";
 import { LightsPanel } from "./LightsPanel";
 import { LightsStatusTab } from "./LightsStatusTab";
 import { useEscape } from "./useEscape";
 import { useEditorTabs } from "./useEditorTabs";
+import { useEditorBeside } from "../keymap/use-editor-beside";
+import { useNarrow } from "../use-phone";
 
 /** Puts what a dragged effect slider shows on the board. */
 function useShownPick(fx: EffectsDraft) {
@@ -45,6 +50,9 @@ export function LightsEditor({ size }: { size: number }) {
   const otherHalf = state.reports.device.otherHalf;
   const tabs = useEditorTabs();
   const view = useLightView();
+  // Stacked, the left column is over the tabs: the effects' settings go with the cards.
+  const beside = useEditorBeside();
+  const stacked = useNarrow() || beside;
   const tab: EditorTab = tabs.includes(view.tab) ? view.tab : "key";
 
   // The board follows the tab shown, which is not the stored one where it is not offered.
@@ -86,8 +94,9 @@ export function LightsEditor({ size }: { size: number }) {
       />
     ) : null;
   const side = (
-    <div className="flex w-full max-w-sm flex-col gap-4">
+    <div className={cx("flex w-full max-w-sm flex-col", tab === "all" ? "gap-2" : "gap-4")}>
       <LightsPanel onDraft={showLights} />
+      {whole && !stacked && <EffectControls fx={fx} />}
       {(otherHalf === "behind" || otherHalf === "unlinked") && (
         <p className="text-small text-warn" data-other-half-line={otherHalf}>
           {term(otherHalf === "behind" ? "send.otherHalfBehind" : "send.otherHalfUnlinked")}
@@ -106,7 +115,7 @@ export function LightsEditor({ size }: { size: number }) {
     <EditorPanel size={size} side={side} tightSide tabs={tabs} tab={tab} onTab={lightView.choose}>
       {/* One compact column, however wide the window: no switch or row runs across it. */}
       <div className="flex w-full max-w-3xl flex-col">
-      {tab === "all" && <LightsEffectsTab fx={fx} />}
+      {tab === "all" && <LightsEffectsTab fx={fx} controls={stacked ? <EffectControls fx={fx} /> : undefined} />}
       {tab === "key" && (
         <div className="flex flex-col gap-4">
           <LightsKeyTab ledId={key?.ledId} />

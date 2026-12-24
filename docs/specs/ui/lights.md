@@ -26,7 +26,7 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 | Which editor is under the board | `src/ui/lighting/BoardEditor.tsx`, `useLightsBoard.ts` |
 | The panel and its tabs; opening it at one of them | `src/ui/lighting/LightsEditor.tsx`, `openLights.ts` |
 | Lights and brightness | `src/ui/lighting/LightsPanel.tsx`, `Slider.tsx` |
-| **Effects**: the effect, its colours and speed; the second effect (closed until opened), effect settings, RGB Studio, the background ([rgb-effects.md](rgb-effects.md)) | `LightsEffectsTab.tsx` |
+| **Effects**: the effect cards; the second effect (closed until opened), RGB Studio, the background. The switch, palette, speed and settings at the left, or above the cards where the panel is stacked ([rgb-effects.md](rgb-effects.md)) | `LightsEffectsTab.tsx`, `EffectControls.tsx` |
 | **Colors**: the clicked key's colour, Paint and Select; under it the shared room and how layers light; a layer's own Copy and Clear are in its ⋮ menu ([rgb-layer-lights.md](rgb-layer-lights.md)) | `LightsKeyTab.tsx` |
 | **Status**: what the chosen keys show, the status lights set; the rules and built-in lights closed at the bottom ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx` |
 | What Colors and Status share: the keys chosen and giving them a light | `src/ui/keymap/useLightChoice.ts` |
@@ -39,7 +39,7 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 - **Back to the whole keyboard**: the "← Whole keyboard" button, the ×, Escape (`src/ui/lighting/useEscape.ts`) and a click on the empty board. Each drops the selection, ends Paint and Select and shows Effects. While Paint is on, a drag that starts off the keys stays a stroke.
 - With a light tab open the board shows no key hover card: it is about what keys do.
 - While an effect runs, a line above the board says screen colors and timing differ a little from the keyboard's lights. "Click a key to press it" joins it on Effects only.
-- A running effect with a hue setting of its own ("Rain hue") says so under the palette and shows that slider there.
+- On Effects the effects' settings are in the left column, under Lights and Brightness ([rgb-effects.md](rgb-effects.md), ADR 0120).
 
 ## Widths
 
@@ -50,7 +50,7 @@ Buttons take the width of their content. The open tab is one column of at most 4
 - Below the `lg` width the panel goes under the board and the page scrolls (`src/ui/Workbench.tsx`), so the panel never covers the board; the key and combo editors do the same ([keymap.md](keymap.md)).
 - On a phone the switch and brightness share one row with less room round them, so every row of tabs shows at 390 × 844 (ADR 0113).
 - The help line takes its own row of the canvas, and the board fits what is left (`topTakesRoom`, `src/ui/canvas/BoardWell.tsx`), so no button sits on a key.
-- The Effects tab's palette and speed share a row only when the tab is wide enough.
+- Where the panel is stacked (below `lg`, or the editor beside the board) the effects' settings are above the cards, not over the tabs.
 
 ## States
 

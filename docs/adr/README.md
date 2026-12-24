@@ -135,4 +135,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0117](0117-a-layout-note-is-declared-once.md) | A layout note is declared once | Accepted |
 | [0118](0118-a-deleted-layers-decorations-are-shelved.md) | A deleted layer's decorations are shelved | Accepted |
 | [0119](0119-a-layers-lights-are-in-its-menu.md) | A layer's lights are in its menu | Accepted |
+| [0120](0120-effect-settings-at-the-left.md) | The effects' settings are at the left of the Lights panel | Accepted |
 <!-- /adr-index -->

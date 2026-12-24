@@ -4,7 +4,7 @@
 // io.setExtensionState, to the draft or in Live to the keyboard (ADR 0103); a
 // slider only shows what it is dragged to and is stored when it is let go.
 // Effects are on while their value is above zero: that is what the firmware's
-// RGB toggle flips. For the Lights panel's All and Advanced tabs.
+// RGB toggle flips. For the Lights panel's Effects tab.
 // Names and ranges all come from the connected firmware.
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -102,8 +102,12 @@ export function useEffectsDraft() {
     slide: (next: LightingExtensionState) => setSliding({ state: next }),
     overlayDraft,
     pickEffect,
-    /** A card of the second slot, or None; the chosen one again is None too. */
-    pickSecond: (second: number | undefined) => commit(device, [], second === overlayDraft ? null : (second ?? null)),
+    /** A card of the second slot, or None; the chosen one again is None too.
+     *  While the effects are off a card switches them on. */
+    pickSecond(second: number | undefined) {
+      if (device && second !== undefined && device.value === 0) commit({ ...device, value: lastOn.current }, [], second);
+      else commit(device, [], second === overlayDraft ? null : (second ?? null));
+    },
     hasOverlaySlot: extensionLayers !== null,
     blocks,
     effects,

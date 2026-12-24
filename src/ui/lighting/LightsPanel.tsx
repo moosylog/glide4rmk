@@ -38,6 +38,7 @@ export function LightsPanel({ onDraft }: { onDraft?: (draft: { on: boolean; brig
         on={on}
         onChange={(next) => set({ output_enabled: next })}
         smallOnPhone
+        compact
       />
       {!on && outputModeOf(state)?.wake_layers ? (
         <p className="w-full text-small leading-relaxed text-warn max-sm:order-last max-sm:leading-tight">A wake layer still turns the lights on while it is active.</p>

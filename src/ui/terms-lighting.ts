@@ -101,7 +101,7 @@ export const LIGHTING_TERMS = {
   },
   "rgb.builtInGroups": { technical: "Show {count} rule groups", friendly: "Show the {count} kinds" },
   // The effects across the keyboard and the background under them (ADR 0068).
-  "rgb.overlay": { technical: "Second effect", friendly: "Second effect" },
+  "rgb.overlayNamed": { technical: "Second effect: {effect}", friendly: "Second effect: {effect}" },
   "rgb.overlayLine": { technical: "Plays on top of the first.", friendly: "Plays on top of the first." },
   // The effect picker's groups and notes (model/lighting/effect-kinds.ts).
   "rgb.kind.moving": { technical: "Continuous effects", friendly: "Continuous effects" },
@@ -263,9 +263,11 @@ export const LIGHTING_TERMS = {
   "lights.note.approximate": { technical: "The effect is approximate: this keyboard's effects differ from the app's.", friendly: "The effect is approximate: this keyboard's effects differ from the app's." },
   "lights.note.screen": { technical: "Screen colors and timing differ a little from the keyboard's lights.", friendly: "Screen colors and timing differ a little from the keyboard's lights." },
   "lights.note.screenTyping": { technical: "Screen colors and timing differ a little from the keyboard's lights. Click a key to press it.", friendly: "Screen colors and timing differ a little from the keyboard's lights. Click a key to press it." },
-  "lights.ownColor": { technical: "{effect} has its own color setting:", friendly: "{effect} has its own color setting:" },
   // The panel under the board while a light tab is open (ui/lighting/LightsEditor.tsx).
-  "lights.effectSettings": { technical: "Effect settings", friendly: "Effect settings" },
+  "lights.effects": { technical: "Effects", friendly: "Effects" },
+  "lights.only": { technical: "{effect} only", friendly: "{effect} only" },
+  "lights.effectColor": { technical: "Color", friendly: "Color" },
+  "lights.moreSettings": { technical: "More settings", friendly: "More settings" },
   "lights.effectBrightness": { technical: "Effect brightness", friendly: "Effect brightness" },
   "lights.barColors": { technical: "Colors", friendly: "Colors" },
   "studio.layerChoice": { technical: "Layer", friendly: "Layer" },

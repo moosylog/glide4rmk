@@ -1,5 +1,5 @@
 // The parts of the Lights panel's effect choices: the palette select,
-// each staged effect's own settings, and the line on RGB Studio's Custom.
+// one of an effect's own settings and their heading, and the line on RGB Studio's Custom.
 
 import { same } from "../../model/deep-equal";
 import { Slider } from "../lighting/Slider";
@@ -9,7 +9,7 @@ import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import { RemoveEffect } from "./RemoveEffect";
 import { openProperties } from "./store";
-import type { EffectsDraft } from "./useEffectsDraft";
+import type { EffectsDraft, ParamBlock } from "./useEffectsDraft";
 import { useStudioLine } from "./use-studio-line";
 
 /** The firmware's palettes as a select. */
@@ -58,37 +58,38 @@ export function StudioLine({ picked }: { picked: ReadonlyArray<number | undefine
   );
 }
 
-/** Each running effect's own settings, with Defaults. */
-export function EffectSettings({ fx }: { fx: EffectsDraft }) {
+/** "Rain only" over one effect's own settings, with Defaults for all of them. */
+export function EffectOwnHeading({ fx, block }: { fx: EffectsDraft; block: ParamBlock }) {
+  const term = useTerms();
   return (
-    <>
-      {fx.blocks.map((block) => (
-        <div key={block.effect} className="flex flex-col gap-2 border-t border-line-soft pt-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-small font-semibold text-mute">{fx.effectName(block.effect)}</span>
-            <Button
-              variant="ghost"
-              className="px-1.5 py-0 text-small"
-              disabled={block.items.every((param, index) => block.values[index] === param.default)}
-              reason="These are the firmware's defaults."
-              onClick={() => fx.defaults(block)}
-            >
-              Defaults
-            </Button>
-          </div>
-          {block.items.map((param, index) => (
-            <Slider
-              key={`${block.effect}:${index}:${param.name}`}
-              label={param.name}
-              min={param.min}
-              max={param.max}
-              value={block.values[index]}
-              onChange={(value) => fx.slideParam(block.effect, index, value)}
-              onRelease={(value) => fx.setParam(block.effect, index, value)}
-            />
-          ))}
-        </div>
-      ))}
-    </>
+    <div className="flex items-center justify-between gap-2 border-t border-line-soft pt-2">
+      <span className="text-small font-semibold text-mute">{term("lights.only", { effect: fx.effectName(block.effect) })}</span>
+      <Button
+        variant="ghost"
+        className="px-1.5 py-0 text-small"
+        disabled={block.items.every((param, index) => block.values[index] === param.default)}
+        reason="These are the firmware's defaults."
+        onClick={() => fx.defaults(block)}
+      >
+        Defaults
+      </Button>
+    </div>
+  );
+}
+
+/** One of an effect's own settings, under the firmware's name unless given another. */
+export function EffectParam({ fx, block, index, label, wide }: { fx: EffectsDraft; block: ParamBlock; index: number; label?: string; wide?: boolean }) {
+  const param = block.items[index];
+  return (
+    <Slider
+      key={`${block.effect}:${index}:${param.name}`}
+      label={label ?? param.name}
+      wide={wide}
+      min={param.min}
+      max={param.max}
+      value={block.values[index]}
+      onChange={(value) => fx.slideParam(block.effect, index, value)}
+      onRelease={(value) => fx.setParam(block.effect, index, value)}
+    />
   );
 }
