@@ -156,6 +156,27 @@ describe("a Status card waiting for a key", () => {
     expect(page.state().want.layers).toBe(before);
   });
 
+  it("takes a press that turns into a drag: the light is set, and no key moves", async () => {
+    const page = await waiting();
+    const before = page.state().want.layers;
+    await page.drag(page.canvasKey(1, 0), page.canvasKey(2, 0));
+    expect(capsLock(page)).toEqual(leds(page, [1, 0]));
+    expect(page.state().want.layers).toBe(before);
+    // Only that press: the next drag swaps as ever.
+    await page.drag(page.canvasKey(1, 0), page.canvasKey(2, 0));
+    expect(page.state().want.layers).not.toBe(before);
+  });
+
+  it("so does a rule's Choose on the board", async () => {
+    const page = await open("status");
+    await page.click(page.button("Add rule"));
+    await page.click(page.button("Choose on the board"));
+    const before = page.state().want.layers;
+    await page.drag(page.canvasKey(2, 0), page.canvasKey(3, 0));
+    expect(page.state().want.runtimeConditionalScenes.map((rule) => rule.cell.led_id)).toEqual(leds(page, [2, 0]));
+    expect(page.state().want.layers).toBe(before);
+  });
+
   it("waiting for none, a press selects, and the key is chosen on the board", async () => {
     const page = await open("status");
     await page.run(() => statusStore.set({ byCard: true }));

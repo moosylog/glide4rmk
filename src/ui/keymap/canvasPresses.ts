@@ -3,7 +3,7 @@
 // a press that reaches it (ui/canvas/part.ts).
 //
 //   1. a board that is only for show: nothing more happens
-//   2. a feature waiting for a key (never a secondary click)
+//   2. a feature waiting for a key (never a secondary click); such a press picks no key up
 //   3. selecting: Select on, Ctrl or ⌘, Shift; a secondary click ends here, for the key menu
 //   4. the brush, for the key and those the press is dragged over
 //   5. a plain press: the key alone is selected, and a drag picks it up
@@ -37,12 +37,17 @@ export function canvasPresses({
   moves: ReturnType<typeof useKeyMoves>;
 }): Presses {
   const select = (key: KeyView) => dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } });
+  // Whether a feature took the press under way. The canvas asks keyDraggable just
+  // after the press, when what the feature waited for is already over.
+  let taken = false;
   return {
     onKeyPointerDown(key, event) {
+      taken = false;
       if (part.inert) return;
       moves.cancelKeyboardMove();
       const secondary = chosen.secondary(event);
-      if (!secondary && part.take(key)) return;
+      taken = !secondary && part.take(key);
+      if (taken) return;
       if (chosen.press(key, event) || secondary) return;
       if (!brush) return select(key);
       // A stroke is one Undo step.
@@ -61,7 +66,7 @@ export function canvasPresses({
       if (event.key === "Enter") select(key);
       else moves.keyboardStep(key, event);
     },
-    keyDraggable: () => !part.inert && !brush && !chosen.dragSelects() && !part.waiting(),
+    keyDraggable: () => !taken && !part.inert && !brush && !chosen.dragSelects() && !part.waiting(),
     onBackgroundPointerDown() {
       moves.cancelKeyboardMove();
       if (part.takeEmpty()) return;
