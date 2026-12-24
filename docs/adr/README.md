@@ -140,4 +140,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0122](0122-one-color-field.md) | One color field, and two color palettes | Accepted |
 | [0123](0123-offline-limits.md) | Offline limits are a keyboard's last report, or the profile's | Accepted |
 | [0124](0124-keyboard-in-properties.md) | The keyboard's own pages live in Properties | Accepted |
+| [0125](0125-screens-by-feature.md) | Screens are divided by feature | Accepted |
 <!-- /adr-index -->

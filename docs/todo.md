@@ -2,7 +2,7 @@
 
 The one list of what is left. Grouped by what it makes better; within a group, the best value for the effort first. Each item: why, where, done when, size (S a day or less, M a few days, L more than a week or several commits). What GLIDE has that is not ported: the feature table, `docs/glide-parity.md`.
 
-How to use it: take one item at a time and remove it in the commit that does it, with its progress notes. Only what is left is listed, so a number you do not see is done (`git log`). Numbers are stable: an item keeps its number until it is removed, and a new item takes the next free number, 108 at the last count. A decision goes in an ADR, not here. No log of what shipped.
+How to use it: take one item at a time and remove it in the commit that does it, with its progress notes. Only what is left is listed, so a number you do not see is done (`git log`). Numbers are stable: an item keeps its number until it is removed, and a new item takes the next free number, 112 at the last count. A decision goes in an ADR, not here. No log of what shipped.
 
 ## Tests and speed
 
@@ -12,6 +12,15 @@ How to use it: take one item at a time and remove it in the commit that does it,
     Left: record a Glove80 by hand (`rynkRecord({ writes: true })` with the `rynk:contract` flag, USB), keep it in `src/session/transcripts/` and add it to `KEPT` in `session/transcript.test.ts` (a keyboard's transcript needs only the replay test, not the drift one); likewise its round trip (`recordRun` with `runRoundTrip`, `sync/round-trip.ts`; it needs a handle like `rynkRecord` in `ui/device/useContractHandle.ts`) next to `sync/round-trip.test.ts`'s. Where the simulated Glove80 answers differently, that is a new item here.
 
 107. **`tsc -b` is slow.** Why: a full type check takes 17 s on 2 cores (12 s in mid-December), and every push waits for it. Where: `tsconfig*.json`, `tsc -b --extendedDiagnostics`; `npm run measure` times it. Done when: under 12 s, or the cause is known and accepted in an ADR. S.
+
+## Screens that change alone
+
+Decided in ADR 0125. In order; none changes what a person sees.
+
+108. **Take lighting out of the keymap canvas.** Why: `ui/keymap/KeymapCenter.tsx` holds every feature's look, press, menu and bar, and lighting is the largest. Where: `ui/keymap/KeymapCenter.tsx`, `ui/lighting/`; lighting gives the canvas its part, reading the workbench through its own hook. Done when: the canvas names no paint, lit view or status card, the order a press is claimed in is written in one place, and the existing click tests pass unchanged. M.
+109. **The canvas's other features, the same way.** Why: clipboard, touchpads, appearance and the behavior hover are still branches in the canvas. Where: `ui/keymap/KeymapCenter.tsx`, `ui/clipboard/`, `ui/pointing/`, `ui/behaviors/`; after 108, one feature per commit, keeping its shape only if it read well. Done when: the canvas only selects, moves and combines parts. M.
+110. **Import rules inside `ui/`.** Why: nothing stops a shared part importing a feature, or two features importing each other. Where: `src/architecture/boundaries.ts`; the shared parts move to a folder of their own. Done when: shared parts import no feature or shell, and keymap and lighting import each other one way at most, with the baseline still empty. M.
+111. **The kit holds what repeats.** Why: most buttons, selects and dialogs are written out in place, so a change of look is made in many files. Where: `ui/kit.tsx` and the screens. Done when: icon button, menu button, select and dialog are in the kit where they repeat; screens move over as they are touched. M.
 
 ## GLIDE parity
 
