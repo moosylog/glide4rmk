@@ -12,12 +12,21 @@ on:
       - master
   pull_request:
   workflow_dispatch:
+  # deploy.yml runs these on the commit it is about to deploy, and waits.
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to check
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.ref }}
+  # github.workflow is the caller's name under workflow_call, so a deploy and a
+  # push never cancel each other.
+  group: checks-${{ github.workflow }}-${{ github.ref }}
   # A newer push to a PR replaces its run; every commit on master keeps its own.
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
@@ -28,6 +37,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+        with:
+          # Empty on a push or a pull request: the commit of the event.
+          ref: ${{ inputs.ref }}
 
       - name: WASM clients
         uses: ./.github/actions/wasm
@@ -63,6 +75,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+        with:
+          # Empty on a push or a pull request: the commit of the event.
+          ref: ${{ inputs.ref }}
 
       - name: WASM clients
         uses: ./.github/actions/wasm

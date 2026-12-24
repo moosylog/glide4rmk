@@ -1,10 +1,12 @@
 name: Deploy GLIDE4RMK to production
 
 # Only by hand (Actions > Deploy GLIDE4RMK to production > Run workflow): nothing
-# starts it, not a merge into master and not a pull request (ADR 0086). It builds
-# the commit you name and deploys that build to Cloudflare, in one run.
+# starts it, not a merge into master and not a pull request (ADR 0086). It runs
+# Checks (checks.yml) on one commit, builds it and deploys that build to
+# Cloudflare, in one run.
 #
-#   sha      the commit to build and deploy: a commit on master, full or short.
+#   sha      empty: the latest master. Or an older commit on master (full or
+#            short) to roll back to.
 #   dry_run  everything but the upload (`wrangler deploy --dry-run`); the only
 #            mode that runs from a branch, so a change to this file can be tried
 #            without going live. A real deploy runs only from master.
@@ -13,8 +15,8 @@ on:
   workflow_dispatch:
     inputs:
       sha:
-        description: Commit on master to build and deploy (full or short SHA)
-        required: true
+        description: Commit on master to deploy (empty = latest)
+        required: false
         type: string
       dry_run:
         description: Build and check only; upload nothing
@@ -31,8 +33,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  select:
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
 
     steps:
       # The input is data: it goes through the environment, never into a script's text.
@@ -60,6 +64,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
+          INPUT_SHA="${INPUT_SHA:-$(git rev-parse origin/master)}"
           if ! [[ "$INPUT_SHA" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
             echo "::error::'sha' must be 7 to 40 hex digits."
             exit 1
@@ -72,7 +77,6 @@ jobs:
             echo "::error::$sha is not on master."
             exit 1
           fi
-          git checkout --detach "$sha"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           {
             echo "### Production deploy"
@@ -80,6 +84,24 @@ jobs:
             echo "- Subject: $(git log -1 --format=%s "$sha" | sed 's/[<>|]/ /g')"
             echo "- Mode: $([ "$DRY_RUN" = "true" ] && echo "dry run, nothing uploaded" || echo "deploy to Cloudflare")"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # What goes live passes the same checks as a push, on the commit it is.
+  checks:
+    needs: select
+    uses: ./.github/workflows/checks.yml
+    with:
+      ref: ${{ needs.select.outputs.sha }}
+
+  deploy:
+    needs: [select, checks]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the selected commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.select.outputs.sha }}
+          persist-credentials: false
 
       - name: WASM clients
         uses: ./.github/actions/wasm
@@ -93,21 +115,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # What goes live is tested first, as the commit it is. The WASM clients are
-      # in place; `npm test` and `npm run build` would only check their WASM_KEY again.
-      - name: Typecheck
-        run: npx tsc -b
-
-      - name: Test
-        run: npx vitest run
-
       - name: Build GLIDE4RMK
         run: npx vite build
 
       # The tree that was built is the commit that was selected.
       - name: Confirm what was built
         env:
-          SELECTED: ${{ steps.commit.outputs.sha }}
+          SELECTED: ${{ needs.select.outputs.sha }}
         run: |
           set -euo pipefail
           [ "$(git rev-parse HEAD)" = "$SELECTED" ] || { echo "::error::HEAD moved off $SELECTED"; exit 1; }
@@ -128,7 +142,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          SELECTED: ${{ steps.commit.outputs.sha }}
+          SELECTED: ${{ needs.select.outputs.sha }}
         run: |
           set -euo pipefail
 
