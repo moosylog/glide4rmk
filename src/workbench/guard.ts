@@ -4,7 +4,7 @@
 // needs someone to answer; the screen passes `ask` (a question in a window),
 // any other caller (a test, later WebMCP) has nobody to ask, so the change is refused.
 
-import { judgeChange, type GuardFinding, type GuardInput, type GuardLimits } from "../domain";
+import { judgeChange, refKey, type GuardFinding, type GuardInput, type GuardLimits } from "../domain";
 import { guardInputOf } from "../operations";
 import type { KeyboardImage } from "../sync";
 import type { Judge } from "./apply";
@@ -23,12 +23,16 @@ function plainStop(stops: readonly GuardFinding[]): string {
   return `Nothing was changed: ${missing === 1 ? "a layer or slot it points at does not exist" : `${missing} layers and slots it points at do not exist`}`;
 }
 
+const unasked = (asks: readonly GuardFinding[]) =>
+  asks.some((finding) => finding.rule === "unreachable-layer") ? "it cuts layers off" : "it removes something still in use";
+
 /** Guard's judge for a board with `cols` columns. A refusal carries its
  *  reason and Guard's findings, so a caller without the screen can act on it. */
 export function guardOf(cols: number, voice: GuardVoice = {}, limits?: GuardLimits): Judge {
   const inputOf = (image: KeyboardImage): GuardInput => ({ ...guardInputOf(image, cols), limits });
-  return async (before, after, { ask = true } = {}) => {
-    const findings = judgeChange(inputOf(before), inputOf(after));
+  return async (before, after, { ask = true, removing = [] } = {}) => {
+    const told = new Set(removing.map(refKey));
+    const findings = judgeChange(inputOf(before), inputOf(after)).filter((found) => !(found.rule === "emptied-in-use" && told.has(refKey(found.subject))));
     const stops = findings.filter((finding) => finding.tier === "stop");
     if (stops.length > 0) return { ok: false, message: (voice.stopped ?? plainStop)(stops, after), guarded: true, reason: "stopped", findings: stops };
     const asks = findings.filter((finding) => finding.tier === "ask");
@@ -36,7 +40,7 @@ export function guardOf(cols: number, voice: GuardVoice = {}, limits?: GuardLimi
     if (voice.ask && (await voice.ask(asks, after))) return { ok: true };
     return {
       ok: false,
-      message: voice.ask ? "Rejected, so nothing was changed" : "Nothing was changed: it cuts layers off, and nobody was asked",
+      message: voice.ask ? "Rejected, so nothing was changed" : `Nothing was changed: ${unasked(asks)}, and nobody was asked`,
       guarded: true,
       reason: voice.ask ? "rejected" : "unanswered",
       findings: asks,

@@ -53,8 +53,31 @@ export function stopText(stops: readonly GuardFinding[], names: GuardNames): str
   return `Nothing was changed: ${missing.length} layers and slots it points at do not exist`;
 }
 
-/** The question for a change that cuts layers off. */
+/** The question for a change that needs a yes: layers cut off, or something removed while in use. */
 export function askRequest(asks: readonly GuardFinding[], names: GuardNames): ConfirmRequest {
+  const removed = asks.filter((finding) => finding.rule === "emptied-in-use");
+  const cut = asks.filter((finding) => finding.rule === "unreachable-layer");
+  if (removed.length === 0) return cutRequest(cut, names);
+  const request = removedRequest(removed, names);
+  if (cut.length === 0) return request;
+  const layers = cutRequest(cut, names);
+  return { ...request, body: `${request.body} ${layers.title}.`, details: [...(request.details ?? []), ...(layers.details ?? [])] };
+}
+
+function removedRequest(removed: readonly GuardFinding[], names: GuardNames): ConfirmRequest {
+  const places = new Set(removed.flatMap((finding) => finding.places.map((place) => placeName(place, names)))).size;
+  const what = removed.length === 1 ? placeName(removed[0].subject, names) : `${removed.length} behaviors`;
+  const timing = removed.every((finding) => finding.subject.kind === "profile");
+  return {
+    guard: true,
+    title: `This removes ${what}, still used in ${plural(places, "place")}`,
+    body: `${timing ? "Those keys then use the standard timing." : "Those places then do nothing."} You can undo this afterwards.`,
+    details: removed.map((finding) => `${placeName(finding.subject, names)}: used by ${finding.places.map((place) => placeName(place, names)).join(", ")}`),
+    confirmLabel: "Approve",
+  };
+}
+
+function cutRequest(asks: readonly GuardFinding[], names: GuardNames): ConfirmRequest {
   const layers = asks.flatMap(({ subject }) => (subject.kind === "layer" ? [subject.index] : []));
   const keys = layers.reduce((sum, layer) => sum + names.keysOn(layer), 0);
   const one = layers.length === 1;

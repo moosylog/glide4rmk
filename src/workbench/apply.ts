@@ -13,6 +13,7 @@ import { sendStaged } from "./draft/send";
 import type { IoContext } from "./io";
 import { destinationOf, refused, SENDING, type IoResult, type IoWriteResult, type Refusal } from "./io-result";
 import { movedSince } from "./guard-io";
+import type { Ref } from "../domain";
 import { notesIn, type LayoutNotes } from "../config/layout-notes";
 import { notesChange, notesOf, notesPutBack } from "./notes";
 import { busyOf } from "../model/busy-state";
@@ -21,7 +22,13 @@ import { inDraft } from "../model/link-state";
 /** Guard's say on a change from what you want now to `after` (`guardOf`, the
  *  io's default); `passEverything` lets everything go ahead, for tests that ask for it.
  *  `ask: false`: only a stop counts (Send's check). */
-export type Judge = (before: KeyboardImage, after: KeyboardImage, options?: { ask?: boolean }) => Promise<IoResult>;
+export type Judge = (before: KeyboardImage, after: KeyboardImage, options?: JudgeOptions) => Promise<IoResult>;
+
+export interface JudgeOptions {
+  ask?: boolean;
+  /** Behaviors the person has just agreed to remove, though they are in use: not asked about twice. */
+  removing?: readonly Ref[];
+}
 
 export const passEverything: Judge = async () => ({ ok: true });
 
@@ -66,7 +73,7 @@ export type Made = ({ ok: true; image: KeyboardImage } & CommitOptions) | Refusa
 /** Makes what `make` gives what you want, as one commit; in Live the keyboard
  *  follows. `make` is asked again when the layout changed while Guard judged,
  *  so a commit never drops another change (ADR 0116). */
-export async function commitImage(context: IoContext, make: (state: WorkbenchState) => Made): Promise<IoWriteResult> {
+export async function commitImage(context: IoContext, make: (state: WorkbenchState) => Made, options?: JudgeOptions): Promise<IoWriteResult> {
   const { getState, dispatch } = context;
   const went = (): IoWriteResult => ({ ok: true, went: destinationOf(context.session.kind === "offline", inDraft(getState())) });
   for (;;) {
@@ -81,7 +88,7 @@ export async function commitImage(context: IoContext, make: (state: WorkbenchSta
       if (notesChange(state, notes)) dispatch({ type: "commit", image, notes });
       return went();
     }
-    const pass = await context.judge(state.want, image);
+    const pass = await context.judge(state.want, image, options);
     if (!pass.ok) return pass;
     if (busyOf(getState()).batchBusy) return SENDING;
     if (movedSince(state, getState())) continue;
@@ -112,14 +119,14 @@ export function notesOfResult(result: Partial<LayoutNotes>): Partial<LayoutNotes
 }
 
 /** Runs an operation on what you want and commits its result. */
-export function applyOperation<Name extends OperationName>(context: IoContext, name: Name, input: InputOf<Name>): Promise<IoWriteResult> {
+export function applyOperation<Name extends OperationName>(context: IoContext, name: Name, input: InputOf<Name>, options?: JudgeOptions): Promise<IoWriteResult> {
   let said: string[] | undefined;
   return commitImage(context, (state) => {
     const result = runOperation(name, state.want, input, factsOf(state, context));
     if (!result.ok) return result.input ? { ...refused("invalid", result.message), input: result.input } : refused("invalid", result.message);
     said = result.notes;
     return { ok: true, image: result.image, layerOrder: result.layerOrder, notes: notesOfResult(result) };
-  }).then((done) => (done.ok && said ? { ...done, notes: said } : done));
+  }, options).then((done) => (done.ok && said ? { ...done, notes: said } : done));
 }
 
 /** A Live edit of single values (a key, a slot, a setting): one commit, judged

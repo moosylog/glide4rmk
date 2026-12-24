@@ -4,6 +4,7 @@
 // when something still uses it) and delete the unused. Each change is an
 // operation through `io.apply`.
 
+import { slotRef } from "../../domain";
 import { useWorkbench } from "../state";
 import { askConfirm, showToast } from "../messages/store";
 import { labelAt } from "../../model/behavior-labels";
@@ -64,7 +65,9 @@ export function useBehaviorActions() {
       });
       if (!yes) return;
     }
-    report(await io.apply("delete_behavior", { kind: row.kind, slot: row.index }), `${row.name} deleted`);
+    // Asked above, so Guard does not ask again.
+    const removing = row.uses && row.kind !== "forks" ? [slotRef(row.kind === "macros" ? "macro" : row.kind === "morse" ? "morse" : "profile", row.index)] : [];
+    report(await io.apply("delete_behavior", { kind: row.kind, slot: row.index }, { removing }), `${row.name} deleted`);
   };
 
   const deleteUnused = async (rows: readonly LibraryRow[]) => {

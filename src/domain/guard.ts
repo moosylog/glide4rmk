@@ -19,7 +19,7 @@ import type { GraphSource } from "./sources";
 /** stop: the change is not made. ask: it is made only after a yes. */
 export type GuardTier = "stop" | "ask";
 
-export type GuardRuleId = "broken-reference" | "does-not-fit" | "macro-loop" | "unreachable-layer";
+export type GuardRuleId = "broken-reference" | "does-not-fit" | "emptied-in-use" | "macro-loop" | "unreachable-layer";
 
 export interface GuardFinding {
   rule: GuardRuleId;
@@ -138,6 +138,26 @@ const GUARD_RULES: Record<GuardRuleId, GuardRule> = {
         return broken ? [slotRef("morse", index)] : [];
       });
       return [...combos, ...morses].map((subject) => ({ subject, places: [] }));
+    },
+  },
+  // A macro, tap pattern or tap-hold profile taken away while a key, encoder
+  // or combo still uses it: that place then does nothing, or times otherwise.
+  "emptied-in-use": {
+    tier: "ask",
+    find(before, after) {
+      const filled = ({ source }: Facts): Ref[] => [
+        ...(source.macroOps ?? []).flatMap((ops, index) => (ops.length > 0 ? [slotRef("macro", index)] : [])),
+        ...source.morse.flatMap((morse, index) => (morse.actions.length > 0 ? [slotRef("morse", index)] : [])),
+        ...source.profileSlots.map((index) => slotRef("profile", index)),
+      ];
+      const still = new Set(filled(after).map(refKey));
+      return filled(before)
+        .filter((slot) => !still.has(refKey(slot)))
+        .flatMap((slot) => {
+          const users = after.attributed.filter((entry) => !entry.trigger && refKey(entry.edge.to) === refKey(slot));
+          const places = [...new Map(users.map(({ owner }) => [refKey(owner), owner])).values()];
+          return places.length > 0 ? [{ subject: slot, places }] : [];
+        });
     },
   },
   // A layer with keys on it that the keyboard could reach and now cannot. A

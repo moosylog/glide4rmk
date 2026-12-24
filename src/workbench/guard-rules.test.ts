@@ -67,3 +67,18 @@ describe("Guard stops what the keyboard cannot hold", () => {
     });
   });
 });
+
+describe("Guard asks before removing something still in use", () => {
+  it.each(BOARDS)("on %s", async (_, board) => {
+    await withTestWorkbench(board, { mode: "draft" }, async ({ io, state }) => {
+      expect(await io.apply("add_behavior", { kind: "macros", value: typeA })).toMatchObject({ ok: true });
+      const slot = state().want.macroOps!.findIndex((ops) => JSON.stringify(ops) === JSON.stringify(typeA));
+      expect(await io.setKey(0, 0, 0, { Single: { TriggerMacro: slot } } as never)).toMatchObject({ ok: true });
+      const asked = { ok: false, guarded: true, message: "Nothing was changed: it removes something still in use, and nobody was asked" };
+      expect(await io.apply("delete_behavior", { kind: "macros", slot })).toMatchObject(asked);
+      expect(state().want.macroOps![slot]).toEqual(typeA);
+      // The screen that has asked already says so, and Guard asks no second time.
+      expect(await io.apply("delete_behavior", { kind: "macros", slot }, { removing: [{ kind: "macro", index: slot }] })).toMatchObject({ ok: true });
+    });
+  });
+});

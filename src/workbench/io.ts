@@ -29,7 +29,7 @@ import type { ConnectedBundle } from "../session/bundle";
 import { bleProfilesOf, firmwareFactsOf, resolveCapabilities } from "../capabilities";
 import type { SendOptions } from "./draft/send";
 import type { InputOf, OperationName } from "../operations";
-import { applyOperation, type Judge } from "./apply";
+import { applyOperation, type Judge, type JudgeOptions } from "./apply";
 import { guardOf } from "./guard";
 import type { LayoutImport } from "../config/transfer";
 import type { LayoutNotes } from "../config/layout-notes";
@@ -61,7 +61,7 @@ export type KeyWrite = { layer: number; row: number; col: number; action: KeyAct
 export interface WorkbenchIo {
   /** An operation (ADR 0019) on what you want: judged by Guard, one commit and
    *  one Undo step; in Draft it waits for Send, in Live it is sent at once, all or nothing. */
-  apply<Name extends OperationName>(name: Name, input: InputOf<Name>): Promise<IoWriteResult>;
+  apply<Name extends OperationName>(name: Name, input: InputOf<Name>, options?: JudgeOptions): Promise<IoWriteResult>;
   /** Layout notes (config/layout-notes.ts) set by hand: one Undo step; the
    *  keyboard is not written, the layout file keeps them. */
   setNotes(notes: Partial<LayoutNotes>): void;
@@ -290,7 +290,7 @@ export function makeIo(
   const realtime = realtimeWriter({ session, getState, dispatch, cols });
   const context: IoContext = { session, getState, dispatch, cols, features, judge: judge ?? guardOf(cols, {}, features), ledNodes, draft, realtime, confirmOverwrite };
   return {
-    apply: (name, input) => applyOperation(context, name, input),
+    apply: (name, input, options) => applyOperation(context, name, input, options),
     setNotes: (notes) => dispatch({ type: "notesSet", notes }),
     decorate(layer, offsets, patch) {
       // Read now, not at the last render: a Paint stroke gives keys faster than the screen draws.
