@@ -146,4 +146,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0128](0128-guard-rules-beyond-layers.md) | Guard's rules beyond layers and references | Accepted |
 | [0129](0129-the-layouts-types-are-ours.md) | The layout's types are ours | Accepted |
 | [0130](0130-a-part-the-firmware-does-not-tell.md) | A part the firmware does not tell is absent | Accepted |
+| [0131](0131-type-check-only-what-changed.md) | The type check redoes only what changed | Accepted |
 <!-- /adr-index -->

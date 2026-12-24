@@ -21,8 +21,6 @@ From the architecture review of 2026-12-24, in order: 116 to 119 open the app to
 78. **A real keyboard's answers, replayed.** Why: nothing in CI has seen a real keyboard; the simulated board is checked against itself. Where: `session/record-session.ts` and `session/replay-session.ts` record and replay a contract run (ADR 0091); the kept transcripts are in `src/session/transcripts/`, run by `session/transcript.test.ts`. Done when: a contract run on a Glove80 is kept as a transcript and the contract and round-trip tests run on it in CI. M, with item 22.
     Left: record a Glove80 by hand (`rynkRecord({ writes: true })` with the `rynk:contract` flag, USB), keep it in `src/session/transcripts/` and add it to `KEPT` in `session/transcript.test.ts` (a keyboard's transcript needs only the replay test, not the drift one); likewise its round trip (`recordRun` with `runRoundTrip`, `sync/round-trip.ts`; it needs a handle like `rynkRecord` in `ui/device/useContractHandle.ts`) next to `sync/round-trip.test.ts`'s. Where the simulated Glove80 answers differently, that is a new item here.
 
-107. **`tsc -b` is slow.** Why: a full type check takes 17 s on 2 cores (12 s in mid-December), and every push waits for it. Where: `tsconfig*.json`, `tsc -b --extendedDiagnostics`; `npm run measure` times it. Done when: under 12 s, or the cause is known and accepted in an ADR. S.
-
 ## Screens that change alone
 
 Decided in ADR 0125. It changes nothing a person sees, and is done only when a file is touched anyway.
