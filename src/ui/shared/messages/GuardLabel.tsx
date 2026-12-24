@@ -1,8 +1,8 @@
 // GLIDE4RMK Guard's label: the same mark wherever Guard speaks (asks, stops,
 // fixes), so people learn to recognise it (ADR 0011).
 
-import { ShieldIcon } from "../shared/icons";
-import { useTerms } from "../shared/terms";
+import { ShieldIcon } from "../icons";
+import { useTerms } from "../terms";
 
 export function GuardLabel() {
   const term = useTerms();

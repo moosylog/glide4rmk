@@ -8,7 +8,7 @@ import { TrashIcon } from "../shared/icons";
 import { cx } from "../shared/cx";
 import { pointingRowKind } from "../../model/pointing-settings";
 import { useInfo } from "./Info";
-import { ModeIcon } from "./ModeIcon";
+import { ModeIcon } from "../shared/canvas/ModeIcon";
 import { usePadWords } from "./padWords";
 
 export interface RailRow {

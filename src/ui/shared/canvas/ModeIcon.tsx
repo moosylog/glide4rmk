@@ -2,7 +2,7 @@
 // icons, and ones in the same hand for RMK's other modes): on the mode
 // choices in the window and inside the pad on the canvas.
 
-import type { PointingModeKind } from "../../model/pointing";
+import type { PointingModeKind } from "../../../model/pointing";
 
 const ARROW = "M5 3l6 16 2-7 7-2z";
 

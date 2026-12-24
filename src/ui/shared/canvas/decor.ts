@@ -63,7 +63,7 @@ export interface EncoderDecor {
 export interface PointingDeviceDecor {
   selected?: boolean;
   staged?: boolean;
-  /** What the pad does on the open layer, drawn inside it as GLIDE does (ui/pointing/PadLegend.tsx). */
+  /** What the pad does on the open layer, drawn inside it as GLIDE does (ui/shared/canvas/PadLegend.tsx). */
   legend?: PadLegendView;
 }
 

@@ -11,7 +11,7 @@ import { cx } from "../shared/cx";
 import type { TermId } from "../shared/terms";
 import { useKeyText } from "../shared/useKeyText";
 import { intoView } from "./intoView";
-import { MouseDrawing } from "./MouseDrawing";
+import { MouseDrawing } from "../shared/canvas/MouseDrawing";
 import { usePadWords } from "./padWords";
 
 const PLACE: Record<PointingKeyField, string> = {

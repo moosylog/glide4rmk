@@ -300,7 +300,7 @@ a:focus-visible,
   }
 }
 
-/* GLIDE's mouse (ui/pointing/MouseDrawing.tsx): the button a touchpad uses
+/* GLIDE's mouse (ui/shared/canvas/MouseDrawing.tsx): the button a touchpad uses
    lights up in the accent colour; on an accent-filled choice it is drawn in
    the text on it, and inside a pad on the canvas in the pad's text colour. */
 .mouse-body { fill: var(--color-raised); stroke: var(--color-line-strong); stroke-width: 1.5; }

@@ -19,7 +19,7 @@ import {
 import { SectionLabel } from "../shared/kit";
 import { cx } from "../shared/cx";
 import { CheckMark } from "./CheckMark";
-import { MouseDrawing } from "./MouseDrawing";
+import { MouseDrawing } from "../shared/canvas/MouseDrawing";
 import { usePadWords } from "./padWords";
 
 type Change = (mode: PointingMode) => void;

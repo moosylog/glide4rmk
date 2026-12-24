@@ -6,7 +6,7 @@
 // than GLIDE's, so they are easier to see and hit. Styles: `.mouse-*` in
 // src/index.css.
 
-import type { MouseButton } from "../../model/pointing-settings";
+import type { MouseButton } from "../../../model/pointing-settings";
 
 const BODY = "M80 8 C130 8 150 50 150 112 L150 160 C150 212 120 234 80 234 C40 234 10 212 10 160 L10 112 C10 50 30 8 80 8 Z";
 const PARTS: Record<MouseButton, string> = {

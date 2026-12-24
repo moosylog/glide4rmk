@@ -16,7 +16,7 @@ import { Button, SectionLabel, TextInput } from "../shared/kit";
 import { askConfirm } from "../shared/messages/store";
 import { useWorkbench } from "../shared/state";
 import { useCapabilities } from "../shared/use-capabilities";
-import { PadIcon } from "./PadIcon";
+import { PadIcon } from "../shared/canvas/PadIcon";
 import { usePadLabel, usePadWords } from "./padWords";
 import { openTouchpad } from "./touchpadWindow";
 

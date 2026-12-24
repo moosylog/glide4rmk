@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "../kit";
 import { cx } from "../cx";
 import { CloseIcon, WarningIcon } from "../icons";
-import { GuardLabel } from "../../guard/GuardLabel";
+import { GuardLabel } from "./GuardLabel";
 import { dismissToast, getMessages, subscribeMessages, type PendingConfirm, type Tone } from "./store";
 
 const TOAST_TONE: Record<Tone, string> = {

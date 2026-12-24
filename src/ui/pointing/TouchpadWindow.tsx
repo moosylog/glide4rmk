@@ -31,7 +31,7 @@ import { useBusy, useWorkbench } from "../shared/state";
 import { useKeyText } from "../shared/useKeyText";
 import { LayerRail } from "./LayerRail";
 import { ModeEditor } from "./ModeEditor";
-import { MouseDrawing } from "./MouseDrawing";
+import { MouseDrawing } from "../shared/canvas/MouseDrawing";
 import { usePadLabel, usePadWords } from "./padWords";
 import { useDialogFocus } from "./useDialogFocus";
 import { closeTouchpad, useOpenTouchpad } from "./touchpadWindow";

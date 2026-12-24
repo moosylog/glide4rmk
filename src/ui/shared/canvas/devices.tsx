@@ -1,14 +1,14 @@
 // Drawing encoders and touchpads on the canvas. A touchpad is a round keycap,
 // as GLIDE draws it (ui/canvas.jsx, "is-touchpad"), with what it does inside it
-// (ui/pointing/PadLegend.tsx); an add-on module not yet reported, its icon and name.
+// (ui/shared/canvas/PadLegend.tsx); an add-on module not yet reported, its icon and name.
 
 import type { Encoder } from "../../../model/keyboard";
 import type { PointingDeviceView } from "../../../model/keyboard";
 
 import type { EncoderDecor, PointingDeviceDecor } from "./decor";
 import { CAP_DROP, CAP_GRADIENT, CAP_RELIEF, CAP_SHADOW } from "./geometry";
-import { PadLegend } from "../../pointing/PadLegend";
-import { PadIconPaths } from "../../pointing/PadIcon";
+import { PadLegend } from "./PadLegend";
+import { PadIconPaths } from "./PadIcon";
 
 export function EncoderShape({
   enc,

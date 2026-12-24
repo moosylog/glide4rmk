@@ -8,8 +8,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { PointingModeKind } from "../../model/pointing";
 import type { MouseButton } from "../../model/pointing-settings";
-import { ModeIconPaths } from "./ModeIcon";
-import { MOUSE_VIEWBOX, MouseParts } from "./MouseDrawing";
+import { ModeIconPaths } from "../shared/canvas/ModeIcon";
+import { MOUSE_VIEWBOX, MouseParts } from "../shared/canvas/MouseDrawing";
 
 export interface DemoMode {
   kind: PointingModeKind;

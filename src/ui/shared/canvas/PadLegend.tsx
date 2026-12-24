@@ -5,7 +5,7 @@
 // it too. The whole sentence, and "click to configure", are its tooltip.
 // In SVG units around the pad's centre (shared/canvas/devices.tsx).
 
-import type { PadLegendView } from "../shared/canvas/decor";
+import type { PadLegendView } from "./decor";
 import { ModeIconPaths } from "./ModeIcon";
 import { MOUSE_VIEWBOX, MouseParts } from "./MouseDrawing";
 import { PadIconPaths } from "./PadIcon";

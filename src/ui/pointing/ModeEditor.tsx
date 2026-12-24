@@ -14,7 +14,7 @@ import { useKeyText } from "../shared/useKeyText";
 import { useInfo } from "./Info";
 import { KeyPad } from "./KeyPad";
 import { DirectionField, DirectionsField } from "./ModeFields";
-import { ModeIcon } from "./ModeIcon";
+import { ModeIcon } from "../shared/canvas/ModeIcon";
 import { PadDemo } from "./PadDemo";
 import { SpeedField } from "./SpeedField";
 import { TapField } from "./TapField";
