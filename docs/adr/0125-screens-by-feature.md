@@ -23,7 +23,7 @@ The layers below the screens are kept apart by tests; nothing governs imports in
 
 - A new canvas feature is a part of its own, not another branch in the canvas.
 - Imports from one feature to another become a decision to make, not an accident.
-- The work is todo 108 to 111.
+- Lighting's part came first (`src/ui/canvas/part.ts`, `src/ui/lighting/useLightsOnCanvas.tsx`; the order of a press: `src/ui/keymap/canvasPresses.ts`). The rest is todo 109 to 111.
 
 ## Kept true by
 

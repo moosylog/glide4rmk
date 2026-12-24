@@ -38,6 +38,7 @@ import { inClipList, keyClipboardShortcut } from "./clipboardShortcut";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
 import { useCapabilities } from "../use-capabilities";
+import { useLightsBoard } from "../lighting/useLightsBoard";
 import type { MenuItem } from "../RowMenu";
 
 function clipboardBoard(state: WorkbenchState, cols: number): ClipboardBoard {
@@ -50,7 +51,7 @@ export type ClipboardStep = "copy" | "paste" | "pasteStyle";
 export interface KeyClipboard {
   /** Copies or pastes for a selection; returns whether it acted. */
   run: (step: ClipboardStep, selection: WorkbenchState["view"]["selection"]) => boolean;
-  /** The key menu's Paste style, on a board that stores lights; else null. */
+  /** The key menu's Paste style, on a board that stores lights with a light tab open; else null. */
   styleEntry: MenuItem | null;
   /** What this workbench last copied or pasted. */
   held: HeldClip | null;
@@ -171,7 +172,8 @@ export function useKeyClipboard(
       : heldKeysClip.keys.some((key) => key.light !== undefined)
         ? null
         : term("clip.styleNoLights");
-  const styleEntry: MenuItem | null = lit
+  const { lightsBoard } = useLightsBoard();
+  const styleEntry: MenuItem | null = lit && lightsBoard
     ? {
         id: "pasteStyle",
         label: (held?.count ?? 0) > 1 ? term("clip.pasteStyleMany", { count: held?.count ?? 0 }) : term("clip.pasteStyleOne"),

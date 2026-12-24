@@ -4,6 +4,7 @@
 // (KeyEditor.tsx); encoders in SideInspector.tsx; a touchpad opens its window (ui/pointing/). Several keys can be selected (useKeySelection.ts): the
 // last one is the key the editor, the quick menu, copy and paste work on; arrow keys walk it (useArrowKeys.ts). Over the canvas, the clipboard bar
 // (ui/clipboard/ClipboardBar.tsx) above the pill; pointing at its Paste outlines the keys a paste would overwrite.
+// Lighting adds its own part (ui/canvas/part.ts, ADR 0125); who takes a press first is in canvasPresses.ts.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -17,19 +18,17 @@ import { appShortcut } from "../keyface/modifiers";
 import { useFaceContext } from "../keyface/useFaceContext";
 import { keyPlaceName } from "../../model/key-address";
 
-import { lightingBaseFor, lightingDraftFor } from "../../workbench";
 import { useWorkbench } from "../state";
 import { useUnwritten } from "../saved-file";
-import { stagedBetween } from "../../model/lighting/compare";
 
 import { decorationAt } from "../../model/decorations";
 import { keyLook } from "../keyface/keyLook";
 import { RowMenu, type MenuEntry } from "../RowMenu";
 import { KeyHoverCard } from "./KeyHoverCard";
-import { KeyMenuLight } from "./KeyMenuLight";
 import { KeyDetails } from "./KeyDetails";
 import { CanvasPill } from "./CanvasPill";
 import { useCanvasHint } from "./canvasHint";
+import { canvasPresses } from "./canvasPresses";
 import { ClipboardBar } from "../clipboard/ClipboardBar";
 import { pasteBlocked, pasteLabel } from "../clipboard/clipBar";
 import { useMagicClipboard } from "../clipboard/useMagicClipboard";
@@ -38,18 +37,9 @@ import { useKeyMoves } from "./useKeyMoves";
 import { useArrowKeys } from "./useArrowKeys";
 import { useKeySelection } from "./useKeySelection";
 import { selectedKeys, selectionShowing } from "../../model/key-selection";
-import { lightView, useLightView } from "./lightView";
 import { useAppearance } from "./appearanceStore";
-import { LitCanvas } from "../lighting/LitCanvas";
-import { useLightsBoard } from "../lighting/useLightsBoard";
-import { LightsBar } from "../lighting/LightsBar";
-import { LitKeysSwitch } from "../lighting/LitKeysSwitch";
-import { lightsShown } from "../../workbench/lights-shown";
-import { cardsOnLayer, lockKeyOf } from "../../model/lighting/status-cards";
-import { statusStore } from "../lighting/status/statusStore";
+import { useLightsOnCanvas } from "../lighting/useLightsOnCanvas";
 import { cx } from "../cx";
-import { beginStroke } from "../draft/useHistory";
-import { useKeyLights } from "./useKeyLights";
 import { useKeyClipboard } from "./useKeyClipboard";
 import { usePadsOnCanvas } from "../pointing/usePadsOnCanvas";
 import { TouchpadWindow } from "../pointing/TouchpadWindow";
@@ -92,45 +82,14 @@ export function KeymapCenter() {
     [pastePreview, clipboard.held, state.view.selection, state.view.uiLayer],
   );
 
-  // The layer's staged scene, previewed under the legends so bindings and
-  // lighting can be judged together; the Lights panel paints it.
-  const light = useLightView();
+  const lighting = useLightsOnCanvas();
+  const { board } = lighting;
   const looks = useAppearance();
-  const painting = light.brush !== null || looks.painting;
   // The touchpad modules this layout fits, where the board's profile places them (ADR 0028).
   const pointing = capabilities.has("pointing");
   const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.notes.modules, pointing), [bundle.boardProfile, state.notes.modules, pointing]);
-  // Under Lights the board shows the open tab's lights (workbench/lights-shown.ts).
-  const { lightsBoard } = useLightsBoard();
-  const shownLights = useMemo(
-    () => (lightsBoard ? lightsShown(state, { layer: state.view.uiLayer, tab: light.tab, unapplied: light.unapplied }) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lightsBoard, state.want, state.reports, state.view.uiLayer, light.tab, light.unapplied],
-  );
-  const playing = lightsBoard && light.tab === "all";
-  const statusTab = lightsBoard && light.tab === "status";
-  // A key bound to a lock with no light yet on the layer is outlined as a place for it.
-  const lockLights = useMemo(
-    () => (statusTab ? cardsOnLayer(state.want.runtimeConditionalScenes, state.view.uiLayer) : null),
-    [statusTab, state.want.runtimeConditionalScenes, state.view.uiLayer],
-  );
-  const chosen = useKeySelection(light.selecting ? "many" : null);
+  const chosen = useKeySelection(lighting.presses.choosing);
   useArrowKeys();
-
-  const keyboardActivateKey = (key: KeyView, event: React.KeyboardEvent) => {
-    if (event.key === "Escape") return moves.keyboardStep(key, event);
-    if (chosen.activate(key, event)) return moves.cancelKeyboardMove();
-    if (event.key === "Enter") dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } });
-    else moves.keyboardStep(key, event);
-  };
-  const lights = useKeyLights();
-  // Lights are seen and set on the light tabs only: the key tabs show none.
-  const sceneStaged = useMemo(
-    () =>
-      light.open ? stagedBetween(lightingDraftFor(state, state.view.uiLayer), lightingBaseFor(state, state.view.uiLayer)) : null,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [light.open, state.want.scenes, state.base.scenes, state.view.uiLayer],
-  );
 
   const hoveredRow = useHoveredBehavior();
   const hinting = useCanvasHint();
@@ -164,6 +123,7 @@ export function KeymapCenter() {
         : " Press Space to swap it with this key."
       : " Press Space to pick it up and swap it with another key.";
     const among = chosen.count > 1 && chosen.has(key);
+    const added = lighting.look(key, action);
     return {
       glyph,
       ariaLabel: `${keyText.layer(state.view.uiLayer)}, ${keyPlaceName(key)}: ${
@@ -174,23 +134,25 @@ export function KeymapCenter() {
       inSelection: among && !selected,
       highlight: dropTarget,
       usedBy: usedKeys?.has(`${key.row},${key.col}`) ?? false,
-      suggested: lockLights !== null && key.ledId !== undefined && lockKeyOf(action) !== null && !lockLights.has(lockKeyOf(action)!),
       pasteTarget: pasteTargets.has(`${key.row},${key.col}`),
       lifted,
       special: highlightSpecial && action !== undefined ? specialKind(action, face) : undefined,
       appearance,
-      staged:
-        stagedBinding ||
-        (key.ledId !== undefined && (sceneStaged?.has(key.ledId) ?? false)),
+      ...added,
+      staged: stagedBinding || added.staged,
     };
   };
 
-  /** Paint gives a key the Key tab's light, or Appearance's colors, on the layer shown; a stroke is one undo step. */
-  const paintKey = (key: KeyView) => {
-    if (light.brush) {
-      if (key.ledId !== undefined) lights.paint(light.brush, key.ledId);
-    } else if (looks.painting) io.decorate(state.view.uiLayer, [key.row * cols + key.col], looks.brush);
-  };
+  /** Appearance's Paint gives a key its colors, on the layer shown. */
+  const paintLooks = (key: KeyView) => void io.decorate(state.view.uiLayer, [key.row * cols + key.col], looks.brush);
+  const presses = canvasPresses({
+    part: lighting.presses,
+    brush: lighting.presses.brush ?? (looks.painting ? paintLooks : null),
+    chosen,
+    moves,
+    dispatch,
+    io,
+  });
 
   // The keys Copy in a key's menu takes: the selection when the key is in it, else the key.
   const copiedWith = (key: KeyView) => {
@@ -198,20 +160,14 @@ export function KeymapCenter() {
     return chosen.some((each) => each.row === key.row && each.col === key.col) ? chosen : [key];
   };
 
-  // The key's quick menu, as in GLIDE: what it is, then copy, paste and clear;
-  // under Lights, its light's colour and pasting a light only.
+  // The key's quick menu, as in GLIDE: what it is, what lighting offers, then copy, paste and clear.
   const keyMenuItems = (key: KeyView): MenuEntry[] => {
     const bound = layer?.[key.row * cols + key.col] ?? "No";
-    const led = lightsBoard && lights.writable ? key.ledId : undefined;
     const copying = copiedWith(key).length;
     const held = clipboard.held;
-    const light: MenuEntry[] =
-      led === undefined
-        ? []
-        : [{ heading: term("keyLight.color") }, { key: "light", content: <KeyMenuLight led={led} lights={lights} onPicked={() => setKeyMenu(null)} /> }, "-"];
     return [
       { heading: `${keyPlaceName(key)} · ${keyText.describe(bound)}` },
-      ...light,
+      ...lighting.menu(key, () => setKeyMenu(null)),
       { id: "copy", label: copying > 1 ? term("clip.copyMany", { count: copying }) : term("clip.copyOne"), hint: appShortcut("C", detectOs()) },
       held && held.kind !== "keys"
         ? { id: "paste", label: pasteLabel(held.kind, held.count, term), disabled: true, reason: pasteBlocked(held, "keys", term) ?? undefined }
@@ -220,7 +176,7 @@ export function KeymapCenter() {
             label: (held?.count ?? 0) > 1 ? term("clip.pasteMany", { count: held?.count ?? 0 }) : term("clip.pasteOne"),
             hint: appShortcut("V", detectOs()),
           },
-      ...(lightsBoard && clipboard.styleEntry ? [clipboard.styleEntry] : []),
+      ...(clipboard.styleEntry ? [clipboard.styleEntry] : []),
       { id: "details", label: term("keyMenu.details") },
       "-",
       {
@@ -255,30 +211,9 @@ export function KeymapCenter() {
       );
     },
     onKeyHover: setHovered,
-    onKeyPointerDown: (key, event) => {
-      // On Effects a click is a key press for the effect (LitCanvas), no more.
-      if (playing) return;
-      moves.cancelKeyboardMove();
-      // A Status card waiting for a key takes this one.
-      if (statusTab && !chosen.secondary(event) && statusStore.press(key)) return;
-      // A secondary click opens the quick menu, which selects for itself.
-      if (chosen.press(key, event) || chosen.secondary(event)) return;
-      if (painting) {
-        beginStroke(io);
-        paintKey(key);
-      } else dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } });
-    },
-    onKeyPointerEnter: (key, event) => {
-      if (!(event.buttons & 1) || chosen.cross(key)) return;
-      paintKey(key);
-    },
-    onKeyKeyboardActivate: (key, event) => {
-      if (statusTab && event.key !== "Escape" && statusStore.press(key)) return;
-      if (!playing || event.key !== "Enter") keyboardActivateKey(key, event);
-    },
+    ...presses,
     onKeyFocus: moves.keyboardFocus,
     onKeyDragChange: moves.dragChange,
-    keyDraggable: () => !playing && !painting && !chosen.dragSelects() && !statusStore.get().picking,
     onKeyDrop: moves.dragDrop,
     onEncoderPointerDown: (enc) => {
       dispatch({ type: "select", selection: { type: "encoder", id: enc.id } });
@@ -287,31 +222,15 @@ export function KeymapCenter() {
     addOns,
     addOnDecorFor: pads.addOnDecorFor,
     onAddOnActivate: pads.onAddOnActivate,
-    onBackgroundPointerDown: () => {
-      moves.cancelKeyboardMove();
-      // The empty board ends a card's wait for a key, and no more.
-      if (statusStore.get().picking) {
-        lightView.setSelecting(false);
-        return statusStore.set({ picking: null });
-      }
-      // A Paint drag can start off the keys too: it is still one stroke.
-      if (painting) beginStroke(io);
-      // Under Lights the empty board is the way back to the whole keyboard.
-      else if (lightsBoard) {
-        lightView.setSelecting(false);
-        lightView.setTab("all");
-      }
-      dispatch({ type: "select", selection: null });
-    },
   };
 
   return (
     <div
       className={cx(
         "relative flex min-h-0 flex-1 flex-col",
-        // Under Lights the board shares its canvas with the line above it, so it is given more.
+        // A part's board shares the canvas with the bar above it, so it is given more.
         // A set height on narrow screens, where the page scrolls: the drawing needs one.
-        lightsBoard ? "max-lg:h-[420px]" : "max-lg:h-[380px] max-sm:h-[290px]",
+        board ? "max-lg:h-[420px]" : "max-lg:h-[380px] max-sm:h-[290px]",
         "max-lg:flex-none",
       )}
     >
@@ -319,7 +238,7 @@ export function KeymapCenter() {
         model={bundle.model}
         flush
         // The touch hint takes a row of its own, so it covers no key.
-        topTakesRoom={lightsBoard || (hinting && !clipboard.held)}
+        topTakesRoom={board !== null || (hinting && !clipboard.held)}
         top={
           <div className="flex flex-col items-center gap-2">
             {clipboard.held && (
@@ -336,18 +255,18 @@ export function KeymapCenter() {
                 onPreview={setPastePreview}
               />
             )}
-            <CanvasPill message={moves.status() ?? clipMessage} hint={!clipboard.held && !lightsBoard} />
-            {shownLights && <LightsBar shown={shownLights} />}
+            <CanvasPill message={moves.status() ?? clipMessage} hint={!clipboard.held && !board} />
+            {board?.bar}
           </div>
         }
         tools={
           <>
-            {hovered && !drag && !lightsBoard && <KeyHoverCard keyView={hovered} />}
-            {lightsBoard && <LitKeysSwitch />}
+            {hovered && !drag && !board && <KeyHoverCard keyView={hovered} />}
+            {board?.tools}
           </>
         }
       >
-        {shownLights ? <LitCanvas {...canvas} shown={shownLights} /> : <KeyboardCanvas {...canvas} />}
+        {board ? board.draw(canvas) : <KeyboardCanvas {...canvas} />}
       </BoardWell>
       {drag && moves.carry && (
         <CarriedKey
