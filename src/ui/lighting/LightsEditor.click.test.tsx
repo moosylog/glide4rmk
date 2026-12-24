@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { KeymapCenter } from "../keymap/KeymapCenter";
-import { BoardEditor } from "./BoardEditor";
+import { BoardEditor } from "../BoardEditor";
 
 const screen = (
   <>

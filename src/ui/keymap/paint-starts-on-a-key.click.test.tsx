@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { offlineBoard } from "../../session/offline/board";
 import { mountWorkbench, type Mounted } from "../../test/mount";
-import { BoardEditor } from "../lighting/BoardEditor";
+import { BoardEditor } from "../BoardEditor";
 import { lightView } from "../lighting/lightView";
 import { appearanceStore } from "./appearanceStore";
 import { KeymapCenter } from "./KeymapCenter";

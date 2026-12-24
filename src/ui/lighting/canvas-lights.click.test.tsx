@@ -12,7 +12,7 @@ import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { KeymapCenter } from "../keymap/KeymapCenter";
 import { lightView } from "./lightView";
-import { BoardEditor } from "./BoardEditor";
+import { BoardEditor } from "../BoardEditor";
 import { statusStore } from "./status/statusStore";
 
 const TABS = { effects: /^Effects $/, colors: /Per key/, status: /Indicators/ };

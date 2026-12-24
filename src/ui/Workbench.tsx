@@ -20,7 +20,7 @@ import { useHistory } from "./draft/useHistory";
 import { ComboEditor } from "./keymap/ComboEditor";
 import { ComboFocusCanvas } from "./keymap/ComboFocusCanvas";
 import { useComboFocus } from "./keymap/useComboFocus";
-import { BoardEditor } from "./lighting/BoardEditor";
+import { BoardEditor } from "./BoardEditor";
 import { useEditorBeside } from "./shared/use-editor-beside";
 import { PREFERENCES, usePreference } from "./preferences";
 import { offerWorkbench } from "./webmcp";

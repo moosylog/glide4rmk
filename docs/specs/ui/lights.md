@@ -23,7 +23,7 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 
 | Part | Files |
 |---|---|
-| Which editor is under the board | `src/ui/lighting/BoardEditor.tsx`, `useLightsBoard.ts` |
+| Which editor is under the board | `src/ui/BoardEditor.tsx`, `useLightsBoard.ts` |
 | The panel and its tabs; opening it at one of them | `src/ui/lighting/LightsEditor.tsx`, `openLights.ts` |
 | Lights and brightness | `src/ui/lighting/LightsPanel.tsx`, `Slider.tsx` |
 | **Effects**: the effect cards; the second effect (closed until opened), RGB Studio, the background. The switch, palette, speed and settings at the left, or above the cards where the panel is stacked ([rgb-effects.md](rgb-effects.md)) | `LightsEffectsTab.tsx`, `EffectControls.tsx` |
