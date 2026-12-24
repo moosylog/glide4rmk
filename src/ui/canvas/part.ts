@@ -12,7 +12,7 @@ import type { KeyDecor } from "./decor";
 
 /** What the feature does with a press on the board. */
 export interface PartPresses {
-  /** The board is only for show: a click or Enter on a key does nothing on the keymap. */
+  /** The board is only for show: a click or Enter on a key does nothing on the keymap, and Space moves none. */
   inert: boolean;
   /** A press on a key, before it can select: true when the feature took it. */
   take: (key: KeyView) => boolean;

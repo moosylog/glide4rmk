@@ -86,12 +86,29 @@ describe("a press on Effects", () => {
     expect(page.state().want.layers).toBe(before);
   });
 
-  it("leaves a key picked up with Space where it is", async () => {
+  it("moves nothing with Space either: no key is picked up, nor offered", async () => {
     const page = await open("effects");
+    const before = page.state().want.layers;
     await page.key(" ", {}, page.canvasKey(0, 0));
+    expect(page.shows("Picked up")).toBe(false);
+    await page.key(" ", {}, page.canvasKey(0, 1));
+    expect(page.state().want.layers).toBe(before);
+    expect(page.canvasKey(0, 0).getAttribute("aria-label")).not.toContain("Space");
+    await page.click(page.button(TABS.colors));
+    expect(page.canvasKey(0, 0).getAttribute("aria-label")).toContain("Press Space to pick it up");
+  });
+
+  it("leaves a key picked up on another tab where it is: a click or Space does nothing to the move, Escape cancels it", async () => {
+    const page = await open("colors");
+    const before = page.state().want.layers;
+    await page.key(" ", {}, page.canvasKey(0, 0));
+    await page.click(page.button(TABS.effects));
     expect(page.shows("Picked up")).toBe(true);
     await page.click(page.canvasKey(0, 1));
     expect(page.shows("Picked up")).toBe(true);
+    await page.key(" ", {}, page.canvasKey(0, 1));
+    expect(page.shows("Picked up")).toBe(true);
+    expect(page.state().want.layers).toBe(before);
     await page.key("Escape", {}, page.canvasKey(0, 0));
     expect(page.shows("Picked up")).toBe(false);
   });

@@ -117,11 +117,13 @@ export function KeymapCenter() {
       moveDestination?.row === key.row && moveDestination.col === key.col;
     const source = drag?.source ?? keyboardMove?.source;
     const lifted = source?.row === key.row && source.col === key.col;
-    const keyboardMoveHint = keyboardMove
-      ? lifted
-        ? " Picked up; press Space to put it back."
-        : " Press Space to swap it with this key."
-      : " Press Space to pick it up and swap it with another key.";
+    const keyboardMoveHint = lighting.presses.inert
+      ? ""
+      : keyboardMove
+        ? lifted
+          ? " Picked up; press Space to put it back."
+          : " Press Space to swap it with this key."
+        : " Press Space to pick it up and swap it with another key.";
     const among = chosen.count > 1 && chosen.has(key);
     const added = lighting.look(key, action);
     return {
