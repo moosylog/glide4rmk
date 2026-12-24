@@ -9,7 +9,7 @@ import type { ComboDefinition, KeyAction, Morse } from "../../model/action-types
 import { emptyMorseProfile } from "../../model/slots";
 import { mountWorkbench } from "../../test/mount";
 import { useBehaviorEditor } from "../behaviors/editor/store";
-import { MessageHost } from "../messages/MessageHost";
+import { MessageHost } from "../shared/messages/MessageHost";
 import { TopBar } from "../TopBar";
 import { CheckLayoutWindow } from "./CheckLayoutWindow";
 import { openCheckLayout, useCheckLayoutOpen } from "./store";

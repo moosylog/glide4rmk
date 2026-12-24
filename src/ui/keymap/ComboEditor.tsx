@@ -7,10 +7,10 @@ import type { Action } from "../../model/action-types";
 import { comboOutput } from "../../model/combos";
 import { planSlotWrites, putSlot, slotsOf, swapSlots, withProfile, type Slot } from "../../model/key-slots";
 
-import { layerName } from "../layer-names";
-import { useWorkbench } from "../state";
-import { keyFace } from "../keyface/keyFace";
-import { useFaceContext } from "../keyface/useFaceContext";
+import { layerName } from "../shared/layer-names";
+import { useWorkbench } from "../shared/state";
+import { keyFace } from "../shared/keyface/keyFace";
+import { useFaceContext } from "../shared/keyface/useFaceContext";
 import { OtherBehaviors } from "./OtherBehaviors";
 import { EditorHeading, EditorPanel } from "../shared/EditorPanel";
 import { KEY_TABS, type EditorTab } from "../shared/editorTabs";
@@ -22,8 +22,8 @@ import { SwitchLayer, type LayerKind } from "./SwitchLayer";
 import { ComboLayerPicker } from "./ComboLayerPicker";
 import { ComboTriggers } from "./ComboTriggers";
 import type { ComboFocus } from "./useComboFocus";
-import { useKeyText } from "../useKeyText";
-import { useTerms } from "../terms";
+import { useKeyText } from "../shared/useKeyText";
+import { useTerms } from "../shared/terms";
 import type { ComboMatching } from "../../model/combos";
 import { layerMetadataOf } from "../../workbench/wanted";
 

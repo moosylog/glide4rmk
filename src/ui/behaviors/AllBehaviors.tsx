@@ -5,12 +5,12 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useTerms } from "../terms";
-import { Button, Segmented, TextInput } from "../kit";
-import { cx } from "../cx";
-import { PlusIcon } from "../icons";
-import { RowMenu } from "../RowMenu";
-import { useRowMenu } from "../use-row-menu";
+import { useTerms } from "../shared/terms";
+import { Button, Segmented, TextInput } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { PlusIcon } from "../shared/icons";
+import { RowMenu } from "../shared/RowMenu";
+import { useRowMenu } from "../shared/use-row-menu";
 import { CenterScroll } from "../advanced/bits";
 import { useLibraryInput } from "./useLibrary";
 import { useBehaviorKinds } from "./useBehaviorKinds";
@@ -18,7 +18,7 @@ import { useBehaviorActions } from "./useBehaviorActions";
 import { AllBehaviorsRow } from "./AllBehaviorsRow";
 import { allRows, LIBRARY_KINDS, type LibraryRow } from "./library";
 import { isNarrowed, nextSort, NO_QUERY, queryRows, rowKey, type RowQuery, type UsageFilter } from "./all-behaviors";
-import { WordingPill } from "../WordingPill";
+import { WordingPill } from "../shared/WordingPill";
 import { clipWhat, copyLabel, listPasteLabel, pasteBlocked, pasteLabel } from "../clipboard/clipBar";
 import { BehaviorDetails } from "../details/RowDetails";
 

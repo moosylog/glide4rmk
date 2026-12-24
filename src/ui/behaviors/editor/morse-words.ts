@@ -2,7 +2,7 @@
 // "Single tap", "Hold", "Double tap, then hold"; an unusual mix is spelled out.
 
 import { patternElements } from "../../../model/morse";
-import type { useTerms } from "../../terms";
+import type { useTerms } from "../../shared/terms";
 
 export function patternWords(term: ReturnType<typeof useTerms>, pattern: number): string {
   const elements = patternElements(pattern);

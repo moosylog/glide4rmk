@@ -8,11 +8,11 @@ import type { MacroStep } from "../../model/macros";
 import { morsePatternGlyph, patternElements } from "../../model/morse";
 import type { BehaviorReport, ComboReport, LayerReport, ReportSite } from "../../workbench/row-reports";
 import { behaviorLine, listed, type DetailsSection, type DetailsWords } from "../keymap/keyDetailsText";
-import { modifierText } from "../keyface/modifiers";
-import { anyModifier } from "../labels";
-import { modeLabel, morseProfileSummary } from "../morse-profile";
-import type { Os } from "../preferences";
-import type { TermId } from "../terms";
+import { modifierText } from "../shared/keyface/modifiers";
+import { anyModifier } from "../shared/labels";
+import { modeLabel, morseProfileSummary } from "../shared/morse-profile";
+import type { Os } from "../shared/preferences";
+import type { TermId } from "../shared/terms";
 
 export interface RowDetailsWords extends DetailsWords {
   os: Os;

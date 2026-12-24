@@ -3,12 +3,12 @@
 // with it, Copy for the selected keys or Copied when they are what is on it,
 // Paste naming what it pastes and why it is greyed, where something else on
 // the clipboard pastes, and which keys the bar's small picture lights. Stays in
-// `ui/` because it is purely screen presentation: wording from `ui/terms.ts` in
+// `ui/` because it is purely screen presentation: wording from `ui/shared/terms.ts` in
 // the chosen voice and the `<MiniBoard>` highlight set (`pictureKeys`); whether
 // a paste fits and where it lands live in `operations/clipboard.ts`. Pure.
 
 import { clipFits, type ClipKind } from "../../operations";
-import type { TermId, TermValues } from "../terms";
+import type { TermId, TermValues } from "../shared/terms";
 import type { HeldClip } from "./clipStore";
 
 type Term = (id: TermId, values?: TermValues) => string;

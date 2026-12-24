@@ -5,9 +5,9 @@ import type { Action, KeyAction } from "../../model/action-types";
 import { labelAt } from "../../model/behavior-labels";
 import type { Slot, KeySlots } from "../../model/key-slots";
 import { LIBRARY_KINDS } from "../behaviors/library";
-import { useWorkbench } from "../state";
-import { termFor, useTerms, useWording } from "../terms";
-import { useKeyText } from "../useKeyText";
+import { useWorkbench } from "../shared/state";
+import { termFor, useTerms, useWording } from "../shared/terms";
+import { useKeyText } from "../shared/useKeyText";
 
 export function KeySummary({ action, slots }: { action: KeyAction; slots: KeySlots }) {
   const { state } = useWorkbench();

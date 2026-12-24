@@ -6,20 +6,20 @@
 import { useEffect, useMemo } from "react";
 import type { ModifierCombination } from "../../model/action-types";
 import type { KeyView } from "../../model/keyboard";
-import { BoardWell, KeyboardCanvas } from "../KeyboardCanvas";
-import type { KeyDecor } from "../KeyboardCanvas";
-import { useDevice, useWorkbench } from "../state";
-import { useCapabilities } from "../use-capabilities";
+import { BoardWell, KeyboardCanvas } from "../shared/KeyboardCanvas";
+import type { KeyDecor } from "../shared/KeyboardCanvas";
+import { useDevice, useWorkbench } from "../shared/state";
+import { useCapabilities } from "../shared/use-capabilities";
 import { cssEmissiveRgb, hsvToRgb } from "../../model/lighting/color";
-import { Panel, Row, SectionLabel } from "../kit";
-import { cx } from "../cx";
+import { Panel, Row, SectionLabel } from "../shared/kit";
+import { cx } from "../shared/cx";
 import { compositeScenes, effectiveAction } from "../../model/lighting/compositor";
 import { keyActionHoldsShift, liveKeyActionGlyph, reportedShiftState } from "./characters";
 import { LockIndicators } from "./LockIndicators";
-import { useMatrixPoll } from "../matrix-poll";
+import { useMatrixPoll } from "../shared/matrix-poll";
 import { effectAnim, effectColor } from "../lighting/decor";
-import { useTextContext } from "../useKeyText";
-import { useTerms } from "../terms";
+import { useTextContext } from "../shared/useKeyText";
+import { useTerms } from "../shared/terms";
 import { extensionOf, lightingStateOf, outputModeOf, scenePolicyOf } from "../../workbench/wanted";
 
 /** Wire HSV (0–255 each) → CSS color. */

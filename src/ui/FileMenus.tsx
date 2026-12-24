@@ -7,17 +7,17 @@
 import { useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { FORMAT_EXTENSION, FORMAT_LABEL } from "../config/formats";
-import { useSharedDocumentTransfer } from "./transfer-actions";
-import { TransferReportPanel } from "./TransferReport";
+import { useSharedDocumentTransfer } from "./shared/transfer-actions";
+import { TransferReportPanel } from "./shared/TransferReport";
 import { UrlImportDialog } from "./UrlImportDialog";
-import { useWorkbench } from "./state";
-import { RowMenu, type MenuEntry } from "./RowMenu";
-import { useTerms } from "./terms";
+import { useWorkbench } from "./shared/state";
+import { RowMenu, type MenuEntry } from "./shared/RowMenu";
+import { useTerms } from "./shared/terms";
 import { PrintHost } from "./print/PrintHost";
 import { printLayer, saveLayerPicture } from "./print/job";
-import { useKeyText } from "./useKeyText";
-import { cx } from "./cx";
-import { ChevronDownIcon, DownloadIcon, FolderIcon, MoreIcon } from "./icons";
+import { useKeyText } from "./shared/useKeyText";
+import { cx } from "./shared/cx";
+import { ChevronDownIcon, DownloadIcon, FolderIcon, MoreIcon } from "./shared/icons";
 
 const BAR_BUTTON =
   "flex cursor-pointer items-center gap-1.5 py-1.5 text-body font-semibold text-ink transition-all duration-150 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40";

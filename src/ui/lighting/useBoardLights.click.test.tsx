@@ -11,7 +11,7 @@ import { buildEffect, DEFAULT_TIMING, type EffectKind } from "../../model/lighti
 import { lightsShown } from "../../workbench/lights-shown";
 import type { LightsTab } from "../../workbench/properties-tabs";
 import { useLightView } from "./lightView";
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import { LightsKeyTab } from "./LightsKeyTab";
 import { useBoardLights } from "./useBoardLights";
 

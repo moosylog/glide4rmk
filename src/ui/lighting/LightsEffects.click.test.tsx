@@ -10,7 +10,7 @@ import { mountWorkbench } from "../../test/mount";
 import { compileStudioProgram } from "../../model/lighting/program-compile";
 import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../../model/lighting/studio";
 import { extensionLayersOf, lightingStateOf } from "../../workbench/wanted";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { LightsEffects } from "../../test/lights";
 import { usePropertiesTab } from "../properties/store";
 

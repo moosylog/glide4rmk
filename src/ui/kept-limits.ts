@@ -3,7 +3,7 @@
 import { parseLimits, type BoardLimits } from "../model/boards/limits";
 import type { ConnectedBundle } from "../session/bundle";
 import { bundleLimits } from "../workbench/board-limits";
-import { readSetting, SETTING_KEYS, writeSetting } from "./settings";
+import { readSetting, SETTING_KEYS, writeSetting } from "./shared/settings";
 
 export const keptLimits = (board: string): Partial<BoardLimits> | undefined => parseLimits(readSetting(SETTING_KEYS.boardLimits(board)));
 

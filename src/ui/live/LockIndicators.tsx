@@ -1,8 +1,8 @@
 // Host lock-LED state, pushed live by the firmware. Shown in both the live
 // view's header and the device tab's connection card.
 
-import { useDevice } from "../state";
-import { cx } from "../cx";
+import { useDevice } from "../shared/state";
+import { cx } from "../shared/cx";
 
 export function LockIndicators({ title = "Host lock indicators, live" }: { title?: string }) {
   const device = useDevice();

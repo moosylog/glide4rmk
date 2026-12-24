@@ -9,7 +9,7 @@ import { mountWorkbench, type Mounted } from "../../test/mount";
 import { VOICES, speak } from "../../test/voices";
 import { KeyEditor } from "./KeyEditor";
 import { KeymapCenter } from "./KeymapCenter";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 
 const Keymap = () => (
   <>

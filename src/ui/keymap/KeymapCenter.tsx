@@ -5,26 +5,26 @@
 // last one is the key the editor and the quick menu work on; arrow keys walk
 // it (useArrowKeys.ts).
 // The features (lights, clipboard, touchpads, appearance, behaviors) each add a
-// part of their own (ui/canvas/part.ts, ADR 0125), combined here with
+// part of their own (ui/shared/canvas/part.ts, ADR 0125), combined here with
 // canvasParts.ts; who takes a press first is in canvasPresses.ts.
 
 import { useState } from "react";
 
 import type { KeyView } from "../../model/keyboard";
-import { BoardWell, KeyboardCanvas } from "../KeyboardCanvas";
-import type { KeyDecor, KeyboardCanvasProps } from "../KeyboardCanvas";
+import { BoardWell, KeyboardCanvas } from "../shared/KeyboardCanvas";
+import type { KeyDecor, KeyboardCanvasProps } from "../shared/KeyboardCanvas";
 
-import { keyFace, specialKind } from "../keyface/keyFace";
-import { PREFERENCES, usePreference } from "../preferences";
-import { useFaceContext } from "../keyface/useFaceContext";
+import { keyFace, specialKind } from "../shared/keyface/keyFace";
+import { PREFERENCES, usePreference } from "../shared/preferences";
+import { useFaceContext } from "../shared/keyface/useFaceContext";
 import { keyPlaceName } from "../../model/key-address";
 
-import { useWorkbench } from "../state";
-import { usePhone } from "../use-phone";
-import { useUnwritten } from "../saved-file";
+import { useWorkbench } from "../shared/state";
+import { usePhone } from "../shared/use-phone";
+import { useUnwritten } from "../shared/saved-file";
 
-import { keyLook } from "../keyface/keyLook";
-import { RowMenu, type MenuEntry } from "../RowMenu";
+import { keyLook } from "../shared/keyface/keyLook";
+import { RowMenu, type MenuEntry } from "../shared/RowMenu";
 import { KeyHoverCard } from "./KeyHoverCard";
 import { KeyDetails } from "./KeyDetails";
 import { CanvasPill } from "./CanvasPill";
@@ -39,11 +39,11 @@ import { useKeySelection } from "./useKeySelection";
 import { selectionShowing } from "../../model/key-selection";
 import { useAppearanceOnCanvas } from "./useAppearanceOnCanvas";
 import { useLightsOnCanvas } from "../lighting/useLightsOnCanvas";
-import { cx } from "../cx";
+import { cx } from "../shared/cx";
 import { usePadsOnCanvas } from "../pointing/usePadsOnCanvas";
 
-import { useKeyText } from "../useKeyText";
-import { useTerms } from "../terms";
+import { useKeyText } from "../shared/useKeyText";
+import { useTerms } from "../shared/terms";
 import { useBehaviorsOnCanvas } from "../behaviors/useBehaviorsOnCanvas";
 
 export function KeymapCenter() {

@@ -16,8 +16,8 @@ import {
   type PointingAxis,
   type PointingMotion,
 } from "../../model/pointing-settings";
-import { SectionLabel } from "../kit";
-import { cx } from "../cx";
+import { SectionLabel } from "../shared/kit";
+import { cx } from "../shared/cx";
 import { CheckMark } from "./CheckMark";
 import { MouseDrawing } from "./MouseDrawing";
 import { usePadWords } from "./padWords";

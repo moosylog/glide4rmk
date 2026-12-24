@@ -50,7 +50,7 @@ Buttons take the width of their content. The open tab is one column of at most 4
 
 - Below the `lg` width the panel goes under the board and the page scrolls (`src/ui/Workbench.tsx`), so the panel never covers the board; the key and combo editors do the same ([keymap.md](keymap.md)).
 - On a phone the switch and brightness share one row with less room round them, so every row of tabs shows at 390 × 844 (ADR 0113).
-- The help line takes its own row of the canvas, and the board fits what is left (`topTakesRoom`, `src/ui/canvas/BoardWell.tsx`), so no button sits on a key.
+- The help line takes its own row of the canvas, and the board fits what is left (`topTakesRoom`, `src/ui/shared/canvas/BoardWell.tsx`), so no button sits on a key.
 - Where the panel is stacked (below `lg`, or the editor beside the board) the effects' settings are above the cards, not over the tabs.
 
 ## States

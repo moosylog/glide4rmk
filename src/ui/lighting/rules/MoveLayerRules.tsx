@@ -3,8 +3,8 @@
 
 import { useState } from "react";
 import { retargetLayer, rulesOnLayer, type Rules } from "../../../model/lighting/rules";
-import { Button } from "../../kit";
-import { useTerms } from "../../terms";
+import { Button } from "../../shared/kit";
+import { useTerms } from "../../shared/terms";
 
 const PICK = "mt-1 w-full rounded-md border border-line bg-raised px-2 py-1.5 text-body text-ink";
 

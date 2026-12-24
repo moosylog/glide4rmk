@@ -5,9 +5,9 @@
 // a picked row (`listKeys.ts`, with Ctrl/⌘ C and V in a list).
 
 import type { ClipKind } from "../../operations";
-import { CloseIcon } from "../icons";
-import { Button } from "../kit";
-import { useTerms } from "../terms";
+import { CloseIcon } from "../shared/icons";
+import { Button } from "../shared/kit";
+import { useTerms } from "../shared/terms";
 import { clipWhat, pasteLabel } from "./clipBar";
 import { useHeldClip } from "./clipStore";
 

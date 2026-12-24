@@ -1,6 +1,6 @@
 // The mark beside a part that is still being tried out.
 
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 
 export function ExperimentalTag() {
   const term = useTerms();

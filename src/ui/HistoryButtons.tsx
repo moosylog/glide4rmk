@@ -1,10 +1,10 @@
 // Undo and Redo, as the top bar shows them.
 
-import { RedoIcon, UndoIcon } from "./icons";
-import { appShortcut } from "./keyface/modifiers";
-import { Button } from "./kit";
-import { detectOs } from "./preferences";
-import { useWorkbench } from "./state";
+import { RedoIcon, UndoIcon } from "./shared/icons";
+import { appShortcut } from "./shared/keyface/modifiers";
+import { Button } from "./shared/kit";
+import { detectOs } from "./shared/preferences";
+import { useWorkbench } from "./shared/state";
 
 const WAIT = "Wait for the keyboard to finish saving";
 

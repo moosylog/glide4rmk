@@ -1,10 +1,10 @@
 // Hovering a behavior's row in the Behavior Library lights the keys that use
 // it on the layer shown, as in GLIDE; on touch, pressing the row does. The row
-// sets it, the keymap reads it. It ends with the workbench (ui/workbench-store.ts).
+// sets it, the keymap reads it. It ends with the workbench (ui/shared/workbench-store.ts).
 
 import type { PointerEvent } from "react";
 import type { SiteRef } from "../../workbench/usage";
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "../shared/workbench-store";
 
 export interface HoveredBehavior {
   /** The row's key (all-behaviors.ts `rowKey`). */

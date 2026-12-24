@@ -1,7 +1,7 @@
 // The Behaviors area's screens: All your behaviors, each
 // behavior kind's list (morse, macros, forks, profiles) and the keymap-wide transforms. The area shell
 // draws the section tabs and decides which sections the firmware offers
-// (src/ui/areas.ts), so each screen here renders without a nav of its own.
+// (src/ui/shared/areas.ts), so each screen here renders without a nav of its own.
 
 import { TransformsTab } from "./TransformsTab";
 import { AllBehaviors } from "../behaviors/AllBehaviors";

@@ -10,9 +10,9 @@
 import { comboIsEmpty, comboShape } from "../../model/combos";
 import { clipCount, copyCombos, copyLayers, readClip, serializeOf, type AnyClip, type ClipKind, type CopiedBehavior } from "../../operations";
 import type { IoWriteResult } from "../../workbench/io";
-import { showToast } from "../messages/store";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import { showToast } from "../shared/messages/store";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 import { clipWhat, pasteBlocked } from "./clipBar";
 import { heldOf, magicClipboard, useHeldClip } from "./clipStore";
 

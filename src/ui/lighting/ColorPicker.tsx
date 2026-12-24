@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { Hsv } from "../../model/lighting/color";
 import { hsvToRgb, rgbToHex, rgbToHsv, hexToRgb, cssRgb } from "../../model/lighting/color";
-import { TextInput } from "../kit";
+import { TextInput } from "../shared/kit";
 
 function useDragSurface(onPoint: (fx: number, fy: number) => void) {
   const ref = useRef<HTMLDivElement>(null);

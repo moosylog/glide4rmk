@@ -2,8 +2,8 @@
 // legend on a cap, and what letting go will do (swap, or copy with a modifier).
 
 import { createPortal } from "react-dom";
-import type { KeyGlyph } from "../labels";
-import { cx } from "../cx";
+import type { KeyGlyph } from "../shared/labels";
+import { cx } from "../shared/cx";
 import type { Carry } from "./useKeyMoves";
 
 export function CarriedKey({ carry, glyph, over }: { carry: Carry; glyph: KeyGlyph; over: boolean }) {

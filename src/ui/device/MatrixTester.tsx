@@ -3,11 +3,11 @@
 // open and the keys pressed do nothing here, Esc included.
 
 import { useEffect, useMemo, useState } from "react";
-import { KeyboardCanvas } from "../KeyboardCanvas";
-import { useWorkbench } from "../state";
-import { useMatrixPoll } from "../matrix-poll";
-import { Button, Panel } from "../kit";
-import { useTerms } from "../terms";
+import { KeyboardCanvas } from "../shared/KeyboardCanvas";
+import { useWorkbench } from "../shared/state";
+import { useMatrixPoll } from "../shared/matrix-poll";
+import { Button, Panel } from "../shared/kit";
+import { useTerms } from "../shared/terms";
 import { useHoldOpen } from "../properties/store";
 
 /** A key is drawn at least this wide, so a big board scrolls sideways on a phone. */

@@ -1,11 +1,11 @@
 // A draft kept from an earlier visit with this keyboard, offered back (by the
 // status chip) until it is restored or forgotten. The draft keeper sets it for
-// each keyboard, and it ends with the workbench (ui/workbench-store.ts).
+// each keyboard, and it ends with the workbench (ui/shared/workbench-store.ts).
 
-import { useWorkbench } from "../state";
-import { showToast } from "../messages/store";
+import { useWorkbench } from "../shared/state";
+import { showToast } from "../shared/messages/store";
 import type { KeptDraft } from "../../workbench/draft/changes";
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "../shared/workbench-store";
 
 /** A draft kept from an earlier visit, offered back until restored or forgotten. */
 export const earlierDraft = createWorkbenchStore<KeptDraft | null>(null);

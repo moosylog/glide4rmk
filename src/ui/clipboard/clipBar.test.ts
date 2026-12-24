@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { KeyClip } from "../../model/clip";
-import { termFor, type TermId, type TermValues } from "../terms";
+import { termFor, type TermId, type TermValues } from "../shared/terms";
 import { clipBarWords, listPasteLabel, pasteBlocked, pictureKeys } from "./clipBar";
 import { heldKeys, type HeldClip } from "./clipStore";
 

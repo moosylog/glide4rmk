@@ -1,9 +1,9 @@
 // What the Appearance tab and the keyboard share (ADR 0094): whether the
 // board shows the keys' colors, pictures and labels, and Paint with its brush,
-// as in GLIDE. All of it ends with the workbench (ui/workbench-store.ts);
+// as in GLIDE. All of it ends with the workbench (ui/shared/workbench-store.ts);
 // Paint also ends with its tab.
 
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "../shared/workbench-store";
 
 /** What Paint gives a key: null takes that color off; absent, not chosen yet. */
 export interface Brush {

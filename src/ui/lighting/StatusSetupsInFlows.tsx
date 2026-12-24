@@ -3,11 +3,11 @@
 // (ADR 0054), a button that opens Flows at "Looks & lighting".
 
 import { openFlows } from "../flows/store";
-import { MarqueeIcon } from "../icons";
-import { Button, SectionLabel } from "../kit";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { useOffer } from "../use-capabilities";
+import { MarqueeIcon } from "../shared/icons";
+import { Button, SectionLabel } from "../shared/kit";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { useOffer } from "../shared/use-capabilities";
 
 const LIGHTING_FLOWS = "Looks & lighting";
 

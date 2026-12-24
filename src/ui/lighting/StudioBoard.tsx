@@ -7,7 +7,7 @@ import type { KeyboardModel } from "../../model/keyboard";
 import type { LightingEffect, LightingRgb8 } from "../../model/lighting-types";
 import { cssRgb } from "../../model/lighting/color";
 import { lightAt, type StudioFrame, type StudioKey } from "../../model/lighting/studio";
-import { boardViewBox, rectAttrs } from "../canvas/geometry";
+import { boardViewBox, rectAttrs } from "../shared/canvas/geometry";
 
 export type StudioShow =
   | { kind: "frames"; frames: StudioFrame[]; frameMs: number }

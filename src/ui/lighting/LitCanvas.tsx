@@ -2,10 +2,10 @@
 // each key drawn as the keyboard lights it. A press on a key also plays as a
 // key press for the effects that answer typing. Only this redraws per frame.
 
-import { KeyboardCanvas, type KeyboardCanvasProps } from "../KeyboardCanvas";
+import { KeyboardCanvas, type KeyboardCanvasProps } from "../shared/KeyboardCanvas";
 import type { LightsShown } from "../../workbench/lights-shown";
 import { ledCss } from "../../model/lighting/color";
-import { PREFERENCES, usePreference } from "../preferences";
+import { PREFERENCES, usePreference } from "../shared/preferences";
 import { useBoardLights } from "./useBoardLights";
 
 export function LitCanvas({ shown, decorFor, onKeyPointerDown, onKeyKeyboardActivate, ...canvas }: KeyboardCanvasProps & { shown: LightsShown }) {

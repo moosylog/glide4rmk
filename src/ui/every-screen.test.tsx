@@ -1,5 +1,5 @@
 // Every screen on every simulated board, as a keyboard and as a file, in both
-// voices of the app's words (src/ui/terms.ts): the whole workbench is drawn
+// voices of the app's words (src/ui/shared/terms.ts): the whole workbench is drawn
 // with each section open in turn, and every Layout
 // properties tab the board offers. A board
 // that lacks a surface (no RGB, no Bluetooth, no encoders) must still draw
@@ -21,7 +21,7 @@ import { stub48Board } from "../session/mock/stub48";
 import type { RynkSession, SessionKind } from "../session/types";
 import { renderInWorkbench } from "../test/workbench";
 import { speak, VOICES } from "../test/voices";
-import { ALL_SECTIONS, areaOfSection, areasFor, sectionTerm, type SectionId } from "./areas";
+import { ALL_SECTIONS, areaOfSection, areasFor, sectionTerm, type SectionId } from "./shared/areas";
 import { openBundle } from "../workbench/open";
 import { DetailsSection } from "./properties/DetailsSection";
 import { RoomSection } from "./properties/RoomSection";
@@ -34,7 +34,7 @@ import { FirmwareRulesPanel } from "./lighting/FirmwareRulesPanel";
 import { LightsEffects } from "../test/lights";
 import { StudioSection } from "./properties/StudioSection";
 import { initialWorkbenchState } from "../workbench";
-import { getWording, termFor } from "./terms";
+import { getWording, termFor } from "./shared/terms";
 import { Workbench } from "./Workbench";
 
 // The workbench opens on the keymap; the section to open instead is set here

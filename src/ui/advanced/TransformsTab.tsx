@@ -6,12 +6,12 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { TransformChoice } from "../../operations";
-import { useWorkbench } from "../state";
-import { Button, Chip, Panel, SectionLabel } from "../kit";
+import { useWorkbench } from "../shared/state";
+import { Button, Chip, Panel, SectionLabel } from "../shared/kit";
 import { CenterScroll } from "./bits";
 import { planOsSwap, planKeyCount, planSize, type TransformPlan } from "../../model/transforms";
 import { macroOpsOf } from "../../workbench/wanted";
-import { useTerms, useWording } from "../terms";
+import { useTerms, useWording } from "../shared/terms";
 import { inDraft } from "../../model/link-state";
 
 type RunState =

@@ -1,6 +1,6 @@
 # Wording: the open gaps
 
-What the two voices of the app's words (`src/ui/terms.ts`, ADR 0006 and 0040) do not cover yet, by screen, as `ui/areas.ts` and the top bar open them. A screen moves its words into the table when it is next worked on; the guard (`src/architecture/wording.ts`) keeps a word the table already holds from being written into any screen. A screen with no gap is not listed.
+What the two voices of the app's words (`src/ui/shared/terms.ts`, ADR 0006 and 0040) do not cover yet, by screen, as `ui/shared/areas.ts` and the top bar open them. A screen moves its words into the table when it is next worked on; the guard (`src/architecture/wording.ts`) keeps a word the table already holds from being written into any screen. A screen with no gap is not listed.
 
 | Screen | Words not in the table yet | The RMK voice could show |
 | --- | --- | --- |

@@ -3,7 +3,7 @@
 // offered back next time (ADR 0010), and the layout notes the keyboard does
 // not store: the behaviors' names (ADR 0020), the add-on modules (ADR 0028)
 // the marked key groups (ADR 0057) and the keys' decorations (ADR 0094). The caller gives the storage (the
-// screens' is ui/settings.ts, `browserStorage`), by keyboard serial; without
+// screens' is ui/shared/settings.ts, `browserStorage`), by keyboard serial; without
 // one nothing is kept. A layout file opened without a keyboard brings its own
 // notes, whoever opens it.
 

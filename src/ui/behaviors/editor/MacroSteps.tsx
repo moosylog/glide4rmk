@@ -8,7 +8,7 @@ import type { Pick } from "../../keymap/pickKey";
 import { clampDelay, type MacroStep, type SendKind } from "../../../model/macros";
 import { withSendKind } from "../../../model/macro-draft";
 import { BehaviorPicker } from "./BehaviorPicker";
-import { Segmented, TextInput } from "../../kit";
+import { Segmented, TextInput } from "../../shared/kit";
 import { SEND_KINDS, useStepText } from "./macro-step-text";
 
 /** The picker + Add uses for a new step: keys, layers and your macros (a tap

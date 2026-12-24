@@ -3,9 +3,9 @@
 // that holds no profile is shown as missing. The one profile picker.
 
 import { DEFAULT_TAP_HOLD_PROFILE } from "../../model/morse";
-import { useWorkbench } from "../state";
-import { termFor, useTerms, useWording } from "../terms";
-import { morseProfileSummary } from "../morse-profile";
+import { useWorkbench } from "../shared/state";
+import { termFor, useTerms, useWording } from "../shared/terms";
+import { morseProfileSummary } from "../shared/morse-profile";
 import { LIBRARY_KINDS } from "../behaviors/library";
 import { morseProfilesOf } from "../../workbench/wanted";
 

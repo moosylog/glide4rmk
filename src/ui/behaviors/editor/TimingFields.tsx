@@ -12,11 +12,11 @@ import {
   type TimingMillis,
   type TimingSwitch,
 } from "../../../model/morse-timing";
-import { Segmented, TextInput } from "../../kit";
-import { MORSE_MODES, TIMING_RANGE_TEXT, timingLine } from "../../morse-profile";
-import { useTerms, useWording, type TermId } from "../../terms";
+import { Segmented, TextInput } from "../../shared/kit";
+import { MORSE_MODES, TIMING_RANGE_TEXT, timingLine } from "../../shared/morse-profile";
+import { useTerms, useWording, type TermId } from "../../shared/terms";
 import { FieldBox, Wide } from "./parts";
-import { ChevronRightIcon } from "../../icons";
+import { ChevronRightIcon } from "../../shared/icons";
 
 const NAME = "text-body font-semibold text-ink";
 const HELP = "text-small text-mute";

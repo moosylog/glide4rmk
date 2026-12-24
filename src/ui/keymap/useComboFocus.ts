@@ -28,9 +28,9 @@ import {
 } from "../../model/combos";
 import { emptyCombo } from "../../model/slots";
 import { comboTitle, labelAt } from "../../model/behavior-labels";
-import { showToast } from "../messages/store";
-import { useWorkbench } from "../state";
-import { useCapability } from "../use-capabilities";
+import { showToast } from "../shared/messages/store";
+import { useWorkbench } from "../shared/state";
+import { useCapability } from "../shared/use-capabilities";
 
 export function useComboFocus() {
   const { bundle, state, dispatch, io } = useWorkbench();

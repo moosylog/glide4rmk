@@ -2,9 +2,9 @@
 // part on show, and on a phone rows that wrap under each heading.
 
 import { PROPERTIES_GROUPS, tabTerm, type PropertiesTab } from "../../workbench/properties-tabs";
-import { cx } from "../cx";
-import { SectionLabel } from "../kit";
-import { useTerms } from "../terms";
+import { cx } from "../shared/cx";
+import { SectionLabel } from "../shared/kit";
+import { useTerms } from "../shared/terms";
 import { ExperimentalTag } from "./ExperimentalTag";
 import { leaveProperties, useUnsavedTimings } from "./store";
 

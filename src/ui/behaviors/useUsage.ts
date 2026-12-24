@@ -3,7 +3,7 @@
 // your behaviors so both read the same facts.
 
 import { useMemo } from "react";
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import { analyzeUsage, usageInputOf, type UsageReport } from "../../workbench/usage";
 
 export function useUsageReport(): UsageReport {

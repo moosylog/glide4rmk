@@ -11,10 +11,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { LightingExtensionParam, LightingExtensionState } from "../../model/lighting-types";
 import type { ExtensionParamWrite } from "../../workbench";
 import { paramEffects } from "../../workbench";
-import { useBusy, useWorkbench } from "../state";
+import { useBusy, useWorkbench } from "../shared/state";
 import { effectLabel } from "../lighting/effectLabel";
-import { useTerms } from "../terms";
-import { SETTING_KEYS, readSetting, writeSetting } from "../settings";
+import { useTerms } from "../shared/terms";
+import { SETTING_KEYS, readSetting, writeSetting } from "../shared/settings";
 import { extensionLayersOf, extensionOf, extensionParamsOf } from "../../workbench/wanted";
 
 /** One effect's parameters as the screens show them. */

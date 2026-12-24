@@ -1,11 +1,11 @@
-// Appearance's part of the keymap's canvas (ui/canvas/part.ts, ADR 0094): the
+// Appearance's part of the keymap's canvas (ui/shared/canvas/part.ts, ADR 0094): the
 // colors, picture and label given to a key, unless Hidden is on, and Paint,
 // which gives a key the brush's colors on the layer shown.
 
 import { decorationAt } from "../../model/decorations";
 import type { KeyView } from "../../model/keyboard";
-import type { CanvasPart } from "../canvas/part";
-import { useWorkbench } from "../state";
+import type { CanvasPart } from "../shared/canvas/part";
+import { useWorkbench } from "../shared/state";
 import { useAppearance } from "./appearanceStore";
 
 export function useAppearanceOnCanvas() {

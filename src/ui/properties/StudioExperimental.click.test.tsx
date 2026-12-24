@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { LayoutProperties } from "./LayoutProperties";
 import { LightsEffects } from "../../test/lights";
 import { closeProperties, openProperties, usePropertiesTab } from "./store";

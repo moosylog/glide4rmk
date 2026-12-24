@@ -21,10 +21,10 @@ import { MAX_BAR_SEGMENTS, MIN_BAR_SEGMENTS, type BarStyle } from "../../../mode
 import { layerMetadataOf } from "../../../workbench/wanted";
 import { lightView } from "../lightView";
 import { useKeyLights } from "../useKeyLights";
-import { layerName } from "../../layer-names";
-import { showToast } from "../../messages/store";
-import { useWorkbench } from "../../state";
-import { useTerms } from "../../terms";
+import { layerName } from "../../shared/layer-names";
+import { showToast } from "../../shared/messages/store";
+import { useWorkbench } from "../../shared/state";
+import { useTerms } from "../../shared/terms";
 import { cardName } from "./cardNames";
 import { statusStore, useStatusStore, type PickMode } from "./statusStore";
 

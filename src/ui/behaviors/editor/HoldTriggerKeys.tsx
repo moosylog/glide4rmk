@@ -10,12 +10,12 @@ import type { MatrixPosition } from "../../../model/action-types";
 import type { KeyView } from "../../../model/keyboard";
 import type { Hand } from "../../../model/boards/key-groups";
 import { otherHandOf, sameKeys, toggledKey, typingKeys } from "../../../model/hold-triggers";
-import { BoardWell, KeyboardCanvas, type KeyDecor } from "../../KeyboardCanvas";
-import { Button } from "../../kit";
-import { cx } from "../../cx";
-import { useWorkbench } from "../../state";
-import { useTerms } from "../../terms";
-import { useKeyText } from "../../useKeyText";
+import { BoardWell, KeyboardCanvas, type KeyDecor } from "../../shared/KeyboardCanvas";
+import { Button } from "../../shared/kit";
+import { cx } from "../../shared/cx";
+import { useWorkbench } from "../../shared/state";
+import { useTerms } from "../../shared/terms";
+import { useKeyText } from "../../shared/useKeyText";
 import { keysWord, useHoldKeysSummary } from "./holdKeysSummary";
 
 const HANDS: Record<Hand, string> = { left: "Left", right: "Right" };

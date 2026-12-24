@@ -5,10 +5,10 @@
 
 import { useEffect, useState } from "react";
 import type { MouseEvent } from "react";
-import { TextInput } from "../kit";
-import { cx } from "../cx";
-import { MoreIcon } from "../icons";
-import { useWording } from "../terms";
+import { TextInput } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { MoreIcon } from "../shared/icons";
+import { useWording } from "../shared/terms";
 import { usageBadge, type LibraryRow } from "./library";
 import { rowKey } from "./all-behaviors";
 import { hoverHandlers, hoveredBehavior } from "./hoveredBehavior";

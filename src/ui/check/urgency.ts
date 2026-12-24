@@ -2,7 +2,7 @@
 // mechanism (category) inside each urgency.
 
 import { CHECK_CATEGORIES, type CheckCategory, type CheckSeverity, type LayoutFinding } from "../../workbench/layout-check";
-import type { TermId } from "../terms";
+import type { TermId } from "../shared/terms";
 
 const URGENCIES: readonly { severity: CheckSeverity; heading: TermId; lead: TermId }[] = [
   { severity: "error", heading: "check.urgency.error", lead: "check.urgency.errorLead" },

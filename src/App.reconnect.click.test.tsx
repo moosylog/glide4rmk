@@ -11,7 +11,7 @@ import { memorySession, type BoardSpec } from "./session/mock/board";
 import { profileBoard } from "./session/mock/from-profile";
 import { glove80Board } from "./session/mock/glove80";
 import type { SessionProvider } from "./session/types";
-import { MessageHost } from "./ui/messages/MessageHost";
+import { MessageHost } from "./ui/shared/messages/MessageHost";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

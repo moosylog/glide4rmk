@@ -5,10 +5,10 @@
 // the tabs under the card stay on screen (ADR 0113).
 
 import { useEffect, useMemo, useState } from "react";
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import { BigSwitch } from "../properties/BigSwitch";
 import { Slider } from "./Slider";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 import { lightingStateOf, outputModeOf } from "../../workbench/wanted";
 
 /** `onDraft` hears the switch and brightness while the slider is being dragged. */

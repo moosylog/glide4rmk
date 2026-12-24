@@ -5,8 +5,8 @@
 // section is gone, and the layout keeps the modules it has.
 
 import { fittedAddOns, offeredAddOns, withPlace } from "../../model/boards/add-ons";
-import { useWorkbench } from "../state";
-import { useCapabilities } from "../use-capabilities";
+import { useWorkbench } from "../shared/state";
+import { useCapabilities } from "../shared/use-capabilities";
 import { BigSwitch } from "./BigSwitch";
 
 export function AddOnsSection({ label }: { label: string }) {

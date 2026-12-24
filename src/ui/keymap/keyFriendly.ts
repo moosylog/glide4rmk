@@ -11,7 +11,7 @@ import { keyLightOf } from "../../model/lighting/key-light";
 import { rgbToHex } from "../../model/lighting/color";
 import type { ComboDefinition } from "../../model/action-types";
 import type { KeyReport } from "../../workbench/key-report";
-import { termFor, type TermId } from "../terms";
+import { termFor, type TermId } from "../shared/terms";
 import { comboWhat, keyParts, partText, whatLine, type PartsContext } from "./keyParts";
 
 export interface FriendlyContext extends PartsContext {

@@ -8,22 +8,22 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Flow } from "../../operations/flows";
-import { sectionTerm, type SectionId } from "../areas";
+import { sectionTerm, type SectionId } from "../shared/areas";
 import { shippedFlows } from "../../workbench/flow-catalog";
 import { flowBoard } from "../../workbench/flows";
 import { findWhatYouWant, placesOffered, type PlaceId, type WantAnswer, type WantFacts } from "../../workbench/what-you-want";
-import { SearchIcon, CloseIcon } from "../icons";
-import { cx } from "../cx";
-import { useWorkbench } from "../state";
-import { useCapabilities } from "../use-capabilities";
-import { useTerms, type TermId } from "../terms";
+import { SearchIcon, CloseIcon } from "../shared/icons";
+import { cx } from "../shared/cx";
+import { useWorkbench } from "../shared/state";
+import { useCapabilities } from "../shared/use-capabilities";
+import { useTerms, type TermId } from "../shared/terms";
 import { openFlow } from "../flows/store";
 import { openLights } from "../lighting/openLights";
 import { openProperties } from "../properties/store";
 import { openTouchpad } from "../pointing/touchpadWindow";
 import { closeWhatYouWant, useWhatYouTyped } from "./store";
 
-/** Each place's words (ui/terms-want.ts): a place without them fails the typecheck. */
+/** Each place's words (ui/shared/terms-want.ts): a place without them fails the typecheck. */
 const titleOf = (place: PlaceId): TermId => `want.${place}`;
 const tipOf = (place: PlaceId): TermId => `want.${place}.tip`;
 

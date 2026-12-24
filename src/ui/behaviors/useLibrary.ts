@@ -2,10 +2,10 @@
 // behaviors as rows' input, with how each is used: the usage report, read from
 // what you want (ADR 0020, 0053).
 
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import { macroOpsOf, morseProfilesOf } from "../../workbench/wanted";
-import { useWording } from "../terms";
-import { useTextContext } from "../useKeyText";
+import { useWording } from "../shared/terms";
+import { useTextContext } from "../shared/useKeyText";
 import { useUsageReport } from "./useUsage";
 import type { LibraryInput } from "./library";
 

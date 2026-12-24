@@ -4,15 +4,15 @@
 
 import { useCallback, useMemo } from "react";
 import { keyAddressWithLegend } from "../../model/key-address";
-import { layerName } from "../layer-names";
-import { useDevice, useWorkbench } from "../state";
+import { layerName } from "../shared/layer-names";
+import { useDevice, useWorkbench } from "../shared/state";
 import { effectColor } from "./decor";
 import { firmwareRuleGroups } from "../../model/lighting/firmware-rules";
 import { LIVE_VIEW, previewActiveLayers } from "../../model/lighting/preview";
 import { layersInMask } from "../../model/lighting/wake-layers";
 import { lightingKeyLegend } from "./keyLegend";
-import { useTextContext } from "../useKeyText";
-import { useTerms } from "../terms";
+import { useTextContext } from "../shared/useKeyText";
+import { useTerms } from "../shared/terms";
 import { layerMetadataOf, lightingControlsOf, outputModeOf } from "../../workbench/wanted";
 
 export function FirmwareRulesPanel() {

@@ -12,17 +12,17 @@ import {
 import { canCheckSavedLayout, checkSavedLayout, type SavedLayoutCheck } from "../../workbench/layout-check-saved";
 import { errorMessage } from "../../session/errors";
 import { openBehaviorEditor } from "../behaviors/editor/store";
-import { ChevronRightIcon, CloseIcon, ShieldIcon, SpinnerIcon, WarningIcon } from "../icons";
-import { Button, Chip, SectionLabel, Segmented } from "../kit";
-import { cx } from "../cx";
-import { useWorkbench } from "../state";
-import { useTerms, useWording } from "../terms";
-import { useSharedDocumentTransfer } from "../transfer-actions";
-import { WordingPill } from "../WordingPill";
+import { ChevronRightIcon, CloseIcon, ShieldIcon, SpinnerIcon, WarningIcon } from "../shared/icons";
+import { Button, Chip, SectionLabel, Segmented } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { useWorkbench } from "../shared/state";
+import { useTerms, useWording } from "../shared/terms";
+import { useSharedDocumentTransfer } from "../shared/transfer-actions";
+import { WordingPill } from "../shared/WordingPill";
 import { categoryTitle, formatFinding, formatFixed, type FormatContext } from "./format";
 import { useGuardReport } from "./useGuardReport";
 import { closeCheckLayout } from "./store";
-import { showToast } from "../messages/store";
+import { showToast } from "../shared/messages/store";
 import { groupByUrgency } from "./urgency";
 
 type SeverityFilter = "all" | CheckSeverity;

@@ -1,6 +1,6 @@
 // Who takes a press on the keymap's canvas, first to last. This is the one
 // place that order is written (ADR 0125); a feature only says what it does with
-// a press that reaches it (ui/canvas/part.ts).
+// a press that reaches it (ui/shared/canvas/part.ts).
 //
 //   1. a board that is only for show: nothing more happens, and no brush works
 //   2. a feature waiting for a key (never a secondary click); such a press picks no key up
@@ -11,14 +11,14 @@
 // Enter and Space go the same way without the brush: Enter selects, Space
 // moves. Escape cancels a move wherever the focus is (useKeyMoves.ts). On the
 // empty board: a feature, then the selection is cleared; a drag from there moves
-// the board (canvas/BoardWell.tsx). Only a press on a key starts painting or
+// the board (shared/canvas/BoardWell.tsx). Only a press on a key starts painting or
 // selecting: a drag that began anywhere else does nothing to the keys it crosses.
 
 import type { KeyView } from "../../model/keyboard";
-import type { PartPresses } from "../canvas/part";
+import type { PartPresses } from "../shared/canvas/part";
 import { beginStroke } from "../draft/useHistory";
-import type { KeyboardCanvasProps } from "../KeyboardCanvas";
-import type { WorkbenchContextValue } from "../state";
+import type { KeyboardCanvasProps } from "../shared/KeyboardCanvas";
+import type { WorkbenchContextValue } from "../shared/state";
 import type { useKeyMoves } from "./useKeyMoves";
 import type { useKeySelection } from "./useKeySelection";
 

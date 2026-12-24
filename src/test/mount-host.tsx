@@ -5,9 +5,9 @@
 import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import type { WorkbenchIo } from "../workbench";
 import { useHistory } from "../ui/draft/useHistory";
-import { WorkbenchContext } from "../ui/state";
-import { DocumentTransferContext, useDocumentTransfer, type OpenFile } from "../ui/transfer-actions";
-import { endWorkbench } from "../ui/workbench-store";
+import { WorkbenchContext } from "../ui/shared/state";
+import { DocumentTransferContext, useDocumentTransfer, type OpenFile } from "../ui/shared/transfer-actions";
+import { endWorkbench } from "../ui/shared/workbench-store";
 import type { TestWorkbench } from "./harness";
 
 /** Shares the workbench's document transfer, as the app's Workbench does. */

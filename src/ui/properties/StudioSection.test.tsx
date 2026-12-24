@@ -11,7 +11,7 @@ import { renderInWorkbench } from "../../test/workbench";
 import { speak, VOICES } from "../../test/voices";
 import { initialWorkbenchState } from "../../workbench";
 import { openBundle } from "../../workbench/open";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { StudioSection } from "./StudioSection";
 
 async function draw(spec: BoardSpec): Promise<string> {

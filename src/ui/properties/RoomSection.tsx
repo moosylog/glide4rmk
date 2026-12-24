@@ -5,13 +5,13 @@
 
 import { comboIsEmpty } from "../../model/combos";
 import { moreCharacters, roomGroups, type RoomRow, type RoomRowId } from "../../model/room";
-import { useRoom } from "../use-room";
+import { useRoom } from "../shared/use-room";
 import { openLights } from "../lighting/openLights";
-import { Button, SectionLabel } from "../kit";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { UsageBar } from "../UsageBar";
-import { cx } from "../cx";
+import { Button, SectionLabel } from "../shared/kit";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { UsageBar } from "../shared/UsageBar";
+import { cx } from "../shared/cx";
 import { closeProperties } from "./store";
 
 /** Where a row is changed. */

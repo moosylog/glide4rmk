@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CanvasPart, PartBoard } from "../canvas/part";
+import type { CanvasPart, PartBoard } from "../shared/canvas/part";
 import type { KeyView } from "../../model/keyboard";
 import { combineParts } from "./canvasParts";
 

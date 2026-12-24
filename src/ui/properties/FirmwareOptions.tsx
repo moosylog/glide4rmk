@@ -4,10 +4,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { BehaviorConfig } from "../../model/action-types";
-import { useWorkbench } from "../state";
-import { useDeviceDraft } from "../device-draft";
-import { SaveBar } from "../write-status";
-import { TextInput } from "../kit";
+import { useWorkbench } from "../shared/state";
+import { useDeviceDraft } from "../shared/device-draft";
+import { SaveBar } from "../shared/write-status";
+import { TextInput } from "../shared/kit";
 import { holdTimings } from "./store";
 import { behaviorOf } from "../../workbench/wanted";
 

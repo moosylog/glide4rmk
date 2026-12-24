@@ -8,11 +8,11 @@
 import type { Action } from "../../model/action-types";
 import type { Slot, SlotsOf } from "../../model/key-slots";
 
-import { cx } from "../cx";
-import { GearIcon, GripIcon, TrashIcon } from "../icons";
-import { useKeyText } from "../useKeyText";
+import { cx } from "../shared/cx";
+import { GearIcon, GripIcon, TrashIcon } from "../shared/icons";
+import { useKeyText } from "../shared/useKeyText";
 import { useRowDrag } from "../sidepanel/useRowDrag";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 
 const SLOTS: readonly Slot[] = ["tap", "hold", "doubleTap"];
 

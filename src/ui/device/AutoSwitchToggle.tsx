@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { ask } from "../../workbench/queries";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 
 /** Shown only where the keyboard has Bluetooth (DeviceMode asks the capability). */
 export function AutoSwitchToggle() {

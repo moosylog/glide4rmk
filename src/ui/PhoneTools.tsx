@@ -3,17 +3,17 @@
 // menu opens are those of the wide bar; Settings and "What do you want to do?"
 // stay mounted out of sight to hold theirs.
 
-import type { Area } from "./areas";
+import type { Area } from "./shared/areas";
 import { openCheckLayout } from "./check/store";
 import { FileMenus } from "./FileMenus";
 import { openFlows } from "./flows/store";
 import { openProperties } from "./properties/store";
-import type { MenuEntry } from "./RowMenu";
+import type { MenuEntry } from "./shared/RowMenu";
 import { setSettingsOpen } from "./settings-open";
 import { SettingsPanel } from "./SettingsPanel";
-import { useWorkbench } from "./state";
-import { useTerms } from "./terms";
-import { useSharedDocumentTransfer } from "./transfer-actions";
+import { useWorkbench } from "./shared/state";
+import { useTerms } from "./shared/terms";
+import { useSharedDocumentTransfer } from "./shared/transfer-actions";
 import { UndoButton } from "./HistoryButtons";
 import { useGuardReport } from "./check/useGuardReport";
 import { openWhatYouWant } from "./want/store";

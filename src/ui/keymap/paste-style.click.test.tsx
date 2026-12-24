@@ -10,10 +10,10 @@ import type { LightingEffect } from "../../model/lighting-types";
 import type { BoardSpec } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";
 import { offlineBoard } from "../../session/offline/board";
-import { getMessages } from "../messages/store";
+import { getMessages } from "../shared/messages/store";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { KeymapCenter } from "./KeymapCenter";
 import { lightView } from "../lighting/lightView";
 

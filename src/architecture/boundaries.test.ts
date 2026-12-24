@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BOUNDARY_RULES, compareWithBaseline, findViolations, importSpecifiers, key, layerOf, resolveSpecifier } from "./boundaries";
+import { BOUNDARY_RULES, compareWithBaseline, findViolations, importSpecifiers, key, layerOf, resolveSpecifier, uiKind } from "./boundaries";
 
 const ROOT = new URL("../../", import.meta.url);
 const BASELINE = new URL("boundaries.baseline.json", import.meta.url);
@@ -47,7 +47,7 @@ describe("the rules themselves", () => {
 
   it("flags each kind of violation and nothing else", () => {
     const violations = findViolations({
-      "src/config/x.ts": 'import { s } from "../ui/state";',
+      "src/config/x.ts": 'import { s } from "../ui/shared/state";',
       "src/ui/y.tsx": 'import type { K } from "../vendor/rynk-wasm/rynk_wasm";\nimport { m } from "../session/webhid";',
       "src/ui/ok.tsx": 'import { t } from "../session/types";',
       "src/ui/y.test.tsx": 'import { m } from "../session/webhid";',
@@ -110,7 +110,7 @@ describe("the rules themselves", () => {
 
   it("keeps the workbench between the core layers and the screens", () => {
     const violations = findViolations({
-      "src/workbench/a.ts": 'import { s } from "../ui/state";\nimport { m } from "../session/mock/board";',
+      "src/workbench/a.ts": 'import { s } from "../ui/shared/state";\nimport { m } from "../session/mock/board";',
       "src/workbench/ok.ts": 'import { p } from "../sync";\nimport type { R } from "../session/types";',
       "src/sync/b.ts": 'import { w } from "../workbench";',
       "src/ui/ok.tsx": 'import { w } from "../workbench";',
@@ -162,6 +162,25 @@ describe("inside ui/ (ADR 0125)", () => {
       "src/ui/lighting/ok.test.tsx": 'import { KeymapCenter } from "../keymap/KeymapCenter";',
     });
     expect(violations.map(key)).toEqual(["lighting-never-imports-keymap src/ui/lighting/status/back.tsx -> src/ui/keymap/KeyEditor"]);
+  });
+
+  it("tells the shared parts, the features and the shell apart", () => {
+    expect(["src/ui/shared/kit.tsx", "src/ui/shared/canvas/keys.tsx", "src/ui/keymap/PickKey.tsx", "src/ui/lighting/rules/fields.tsx", "src/ui/Workbench.tsx", "src/App.tsx", "src/model/keyboard.ts"].map(uiKind)).toEqual([
+      "shared", "shared", "feature", "feature", "shell", "shell", null,
+    ]);
+  });
+
+  it("keeps the shell out of the features", () => {
+    const violations = findViolations({
+      "src/ui/keymap/up.tsx": 'import { TopBar } from "../TopBar";',
+      "src/ui/behaviors/editor/up.tsx": 'const App = import("../../../App");',
+      "src/ui/keymap/ok.tsx": 'import { Button } from "../shared/kit";\nimport { useLibrary } from "../behaviors/useLibrary";',
+      "src/ui/TopBar.tsx": 'import { Workbench } from "./Workbench";\nimport { KeymapCenter } from "./keymap/KeymapCenter";',
+    });
+    expect(violations.map(key)).toEqual([
+      "features-never-import-the-shell src/ui/behaviors/editor/up.tsx -> src/App",
+      "features-never-import-the-shell src/ui/keymap/up.tsx -> src/ui/TopBar",
+    ]);
   });
 });
 

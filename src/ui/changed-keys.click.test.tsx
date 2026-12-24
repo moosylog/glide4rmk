@@ -3,9 +3,9 @@
 
 import { describe, expect, it } from "vitest";
 import { mountWorkbench } from "../test/mount";
-import { useUnsaved } from "./useUnsaved";
-import { useUnwritten } from "./saved-file";
-import { useWorkbench } from "./state";
+import { useUnsaved } from "./shared/useUnsaved";
+import { useUnwritten } from "./shared/saved-file";
+import { useWorkbench } from "./shared/state";
 
 const key = { kind: "key", layer: 0, offset: 0 } as const;
 

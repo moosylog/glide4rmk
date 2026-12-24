@@ -8,12 +8,12 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { decorationAt, type DecorationPatch, KEY_COLOR_PRESETS } from "../../model/decorations";
 import { selectedKeys } from "../../model/key-selection";
-import { ColorChoice, type ColorPaletteView } from "../color/ColorChoice";
-import { cx } from "../cx";
-import { appearanceOf } from "../keyface/keyLook";
-import { Picture } from "../keyface/Picture";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import { ColorChoice, type ColorPaletteView } from "../shared/color/ColorChoice";
+import { cx } from "../shared/cx";
+import { appearanceOf } from "../shared/keyface/keyLook";
+import { Picture } from "../shared/keyface/Picture";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 import { EditIcon, EyeIcon, EyeOffIcon, PaintIcon, RemoveIcon } from "../shared/appearanceIcons";
 import { appearanceStore, useAppearance } from "./appearanceStore";
 import { AppearanceText } from "./AppearanceText";

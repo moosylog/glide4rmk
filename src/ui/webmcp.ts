@@ -8,7 +8,7 @@
 
 import type { CallContext } from "../workbench/calls";
 import type { OfferedTool } from "../workbench/offer";
-import { PREFERENCES } from "./preferences";
+import { PREFERENCES } from "./shared/preferences";
 
 export interface BrowserTool {
   name: string;

@@ -1,4 +1,4 @@
-// The screens that moved their words into ui/terms.ts, drawn in both voices:
+// The screens that moved their words into ui/shared/terms.ts, drawn in both voices:
 // each shows the term in the voice it is in, and never the other voice's word
 // where the two differ.
 
@@ -34,7 +34,7 @@ import { LayerLightsSection } from "./properties/LayerLightsSection";
 import { SidePanel } from "./sidepanel/SidePanel";
 import { ComboList } from "./sidepanel/ComboList";
 import { SettingsBody } from "./SettingsPanel";
-import { getSavedWording, getWording, setSessionWording, setWording, termFor, type TermId, type Wording } from "./terms";
+import { getSavedWording, getWording, setSessionWording, setWording, termFor, type TermId, type Wording } from "./shared/terms";
 
 const caps = { num_layers: 12, max_combos: 32, max_morses: 16, max_macros: 4, max_forks: 8, ble_enabled: true, num_ble_profiles: 4, is_split: true, num_split_peripherals: 1 };
 

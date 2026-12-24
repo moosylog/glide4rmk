@@ -11,10 +11,10 @@ import { glove80Board } from "../../session/mock/glove80";
 import { offlineBoard } from "../../session/offline/board";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
-import { MessageHost } from "../messages/MessageHost";
-import { getMessages } from "../messages/store";
+import { MessageHost } from "../shared/messages/MessageHost";
+import { getMessages } from "../shared/messages/store";
 import { extensionOf, lightingStateOf } from "../../workbench/wanted";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { WhyLit } from "./WhyLit";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };

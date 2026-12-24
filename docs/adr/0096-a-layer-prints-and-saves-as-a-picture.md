@@ -27,4 +27,4 @@ A cheat sheet per layer was missing: the keymap screen can be seen but not put o
 
 ## Kept true by
 
-`src/ui/keyface/keyLook.test.ts`, `src/ui/print/picture.test.ts`, `src/ui/print/print-layer.click.test.tsx`
+`src/ui/shared/keyface/keyLook.test.ts`, `src/ui/print/picture.test.ts`, `src/ui/print/print-layer.click.test.tsx`

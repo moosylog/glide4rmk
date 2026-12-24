@@ -9,7 +9,7 @@ import type { ConnectedBundle } from "../../session/bundle";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak } from "../../test/voices";
 import { analyzeUsage, keyActionRefs, layerReach, usageInputOf } from "../../workbench/usage";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { SidePanel } from "./SidePanel";
 
 const key = (code: string): KeyAction => ({ Single: { Key: { Hid: code as never } } });

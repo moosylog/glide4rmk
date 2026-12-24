@@ -7,8 +7,8 @@ import type { PointingMode } from "../../model/action-types";
 import type { PointingModeKind } from "../../model/pointing";
 import { POINTING_NORMAL_SPEED } from "../../model/pointing-speed";
 import { pointingRowKind, pointingSummary, pointingTap } from "../../model/pointing-settings";
-import { useWorkbench } from "../state";
-import { useTerms, type TermId } from "../terms";
+import { useWorkbench } from "../shared/state";
+import { useTerms, type TermId } from "../shared/terms";
 
 /** GLIDE's seven speeds, slowest first (model/pointing-speed.ts). */
 export const SPEED_WORDS = ["Very slow", "Slow", "A bit slower", "Normal", "A bit faster", "Fast", "Very fast"] as const;

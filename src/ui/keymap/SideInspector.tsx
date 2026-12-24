@@ -4,15 +4,15 @@
 
 import { useEffect, useState } from "react";
 import type { EncoderAction, KeyAction } from "../../model/action-types";
-import { useUnwritten } from "../saved-file";
-import { useTerms } from "../terms";
-import { useWorkbench } from "../state";
+import { useUnwritten } from "../shared/saved-file";
+import { useTerms } from "../shared/terms";
+import { useWorkbench } from "../shared/state";
 import { ActionEditor } from "./ActionEditor";
 import { DeviceList } from "../pointing/DeviceList";
-import { SectionLabel } from "../kit";
-import { cx } from "../cx";
-import { CloseIcon } from "../icons";
-import { useKeyText } from "../useKeyText";
+import { SectionLabel } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { CloseIcon } from "../shared/icons";
+import { useKeyText } from "../shared/useKeyText";
 
 function EncoderInspector({ id }: { id: number }) {
   const keyText = useKeyText();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sceneBudget, withLayerCells } from "../../model/lighting/scene-budget";
-import { termFor, type Wording } from "../terms";
+import { termFor, type Wording } from "../shared/terms";
 import { VOICES } from "../../test/voices";
 import { budgetWords } from "./budget-words";
 

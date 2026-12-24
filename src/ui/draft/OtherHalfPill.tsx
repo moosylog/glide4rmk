@@ -5,9 +5,9 @@
 // the other chips there do, so the 390 px bar keeps it whole.
 
 import { useState } from "react";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { WarningIcon } from "../icons";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { WarningIcon } from "../shared/icons";
 
 export function OtherHalfPill() {
   const { state, io } = useWorkbench();

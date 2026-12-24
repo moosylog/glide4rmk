@@ -5,7 +5,7 @@
 import type { LightingIndicatorCondition, LightingSplitForce, LightingSplitLink } from "../../../model/lighting-types";
 import type { Rule } from "../../../model/lighting/rules";
 import { maskHasLayer, setLayerInMask } from "../../../model/lighting/wake-layers";
-import { useTerms } from "../../terms";
+import { useTerms } from "../../shared/terms";
 import { Condition, SELECT } from "./fields";
 
 const LOCKS = [

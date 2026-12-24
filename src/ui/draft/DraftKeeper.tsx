@@ -7,7 +7,7 @@
 //   hidden; once edits pause the workbench sends it itself (workbench/host.ts, ADR 0022).
 
 import { useEffect, useRef } from "react";
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import { liveSendDue } from "../../workbench/draft/selectors";
 import { earlierDraft, setEarlier } from "./earlier";
 import { useDraft } from "./useDraft";

@@ -22,4 +22,4 @@ The app names its parts in RMK and Rynk terms (Morse, Forks, Profiles). The UX b
 
 ## Kept true by
 
-`src/ui/terms.test.ts`, `src/architecture/wording.test.ts`
+`src/ui/shared/terms.test.ts`, `src/architecture/wording.test.ts`

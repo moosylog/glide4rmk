@@ -6,10 +6,10 @@
 
 import { useState } from "react";
 import { MOUSE_BUTTONS, type MouseButton } from "../../model/pointing-settings";
-import { cx } from "../cx";
+import { cx } from "../shared/cx";
 import { useInfo } from "./Info";
 import { MouseDrawing } from "./MouseDrawing";
-import type { TermId } from "../terms";
+import type { TermId } from "../shared/terms";
 import { usePadWords } from "./padWords";
 
 /** Why the button cannot be chosen here: the line shown, and the reason behind it. */

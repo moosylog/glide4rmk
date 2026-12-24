@@ -6,8 +6,8 @@
 import { buildEffect } from "../../model/lighting/effect";
 import { sameLight, type KeyLight } from "../../model/lighting/key-light";
 import { ledsOf, selectedKeys } from "../../model/key-selection";
-import { showToast } from "../messages/store";
-import { useWorkbench } from "../state";
+import { showToast } from "../shared/messages/store";
+import { useWorkbench } from "../shared/state";
 import { lightView, useLightView } from "./lightView";
 import { useKeyLights } from "./useKeyLights";
 

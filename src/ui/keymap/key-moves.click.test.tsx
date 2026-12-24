@@ -5,7 +5,7 @@
 
 import { act } from "react";
 import { describe, expect, it } from "vitest";
-import { getMessages } from "../messages/store";
+import { getMessages } from "../shared/messages/store";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { glove80Board } from "../../session/mock/glove80";
 import { KeymapCenter } from "./KeymapCenter";

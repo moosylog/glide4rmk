@@ -3,9 +3,9 @@
 
 import { keyPalette } from "../../model/color-palette";
 import { KEY_COLOR_PRESETS } from "../../model/decorations";
-import type { ColorPaletteView } from "../color/ColorChoice";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import type { ColorPaletteView } from "../shared/color/ColorChoice";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 
 export function useKeyColors(): ColorPaletteView {
   const { state, io } = useWorkbench();

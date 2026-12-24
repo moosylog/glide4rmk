@@ -8,8 +8,8 @@ import { BigSwitch } from "../properties/BigSwitch";
 import { isHueSetting } from "../../model/lighting/effect-kinds";
 import { EffectOwnHeading, EffectParam, PaletteSelect } from "../properties/EffectParts";
 import type { EffectsDraft } from "../properties/useEffectsDraft";
-import { useTerms } from "../terms";
-import { cx } from "../cx";
+import { useTerms } from "../shared/terms";
+import { cx } from "../shared/cx";
 import { Slider } from "./Slider";
 
 export function EffectControls({ fx }: { fx: EffectsDraft }) {

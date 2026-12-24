@@ -2,7 +2,7 @@
 // the keys pane: "Only these 3 keys", "None selected: every key".
 
 import type { MatrixPosition } from "../../../model/action-types";
-import { useTerms } from "../../terms";
+import { useTerms } from "../../shared/terms";
 
 export const keysWord = (count: number) => `${count} key${count === 1 ? "" : "s"}`;
 

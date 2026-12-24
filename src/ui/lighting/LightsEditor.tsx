@@ -9,18 +9,18 @@
 import { useCallback, useEffect } from "react";
 import { keyPlaceName } from "../../model/key-address";
 import { selectedKeys } from "../../model/key-selection";
-import { layerName } from "../layer-names";
-import { cx } from "../cx";
+import { layerName } from "../shared/layer-names";
+import { cx } from "../shared/cx";
 import { EditorHeading, EditorPanel } from "../shared/EditorPanel";
-import { Button, ErrorBanner } from "../kit";
+import { Button, ErrorBanner } from "../shared/kit";
 import type { EditorTab } from "../shared/editorTabs";
 import { lightView, useLightView } from "./lightView";
 import type { LightsTab } from "../../workbench/properties-tabs";
-import { keyFace } from "../keyface/keyFace";
-import { useFaceContext } from "../keyface/useFaceContext";
-import { useWorkbench } from "../state";
-import { useCapabilities } from "../use-capabilities";
-import { useTerms } from "../terms";
+import { keyFace } from "../shared/keyface/keyFace";
+import { useFaceContext } from "../shared/keyface/useFaceContext";
+import { useWorkbench } from "../shared/state";
+import { useCapabilities } from "../shared/use-capabilities";
+import { useTerms } from "../shared/terms";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { useEffectsDraft, type EffectsDraft } from "../properties/useEffectsDraft";
 import { EffectControls } from "./EffectControls";
@@ -33,7 +33,7 @@ import { statusStore, useStatusStore } from "./status/statusStore";
 import { useEscape } from "../shared/useEscape";
 import { useEditorTabs } from "./useEditorTabs";
 import { useEditorBeside } from "../shared/use-editor-beside";
-import { useNarrow } from "../use-phone";
+import { useNarrow } from "../shared/use-phone";
 
 /** Puts what a dragged effect slider shows on the board. */
 function useShownPick(fx: EffectsDraft) {

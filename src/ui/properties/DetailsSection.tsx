@@ -3,14 +3,14 @@
 // tags or notes; what the keyboard holds is on the Room tab.
 
 import { useState } from "react";
-import { useWorkbench } from "../state";
-import { useSharedDocumentTransfer } from "../transfer-actions";
-import { TextInput } from "../kit";
+import { useWorkbench } from "../shared/state";
+import { useSharedDocumentTransfer } from "../shared/transfer-actions";
+import { TextInput } from "../shared/kit";
 import { closeProperties } from "./store";
 import { AddOnsSection } from "./AddOnsSection";
 import { KeyGroupsSection } from "./KeyGroupsSection";
 import { ConversionMapping } from "./ConversionMapping";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 
 const LABEL = "mt-4 mb-1.5 block text-small font-semibold text-mute";
 

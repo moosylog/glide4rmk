@@ -7,17 +7,17 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { layerName } from "../layer-names";
-import { useWorkbench } from "../state";
-import { Button } from "../kit";
-import { CloseIcon, SpinnerIcon } from "../icons";
+import { layerName } from "../shared/layer-names";
+import { useWorkbench } from "../shared/state";
+import { Button } from "../shared/kit";
+import { CloseIcon, SpinnerIcon } from "../shared/icons";
 import { keyChanges, type DraftGroup } from "../../workbench/draft/changes";
 import type { KeyAction } from "../../model/action-types";
 import { keyAtPosition, keyPlaceName } from "../../model/key-address";
-import { useKeyText } from "../useKeyText";
+import { useKeyText } from "../shared/useKeyText";
 import type { LayerStructure } from "../../model/layer-structure";
 import { useDraft } from "./useDraft";
-import { useTerms, type TermLookup } from "../terms";
+import { useTerms, type TermLookup } from "../shared/terms";
 import { layerMetadataOf } from "../../workbench/wanted";
 
 /** How many keys of a group are spelled out; the rest are counted. */

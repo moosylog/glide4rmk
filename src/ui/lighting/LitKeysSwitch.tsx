@@ -1,9 +1,9 @@
 // "Dark caps | Light caps" beside the board while a light tab is open: the
 // keycaps it is drawn with, kept in this browser.
 
-import { Segmented } from "../kit";
-import { PREFERENCES, usePreference } from "../preferences";
-import { useTerms } from "../terms";
+import { Segmented } from "../shared/kit";
+import { PREFERENCES, usePreference } from "../shared/preferences";
+import { useTerms } from "../shared/terms";
 
 export function LitKeysSwitch() {
   const term = useTerms();

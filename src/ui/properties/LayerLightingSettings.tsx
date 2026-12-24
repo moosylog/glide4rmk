@@ -5,16 +5,16 @@
 
 import { useState } from "react";
 import type { LightingLayerPolicy } from "../../model/lighting-types";
-import { SETTING_KEYS, readSetting } from "../settings";
-import { layerName } from "../layer-names";
-import { useBusy, useWorkbench } from "../state";
-import { useCapabilities, useCapability } from "../use-capabilities";
-import { Button, Segmented } from "../kit";
-import { cx } from "../cx";
+import { SETTING_KEYS, readSetting } from "../shared/settings";
+import { layerName } from "../shared/layer-names";
+import { useBusy, useWorkbench } from "../shared/state";
+import { useCapabilities, useCapability } from "../shared/use-capabilities";
+import { Button, Segmented } from "../shared/kit";
+import { cx } from "../shared/cx";
 import { maskHasLayer, setLayerInMask } from "../../model/lighting/wake-layers";
 import type { LightingOverlayCell } from "../../model/lighting-types";
 import { layerMetadataOf, lightingControlsOf, outputModeOf, scenePolicyOf } from "../../workbench/wanted";
-import { useTerms, type TermId } from "../terms";
+import { useTerms, type TermId } from "../shared/terms";
 
 const POLICIES: Array<{ id: LightingLayerPolicy; label: TermId; hint: TermId }> = [
   { id: "EffectiveOnly", label: "rgb.policyTop", hint: "rgb.policyTopHint" },

@@ -6,16 +6,16 @@
 import type { ReactNode } from "react";
 import { canHideBelow, isHueSetting } from "../../model/lighting/effect-kinds";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
-import { Button } from "../kit";
+import { Button } from "../shared/kit";
 import { EffectGallery } from "../properties/EffectGallery";
 import { EffectOwnHeading, EffectParam, StudioLine } from "../properties/EffectParts";
 import { useStudioLine } from "../properties/use-studio-line";
 import { openProperties } from "../properties/store";
 import type { EffectsDraft, ParamBlock } from "../properties/useEffectsDraft";
-import { useTerms } from "../terms";
-import { useCapabilities } from "../use-capabilities";
+import { useTerms } from "../shared/terms";
+import { useCapabilities } from "../shared/use-capabilities";
 import { BackgroundPanel } from "./BackgroundPanel";
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import { lightingStateOf } from "../../workbench/wanted";
 
 /** The second effect's own settings; its hue is its "Color". */

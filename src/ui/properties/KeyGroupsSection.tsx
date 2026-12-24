@@ -7,8 +7,8 @@
 import { selectedKeys } from "../../model/key-selection";
 import { KEY_GROUP_NAMES, type KeyGroupName } from "../../model/boards/key-groups";
 import { withGroupMarked } from "../../model/boards/marked-groups";
-import { Button } from "../kit";
-import { useWorkbench } from "../state";
+import { Button } from "../shared/kit";
+import { useWorkbench } from "../shared/state";
 
 const NAMES: Readonly<Record<KeyGroupName, string>> = {
   letters: "Letters",

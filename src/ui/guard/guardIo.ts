@@ -10,8 +10,8 @@ import type { ConnectedBundle } from "../../session/bundle";
 import { guardOf, ioFeaturesFor, type Judge, type WorkbenchState } from "../../workbench";
 import type { SyncItem } from "../../sync";
 import { keyAtPosition, keyPlaceName } from "../../model/key-address";
-import { layerName } from "../layer-names";
-import { askConfirm, showToast } from "../messages/store";
+import { layerName } from "../shared/layer-names";
+import { askConfirm, showToast } from "../shared/messages/store";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { askRequest, overwriteRequest, stopText, type GuardNames } from "./words";
 

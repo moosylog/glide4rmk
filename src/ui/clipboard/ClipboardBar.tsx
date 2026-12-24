@@ -11,16 +11,16 @@ import { useEffect, useState } from "react";
 
 import { profileById } from "../../model/boards/profiles";
 import type { KeyboardModel } from "../../model/keyboard";
-import { MiniBoard } from "../canvas/MiniBoard";
-import { KeyPreview } from "../canvas/KeyPreview";
-import { boardViewBox } from "../canvas/geometry";
-import { keyFace } from "../keyface/keyFace";
-import { useFaceContext } from "../keyface/useFaceContext";
-import { ChevronDownIcon, CloseIcon, TrashIcon } from "../icons";
-import { Button } from "../kit";
-import { cx } from "../cx";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import { MiniBoard } from "../shared/canvas/MiniBoard";
+import { KeyPreview } from "../shared/canvas/KeyPreview";
+import { boardViewBox } from "../shared/canvas/geometry";
+import { keyFace } from "../shared/keyface/keyFace";
+import { useFaceContext } from "../shared/keyface/useFaceContext";
+import { ChevronDownIcon, CloseIcon, TrashIcon } from "../shared/icons";
+import { Button } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 import { clipBarWords, pictureKeys } from "./clipBar";
 import { magicClipboard, useClipBarClosed, type HeldClip } from "./clipStore";
 

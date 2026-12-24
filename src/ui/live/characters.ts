@@ -4,10 +4,10 @@ import type {
   KeyAction,
   ModifierCombination,
 } from "../../model/action-types";
-import { actionLabel, keyActionGlyph, type KeyGlyph, type TextContext } from "../labels";
-import { withModifierText } from "../keyface/modifiers";
-import type { Os } from "../preferences";
-import { activeLocale, characterFor } from "../locale";
+import { actionLabel, keyActionGlyph, type KeyGlyph, type TextContext } from "../shared/labels";
+import { withModifierText } from "../shared/keyface/modifiers";
+import type { Os } from "../shared/preferences";
+import { activeLocale, characterFor } from "../shared/locale";
 
 function shifted(mods: ModifierCombination): boolean {
   return mods.left_shift || mods.right_shift;

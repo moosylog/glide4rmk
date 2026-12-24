@@ -15,8 +15,8 @@ import { offlineBoard } from "../../session/offline/board";
 import { withTestWorkbench } from "../../test/harness";
 import { isDisabled, mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
-import { getMessages, resetMessages } from "../messages/store";
-import { termFor, type Wording } from "../terms";
+import { getMessages, resetMessages } from "../shared/messages/store";
+import { termFor, type Wording } from "../shared/terms";
 import { KeymapCenter } from "../keymap/KeymapCenter";
 
 let clipboard = "";

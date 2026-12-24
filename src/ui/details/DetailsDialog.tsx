@@ -7,12 +7,12 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { appShortcut } from "../keyface/modifiers";
-import { Button } from "../kit";
-import { cx } from "../cx";
-import { showToast } from "../messages/store";
-import { detectOs } from "../preferences";
-import { useWording } from "../terms";
+import { appShortcut } from "../shared/keyface/modifiers";
+import { Button } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { showToast } from "../shared/messages/store";
+import { detectOs } from "../shared/preferences";
+import { useWording } from "../shared/terms";
 import { CheckIcon, CopyIcon } from "./icons";
 
 type View = "friendly" | "rmk" | "json";

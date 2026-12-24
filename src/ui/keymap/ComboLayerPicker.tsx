@@ -1,9 +1,9 @@
 // The layers a combo works on, as in GLIDE: a switch for every layer and a
 // chip per layer, by name. Ticking every chip is the same as every layer.
 
-import { SectionLabel } from "../kit";
-import { cx } from "../cx";
-import { useTerms } from "../terms";
+import { SectionLabel } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { useTerms } from "../shared/terms";
 
 export function ComboLayerPicker({
   layers,

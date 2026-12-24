@@ -4,7 +4,7 @@
 
 import { useEffect, useRef } from "react";
 import { selectionStepped, type Direction } from "../../model/key-selection";
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import { isTextEditingTarget } from "../shared/text-editing";
 
 const ARROWS: Record<string, Direction> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };

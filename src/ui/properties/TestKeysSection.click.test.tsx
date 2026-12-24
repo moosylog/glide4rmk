@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { plain36Board } from "../../session/mock/plain36";
 import { mountWorkbench } from "../../test/mount";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { TestKeysSection } from "./TestKeysSection";
 
 const press = () => {

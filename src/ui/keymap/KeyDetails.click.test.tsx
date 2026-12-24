@@ -6,7 +6,7 @@
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountWorkbench, type Mounted } from "../../test/mount";
-import { setWording } from "../terms";
+import { setWording } from "../shared/terms";
 import { KeymapCenter } from "./KeymapCenter";
 
 async function detailsOf(row: number, col: number): Promise<Mounted> {

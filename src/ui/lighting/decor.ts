@@ -2,7 +2,7 @@
 // previews lighting draws the same swatch and animation for the same effect.
 
 import type { LightingEffect } from "../../model/lighting-types";
-import type { KeyDecor } from "../KeyboardCanvas";
+import type { KeyDecor } from "../shared/KeyboardCanvas";
 import { cssEmissiveRgb, cssRgb, hsvToRgb } from "../../model/lighting/color";
 import { BLINK_DUTY_MAX, blinkDuty, effectRgb } from "../../model/lighting/effect";
 

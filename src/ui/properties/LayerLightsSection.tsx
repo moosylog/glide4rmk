@@ -4,8 +4,8 @@
 // until opened. A layer's own Copy and Clear are in its ⋮ menu in the list.
 
 import { isOverBudget, nearLimit, type SceneBudget } from "../../model/lighting/scene-budget";
-import { Button } from "../kit";
-import { useTerms } from "../terms";
+import { Button } from "../shared/kit";
+import { useTerms } from "../shared/terms";
 import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
 import { useLayerLights } from "../lighting/useLayerLights";
 import { LayerLightingSettings } from "./LayerLightingSettings";

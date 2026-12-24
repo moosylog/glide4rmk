@@ -10,7 +10,7 @@ import { KEY_OF_MODIFIER } from "../../model/modifier-keys";
 import type { EditorTab } from "../shared/editorTabs";
 import { layerActionOf, type LayerKind } from "../../model/layer-kinds";
 import type { Pick, Tile, TileGroup } from "./pickTiles";
-import { MODIFIER_ORDER, type Modifier } from "../keyface/modifiers";
+import { MODIFIER_ORDER, type Modifier } from "../shared/keyface/modifiers";
 
 /** The value of `slot` on a key with these slots: a tap pattern or Transparent is the whole key. */
 export function slotValue(slots: KeySlots, slot: Slot): Pick | null {

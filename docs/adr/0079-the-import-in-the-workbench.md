@@ -27,4 +27,4 @@ ADR 0023 made an import one commit (`io.importLayout`), but reading the file int
 
 ## Kept true by
 
-`src/test/headless.test.ts`, `src/workbench/io-import.test.ts`, `src/ui/transfer-actions.test.tsx`
+`src/test/headless.test.ts`, `src/workbench/io-import.test.ts`, `src/ui/shared/transfer-actions.test.tsx`

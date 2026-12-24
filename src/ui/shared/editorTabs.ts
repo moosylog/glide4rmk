@@ -2,7 +2,7 @@
 // headed groups, what a key does when pressed, the keyboard's lights and what
 // only the screen shows (ADR 0109, 0113).
 
-import type { TermId } from "../terms";
+import type { TermId } from "./terms";
 
 /** The last three are the Lights panel's own (ui/lighting/LightsEditor.tsx). */
 export type EditorTab = "pick" | "layer" | "behaviors" | "appearance" | "all" | "key" | "status";

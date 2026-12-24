@@ -10,7 +10,7 @@ import { offlineGlove80Catalog } from "../../session/offline/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { VOICES, speak } from "../../test/voices";
 import { magicClipboard } from "../clipboard/clipStore";
-import { MessageHost } from "../messages/MessageHost";
+import { MessageHost } from "../shared/messages/MessageHost";
 import { ComboList } from "./ComboList";
 
 const cards = (page: Mounted) => [...page.page.querySelectorAll<HTMLElement>('[data-testid="combo-row"]')];

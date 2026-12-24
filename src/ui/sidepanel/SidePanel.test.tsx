@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { testWorkbench } from "../../test/workbench";
-import { WorkbenchContext } from "../state";
+import { WorkbenchContext } from "../shared/state";
 import { SidePanel } from "./SidePanel";
 
 function panel(overrides: Record<string, unknown> = {}) {

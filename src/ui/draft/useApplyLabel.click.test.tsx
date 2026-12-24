@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type MountOptions } from "../../test/mount";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { useApplyLabel } from "./useApplyLabel";
 
 function Label() {

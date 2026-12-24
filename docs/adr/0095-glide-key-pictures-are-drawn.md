@@ -26,4 +26,4 @@ GLIDE writes a key's picture as an id such as `fa-angle-double-up`, `tb-bell` or
 
 ## Kept true by
 
-`src/ui/keyface/decorationIcons.test.ts`, `src/ui/keymap/KeyAppearance.click.test.tsx`
+`src/ui/shared/keyface/decorationIcons.test.ts`, `src/ui/keymap/KeyAppearance.click.test.tsx`

@@ -15,9 +15,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { KeyPlace } from "../../model/key-moves";
 import type { KeyView } from "../../model/keyboard";
 import { secondaryPress, selectedKeys, selectGesture, selectionExtended, type Held, type SelectHow } from "../../model/key-selection";
-import { useLatestHandler } from "../canvas/use-latest-handler";
-import { onApple } from "../preferences";
-import { useWorkbench } from "../state";
+import { useLatestHandler } from "../shared/canvas/use-latest-handler";
+import { onApple } from "../shared/preferences";
+import { useWorkbench } from "../shared/state";
 
 const idOf = (key: KeyPlace) => `${key.row},${key.col}`;
 

@@ -3,9 +3,9 @@
 // how to use the canvas (canvasHint.ts).
 // With something on the clipboard the bar takes the hint's place, as in GLIDE; messages still show.
 
-import { CloseIcon } from "../icons";
+import { CloseIcon } from "../shared/icons";
 import { usePadNoun } from "../pointing/usePadsOnCanvas";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 import { hintDismissed, useCanvasHint } from "./canvasHint";
 
 export function CanvasPill({ message, hint = true }: { message: string | null; hint?: boolean }) {

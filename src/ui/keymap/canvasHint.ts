@@ -3,8 +3,8 @@
 // Dismissing it is remembered in this browser.
 
 import { useSyncExternalStore } from "react";
-import { createSetting, SETTING_KEYS } from "../settings";
-import { touchScreen } from "../use-phone";
+import { createSetting, SETTING_KEYS } from "../shared/settings";
+import { touchScreen } from "../shared/use-phone";
 
 export const hintDismissed = createSetting(SETTING_KEYS.canvasHintDismissed, (raw) => raw === "1", (value) => (value ? "1" : "0"));
 

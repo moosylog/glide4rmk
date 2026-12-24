@@ -5,8 +5,8 @@
 
 import type { Action, KeyAction } from "../../model/action-types";
 import type { KeyReport } from "../../workbench/key-report";
-import type { TermId } from "../terms";
-import { morseProfileSummary } from "../morse-profile";
+import type { TermId } from "../shared/terms";
+import { morseProfileSummary } from "../shared/morse-profile";
 
 export interface DetailsWords {
   term: (id: TermId) => string;

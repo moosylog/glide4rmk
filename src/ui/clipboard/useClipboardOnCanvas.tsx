@@ -1,4 +1,4 @@
-// The Magic Clipboard's part of the keymap's canvas (ui/canvas/part.ts): the
+// The Magic Clipboard's part of the keymap's canvas (ui/shared/canvas/part.ts): the
 // bar over the board, the keys a paste would overwrite outlined while its Paste
 // is pointed at, Copy and Paste in a key's menu and by Ctrl/⌘ C and V, and a
 // refusal in the pill. The steps are useKeyClipboard.ts'.
@@ -6,12 +6,12 @@
 import { useMemo, useState } from "react";
 import { selectedKeys, selectionShowing } from "../../model/key-selection";
 import type { KeyView } from "../../model/keyboard";
-import type { CanvasPart } from "../canvas/part";
-import { appShortcut } from "../keyface/modifiers";
-import { detectOs } from "../preferences";
-import type { MenuEntry } from "../RowMenu";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import type { CanvasPart } from "../shared/canvas/part";
+import { appShortcut } from "../shared/keyface/modifiers";
+import { detectOs } from "../shared/preferences";
+import type { MenuEntry } from "../shared/RowMenu";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 import { pasteBlocked, pasteLabel } from "./clipBar";
 import { ClipboardBar } from "./ClipboardBar";
 import { useKeyClipboard } from "./useKeyClipboard";

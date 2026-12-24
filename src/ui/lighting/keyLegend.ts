@@ -1,6 +1,6 @@
 import type { KeyView } from "../../model/keyboard";
 import type { KeyAction } from "../../model/action-types";
-import { keyActionGlyph, type TextContext } from "../labels";
+import { keyActionGlyph, type TextContext } from "../shared/labels";
 import { effectiveAction } from "../../model/lighting/compositor";
 
 /** What a key does where the lighting view looks: on the overlay, what the

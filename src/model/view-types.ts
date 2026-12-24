@@ -2,7 +2,7 @@
 // lighting-preview rules can name it. The state that holds it is `View` in
 // workbench/state.ts (ADR 0087).
 
-/** The screen on show: one section of one area (src/ui/areas.ts). */
+/** The screen on show: one section of one area (src/ui/shared/areas.ts). */
 export type Mode =
   | "keymap"
   | "morse"

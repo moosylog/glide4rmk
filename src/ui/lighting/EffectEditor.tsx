@@ -4,13 +4,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { LightingEffect } from "../../model/lighting-types";
-import { Segmented, TextInput } from "../kit";
+import { Segmented, TextInput } from "../shared/kit";
 import { rgbToHsv, hsvToRgb } from "../../model/lighting/color";
 import { ColorPicker } from "./ColorPicker";
 import type { EffectKind, EffectTiming } from "../../model/lighting/effect";
 import { blinkDuty, buildEffect, effectKind, effectRgb, effectTiming, timingBounds } from "../../model/lighting/effect";
 import { numberEntry, type NumberEntryOptions } from "./numberEntry";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 
 export function NumberField({
   label,

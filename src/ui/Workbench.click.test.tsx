@@ -14,7 +14,7 @@ import { openFlows } from "./flows/store";
 import { lightView } from "./lighting/lightView";
 import { openProperties } from "./properties/store";
 import { Workbench } from "./Workbench";
-import { workbenchStores } from "./workbench-store";
+import { workbenchStores } from "./shared/workbench-store";
 
 /** Leaves every registered store somewhere other than its start. */
 function leaveStoresBusy() {

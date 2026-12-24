@@ -5,10 +5,10 @@
 import { occupiedLayers } from "../../../model/layer-names";
 import type { CardId } from "../../../model/lighting/status-match";
 import { layerMetadataOf } from "../../../workbench/wanted";
-import { SectionLabel } from "../../kit";
-import { useWorkbench } from "../../state";
-import { useTerms } from "../../terms";
-import { useCapabilities } from "../../use-capabilities";
+import { SectionLabel } from "../../shared/kit";
+import { useWorkbench } from "../../shared/state";
+import { useTerms } from "../../shared/terms";
+import { useCapabilities } from "../../shared/use-capabilities";
 import { ConditionalRulesPanel } from "../ConditionalRulesPanel";
 import { FirmwareRulesPanel } from "../FirmwareRulesPanel";
 import { StatusSetupsInFlows } from "../StatusSetupsInFlows";

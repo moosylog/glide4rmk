@@ -10,7 +10,7 @@ import { glove80Board } from "../../session/mock/glove80";
 import { offlineBoard } from "../../session/offline/board";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { ConnectionChip } from "./ConnectionChip";
 import { paintAction } from "../../test/state";
 

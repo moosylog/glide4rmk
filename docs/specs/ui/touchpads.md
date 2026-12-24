@@ -24,7 +24,7 @@ canvas                        window
 
 | Part | Files |
 |---|---|
-| The pad on the canvas: a round keycap with its mode's icon and word, the mouse with the button a tap ends up as (or arrow keys), a pencil that says it can be changed, its name and summary as its tooltip and accessible name; drawn only with the `pointing` capability and a place from the board's profile | `src/ui/pointing/usePadsOnCanvas.tsx`, `PadLegend.tsx`, `ModeIcon.tsx`, `src/ui/canvas/devices.tsx`, `src/model/boards/go60.ts` |
+| The pad on the canvas: a round keycap with its mode's icon and word, the mouse with the button a tap ends up as (or arrow keys), a pencil that says it can be changed, its name and summary as its tooltip and accessible name; drawn only with the `pointing` capability and a place from the board's profile | `src/ui/pointing/usePadsOnCanvas.tsx`, `PadLegend.tsx`, `ModeIcon.tsx`, `src/ui/shared/canvas/devices.tsx`, `src/model/boards/go60.ts` |
 | The window (a modal that holds the focus; Escape closes a key picker first), its title and the states without settings | `src/ui/pointing/TouchpadWindow.tsx`, `useDialogFocus.ts`, `touchpadWindow.ts` |
 | The rail: the default ("Every layer", or "Other layers"), each layer of its own with its mode's icon and remove, "+ For one layer…", what a layer is on an (i); on a phone it scrolls with the settings | `src/ui/pointing/LayerRail.tsx` |
 | The mode choice (icon tiles with the pads' words), the chosen mode's moving picture with one short line beside it (the pad's words, "For fine aiming" for Precise; steps for Drag and Hold-drag), Reset, what is not shown | `src/ui/pointing/ModeEditor.tsx`, `ModeIcon.tsx`, `PadDemo.tsx`, `Info.tsx` |
@@ -55,8 +55,8 @@ GLIDE's temporary layer while the pad is used, its click mapper (tap = a chosen 
 
 ## Messages
 
-Every label and picture name is a term (`src/ui/terms-pointing.ts`). The RMK voice differs in the mode words (on the canvas and the choice), the exact numbers' labels and the read errors; summaries end as GLIDE's ("tap = right click"); the speed names are GLIDE's ("Very slow" … "Very fast"). A refusal other than Guard's (a Send running) is shown at the window's foot; Guard speaks with its label.
+Every label and picture name is a term (`src/ui/shared/terms-pointing.ts`). The RMK voice differs in the mode words (on the canvas and the choice), the exact numbers' labels and the read errors; summaries end as GLIDE's ("tap = right click"); the speed names are GLIDE's ("Very slow" … "Very fast"). A refusal other than Guard's (a Send running) is shown at the window's foot; Guard speaks with its label.
 
 ## Tests
 
-`src/ui/pointing/touchpads.click.test.tsx` (canvas to window, each mode, a layer added and removed, Undo, what reached the keyboard in Live, which boards draw pads), `src/ui/keymap/touchpads.click.test.tsx` and `touchpads-driven.click.test.tsx` (modules), `touchpad-file.click.test.tsx` (a Go60 file with every mode opens, is edited and saves the same), `TouchpadWindow.test.tsx` (states without settings, both voices), `src/model/pointing-settings.test.ts`, `src/ui/KeyboardCanvas.test.tsx`.
+`src/ui/pointing/touchpads.click.test.tsx` (canvas to window, each mode, a layer added and removed, Undo, what reached the keyboard in Live, which boards draw pads), `src/ui/keymap/touchpads.click.test.tsx` and `touchpads-driven.click.test.tsx` (modules), `touchpad-file.click.test.tsx` (a Go60 file with every mode opens, is edited and saves the same), `TouchpadWindow.test.tsx` (states without settings, both voices), `src/model/pointing-settings.test.ts`, `src/ui/shared/KeyboardCanvas.test.tsx`.

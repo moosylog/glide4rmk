@@ -24,11 +24,11 @@ import {
   setPointingModeOn,
   swapPointingDevices,
 } from "../../model/pointing";
-import { CloseIcon, SpinnerIcon, WarningIcon } from "../icons";
-import { Button } from "../kit";
-import { cx } from "../cx";
-import { useBusy, useWorkbench } from "../state";
-import { useKeyText } from "../useKeyText";
+import { CloseIcon, SpinnerIcon, WarningIcon } from "../shared/icons";
+import { Button } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { useBusy, useWorkbench } from "../shared/state";
+import { useKeyText } from "../shared/useKeyText";
 import { LayerRail } from "./LayerRail";
 import { ModeEditor } from "./ModeEditor";
 import { MouseDrawing } from "./MouseDrawing";

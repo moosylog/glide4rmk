@@ -7,10 +7,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { fetchLayoutFromUrl, parseLayoutUrl, type FetchedLayout } from "../config/url-import";
 import { errorMessage } from "../session/errors";
-import { LinkIcon, SpinnerIcon, WarningIcon } from "./icons";
-import { Button, TextInput } from "./kit";
-import { cx } from "./cx";
-import { useTerms } from "./terms";
+import { LinkIcon, SpinnerIcon, WarningIcon } from "./shared/icons";
+import { Button, TextInput } from "./shared/kit";
+import { cx } from "./shared/cx";
+import { useTerms } from "./shared/terms";
 
 export interface UrlImportDialogProps {
   /** Opens a layout offline ("open") or imports it into a keyboard ("import"). */

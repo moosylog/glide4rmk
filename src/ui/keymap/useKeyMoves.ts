@@ -11,9 +11,9 @@ import { planKeyDrop, type KeyPlace } from "../../model/key-moves";
 import { keyPlaceName } from "../../model/key-address";
 
 import { useEscape } from "../shared/useEscape";
-import { showToast } from "../messages/store";
-import { useWorkbench } from "../state";
-import { useKeyText } from "../useKeyText";
+import { showToast } from "../shared/messages/store";
+import { useWorkbench } from "../shared/state";
+import { useKeyText } from "../shared/useKeyText";
 
 export interface DragState {
   source: KeyView;

@@ -3,10 +3,10 @@
 // (WhatYouWantWindow.tsx), loaded the first time it is opened.
 
 import { lazy, Suspense } from "react";
-import type { SectionId } from "../areas";
-import { SearchIcon } from "../icons";
-import { cx } from "../cx";
-import { useTerms } from "../terms";
+import type { SectionId } from "../shared/areas";
+import { SearchIcon } from "../shared/icons";
+import { cx } from "../shared/cx";
+import { useTerms } from "../shared/terms";
 import { openWhatYouWant, useWhatYouWantOpen } from "./store";
 
 const WhatYouWantWindow = lazy(() => import("./WhatYouWantWindow").then((m) => ({ default: m.WhatYouWantWindow })));

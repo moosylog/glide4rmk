@@ -11,7 +11,7 @@ import { RequestTimeout } from "../../session/link-watchdog";
 import { mountWorkbench } from "../../test/mount";
 import { draftGroups, draftSize } from "../../workbench/draft/changes";
 import { KeymapCenter } from "../keymap/KeymapCenter";
-import { MessageHost } from "../messages/MessageHost";
+import { MessageHost } from "../shared/messages/MessageHost";
 import { ConnectionChip } from "./ConnectionChip";
 
 const hid = (key: string): KeyAction => ({ Single: { Key: { Hid: key } } }) as KeyAction;

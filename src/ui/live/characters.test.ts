@@ -6,7 +6,7 @@ import {
   pressedMatrixIndices,
   reportedShiftState,
 } from "./characters";
-import { DEFAULT_LOCALE_ID, setLocaleId } from "../locale";
+import { DEFAULT_LOCALE_ID, setLocaleId } from "../shared/locale";
 
 const key = (code: "A" | "Kc1" | "Slash" | "Enter" | "LShift"): KeyAction => ({
   Single: { Key: { Hid: code } },

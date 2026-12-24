@@ -14,9 +14,9 @@ import {
   withPointingSpeedNumber,
 } from "../../model/pointing-speed";
 import { NumberField } from "../lighting/EffectEditor";
-import { SectionLabel } from "../kit";
-import { cx } from "../cx";
-import type { TermId } from "../terms";
+import { SectionLabel } from "../shared/kit";
+import { cx } from "../shared/cx";
+import type { TermId } from "../shared/terms";
 import { useInfo } from "./Info";
 import { SPEED_WORDS, usePadWords } from "./padWords";
 

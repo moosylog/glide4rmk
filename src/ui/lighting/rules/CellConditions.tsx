@@ -3,8 +3,8 @@
 
 import type { LightingChargeCondition, LightingConditionalSceneCell, LightingOutputMode } from "../../../model/lighting-types";
 import type { Rule } from "../../../model/lighting/rules";
-import { Segmented } from "../../kit";
-import { useTerms } from "../../terms";
+import { Segmented } from "../../shared/kit";
+import { useTerms } from "../../shared/terms";
 import { Condition, LevelField, SELECT } from "./fields";
 
 const CHARGE_STATES: LightingChargeCondition[] = ["Any", "Charging", "Discharging", "Unknown"];

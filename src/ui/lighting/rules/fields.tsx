@@ -3,7 +3,7 @@
 // number. "any" (blank) always means the condition does not narrow.
 
 import type { ReactNode } from "react";
-import { TextInput } from "../../kit";
+import { TextInput } from "../../shared/kit";
 
 /** A condition's heading with the box that turns it on; its fields below while on. */
 export function Condition({

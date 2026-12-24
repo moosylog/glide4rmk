@@ -6,9 +6,9 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { THEMES, type BuiltInThemeId } from "../theme/themes";
-import { showToast } from "../messages/store";
-import { useWorkbenchStore } from "../workbench-store";
+import { THEMES, type BuiltInThemeId } from "../shared/theme/themes";
+import { showToast } from "../shared/messages/store";
+import { useWorkbenchStore } from "../shared/workbench-store";
 import { pictureFileName, pictureSize, resolveCssVars } from "./picture";
 import { LayerSheet } from "./LayerSheet";
 import { job } from "./job";

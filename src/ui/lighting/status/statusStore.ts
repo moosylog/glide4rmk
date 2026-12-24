@@ -1,10 +1,10 @@
 // What the Status tab's cards, its left panel and the board share: the card
 // last clicked, whether it chose the selected key, and what the next key on
-// the board is picked for. Ends with the workbench (ui/workbench-store.ts).
+// the board is picked for. Ends with the workbench (ui/shared/workbench-store.ts).
 
 import type { KeyView } from "../../../model/keyboard";
 import type { CardId } from "../../../model/lighting/status-match";
-import { createWorkbenchStore, useWorkbenchStore } from "../../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "../../shared/workbench-store";
 
 /** `assign` and `add`: one key for a card. `rule`: one key for the open rule.
  *  `keys`: a battery's keys, gathered with Select until Done. */

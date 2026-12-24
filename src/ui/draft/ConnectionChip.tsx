@@ -8,17 +8,17 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useDevice, useWorkbench } from "../state";
-import { useCapability } from "../use-capabilities";
-import { sessionKindLabel } from "../session-labels";
-import { cx } from "../cx";
-import { BatteryGlyph, ChevronDownIcon, SpinnerIcon } from "../icons";
+import { useDevice, useWorkbench } from "../shared/state";
+import { useCapability } from "../shared/use-capabilities";
+import { sessionKindLabel } from "../shared/session-labels";
+import { cx } from "../shared/cx";
+import { BatteryGlyph, ChevronDownIcon, SpinnerIcon } from "../shared/icons";
 import { useEarlierDraft, useRestoreEarlier } from "./earlier";
 import { OtherHalfPill } from "./OtherHalfPill";
 import { ReviewWindow } from "./ReviewWindow";
 import { useDraft } from "./useDraft";
 import { useLink } from "./link";
-import { useTerms, type TermId } from "../terms";
+import { useTerms, type TermId } from "../shared/terms";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 

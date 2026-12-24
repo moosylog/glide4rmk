@@ -137,7 +137,7 @@ describe("status light cards", () => {
 describe("status light settings where the panel is stacked", () => {
   const scrolled: string[] = [];
   const original = Element.prototype.scrollIntoView;
-  /** Below Tailwind's `lg`, or not (ui/use-phone.ts). */
+  /** Below Tailwind's `lg`, or not (ui/shared/use-phone.ts). */
   let narrow = true;
   beforeEach(() => {
     scrolled.length = 0;

@@ -3,7 +3,7 @@
 // panel's list, closed by its ×, Escape or a click beside it. Ends with the
 // workbench (ADR 0024).
 
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "../shared/workbench-store";
 
 const open = createWorkbenchStore<number | null>(null);
 

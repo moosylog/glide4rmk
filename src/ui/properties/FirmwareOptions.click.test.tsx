@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { act } from "react";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
-import { MessageHost } from "../messages/MessageHost";
+import { MessageHost } from "../shared/messages/MessageHost";
 import { behaviorOf } from "../../workbench/wanted";
 import { LayoutProperties } from "./LayoutProperties";
 import { openProperties, usePropertiesTab } from "./store";

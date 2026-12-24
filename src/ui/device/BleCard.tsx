@@ -6,15 +6,15 @@ import { useEffect, useState } from "react";
 import { bleProfilesOf } from "../../capabilities";
 import { selectedBle } from "../../model/device-state";
 import { errorMessage } from "../../session/errors";
-import { cx } from "../cx";
-import { BleIcon, MoreIcon } from "../icons";
-import { Button, Chip, Panel, SectionLabel } from "../kit";
-import { askConfirm } from "../messages/store";
-import { RowMenu } from "../RowMenu";
-import { useDevice, useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { useCapabilities } from "../use-capabilities";
-import { useRowMenu } from "../use-row-menu";
+import { cx } from "../shared/cx";
+import { BleIcon, MoreIcon } from "../shared/icons";
+import { Button, Chip, Panel, SectionLabel } from "../shared/kit";
+import { askConfirm } from "../shared/messages/store";
+import { RowMenu } from "../shared/RowMenu";
+import { useDevice, useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { useCapabilities } from "../shared/use-capabilities";
+import { useRowMenu } from "../shared/use-row-menu";
 import { AutoSwitchToggle } from "./AutoSwitchToggle";
 
 export function BleCard() {

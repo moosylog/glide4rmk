@@ -13,7 +13,7 @@ import {
   ScrollLockIcon,
   ShieldIcon,
   UsbIcon,
-} from "../../icons";
+} from "../../shared/icons";
 
 const ICONS: Record<string, (props: { size?: number }) => ReactNode> = {
   caps_lock: CapsLockIcon,

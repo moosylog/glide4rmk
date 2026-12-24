@@ -4,7 +4,7 @@
 
 import type { BleState, LightingActiveTransport, LightingConnectionCondition } from "../../../model/lighting-types";
 import type { Rule } from "../../../model/lighting/rules";
-import { useTerms } from "../../terms";
+import { useTerms } from "../../shared/terms";
 import { Condition, OptionalSelect, SELECT, SlotField } from "./fields";
 
 const TRANSPORTS: LightingActiveTransport[] = ["Usb", "Ble", "NoneActive"];

@@ -2,10 +2,10 @@
 // them: Paint makes `light` the brush; Select gathers keys for one choice.
 // With no light to paint with there is no Paint.
 
-import { BrushIcon, MarqueeIcon } from "../icons";
-import { cx } from "../cx";
-import { modifierLook } from "../keyface/modifiers";
-import { detectOs, onApple } from "../preferences";
+import { BrushIcon, MarqueeIcon } from "../shared/icons";
+import { cx } from "../shared/cx";
+import { modifierLook } from "../shared/keyface/modifiers";
+import { detectOs, onApple } from "../shared/preferences";
 import type { KeyLight } from "../../model/lighting/key-light";
 import { lightView, useLightView } from "./lightView";
 

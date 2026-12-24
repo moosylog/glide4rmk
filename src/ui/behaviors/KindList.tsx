@@ -3,16 +3,16 @@
 // the board default, whose keys that make a hold open in the editor shell too
 // (ADR 0051), when the keyboard keeps such keys.
 
-import { termFor, useTerms, useWording } from "../terms";
-import { Button } from "../kit";
-import { PlusIcon } from "../icons";
+import { termFor, useTerms, useWording } from "../shared/terms";
+import { Button } from "../shared/kit";
+import { PlusIcon } from "../shared/icons";
 import { CenterScroll } from "../advanced/bits";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../../model/morse";
 import { holdTriggersOf } from "../../model/hold-triggers";
-import { useWorkbench } from "../state";
-import { useCapability } from "../use-capabilities";
-import { useRoomRow } from "../use-room";
-import { RoomWarning } from "../RoomWarning";
+import { useWorkbench } from "../shared/state";
+import { useCapability } from "../shared/use-capabilities";
+import { useRoomRow } from "../shared/use-room";
+import { RoomWarning } from "../shared/RoomWarning";
 import { useHoldKeysSummary } from "./editor/holdKeysSummary";
 import { useLibraryInput } from "./useLibrary";
 import { useBehaviorKinds } from "./useBehaviorKinds";

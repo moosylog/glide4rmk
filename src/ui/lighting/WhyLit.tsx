@@ -8,11 +8,11 @@
 // What the firmware has built in says so and has no action.
 
 import { Fragment, type ReactNode } from "react";
-import { Button, SectionLabel } from "../kit";
-import { useBusy, useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { showToast } from "../messages/store";
-import { layerName } from "../layer-names";
+import { Button, SectionLabel } from "../shared/kit";
+import { useBusy, useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { showToast } from "../shared/messages/store";
+import { layerName } from "../shared/layer-names";
 import { effectColor, wireHsvCss } from "./decor";
 import { effectLabel } from "./effectLabel";
 import { useLightActions } from "./useLightActions";

@@ -6,9 +6,9 @@ import { cssEmissiveRgb } from "../../../model/lighting/color";
 import { describeRuleConditions } from "../../../model/lighting/firmware-rules";
 import { describeEffect, effectRgb } from "../../../model/lighting/effect";
 import type { Rule, Rules } from "../../../model/lighting/rules";
-import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from "../../icons";
-import { cx } from "../../cx";
-import { useWorkbench } from "../../state";
+import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from "../../shared/icons";
+import { cx } from "../../shared/cx";
+import { useWorkbench } from "../../shared/state";
 
 // The open rule is tracked by identity, not by position, so list edits and
 // whole-table rewrites cannot leave the editor pointed at someone else's rule.

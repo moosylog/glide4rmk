@@ -8,8 +8,8 @@ import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { plain36Board } from "../../session/mock/plain36";
 import { mountWorkbench } from "../../test/mount";
-import { MessageHost } from "../messages/MessageHost";
-import { termFor } from "../terms";
+import { MessageHost } from "../shared/messages/MessageHost";
+import { termFor } from "../shared/terms";
 import { ThisKeyboardSection } from "./ThisKeyboardSection";
 
 const t = (id: Parameters<typeof termFor>[0], values?: Parameters<typeof termFor>[2]) => termFor(id, "technical", values);

@@ -13,7 +13,7 @@ import { draftOf } from "../../workbench/draft/base";
 import { key } from "../../test/image";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { ConnectionChip } from "./ConnectionChip";
-import { MessageHost } from "../messages/MessageHost";
+import { MessageHost } from "../shared/messages/MessageHost";
 
 const layerOn = (layer: number): KeyAction => ({ Single: { LayerOn: layer } }) as KeyAction;
 const GAMES = 3;

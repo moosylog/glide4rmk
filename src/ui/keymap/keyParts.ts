@@ -9,10 +9,10 @@ import { forkDoubleTap } from "../../model/key-behavior";
 import { slotsOf, TAP_PATTERN, HOLD_PATTERN } from "../../model/key-slots";
 import { DEFAULT_TAP_HOLD_PROFILE, patternElements } from "../../model/morse";
 import { same } from "../../model/deep-equal";
-import { modifierText } from "../keyface/modifiers";
-import { actionLabel, hidLabel, layerRef, type LayerNames } from "../labels";
-import type { Os } from "../preferences";
-import { termFor } from "../terms";
+import { modifierText } from "../shared/keyface/modifiers";
+import { actionLabel, hidLabel, layerRef, type LayerNames } from "../shared/labels";
+import type { Os } from "../shared/preferences";
+import { termFor } from "../shared/terms";
 
 export interface PartsContext {
   os: Os;

@@ -5,10 +5,10 @@
 
 import { useState } from "react";
 import type { StudioControl } from "../../model/lighting/studio";
-import { Button, ErrorBanner, Segmented } from "../kit";
+import { Button, ErrorBanner, Segmented } from "../shared/kit";
 import { StudioBoard, type StudioShow } from "../lighting/StudioBoard";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 import { StudioOutput } from "./StudioOutput";
 import { useStudio } from "./useStudio";
 

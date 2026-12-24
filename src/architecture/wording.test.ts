@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TERMS } from "../ui/terms";
+import { TERMS } from "../ui/shared/terms";
 import { readSourcesUnder } from "./sources";
 import { findLiteralTerms, isWordingChecked, termTexts } from "./wording";
 
@@ -12,13 +12,13 @@ const find = (code: string, file = "src/ui/a.tsx") => findLiteralTerms({ [file]:
 describe("the wording rule itself", () => {
   it("applies to production screens only, not the table or tests", () => {
     expect(isWordingChecked("src/ui/behaviors/BehaviorLibrary.tsx")).toBe(true);
-    expect(isWordingChecked("src/ui/labels.ts")).toBe(true);
-    expect(isWordingChecked("src/ui/terms.ts")).toBe(false);
-    expect(isWordingChecked("src/ui/terms-lighting.ts")).toBe(false);
-    expect(isWordingChecked("src/ui/terms-device.ts")).toBe(false);
-    expect(isWordingChecked("src/ui/terms-keymap.ts")).toBe(false);
-    expect(isWordingChecked("src/ui/terms-lighting.test.ts")).toBe(false);
-    expect(isWordingChecked("src/ui/terms.test.ts")).toBe(false);
+    expect(isWordingChecked("src/ui/shared/labels.ts")).toBe(true);
+    expect(isWordingChecked("src/ui/shared/terms.ts")).toBe(false);
+    expect(isWordingChecked("src/ui/shared/terms-lighting.ts")).toBe(false);
+    expect(isWordingChecked("src/ui/shared/terms-device.ts")).toBe(false);
+    expect(isWordingChecked("src/ui/shared/terms-keymap.ts")).toBe(false);
+    expect(isWordingChecked("src/ui/shared/terms-lighting.test.ts")).toBe(false);
+    expect(isWordingChecked("src/ui/shared/terms.test.ts")).toBe(false);
     expect(isWordingChecked("src/model/macros.ts")).toBe(false);
   });
 

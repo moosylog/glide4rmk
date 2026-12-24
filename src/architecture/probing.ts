@@ -75,7 +75,7 @@ const CAPS_READ = new RegExp(`\\.\\s*(${FEATURES})\\b`, "g");
 const CAPS_DESTRUCTURE = /\{([^{}]*)\}\s*=\s*(?:[\w$]+\s*\.\s*)*caps\b/g;
 const FEATURE_NAME = new RegExp(`\\b(${FEATURES})\\b`, "g");
 
-const EXEMPT = new Set(["src/ui/state.tsx"]);
+const EXEMPT = new Set(["src/ui/shared/state.tsx"]);
 
 /** Whether the guard applies to a file: production code under src/ui. */
 export function isProbeChecked(path: string): boolean {

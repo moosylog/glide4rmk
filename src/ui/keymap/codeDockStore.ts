@@ -1,7 +1,7 @@
 // Whether the read-only code dock beside the canvas is open. Ends with the
-// workbench (ui/workbench-store.ts, ADR 0024).
+// workbench (ui/shared/workbench-store.ts, ADR 0024).
 
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "../shared/workbench-store";
 
 const open = createWorkbenchStore(false);
 

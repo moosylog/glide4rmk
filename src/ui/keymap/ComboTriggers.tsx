@@ -3,13 +3,13 @@
 // tab), plus the link to the chord window in Properties.
 
 import type { KeyAction } from "../../model/action-types";
-import { KeyPreview } from "../canvas/KeyPreview";
-import { keyFace } from "../keyface/keyFace";
-import { useFaceContext } from "../keyface/useFaceContext";
+import { KeyPreview } from "../shared/canvas/KeyPreview";
+import { keyFace } from "../shared/keyface/keyFace";
+import { useFaceContext } from "../shared/keyface/useFaceContext";
 import { openProperties } from "../properties/store";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { useKeyText } from "../useKeyText";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { useKeyText } from "../shared/useKeyText";
 import type { ComboFocus } from "./useComboFocus";
 
 const BUTTON = "cursor-pointer rounded-full border border-line px-3 py-1 text-small font-semibold text-ink hover:bg-well";

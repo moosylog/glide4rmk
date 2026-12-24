@@ -4,9 +4,9 @@
 import { same } from "../../model/deep-equal";
 import { Slider } from "../lighting/Slider";
 import { PaletteStrip } from "../lighting/PaletteStrip";
-import { Button } from "../kit";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import { Button } from "../shared/kit";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 import { RemoveEffect } from "./RemoveEffect";
 import { openProperties } from "./store";
 import type { EffectsDraft, ParamBlock } from "./useEffectsDraft";

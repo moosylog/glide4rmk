@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { loadDocumentAdapter } from "../../config/adapters";
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 
 export function useLayoutFile(): string | null | undefined {
   const { bundle, state } = useWorkbench();

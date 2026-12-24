@@ -7,7 +7,7 @@ import { speak, VOICES } from "../../test/voices";
 import { renderInWorkbench } from "../../test/workbench";
 import { initialWorkbenchState } from "../../workbench/initial-state";
 import { openBundle } from "../../workbench/open";
-import { setWording, termFor } from "../terms";
+import { setWording, termFor } from "../shared/terms";
 import { BehaviorDetails, ComboDetails, LayerDetails } from "./RowDetails";
 
 async function withTailorKeyBundle<T>(run: (bundle: Awaited<ReturnType<typeof openBundle>>) => T): Promise<T> {

@@ -16,8 +16,8 @@ import type { BoardSpec } from "../session/mock/board";
 import type { RynkSession } from "../session/types";
 import { ledNodesOf, type WorkbenchIo } from "../workbench";
 import { confirmOverwriteOn, guardJudge } from "../ui/guard/guardIo";
-import type { OpenFile } from "../ui/transfer-actions";
-import { browserStorage } from "../ui/settings";
+import type { OpenFile } from "../ui/shared/transfer-actions";
+import { browserStorage } from "../ui/shared/settings";
 import { MountHost } from "./mount-host";
 import { openTestWorkbench, type TestFixture, type TestWorkbench, type TestWorkbenchOptions } from "./harness";
 

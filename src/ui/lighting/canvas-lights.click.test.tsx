@@ -278,7 +278,7 @@ describe("Paint", () => {
     expect(painted(page)).toEqual(leds(page, [0, 0], [0, 1], [0, 2], [0, 3]));
     expect(steps(page)).toBe(before + 1);
     expect(page.state().want.layers).toBe(layers);
-    // Off the keys a finger moves the board (canvas/BoardWell.tsx): it paints nothing.
+    // Off the keys a finger moves the board (shared/canvas/BoardWell.tsx): it paints nothing.
     await page.drag(board(page), page.canvasKey(1, 1), { touch: true, crossing: [page.canvasKey(1, 0)] });
     await page.wait(5);
     expect(painted(page)).toEqual(leds(page, [0, 0], [0, 1], [0, 2], [0, 3]));

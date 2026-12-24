@@ -5,14 +5,14 @@
 // its parts stacked as on a narrow screen, the tabs in rows over the content.
 
 import type { CSSProperties, ReactNode } from "react";
-import { cx } from "../cx";
-import { KeyPreview } from "../canvas/KeyPreview";
-import type { KeyGlyph } from "../labels";
-import { BoltIcon, BrushIcon, CloseIcon, KeymapIcon, LayersIcon, LightingIcon, SlidersIcon } from "../icons";
+import { cx } from "./cx";
+import { KeyPreview } from "./canvas/KeyPreview";
+import type { KeyGlyph } from "./labels";
+import { BoltIcon, BrushIcon, CloseIcon, KeymapIcon, LayersIcon, LightingIcon, SlidersIcon } from "./icons";
 import { AppearanceIcon } from "./appearanceIcons";
 import { TAB_GROUPS, type EditorTab } from "./editorTabs";
 import { TabColumn } from "./TabColumn";
-import { useTerms, type TermId } from "../terms";
+import { useTerms, type TermId } from "./terms";
 import { useEditorBeside } from "./use-editor-beside";
 
 const TABS: Record<EditorTab, { label: TermId; Icon: (props: { size?: number }) => ReactNode }> = {

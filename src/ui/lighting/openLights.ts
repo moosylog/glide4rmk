@@ -5,7 +5,7 @@
 import { lightView } from "./lightView";
 import { closeProperties } from "../properties/store";
 import type { LightsTab } from "../../workbench/properties-tabs";
-import type { useWorkbench } from "../state";
+import type { useWorkbench } from "../shared/state";
 
 export function openLights(dispatch: ReturnType<typeof useWorkbench>["dispatch"], tab: LightsTab = "all"): void {
   closeProperties();

@@ -4,12 +4,12 @@
 import { layersInMask } from "../../model/lighting/wake-layers";
 import { cssEmissiveRgb, hsvToRgb } from "../../model/lighting/color";
 import { extensionOf, lightingStateOf, outputModeOf, scenePolicyOf } from "../../workbench/wanted";
-import { layerRef } from "../labels";
+import { layerRef } from "../shared/labels";
 import { effectLabel } from "../lighting/effectLabel";
-import { Panel, Row, SectionLabel } from "../kit";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { useTextContext } from "../useKeyText";
+import { Panel, Row, SectionLabel } from "../shared/kit";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { useTextContext } from "../shared/useKeyText";
 
 const RULE = { AlwaysOn: "output.always", AlwaysOff: "output.never", PoweredOnly: "output.poweredOnly" } as const;
 const SCOPE = { Local: "output.scopeOwn", Authority: "output.scopeMain" } as const;

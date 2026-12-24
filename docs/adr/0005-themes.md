@@ -24,4 +24,4 @@ The app had one dark theme, defined as named color tokens in `src/index.css`. Th
 
 ## Kept true by
 
-`src/ui/theme/colours.test.ts`, `src/ui/theme/themes.test.ts`
+`src/ui/shared/theme/colours.test.ts`, `src/ui/shared/theme/themes.test.ts`

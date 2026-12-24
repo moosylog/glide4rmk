@@ -5,10 +5,10 @@
 import { useEffect, useState } from "react";
 import { isRequest, sessionLog } from "../../session/diagnostics";
 import { lightingReport } from "../../workbench/lighting-report";
-import { Button, Chip, Panel, SectionLabel } from "../kit";
-import { cx } from "../cx";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import { Button, Chip, Panel, SectionLabel } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 
 /** Copies `text`, and says so for two seconds; clipboard access can be denied, and the text is on show anyway. */
 function useCopy(): [copied: boolean, copy: (text: string) => Promise<void>] {

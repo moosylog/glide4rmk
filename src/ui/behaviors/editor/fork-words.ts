@@ -4,8 +4,8 @@
 
 import type { Fork } from "../../../model/action-types";
 import { heldGroups, type HeldSide } from "../../../model/fork-draft";
-import { modifierLook } from "../../keyface/modifiers";
-import type { Os } from "../../preferences";
+import { modifierLook } from "../../shared/keyface/modifiers";
+import type { Os } from "../../shared/preferences";
 
 /** A modifier's word, with its side when only one is held: "Left Shift". */
 export function sidedWord(word: string, side: HeldSide | undefined): string {

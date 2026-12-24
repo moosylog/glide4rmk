@@ -7,10 +7,10 @@ import { Component, useState, type ErrorInfo, type ReactNode } from "react";
 import { FORMAT_LABEL } from "../config/formats";
 import { errorMessage } from "../session/errors";
 import { renderSave, saveFormats } from "../workbench/save-file";
-import { keptForCrash, type KeptLayout } from "./crash-kept";
-import { Button } from "./kit";
-import { downloadSaved } from "./save-download";
-import { useTerms } from "./terms";
+import { keptForCrash, type KeptLayout } from "./shared/crash-kept";
+import { Button } from "./shared/kit";
+import { downloadSaved } from "./shared/save-download";
+import { useTerms } from "./shared/terms";
 
 /** What to copy: the error and where it happened, and the browser. */
 function crashDetails(error: unknown, componentStack: string, userAgent: string): string {

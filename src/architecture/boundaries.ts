@@ -57,6 +57,16 @@ const WASM_LOADER = "src/test/wasm.ts";
 const CORE_LAYERS = new Set([...BELOW_WORKBENCH, "workbench"]);
 const BACKENDS = ["webhid", "webserial", "webbluetooth", "native", "native-ble", "offline", "mock"];
 
+/** What a file in `src/ui` is (ADR 0125): `shared` in `src/ui/shared/`, `feature`
+ *  in any other folder, `shell` when it sits in `src/ui/` itself. The app root,
+ *  which opens the workbench, is above the shell and counts with it. */
+export function uiKind(path: string): "shared" | "feature" | "shell" | null {
+  if (layerOf(path) === "app") return "shell";
+  if (layerOf(path) !== "ui") return null;
+  if (path.startsWith("src/ui/shared/")) return "shared";
+  return path.split("/").length > 3 ? "feature" : "shell";
+}
+
 export const BOUNDARY_RULES: BoundaryRule[] = [
   {
     id: "core-never-imports-ui",
@@ -139,6 +149,11 @@ export const BOUNDARY_RULES: BoundaryRule[] = [
     id: "lighting-never-imports-keymap",
     why: "Keymap and lighting import each other one way (ADR 0125): the keymap's canvas and editor show the lights, and lighting stands on its own. What both use is a shared part (src/ui/shared); what puts the two together is shell.",
     breaks: (from, to) => from.startsWith("src/ui/lighting/") && to.startsWith("src/ui/keymap/"),
+  },
+  {
+    id: "features-never-import-the-shell",
+    why: "The shell (the files in src/ui itself: Workbench, TopBar, BoardEditor) puts the features together (ADR 0125): a feature never imports it, so it can be shown, tested and changed without the rest.",
+    breaks: (from, to) => uiKind(from) === "feature" && uiKind(to) === "shell",
   },
 ];
 

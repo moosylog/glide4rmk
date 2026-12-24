@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import { mountWorkbench, type Mounted } from "../../test/mount";
-import { iconData } from "../keyface/keyIconData";
+import { iconData } from "../shared/keyface/keyIconData";
 import { KeyEditor } from "./KeyEditor";
 import { KeymapCenter } from "./KeymapCenter";
 

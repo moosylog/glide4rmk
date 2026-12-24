@@ -8,9 +8,9 @@ import type { MacroStep, SendKind } from "../../../model/macros";
 import { NEW_DELAY_MS, sendStep } from "../../../model/macro-draft";
 import { isEncodableText } from "../../../model/macros";
 import type { Pick } from "../../keymap/pickKey";
-import { Button } from "../../kit";
-import { cx } from "../../cx";
-import { useTerms, type TermId } from "../../terms";
+import { Button } from "../../shared/kit";
+import { cx } from "../../shared/cx";
+import { useTerms, type TermId } from "../../shared/terms";
 import { Heading, SendKindChoice, StepPicker, panelClass } from "./MacroSteps";
 
 type Tab = "step" | "text" | "control";

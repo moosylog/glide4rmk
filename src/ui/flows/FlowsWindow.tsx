@@ -19,16 +19,16 @@ import {
 } from "../../operations/flows";
 import { flowEnvironmentOf, type FlowRun } from "../../workbench/flows";
 import { shippedFlows } from "../../workbench/flow-catalog";
-import { useWorkbench } from "../state";
-import { useCapabilities } from "../use-capabilities";
+import { useWorkbench } from "../shared/state";
+import { useCapabilities } from "../shared/use-capabilities";
 import { useLightsBoard } from "../lighting/useLightsBoard";
-import { Button, ErrorBanner, SectionLabel, TextInput } from "../kit";
-import { cx } from "../cx";
-import { CloseIcon, FlowsIcon, SearchIcon } from "../icons";
+import { Button, ErrorBanner, SectionLabel, TextInput } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { CloseIcon, FlowsIcon, SearchIcon } from "../shared/icons";
 import { browserJq } from "./browserJq";
 import { FlowResultBar, FlowResultBody } from "./FlowResult";
 import { closeFlows, flowsStartCategory, flowsStartFlow } from "./store";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 import { inDraft } from "../../model/link-state";
 
 let jq: JqRunner | null = null;

@@ -1,13 +1,13 @@
-// Lighting's part of the keymap's canvas (ui/canvas/part.ts). With a light tab
+// Lighting's part of the keymap's canvas (ui/shared/canvas/part.ts). With a light tab
 // open the board shows that tab's lights: on Effects a press only plays, on
 // Status a waiting card takes it, on Colors Select and Paint work on it.
 
-import type { CanvasPart } from "../canvas/part";
+import type { CanvasPart } from "../shared/canvas/part";
 import { lockKeyOf } from "../../model/lighting/status-cards";
 import { KeyMenuLight } from "./KeyMenuLight";
 import { lightView, useLightView } from "./lightView";
 import { useKeyLights } from "./useKeyLights";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 import { LightsBar } from "./LightsBar";
 import { LitCanvas } from "./LitCanvas";
 import { LitKeysSwitch } from "./LitKeysSwitch";

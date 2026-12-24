@@ -10,9 +10,9 @@ import { buildBehaviorReport, buildComboReport, buildLayerReport, rowReportJson 
 import { behaviorAsRynk, behaviorFromFile, comboAsRynk, comboFromFile, layerAsRynk, layerFromFile } from "../../workbench/row-reports-file";
 import { LIBRARY_KINDS } from "../behaviors/library";
 import { useLayoutFile } from "../keymap/useLayoutFile";
-import { useWorkbench } from "../state";
-import { termFor, useTerms, useWording } from "../terms";
-import { useKeyText } from "../useKeyText";
+import { useWorkbench } from "../shared/state";
+import { termFor, useTerms, useWording } from "../shared/terms";
+import { useKeyText } from "../shared/useKeyText";
 import { sectionsMarkdown } from "../keymap/keyDetailsText";
 import { DetailsDialog, DetailsTitle } from "./DetailsDialog";
 import { Sections } from "./Sections";

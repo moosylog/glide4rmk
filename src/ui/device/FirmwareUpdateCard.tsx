@@ -11,11 +11,11 @@ import {
   prepareFirmware,
 } from "../../firmware/native";
 import { describeBuild, parseBuildLabel } from "../../session/build-identity";
-import { Button, Chip, Panel, Row, SectionLabel } from "../kit";
+import { Button, Chip, Panel, Row, SectionLabel } from "../shared/kit";
 import { errorMessage } from "../../session/errors";
-import { useWorkbench } from "../state";
-import { askConfirm } from "../messages/store";
-import { useTerms } from "../terms";
+import { useWorkbench } from "../shared/state";
+import { askConfirm } from "../shared/messages/store";
+import { useTerms } from "../shared/terms";
 import { useHoldOpen } from "../properties/store";
 
 export function FirmwareUpdateCard() {

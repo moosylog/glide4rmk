@@ -5,10 +5,10 @@ import type { KeyAction } from "../../model/action-types";
 import type { KeyDecoration } from "../../model/decorations";
 import { keyPlaceName } from "../../model/key-address";
 import type { KeyView } from "../../model/keyboard";
-import { KeyPreview } from "../canvas/KeyPreview";
-import { keyLook } from "../keyface/keyLook";
-import { useFaceContext } from "../keyface/useFaceContext";
-import { useWorkbench } from "../state";
+import { KeyPreview } from "../shared/canvas/KeyPreview";
+import { keyLook } from "../shared/keyface/keyLook";
+import { useFaceContext } from "../shared/keyface/useFaceContext";
+import { useWorkbench } from "../shared/state";
 
 /** The key's place in GLIDE's header words: a thumb is "Left hand · thumb key 4". */
 function placeWords(key: KeyView): string {

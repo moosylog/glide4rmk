@@ -19,7 +19,7 @@ import { ConnectScreen } from "./ConnectScreen";
 import { FileMenus, FileReport } from "./FileMenus";
 import { ConnectionChip } from "./draft/ConnectionChip";
 import { KeymapCenter } from "./keymap/KeymapCenter";
-import { MessageHost } from "./messages/MessageHost";
+import { MessageHost } from "./shared/messages/MessageHost";
 import { SidePanel } from "./sidepanel/SidePanel";
 
 /** The template each board's new layout is, as a file. */

@@ -12,8 +12,8 @@ import {
   type LayoutFinding,
 } from "../../workbench/layout-check";
 import type { SavedCheck } from "../../config/saved-check";
-import { createSetting, SETTING_KEYS } from "../settings";
-import { useWorkbench } from "../state";
+import { createSetting, SETTING_KEYS } from "../shared/settings";
+import { useWorkbench } from "../shared/state";
 
 /** The newest are kept; a note this old has long changed. */
 const KEPT = 500;

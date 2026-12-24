@@ -28,4 +28,4 @@ The six themes are fixed. Anyone who wants their own colours had no way to make 
 
 ## Kept true by
 
-`src/ui/theme/custom.test.ts`, `src/ui/theme/editor.test.ts`, `src/ui/theme/ThemeEditor.click.test.tsx`, `src/ui/theme/themes.test.ts`
+`src/ui/shared/theme/custom.test.ts`, `src/ui/shared/theme/editor.test.ts`, `src/ui/shared/theme/ThemeEditor.click.test.tsx`, `src/ui/shared/theme/themes.test.ts`

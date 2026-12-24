@@ -8,7 +8,7 @@ import { glove80Board } from "../../session/mock/glove80";
 import { renderInWorkbench } from "../../test/workbench";
 import { openBundle } from "../../workbench/open";
 import { speak, VOICES } from "../../test/voices";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { LightsStatusTab } from "./LightsStatusTab";
 
 async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void): Promise<void> {

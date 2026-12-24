@@ -1,4 +1,4 @@
-// The app's own words come from one table in two voices (src/ui/terms.ts and its parts,
+// The app's own words come from one table in two voices (src/ui/shared/terms.ts and its parts,
 // ADR 0006): a screen asks `useTerms()` for a term and never spells it out.
 // This guard finds a screen that writes a term's text as a literal string —
 // JSX text, a prop, a menu label, a message — in either voice, so the screen
@@ -22,8 +22,8 @@ export interface WordingFinding {
   term: string;
 }
 
-/** The table itself: src/ui/terms.ts and its parts, src/ui/terms-<part>.ts. */
-const TABLE = /^src\/ui\/terms(-[a-z]+)?\.ts$/;
+/** The table itself: src/ui/shared/terms.ts and its parts, src/ui/shared/terms-<part>.ts. */
+const TABLE = /^src\/ui\/shared\/terms(-[a-z]+)?\.ts$/;
 
 /** Only production screens: src/ui, without tests and without the table itself. */
 export function isWordingChecked(path: string): boolean {

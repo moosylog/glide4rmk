@@ -15,9 +15,9 @@ import { speak, VOICES } from "../test/voices";
 import { draftOf } from "../workbench/draft/base";
 import { ConnectScreen } from "./ConnectScreen";
 import { FileMenus, FileReport } from "./FileMenus";
-import { MessageHost } from "./messages/MessageHost";
-import { termFor } from "./terms";
-import type { LayoutSource, OpenFile } from "./transfer-actions";
+import { MessageHost } from "./shared/messages/MessageHost";
+import { termFor } from "./shared/terms";
+import type { LayoutSource, OpenFile } from "./shared/transfer-actions";
 
 const Shell = () => (
   <>

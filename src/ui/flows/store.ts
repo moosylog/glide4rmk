@@ -1,9 +1,9 @@
 // Whether the Flows window is open, and where it opens: the top bar's button
 // at its start, a pointer elsewhere (the Status tab) at one category,
 // "What do you want to do?" at one Flow. All end with the workbench
-// (ui/workbench-store.ts).
+// (ui/shared/workbench-store.ts).
 
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "../shared/workbench-store";
 
 const open = createWorkbenchStore(false);
 const startAt = createWorkbenchStore<string | null>(null);

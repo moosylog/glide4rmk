@@ -9,7 +9,7 @@ import { AllBehaviors } from "../behaviors/AllBehaviors";
 import { BehaviorLibrary } from "../behaviors/BehaviorLibrary";
 import { ComboList } from "../sidepanel/ComboList";
 import { SidePanel } from "../sidepanel/SidePanel";
-import { setWording } from "../terms";
+import { setWording } from "../shared/terms";
 
 const dialog = (page: Mounted, id: string) => page.page.querySelector(`[data-testid="${id}"]`);
 

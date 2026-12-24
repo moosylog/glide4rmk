@@ -4,8 +4,8 @@
 // Stacked, the tabs are rows and this box only holds them.
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { cx } from "../cx";
-import { WideTriangleIcon } from "../icons";
+import { cx } from "./cx";
+import { WideTriangleIcon } from "./icons";
 import { reportTabColumnHeight } from "./tabColumnHeight";
 
 export function TabColumn({ column, selected, className, listClassName, children }: {

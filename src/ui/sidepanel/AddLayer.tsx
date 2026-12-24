@@ -1,10 +1,10 @@
 // "+ Add layer" under the layer list: an empty layer after the last one, shown
 // and ready to be named. The work is the add_layer operation, as a Flow's.
 
-import { useBusy, useWorkbench } from "../state";
-import { showToast } from "../messages/store";
-import { Button } from "../kit";
-import { useTerms } from "../terms";
+import { useBusy, useWorkbench } from "../shared/state";
+import { showToast } from "../shared/messages/store";
+import { Button } from "../shared/kit";
+import { useTerms } from "../shared/terms";
 import { layerMetadataOf } from "../../workbench/wanted";
 
 export function AddLayer({ onAdded }: { onAdded: (layer: number, name: string) => void }) {

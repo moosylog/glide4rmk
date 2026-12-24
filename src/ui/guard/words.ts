@@ -1,10 +1,10 @@
 // What GLIDE4RMK Guard says about its findings: consequence first, with
 // counts; names and places go behind Show details (ADR 0011).
 
-import { getWording, termFor } from "../terms";
+import { getWording, termFor } from "../shared/terms";
 import type { GuardFinding, Ref } from "../../domain";
 import type { SyncItem } from "../../sync";
-import type { ConfirmRequest } from "../messages/store";
+import type { ConfirmRequest } from "../shared/messages/store";
 
 /** How the layout names its parts, for the words. */
 export interface GuardNames {

@@ -1,13 +1,13 @@
 // What the Lights board and panel share. With Paint on, clicking or dragging
 // over keys gives them the panel's light; with Select on, it selects them, so
 // one choice in the panel reaches them all. Paint and the selection end with the panel; the view ends with the workbench
-// (ui/workbench-store.ts).
+// (ui/shared/workbench-store.ts).
 
 import type { KeyLight } from "../../model/lighting/key-light";
 import type { Unapplied } from "../../workbench/lights-shown";
 import type { LightsTab } from "../../workbench/properties-tabs";
 import { isKeyTab, type EditorTab, type KeyTab } from "../shared/editorTabs";
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "../shared/workbench-store";
 
 export interface LightView {
   open: boolean;

@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 import type { PeripheralStatus } from "../../model/device-state";
 import type { BatteryStatus } from "../../model/device-state";
 import { ask } from "../../workbench/queries";
-import { BatteryGlyph } from "../icons";
-import { Panel, SectionLabel } from "../kit";
-import { useDevice, useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { useCapabilities, useOffer } from "../use-capabilities";
+import { BatteryGlyph } from "../shared/icons";
+import { Panel, SectionLabel } from "../shared/kit";
+import { useDevice, useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { useCapabilities, useOffer } from "../shared/use-capabilities";
 
 /** The other parts of a split keyboard, as they answer; null while asking. */
 function useOtherParts(): Array<PeripheralStatus | null> {

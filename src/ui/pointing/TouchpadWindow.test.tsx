@@ -8,8 +8,8 @@ import { addPointingDevice, defaultPointingMode, updatePointingDeviceMode } from
 import { speak, VOICES } from "../../test/voices";
 import { testWorkbench, type DeepPartial } from "../../test/workbench";
 import type { WorkbenchState } from "../../workbench";
-import { WorkbenchContext } from "../state";
-import { termFor } from "../terms";
+import { WorkbenchContext } from "../shared/state";
+import { termFor } from "../shared/terms";
 import { TouchpadWindow } from "./TouchpadWindow";
 import { openTouchpad } from "./touchpadWindow";
 

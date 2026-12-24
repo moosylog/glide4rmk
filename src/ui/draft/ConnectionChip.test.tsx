@@ -4,7 +4,7 @@ import { renderInWorkbench } from "../../test/workbench";
 import { ConnectionChip } from "./ConnectionChip";
 import { setLink } from "./link";
 import { speak } from "../../test/voices";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 
 const A = { Single: { Key: { Hid: "A" } } } as unknown as KeyAction;
 const keyboard = { session: { kind: "webhid" as const }, info: { product_name: "Glove80" } };

@@ -8,19 +8,19 @@
 // the layer again.
 
 import { useEffect, useMemo, useState } from "react";
-import { layerName } from "../layer-names";
+import { layerName } from "../shared/layer-names";
 import { occupiedLayers } from "../../model/layer-names";
 import { pointingDraftDirty } from "../../workbench";
 import { unsafeToRewrite } from "../../workbench/io-layers";
-import { useBusy, useDevice, useWorkbench } from "../state";
-import { useCapabilities } from "../use-capabilities";
-import { askConfirm, showToast } from "../messages/store";
+import { useBusy, useDevice, useWorkbench } from "../shared/state";
+import { useCapabilities } from "../shared/use-capabilities";
+import { askConfirm, showToast } from "../shared/messages/store";
 import { deletionBlockedMessage, layerDeletionBlockers } from "../../workbench/layer-impact";
-import { useTerms } from "../terms";
-import { cx } from "../cx";
-import { GripIcon, MoreIcon } from "../icons";
-import { RowMenu, type MenuEntry } from "../RowMenu";
-import { useRowMenu } from "../use-row-menu";
+import { useTerms } from "../shared/terms";
+import { cx } from "../shared/cx";
+import { GripIcon, MoreIcon } from "../shared/icons";
+import { RowMenu, type MenuEntry } from "../shared/RowMenu";
+import { useRowMenu } from "../shared/use-row-menu";
 import { ComboList } from "./ComboList";
 import { useLayerLightsMenu } from "./useLayerLightsMenu";
 import { AddLayer } from "./AddLayer";

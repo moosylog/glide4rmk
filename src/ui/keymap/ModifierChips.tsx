@@ -2,9 +2,9 @@
 // per modifier as this computer names it. On a picker editing a key they add or
 // remove a modifier on that key; otherwise they arm it for the next key picked.
 
-import { cx } from "../cx";
-import { MODIFIER_ORDER, modifierLook, type Modifier } from "../keyface/modifiers";
-import { useOs } from "../preferences";
+import { cx } from "../shared/cx";
+import { MODIFIER_ORDER, modifierLook, type Modifier } from "../shared/keyface/modifiers";
+import { useOs } from "../shared/preferences";
 
 /** The modifier chips: which side, then one chip per modifier as this computer names it. */
 export function ModifierChips({

@@ -31,13 +31,13 @@ From the architecture review of 2026-12-24. In order: 114 and 115 are cheap and 
 Decided in ADR 0125. None changes what a person sees. 111 only when a file is touched anyway.
 
 110. **Import rules inside `ui/`.** Why: nothing stops a shared part importing a feature, or two features importing each other. Where: `src/architecture/boundaries.ts`; the shared parts move to a folder of their own. Done when: shared parts import no feature or shell, and keymap and lighting import each other one way at most, with the baseline still empty. M.
-111. **The kit holds what repeats.** Why: most buttons, selects and dialogs are written out in place, so a change of look is made in many files. Where: `ui/kit.tsx` and the screens. Done when: icon button, menu button, select and dialog are in the kit where they repeat; screens move over as they are touched. M.
+111. **The kit holds what repeats.** Why: most buttons, selects and dialogs are written out in place, so a change of look is made in many files. Where: `ui/shared/kit.tsx` and the screens. Done when: icon button, menu button, select and dialog are in the kit where they repeat; screens move over as they are touched. M.
 
 ## GLIDE parity
 
 In the order to build them. GLIDE's files for each are in `docs/glide-parity.md` and GLIDE's `docs/specs/`.
 
-35. **A layout's language.** Why: symbol layers converted for another typing language. Where: `ui/locale.ts`, an operation. Done when: the top bar shows and changes it. M.
+35. **A layout's language.** Why: symbol layers converted for another typing language. Where: `ui/shared/locale.ts`, an operation. Done when: the top bar shows and changes it. M.
 38. **Other-layout conversion.** Why: bring a layout from another keyboard. Where: a parser per format. Done when: one format other than MoErgo's opens. L.
 89. **More of GLIDE's print options.** Why: the sheet prints one layer in the light theme; GLIDE also prints several layers on a page, picks the paper and direction, shows combos, explains the symbols and prints in black and white. Where: `ui/print/PrintHost.tsx`, `ui/print/LayerSheet.tsx`; GLIDE `dev/core/print/` (the plan and the paint). Done when: a print dialog offers the ones worth having (ADR 0096 lists what is left out). S.
 95. **Read what GLIDE changed on canvas, side panel, top bar and Properties.** Why: `scripts/glide-since.sh` cannot find those four rows' commits in the shallow clone of `glide-src`. Where: `docs/glide-parity.md`; run `git -C ../glide-src fetch --depth=3000 origin main` first. Done when: each row's commit is set and what GLIDE changed since is ported or listed. S.

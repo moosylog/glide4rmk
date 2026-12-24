@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { mountWorkbench } from "../../test/mount";
-import { setWording, type Wording } from "../terms";
+import { setWording, type Wording } from "../shared/terms";
 import { KeyEditor } from "./KeyEditor";
 import { KeymapCenter } from "./KeymapCenter";
 

@@ -10,7 +10,7 @@ import { emptyFork, emptyMorse, emptyMorseProfile } from "../../model/slots";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { VOICES, speak } from "../../test/voices";
-import { termFor, type Wording } from "../terms";
+import { termFor, type Wording } from "../shared/terms";
 import { AllBehaviors } from "./AllBehaviors";
 import { LibraryEntry } from "./BehaviorLibrary";
 

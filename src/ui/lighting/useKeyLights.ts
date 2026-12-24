@@ -9,7 +9,7 @@ import { useMemo } from "react";
 import type { LightingRgb8 } from "../../model/lighting-types";
 import { hexToRgb, LED_PRESET_HEX, rgbToHex } from "../../model/lighting/color";
 import { lightPalette } from "../../model/color-palette";
-import type { ColorPaletteView } from "../color/ColorChoice";
+import type { ColorPaletteView } from "../shared/color/ColorChoice";
 import { useApplyLabel } from "../draft/useApplyLabel";
 import {
   keyLightOf,
@@ -20,8 +20,8 @@ import { statusLightLeds, statusLightOf } from "../../model/lighting/status-ligh
 import { detectBarOrder, orderBatteryBar } from "../../model/lighting/status-presets";
 import { targetPreviewEffects } from "../../model/lighting/preview";
 import { ledNodesOf, lightingDraftFor, type IoWriteResult } from "../../workbench";
-import { useWorkbench } from "../state";
-import { useCapabilities, useCapability } from "../use-capabilities";
+import { useWorkbench } from "../shared/state";
+import { useCapabilities, useCapability } from "../shared/use-capabilities";
 import { bleProfilesOf } from "../../capabilities";
 
 export function useKeyLights() {

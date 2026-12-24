@@ -2,7 +2,7 @@
 // The panel under the board under Lights, clicked: a key gets a light, Paint
 // gives it to others, and it works on an opened file with no keyboard.
 
-import { PREFERENCES } from "../preferences";
+import { PREFERENCES } from "../shared/preferences";
 import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";

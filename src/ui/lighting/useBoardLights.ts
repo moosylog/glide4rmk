@@ -9,7 +9,7 @@ import { lightColors } from "../../model/lighting/compositor";
 import { ledPositions } from "../../model/lighting/led-positions";
 import type { LightingRgb8 } from "../../model/lighting-types";
 import type { LightsShown } from "../../workbench/lights-shown";
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import { useEffectEngine } from "./useEffectEngine";
 
 /** About 25 frames a second. */

@@ -1,8 +1,8 @@
 // A macro step in words: how a key can be sent, each kind's colour and a step in short.
 
 import { type MacroStep, type SendKind } from "../../../model/macros";
-import { useKeyText } from "../../useKeyText";
-import { useTerms, type TermId } from "../../terms";
+import { useKeyText } from "../../shared/useKeyText";
+import { useTerms, type TermId } from "../../shared/terms";
 
 export const SEND_KINDS: ReadonlyArray<{ value: SendKind; label: string; hint: string }> = [
   { value: "tap", label: "Tap and release", hint: "Presses the key and lets it go before the next step." },

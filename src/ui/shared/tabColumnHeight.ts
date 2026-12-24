@@ -3,7 +3,7 @@
 // it is never a fixed number. The panel below the board starts that high
 // (Workbench.tsx). Only grows, so the panel holds still from tab to tab.
 
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "./workbench-store";
 
 const store = createWorkbenchStore(0);
 

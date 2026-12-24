@@ -7,9 +7,9 @@ import { comboIsPositions, samePosition } from "../../model/combos";
 import { slotsOf } from "../../model/key-slots";
 
 import { keyPlaceName } from "../../model/key-address";
-import { useWorkbench } from "../state";
-import { useKeyText } from "../useKeyText";
-import { useTerms } from "../terms";
+import { useWorkbench } from "../shared/state";
+import { useKeyText } from "../shared/useKeyText";
+import { useTerms } from "../shared/terms";
 
 function Part({ word, text }: { word: string; text: string }) {
   return (

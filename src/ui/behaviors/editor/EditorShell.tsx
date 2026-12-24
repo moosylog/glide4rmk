@@ -13,11 +13,11 @@
 import { useApplyLabel } from "../../draft/useApplyLabel";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Button } from "../../kit";
-import { cx } from "../../cx";
-import { getWording, termFor } from "../../terms";
+import { Button } from "../../shared/kit";
+import { cx } from "../../shared/cx";
+import { getWording, termFor } from "../../shared/terms";
 import { useCardSwap } from "./useCardSwap";
-import { askConfirm } from "../../messages/store";
+import { askConfirm } from "../../shared/messages/store";
 import { EditorCards, type EditorAdd, type EditorCard } from "./EditorCards";
 import { EditorHeader } from "./EditorHeader";
 import { KindIcon } from "./KindIcon";

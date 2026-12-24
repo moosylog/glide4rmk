@@ -9,14 +9,14 @@ import { useMemo, useState } from "react";
 
 import type { Action, KeyAction } from "../../model/action-types";
 import { noModifiers } from "../../model/slots";
-import { useOs } from "../preferences";
-import { useTerms } from "../terms";
-import { MODIFIER_ORDER, modifierLook } from "../keyface/modifiers";
+import { useOs } from "../shared/preferences";
+import { useTerms } from "../shared/terms";
+import { MODIFIER_ORDER, modifierLook } from "../shared/keyface/modifiers";
 import { LIBRARY_KINDS, libraryRows, searchRows, type LibraryRow } from "../behaviors/library";
 import { useLibraryInput } from "../behaviors/useLibrary";
-import { Segmented } from "../kit";
-import { cx } from "../cx";
-import { SearchIcon } from "../icons";
+import { Segmented } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { SearchIcon } from "../shared/icons";
 import type { Pick } from "./pickKey";
 import { PICKED_TILE } from "./pickTiles";
 

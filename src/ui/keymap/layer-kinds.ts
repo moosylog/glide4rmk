@@ -2,7 +2,7 @@
 // the layers Pick Key lists and the slot picker. Stays in `ui/` because it
 // maps the model's kinds (`model/layer-kinds.ts`, which holds the offered ids,
 // the "no make default" rule and `layerAction`) to the screen's two-voice terms
-// (`ui/terms.ts`). No React.
+// (`ui/shared/terms.ts`). No React.
 
 import {
   LAYER_ACTION_KIND_IDS,
@@ -11,7 +11,7 @@ import {
   type LayerActionKind,
   type LayerKind,
 } from "../../model/layer-kinds";
-import type { TermId } from "../terms";
+import type { TermId } from "../shared/terms";
 
 export { layerAction, type LayerActionKind, type LayerKind };
 

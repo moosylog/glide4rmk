@@ -14,10 +14,10 @@ import { FirmwareUpdateCard } from "../device/FirmwareUpdateCard";
 import { IdentityCard } from "../device/IdentityCard";
 import { LightingOutputCard } from "../device/LightingOutputCard";
 import { SplitLatencyCard } from "../device/SplitLatencyCard";
-import { Panel, Row } from "../kit";
-import { useDevice, useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { useCapabilities, useOffer } from "../use-capabilities";
+import { Panel, Row } from "../shared/kit";
+import { useDevice, useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { useCapabilities, useOffer } from "../shared/use-capabilities";
 import { hasLighting } from "../../workbench/properties-tabs";
 import { Fold } from "./Fold";
 

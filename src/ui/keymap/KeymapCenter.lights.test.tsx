@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { renderInWorkbench, testWorkbench } from "../../test/workbench";
 import type { Selection } from "../../model/view-types";
 import type { LightingSceneCell } from "../../model/wire";
-import { WorkbenchContext } from "../state";
+import { WorkbenchContext } from "../shared/state";
 
 import { KeymapCenter } from "./KeymapCenter";
 import { openBundle } from "../../workbench/open";

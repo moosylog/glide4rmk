@@ -4,9 +4,9 @@
 // library's lists and a kind's section both draw their rows with it.
 
 import { useState } from "react";
-import { RowMenu, type MenuEntry } from "../RowMenu";
-import { useRowMenu } from "../use-row-menu";
-import { useTerms } from "../terms";
+import { RowMenu, type MenuEntry } from "../shared/RowMenu";
+import { useRowMenu } from "../shared/use-row-menu";
+import { useTerms } from "../shared/terms";
 import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
 import { ListPaste, PickBar } from "../clipboard/ListClipboard";
 import { onClipKeys } from "../clipboard/listKeys";

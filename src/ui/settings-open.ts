@@ -1,7 +1,7 @@
 // Whether the Settings panel is open: its gear opens it, and so does the
 // phone's ⋮ menu (PhoneTools.tsx). Ends with the workbench.
 
-import { createWorkbenchStore, useWorkbenchStore } from "./workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "./shared/workbench-store";
 
 const open = createWorkbenchStore(false);
 

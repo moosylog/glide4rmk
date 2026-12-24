@@ -3,17 +3,17 @@
 // did, with the way back on the toast. A Paint stroke (beginStroke, from
 // pointer down to pointer up) is one step.
 
-import { getWording, termFor } from "../terms";
+import { getWording, termFor } from "../shared/terms";
 import { useCallback, useMemo, useRef } from "react";
 import type { HistoryStep, WorkbenchAction, WorkbenchIo, WorkbenchState } from "../../workbench";
 import { canTravel, hasPendingConfigurationWrite } from "../../workbench";
-import type { WorkbenchContextValue } from "../state";
-import { keyActionGlyph } from "../labels";
-import { layerName, layerNamesOf } from "../layer-names";
-import { showToast } from "../messages/store";
+import type { WorkbenchContextValue } from "../shared/state";
+import { keyActionGlyph } from "../shared/labels";
+import { layerName, layerNamesOf } from "../shared/layer-names";
+import { showToast } from "../shared/messages/store";
 import { sameValue } from "../../model/deep-equal";
 import { busyOf } from "../../model/busy-state";
-import { useOs, type Os } from "../preferences";
+import { useOs, type Os } from "../shared/preferences";
 import { layerMetadataOf } from "../../workbench/wanted";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;

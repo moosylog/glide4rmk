@@ -12,8 +12,8 @@ import { key } from "../test/image";
 import { mountWorkbench, type Mounted } from "../test/mount";
 import { glove80Board } from "../session/mock/glove80";
 import { FileMenus, FileReport } from "./FileMenus";
-import { MessageHost } from "./messages/MessageHost";
-import type { OpenFile } from "./transfer-actions";
+import { MessageHost } from "./shared/messages/MessageHost";
+import type { OpenFile } from "./shared/transfer-actions";
 import { loadCatalog, renderDocument, snapshotFromState } from "../config/document";
 
 const tailorKey = () => new File([fixtureText("tailorkey")], "tailorkey.toml");

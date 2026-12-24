@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { errorMessage } from "../../session/errors";
-import { useWorkbench } from "../state";
-import { Button, Panel } from "../kit";
-import { WarningIcon } from "../icons";
-import { askConfirm, type ConfirmRequest } from "../messages/store";
-import { useTerms, type TermLookup } from "../terms";
+import { useWorkbench } from "../shared/state";
+import { Button, Panel } from "../shared/kit";
+import { WarningIcon } from "../shared/icons";
+import { askConfirm, type ConfirmRequest } from "../shared/messages/store";
+import { useTerms, type TermLookup } from "../shared/terms";
 import { useHoldOpen } from "../properties/store";
-import { useCapability } from "../use-capabilities";
+import { useCapability } from "../shared/use-capabilities";
 
 type DangerAction = "bootloader" | "wipe";
 

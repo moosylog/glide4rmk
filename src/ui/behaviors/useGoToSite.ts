@@ -2,7 +2,7 @@
 // a key in the keymap, on its layer and selected; a combo, open in the keymap;
 // a fork, in its editor. Shared by the behavior rows and the layer rows.
 
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import type { SiteTarget } from "../../workbench/usage";
 import { openBehaviorEditor } from "./editor/store";
 

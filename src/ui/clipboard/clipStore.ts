@@ -10,7 +10,7 @@
 import type { KeyClip } from "../../model/clip";
 import type { MatrixPlace } from "../../model/key-grid";
 import { clipCount, KIND_WORD, type AnyClip } from "../../operations";
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "../shared/workbench-store";
 
 interface Held {
   text: string;

@@ -4,23 +4,23 @@
 import { useMemo, useState } from "react";
 import { LayerPicker, SlotPicker } from "./SlotPicker";
 import type { Action, KeyAction, ModifierCombination } from "../../model/action-types";
-import { anyModifier } from "../labels";
-import { modifierText } from "../keyface/modifiers";
-import { useOs } from "../preferences";
+import { anyModifier } from "../shared/labels";
+import { modifierText } from "../shared/keyface/modifiers";
+import { useOs } from "../shared/preferences";
 import { ModGrid } from "./ModGrid";
 import { noModifiers } from "../../model/slots";
 import { decodeMacros, macroPreview } from "../../model/macros";
 import { DEFAULT_TAP_HOLD_PROFILE, morsePatternGlyph } from "../../model/morse";
-import { useWorkbench } from "../state";
-import { Button, SectionLabel, Segmented } from "../kit";
-import { cx } from "../cx";
+import { useWorkbench } from "../shared/state";
+import { Button, SectionLabel, Segmented } from "../shared/kit";
+import { cx } from "../shared/cx";
 import { PickKey } from "./PickKey";
 import { ProfileSelect } from "./ProfileSelect";
 import { isTapPattern } from "./pickKey";
 import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "../../model/action-catalog";
-import { useKeyText } from "../useKeyText";
-import { termFor, useWording, type TermId, type Wording } from "../terms";
-import { useCapabilities } from "../use-capabilities";
+import { useKeyText } from "../shared/useKeyText";
+import { termFor, useWording, type TermId, type Wording } from "../shared/terms";
+import { useCapabilities } from "../shared/use-capabilities";
 import { macroOpsOf } from "../../workbench/wanted";
 
 type Tab =

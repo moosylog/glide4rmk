@@ -23,9 +23,9 @@ import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 import { needsRoom, sceneBudget } from "../../model/lighting/scene-budget";
 import { runStudioProgram } from "../../model/lighting/program-vm";
 import { renderInWorker } from "../lighting/studioRunner";
-import { useCapability } from "../use-capabilities";
-import { createSetting, SETTING_KEYS } from "../settings";
-import { useWorkbench } from "../state";
+import { useCapability } from "../shared/use-capabilities";
+import { createSetting, SETTING_KEYS } from "../shared/settings";
+import { useWorkbench } from "../shared/state";
 import type { IoWriteResult } from "../../workbench/io";
 
 const effectSetting = createSetting(SETTING_KEYS.studioEffect, (raw) => raw ?? STARTER_EFFECT);

@@ -6,11 +6,11 @@
 // effect (EffectPreview.tsx).
 
 import { useId } from "react";
-import { Button, SectionLabel } from "../kit";
-import { cx } from "../cx";
+import { Button, SectionLabel } from "../shared/kit";
+import { cx } from "../shared/cx";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 import { groupedEffects } from "../../model/lighting/effect-kinds";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 import { EffectPreview, type CardPlay } from "./EffectPreview";
 
 function EffectCard({ name, number, chosen, onPick, note, disabled, play }: {

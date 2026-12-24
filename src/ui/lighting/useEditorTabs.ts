@@ -2,7 +2,7 @@
 // or file has something for.
 
 import { KEY_TABS, type EditorTab } from "../shared/editorTabs";
-import { useCapabilities } from "../use-capabilities";
+import { useCapabilities } from "../shared/use-capabilities";
 import { useLightsBoard } from "./useLightsBoard";
 
 export function useEditorTabs(): readonly EditorTab[] {

@@ -1,11 +1,11 @@
 // Whether Properties is open, and on which tab: one small store, so the
 // top bar's button and links elsewhere (Combos' "set in Properties → Timings")
-// open the same window. It ends with the workbench (ui/workbench-store.ts).
+// open the same window. It ends with the workbench (ui/shared/workbench-store.ts).
 
 import { useEffect } from "react";
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
-import { askConfirm } from "../messages/store";
-import { getWording, termFor } from "../terms";
+import { createWorkbenchStore, useWorkbenchStore } from "../shared/workbench-store";
+import { askConfirm } from "../shared/messages/store";
+import { getWording, termFor } from "../shared/terms";
 
 import type { PropertiesTab } from "../../workbench/properties-tabs";
 

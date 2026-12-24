@@ -6,12 +6,12 @@
 import type { KeyAction } from "../../model/action-types";
 import { keyForks, keyTiming } from "../../model/key-behavior";
 import { labelAt } from "../../model/behavior-labels";
-import { useWorkbench } from "../state";
-import { termFor, useTerms, useWording } from "../terms";
-import { useKeyText } from "../useKeyText";
-import { morseProfileSummary } from "../morse-profile";
+import { useWorkbench } from "../shared/state";
+import { termFor, useTerms, useWording } from "../shared/terms";
+import { useKeyText } from "../shared/useKeyText";
+import { morseProfileSummary } from "../shared/morse-profile";
 import { LIBRARY_KINDS } from "../behaviors/library";
-import { modifierText } from "../keyface/modifiers";
+import { modifierText } from "../shared/keyface/modifiers";
 import { timingInputOf } from "../../workbench/wanted";
 
 export function KeyBehavior({ action, doubleTapFork }: { action: KeyAction; doubleTapFork: number | null }) {

@@ -126,8 +126,8 @@ describe("every ADR", () => {
 
 describe("the checks themselves", () => {
   it("find paths, ADRs and todo items, and skip drawings and placeholders", () => {
-    const md = "See `src/ui/terms.ts`, `ui/<id>.tsx` and ADR 0012, 0021 and 0022; todo 1, 2.\n```\n`src/nowhere.ts`\n```";
-    expect(codePaths(md)).toEqual(["src/ui/terms.ts"]);
+    const md = "See `src/ui/shared/terms.ts`, `ui/<id>.tsx` and ADR 0012, 0021 and 0022; todo 1, 2.\n```\n`src/nowhere.ts`\n```";
+    expect(codePaths(md)).toEqual(["src/ui/shared/terms.ts"]);
     expect(adrNumbers(md)).toEqual(["0012", "0021", "0022"]);
     expect(todoNumbers(md)).toEqual(["1", "2"]);
   });

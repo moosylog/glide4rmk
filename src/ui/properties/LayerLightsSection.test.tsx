@@ -11,7 +11,7 @@ import { stub48Board } from "../../session/mock/stub48";
 import { renderInWorkbench } from "../../test/workbench";
 import { openBundle } from "../../workbench/open";
 import { speak, VOICES } from "../../test/voices";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { initialWorkbenchState } from "../../workbench";
 import { LayerLightsSection } from "./LayerLightsSection";
 

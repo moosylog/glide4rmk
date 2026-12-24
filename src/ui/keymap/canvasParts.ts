@@ -1,4 +1,4 @@
-// The features' parts of the keymap's canvas (ui/canvas/part.ts) as one. The
+// The features' parts of the keymap's canvas (ui/shared/canvas/part.ts) as one. The
 // order of the list decides, and KeymapCenter.tsx writes it once: a later look
 // goes over an earlier one, menu entries and bars follow each other, and of a
 // decoration, a message or a board the first is the one shown. Presses have an
@@ -8,9 +8,9 @@ import { Children } from "react";
 import type { KeyAction } from "../../model/action-types";
 import type { KeyDecoration } from "../../model/decorations";
 import type { KeyView } from "../../model/keyboard";
-import type { KeyDecor } from "../canvas/decor";
-import type { CanvasPart, PartBoard, PartDevices } from "../canvas/part";
-import type { MenuEntry } from "../RowMenu";
+import type { KeyDecor } from "../shared/canvas/decor";
+import type { CanvasPart, PartBoard, PartDevices } from "../shared/canvas/part";
+import type { MenuEntry } from "../shared/RowMenu";
 
 export function combineParts(parts: readonly CanvasPart[]) {
   return {

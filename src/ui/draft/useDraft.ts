@@ -4,12 +4,12 @@
 // draft is held here, not on the keyboard (docs/adr/0010-draft-and-live.md).
 
 import { useMemo, useRef } from "react";
-import { askConfirm, showToast } from "../messages/store";
-import { useBusy, useWorkbench } from "../state";
+import { askConfirm, showToast } from "../shared/messages/store";
+import { useBusy, useWorkbench } from "../shared/state";
 import { draftGroups, draftSize, type DraftGroup } from "../../workbench/draft/changes";
 import { liveSendDue, sendWaits } from "../../workbench/draft/selectors";
 import { UNATTENDED } from "../../workbench/draft/send";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 import { inDraft } from "../../model/link-state";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;

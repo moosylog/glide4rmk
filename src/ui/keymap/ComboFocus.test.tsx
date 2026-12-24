@@ -10,7 +10,7 @@ import { emptyCombo } from "../../model/slots";
 import { openBundle } from "../../workbench/open";
 import { initialWorkbenchState } from "../../workbench";
 import { type ConnectedBundle } from "../../session/bundle";
-import { WorkbenchContext } from "../state";
+import { WorkbenchContext } from "../shared/state";
 import { ComboList } from "../sidepanel/ComboList";
 import { ComboEditor } from "./ComboEditor";
 import { ComboFocusCanvas } from "./ComboFocusCanvas";

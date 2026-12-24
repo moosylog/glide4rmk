@@ -2,9 +2,9 @@
 // it is as GLIDE's: its own line, saying what it finds there.
 
 import { useEffect, useRef } from "react";
-import { cx } from "../cx";
-import { SearchIcon } from "../icons";
-import { hasDesktopInput } from "../use-phone";
+import { cx } from "../shared/cx";
+import { SearchIcon } from "../shared/icons";
+import { hasDesktopInput } from "../shared/use-phone";
 
 export function PickSearchBox({
   query,

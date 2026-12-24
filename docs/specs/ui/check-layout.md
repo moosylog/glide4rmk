@@ -47,7 +47,7 @@ Guard window
 | Saved-file round-trip check (`config/saved-check.ts`) | `src/workbench/layout-check-saved.ts` |
 | Window open state (resets on workbench end, ADR 0024) | `src/ui/check/store.ts` |
 | Urgency grouping (`urgency.ts`) | `src/ui/check/urgency.ts` |
-| Two-voice wording and physical key / behavior naming | `src/ui/check/format.ts`, `src/ui/terms-check.ts` |
+| Two-voice wording and physical key / behavior naming | `src/ui/check/format.ts`, `src/ui/shared/terms-check.ts` |
 | Fixes, duplicate names and a note's signature | `src/workbench/layout-check-fixes.ts`, `src/operations/fixes.ts` |
 | Hidden notes | `src/ui/check/useGuardReport.ts` |
 | Modal window, severity filter, list by urgency then mechanism, one-click navigation | `src/ui/check/CheckLayoutWindow.tsx` |
@@ -67,7 +67,7 @@ Guard window
 
 - Matrix holes absent from `bundle.model.keys` are skipped when checking keys.
 - "Check file save" appears only when the board has registered document tools and no incomplete reads.
-- Every category heading, finding sentence, behavior kind, and jump label follows the active voice (`Friendly` | `RMK`) via `WordingPill` and `src/ui/terms-check.ts`.
+- Every category heading, finding sentence, behavior kind, and jump label follows the active voice (`Friendly` | `RMK`) via `WordingPill` and `src/ui/shared/terms-check.ts`.
 
 ## Tests
 

@@ -6,18 +6,18 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { Action, ModifierCombination } from "../../model/action-types";
-import { anyModifier } from "../labels";
-import { modifierText } from "../keyface/modifiers";
-import { useOs } from "../preferences";
+import { anyModifier } from "../shared/labels";
+import { modifierText } from "../shared/keyface/modifiers";
+import { useOs } from "../shared/preferences";
 import { ModGrid } from "./ModGrid";
 import { noModifiers } from "../../model/slots";
-import { Button } from "../kit";
-import { cx } from "../cx";
+import { Button } from "../shared/kit";
+import { cx } from "../shared/cx";
 import { PickKey } from "./PickKey";
 import { isTapPattern } from "./pickKey";
 import { LAYER_ACTION_KINDS, layerAction, type LayerActionKind } from "./layer-kinds";
 import { PICKED_TILE } from "./pickTiles";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 
 function Keycap({
   children,

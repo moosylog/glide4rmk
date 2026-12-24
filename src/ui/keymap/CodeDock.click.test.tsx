@@ -11,7 +11,7 @@ import { plain36Board } from "../../session/mock/plain36";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { TopBar } from "../TopBar";
 import { KeymapScreen } from "../Workbench";
-import { setWording } from "../terms";
+import { setWording } from "../shared/terms";
 
 function KeymapWithBar() {
   return (

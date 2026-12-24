@@ -9,9 +9,9 @@ import type { Fork, Morse } from "../../model/action-types";
 import { morsePatternGlyph } from "../../model/morse";
 import type { BehaviorKind } from "../../model/behavior-labels";
 import type { BehaviorUse } from "../../domain";
-import { termFor, type TermId, type Wording } from "../terms";
-import { actionLabel, keyActionGlyph, type TextContext } from "../labels";
-import { morseProfileSummary } from "../morse-profile";
+import { termFor, type TermId, type Wording } from "../shared/terms";
+import { actionLabel, keyActionGlyph, type TextContext } from "../shared/labels";
+import { morseProfileSummary } from "../shared/morse-profile";
 import type { SiteRef } from "../../workbench/usage";
 import {
   BEHAVIOR_ORDER,
@@ -54,7 +54,7 @@ export interface LibraryRow {
 }
 
 interface KindInfo {
-  /** The list's name, in both voices (ui/terms.ts). */
+  /** The list's name, in both voices (ui/shared/terms.ts). */
   term: TermId;
   /** One of them, in the row name ("Macro 3"), in both voices. */
   one: TermId;
@@ -70,7 +70,7 @@ export const LIBRARY_KINDS: Record<LibraryKind, KindInfo> = {
 export const LIBRARY_ORDER: readonly LibraryKind[] = BEHAVIOR_ORDER;
 
 export interface LibraryInput extends BehaviorRowsInput {
-  /** The app's voice for row names (ui/terms.ts). */
+  /** The app's voice for row names (ui/shared/terms.ts). */
   wording: Wording;
   /** How details read: modifiers for the chosen computer, layer keys as their layers' names. */
   text: TextContext;

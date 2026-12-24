@@ -13,7 +13,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import type { WorkbenchState } from "../../workbench";
 import {
   boardGrid,
@@ -29,14 +29,14 @@ import {
 import { sameClip, serializeKeyClip } from "../../model/clip";
 import type { MatrixPlace } from "../../model/key-grid";
 import { selectedKeys, selectionWith } from "../../model/key-selection";
-import { showToast } from "../messages/store";
+import { showToast } from "../shared/messages/store";
 import { heldKeys, heldOf, magicClipboard, useHeldClip, type HeldClip } from "./clipStore";
 import { pasteBlocked } from "./clipBar";
 import { clipboardText, putOnClipboard } from "./useMagicClipboard";
 import { inClipList, keyClipboardShortcut } from "../keymap/clipboardShortcut";
-import { useKeyText } from "../useKeyText";
-import { useTerms } from "../terms";
-import { useCapabilities } from "../use-capabilities";
+import { useKeyText } from "../shared/useKeyText";
+import { useTerms } from "../shared/terms";
+import { useCapabilities } from "../shared/use-capabilities";
 import { useLightsBoard } from "../lighting/useLightsBoard";
 
 function clipboardBoard(state: WorkbenchState, cols: number): ClipboardBoard {

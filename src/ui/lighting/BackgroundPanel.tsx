@@ -5,11 +5,11 @@
 
 import { useState } from "react";
 import type { LightingBackgroundMode } from "../../model/lighting-types";
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import { wireHsvCss } from "./decor";
-import { Segmented } from "../kit";
+import { Segmented } from "../shared/kit";
 import { Slider } from "./Slider";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 import { lightingStateOf } from "../../workbench/wanted";
 
 const MODES: LightingBackgroundMode[] = ["Solid", "Breathe"];

@@ -4,13 +4,13 @@
 
 import { decorationAt } from "../../model/decorations";
 import type { KeyView } from "../../model/keyboard";
-import { useFaceContext } from "../keyface/useFaceContext";
-import { keyLook } from "../keyface/keyLook";
-import { KeyboardCanvas } from "../KeyboardCanvas";
-import type { KeyDecor } from "../canvas/decor";
-import { usePreference, PREFERENCES } from "../preferences";
-import { useWorkbench } from "../state";
-import { useKeyText } from "../useKeyText";
+import { useFaceContext } from "../shared/keyface/useFaceContext";
+import { keyLook } from "../shared/keyface/keyLook";
+import { KeyboardCanvas } from "../shared/KeyboardCanvas";
+import type { KeyDecor } from "../shared/canvas/decor";
+import { usePreference, PREFERENCES } from "../shared/preferences";
+import { useWorkbench } from "../shared/state";
+import { useKeyText } from "../shared/useKeyText";
 
 export function LayerSheet({ layer }: { layer: number }) {
   const { bundle, state } = useWorkbench();

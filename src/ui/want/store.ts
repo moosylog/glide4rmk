@@ -2,7 +2,7 @@
 // was typed: the top bar's button opens it; a pick, ×, Escape or a click
 // beside it closes it. Ends with the workbench (ADR 0024).
 
-import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "../shared/workbench-store";
 
 const open = createWorkbenchStore(false);
 const typed = createWorkbenchStore("");

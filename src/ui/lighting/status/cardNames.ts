@@ -1,7 +1,7 @@
 // The status cards' names.
 
 import { cardKind, cardNumber, type CardId } from "../../../model/lighting/status-match";
-import type { useTerms } from "../../terms";
+import type { useTerms } from "../../shared/terms";
 
 export const LOCK_CARDS: readonly CardId[] = ["caps_lock", "num_lock", "scroll_lock"];
 

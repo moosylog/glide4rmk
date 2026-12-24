@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench } from "../../test/mount";
 import { at, transferMap } from "../../model/boards/transfer";
-import { keptMapping } from "../board-mapping";
+import { keptMapping } from "../shared/board-mapping";
 import { ConversionMapping } from "./ConversionMapping";
 
 const choose = (select: HTMLSelectElement, value: string) => {

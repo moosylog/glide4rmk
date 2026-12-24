@@ -7,13 +7,13 @@
 
 import { lazy, Suspense, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { CloseIcon, SpinnerIcon } from "../icons";
-import { useWorkbench } from "../state";
-import { useCapabilities } from "../use-capabilities";
-import { useSharedDocumentTransfer } from "../transfer-actions";
+import { CloseIcon, SpinnerIcon } from "../shared/icons";
+import { useWorkbench } from "../shared/state";
+import { useCapabilities } from "../shared/use-capabilities";
+import { useSharedDocumentTransfer } from "../shared/transfer-actions";
 import { DetailsSection } from "./DetailsSection";
 import { RoomSection } from "./RoomSection";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 import { FirmwareOptions } from "./FirmwareOptions";
 import { dismissProperties, leaveProperties, usePropertiesTab } from "./store";
 import { PropertiesNav } from "./PropertiesNav";

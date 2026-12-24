@@ -1,6 +1,6 @@
 # Glossary
 
-One word, one meaning. Code, docs and screens use these terms. The app's own words, in both voices, are in `src/ui/terms.ts`; where the voices differ, both are given here as RMK / Friendly.
+One word, one meaning. Code, docs and screens use these terms. The app's own words, in both voices, are in `src/ui/shared/terms.ts`; where the voices differ, both are given here as RMK / Friendly.
 
 - **Flow:** a `.flows` file (`flows/`): a jq script with a title and choices that reads the keyboard's description and gives back operations, run as one change. See ADR 0025.
 - **Capability:** a declared unit of keyboard functionality (for example `lighting.rules`) with limits and semantics. See ADR 0002.

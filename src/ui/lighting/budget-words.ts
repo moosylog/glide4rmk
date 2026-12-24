@@ -3,7 +3,7 @@
 // style pool, what to do (the counting: model/lighting/scene-budget).
 
 import { layerShares, overBy, stylesOverBy, type SceneBudget } from "../../model/lighting/scene-budget";
-import type { TermId, TermValues } from "../terms";
+import type { TermId, TermValues } from "../shared/terms";
 
 type Term = (id: TermId, values?: TermValues) => string;
 

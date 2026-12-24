@@ -1,14 +1,14 @@
 // Properties → Details → Key mapping (todo 33): where each key
 // lands when the layout is converted to the other MoErgo board. The built-in
 // map is the start; each key can be sent to another place or left out, and the
-// result is kept in this browser (ui/board-mapping.ts) for the next conversion.
+// result is kept in this browser (ui/shared/board-mapping.ts) for the next conversion.
 
 import { useState } from "react";
 import { at, boardModelOf, moergoBoardOf, parsePosition, transferMap } from "../../model/boards/transfer";
 import { sameMapping, withKeyMoved, type KeyMapping } from "../../model/boards/transfer-edits";
-import { keepMapping, keptMapping } from "../board-mapping";
-import { Button } from "../kit";
-import { useWorkbench } from "../state";
+import { keepMapping, keptMapping } from "../shared/board-mapping";
+import { Button } from "../shared/kit";
+import { useWorkbench } from "../shared/state";
 
 const OPEN = "Left out";
 const SELECT = "min-w-0 cursor-pointer rounded-lg border border-line bg-raised px-2 py-1 text-body text-ink hover:border-line-strong";

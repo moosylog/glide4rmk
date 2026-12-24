@@ -29,4 +29,4 @@ The workbench had seven modes named after protocol surfaces (Keymap, Lighting, E
 
 ## Kept true by
 
-`src/ui/areas.test.ts`, `src/ui/theme/typography.test.ts`
+`src/ui/shared/areas.test.ts`, `src/ui/shared/theme/typography.test.ts`

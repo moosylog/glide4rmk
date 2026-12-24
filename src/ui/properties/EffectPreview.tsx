@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { cssRgb } from "../../model/lighting/color";
 import { effectKind } from "../../model/lighting/effect-kinds";
 import { ledPositions } from "../../model/lighting/led-positions";
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import { lightClock } from "../lighting/useBoardLights";
 import { useEffectEngine } from "../lighting/useEffectEngine";
 import { extensionOf, effectProgramOf } from "../../workbench/wanted";

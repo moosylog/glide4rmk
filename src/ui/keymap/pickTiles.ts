@@ -2,7 +2,7 @@
 // by its HID code, or anything else by its action. No React.
 
 import type { Action, HidKeyCode } from "../../model/action-types";
-import { capLabel } from "../labels";
+import { capLabel } from "../shared/labels";
 
 /** What a tile puts on the key: an action for the slot being filled, "Transparent"
  *  (falls through to the layer below) or a tap pattern, which is the whole key. */

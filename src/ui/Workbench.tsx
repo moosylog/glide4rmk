@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { openWorkbench } from "../workbench";
 import { type ConnectedBundle } from "../session/bundle";
 import { firmwareFactsOf, resolveCapabilities } from "../capabilities";
-import { WorkbenchContext, useWorkbench } from "./state";
+import { WorkbenchContext, useWorkbench } from "./shared/state";
 import { TopBar } from "./TopBar";
 import { CodeDock } from "./keymap/CodeDock";
 import { useCodeDockOpen } from "./keymap/codeDockStore";
@@ -22,13 +22,13 @@ import { ComboFocusCanvas } from "./keymap/ComboFocusCanvas";
 import { useComboFocus } from "./keymap/useComboFocus";
 import { BoardEditor } from "./BoardEditor";
 import { useEditorBeside } from "./shared/use-editor-beside";
-import { PREFERENCES, usePreference } from "./preferences";
+import { PREFERENCES, usePreference } from "./shared/preferences";
 import { offerWorkbench } from "./webmcp";
 import { CheckLayoutWindow } from "./check/CheckLayoutWindow";
 import { useCheckLayoutOpen } from "./check/store";
 import { useFlowsOpen } from "./flows/store";
 import { SidePanel } from "./sidepanel/SidePanel";
-import { SpinnerIcon } from "./icons";
+import { SpinnerIcon } from "./shared/icons";
 
 const AdvancedSection = lazy(() =>
   import("./advanced/AdvancedMode").then((m) => ({ default: m.AdvancedSection })),
@@ -50,19 +50,19 @@ function SectionLoading() {
   );
 }
 import { LIBRARY_ORDER } from "./behaviors/library";
-import { ResizeHandle } from "./panes";
-import { usePaneSize } from "./use-pane-size";
+import { ResizeHandle } from "./shared/panes";
+import { usePaneSize } from "./shared/use-pane-size";
 import { useTabColumnHeight } from "./shared/tabColumnHeight";
-import { browserStorage, SETTING_KEYS } from "./settings";
-import { InspectorShell } from "./kit";
-import { cx } from "./cx";
+import { browserStorage, SETTING_KEYS } from "./shared/settings";
+import { InspectorShell } from "./shared/kit";
+import { cx } from "./shared/cx";
 import { historyShortcut } from "../model/history";
 import { busyOf } from "../model/busy-state";
-import { useTerms } from "./terms";
-import { getLocaleId, subscribeLocale } from "./locale";
-import { areaOfSection, areasFor, sectionTerm, type Area, type AreaId, type SectionId } from "./areas";
-import { DocumentTransferContext, useDocumentTransfer, type OpenFile } from "./transfer-actions";
-import { endWorkbench } from "./workbench-store";
+import { useTerms } from "./shared/terms";
+import { getLocaleId, subscribeLocale } from "./shared/locale";
+import { areaOfSection, areasFor, sectionTerm, type Area, type AreaId, type SectionId } from "./shared/areas";
+import { DocumentTransferContext, useDocumentTransfer, type OpenFile } from "./shared/transfer-actions";
+import { endWorkbench } from "./shared/workbench-store";
 import { useContractHandle } from "./device/useContractHandle";
 /** The sections of the current area, when it has more than one. */
 function SectionTabs({
@@ -245,7 +245,7 @@ export function Workbench({
   useSyncExternalStore(subscribeLocale, getLocaleId, getLocaleId);
 
   // The areas and their sections come from what the keyboard and the session
-  // offer (src/ui/areas.ts).
+  // offer (src/ui/shared/areas.ts).
   const areas = useMemo(() => {
     const capabilities = resolveCapabilities(firmwareFactsOf(bundle));
     return areasFor({

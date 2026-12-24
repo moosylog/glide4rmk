@@ -5,11 +5,11 @@
 // (sidepanel/useLayerLightsMenu.tsx); the Colors tab clears the lights left on a
 // slot the list does not show (properties/LayerLightsSection.tsx).
 
-import { useBusy, useWorkbench } from "../state";
-import { useCapability } from "../use-capabilities";
-import { useTerms } from "../terms";
-import { layerName } from "../layer-names";
-import { askConfirm, showToast } from "../messages/store";
+import { useBusy, useWorkbench } from "../shared/state";
+import { useCapability } from "../shared/use-capabilities";
+import { useTerms } from "../shared/terms";
+import { layerName } from "../shared/layer-names";
+import { askConfirm, showToast } from "../shared/messages/store";
 import type { ChangeDestination, IoWriteResult } from "../../workbench";
 import { sceneBudget } from "../../model/lighting/scene-budget";
 import { occupiedLayers } from "../../model/layer-names";

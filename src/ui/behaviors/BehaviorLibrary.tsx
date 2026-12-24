@@ -6,11 +6,11 @@
 // label and Show me.
 
 import { useState } from "react";
-import { useWorkbench } from "../state";
-import { termFor, useTerms } from "../terms";
-import { Button, TextInput } from "../kit";
-import { cx } from "../cx";
-import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from "../icons";
+import { useWorkbench } from "../shared/state";
+import { termFor, useTerms } from "../shared/terms";
+import { Button, TextInput } from "../shared/kit";
+import { cx } from "../shared/cx";
+import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from "../shared/icons";
 import { useLibraryInput } from "./useLibrary";
 import { useBehaviorActions } from "./useBehaviorActions";
 import { useBehaviorKinds } from "./useBehaviorKinds";

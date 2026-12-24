@@ -26,4 +26,4 @@ GLIDE4RMK had two hand-written themes (dark, light) in `index.css`, a small Sett
 
 ## Kept true by
 
-`src/ui/theme/themes.test.ts`, `src/ui/theme/colours.test.ts`, `src/ui/keyface/keyFace.test.ts`, `src/architecture/modifier-text.test.ts`, `src/ui/SettingsPanel.test.tsx`
+`src/ui/shared/theme/themes.test.ts`, `src/ui/shared/theme/colours.test.ts`, `src/ui/shared/keyface/keyFace.test.ts`, `src/architecture/modifier-text.test.ts`, `src/ui/SettingsPanel.test.tsx`

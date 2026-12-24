@@ -1,9 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { SettingsBody } from "./SettingsPanel";
-import { PREFERENCES, resetPreferences } from "./preferences";
-import { setTheme } from "./theme";
-import { THEME_IDS, themeList } from "./theme/themes";
+import { PREFERENCES, resetPreferences } from "./shared/preferences";
+import { setTheme } from "./shared/theme";
+import { THEME_IDS, themeList } from "./shared/theme/themes";
 
 describe("Settings", () => {
   afterEach(() => resetPreferences());

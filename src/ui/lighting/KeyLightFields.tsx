@@ -5,11 +5,11 @@
 import { useState, type ReactNode } from "react";
 import { SPEEDS, speedOf, speedTiming, type KeyLight, type Speed } from "../../model/lighting/key-light";
 import type { EffectKind } from "../../model/lighting/effect";
-import { ColorChoice } from "../color/ColorChoice";
+import { ColorChoice } from "../shared/color/ColorChoice";
 import { EffectTimingFields } from "./EffectEditor";
-import { cx } from "../cx";
+import { cx } from "../shared/cx";
 import type { KeyLights } from "./useKeyLights";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 
 const EFFECTS: Array<{ id: EffectKind; label: string }> = [
   { id: "Solid", label: "Steady" },

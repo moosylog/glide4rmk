@@ -3,8 +3,8 @@
 // editor open it is the way back to the cards, with the name and the card.
 
 import type { ReactNode } from "react";
-import { CloseIcon, ChevronRightIcon, PencilIcon } from "../../icons";
-import { termFor, useTerms, useWording } from "../../terms";
+import { CloseIcon, ChevronRightIcon, PencilIcon } from "../../shared/icons";
+import { termFor, useTerms, useWording } from "../../shared/terms";
 import { LIBRARY_KINDS, type LibraryKind } from "../library";
 import { KindIcon } from "./KindIcon";
 

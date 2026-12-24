@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { BoardEditor } from "../BoardEditor";
-import { getMessages } from "../messages/store";
+import { getMessages } from "../shared/messages/store";
 import { SettingsPanel } from "../SettingsPanel";
 import { KeymapCenter } from "./KeymapCenter";
 

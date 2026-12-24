@@ -11,11 +11,11 @@ import {
   removePointingDevice,
 } from "../../model/pointing";
 import type { PointingConfig } from "../../model/action-types";
-import { PlusIcon, TrashIcon, WarningIcon } from "../icons";
-import { Button, SectionLabel, TextInput } from "../kit";
-import { askConfirm } from "../messages/store";
-import { useWorkbench } from "../state";
-import { useCapabilities } from "../use-capabilities";
+import { PlusIcon, TrashIcon, WarningIcon } from "../shared/icons";
+import { Button, SectionLabel, TextInput } from "../shared/kit";
+import { askConfirm } from "../shared/messages/store";
+import { useWorkbench } from "../shared/state";
+import { useCapabilities } from "../shared/use-capabilities";
 import { PadIcon } from "./PadIcon";
 import { usePadLabel, usePadWords } from "./padWords";
 import { openTouchpad } from "./touchpadWindow";

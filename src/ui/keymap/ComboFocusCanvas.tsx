@@ -5,14 +5,14 @@
 import { useEffect } from "react";
 import type { KeyView } from "../../model/keyboard";
 import { actionThrough, comboHasKey } from "../../model/combos";
-import { BoardWell, KeyboardCanvas, type KeyDecor } from "../KeyboardCanvas";
-import { Button } from "../kit";
-import { WarningIcon } from "../icons";
+import { BoardWell, KeyboardCanvas, type KeyDecor } from "../shared/KeyboardCanvas";
+import { Button } from "../shared/kit";
+import { WarningIcon } from "../shared/icons";
 import { keyPlaceName } from "../../model/key-address";
 
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import type { ComboFocus } from "./useComboFocus";
-import { useKeyText } from "../useKeyText";
+import { useKeyText } from "../shared/useKeyText";
 
 const NEEDS = {
   keys: "Needs at least 2 keys",

@@ -1,6 +1,6 @@
 // What PrintHost.tsx is asked to make of a layer (ADR 0096).
 
-import { createWorkbenchStore } from "../workbench-store";
+import { createWorkbenchStore } from "../shared/workbench-store";
 
 export type Job = { layer: number; to: "paper" | "picture"; name: string } | null;
 

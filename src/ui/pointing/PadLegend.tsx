@@ -3,9 +3,9 @@
 // the button the pad uses lit, or arrow keys for a pad that presses keys. A
 // pencil at the bottom says it can be changed, always, so a touch screen shows
 // it too. The whole sentence, and "click to configure", are its tooltip.
-// In SVG units around the pad's centre (canvas/devices.tsx).
+// In SVG units around the pad's centre (shared/canvas/devices.tsx).
 
-import type { PadLegendView } from "../canvas/decor";
+import type { PadLegendView } from "../shared/canvas/decor";
 import { ModeIconPaths } from "./ModeIcon";
 import { MOUSE_VIEWBOX, MouseParts } from "./MouseDrawing";
 import { PadIconPaths } from "./PadIcon";

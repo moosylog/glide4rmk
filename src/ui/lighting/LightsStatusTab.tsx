@@ -6,11 +6,11 @@
 
 import { useEffect, useRef } from "react";
 import type { KeyView } from "../../model/keyboard";
-import { layerName } from "../layer-names";
-import { SectionLabel } from "../kit";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { useCapabilities } from "../use-capabilities";
+import { layerName } from "../shared/layer-names";
+import { SectionLabel } from "../shared/kit";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { useCapabilities } from "../shared/use-capabilities";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { FirmwareRulesPanel } from "./FirmwareRulesPanel";
 import { LOCK_CARDS } from "./status/cardNames";

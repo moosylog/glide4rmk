@@ -2,9 +2,9 @@
 // free slot or this one set with its name (and, for a profile, the keys that
 // can make it a hold); says so, and why when it cannot.
 
-import { useWorkbench } from "../../state";
-import { termFor, useWording } from "../../terms";
-import { showToast } from "../../messages/store";
+import { useWorkbench } from "../../shared/state";
+import { termFor, useWording } from "../../shared/terms";
+import { showToast } from "../../shared/messages/store";
 import type { MatrixPosition } from "../../../model/action-types";
 import type { AnyBehavior, BehaviorValues } from "../../../operations";
 import { LIBRARY_KINDS, type LibraryKind } from "../library";

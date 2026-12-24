@@ -108,7 +108,7 @@ export interface BoardProfile {
     label: string;
     hint: string;
     danger?: boolean;
-    /** The key picture it shows (a name in ui/keyface/keyIconData.ts). */
+    /** The key picture it shows (a name in ui/shared/keyface/keyIconData.ts). */
     icon?: string;
   }[];
   /** Where each key sits, by matrix "row,col", for the simulated and offline boards: its centre in

@@ -11,13 +11,13 @@ import { memorySession, type BoardSpec } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";
 import { offlineBoard } from "../../session/offline/board";
 import { mountWorkbench, type Mounted, type MountOptions } from "../../test/mount";
-import { MessageHost } from "../messages/MessageHost";
-import { getMessages } from "../messages/store";
+import { MessageHost } from "../shared/messages/MessageHost";
+import { getMessages } from "../shared/messages/store";
 import { SidePanel } from "../sidepanel/SidePanel";
 import { LayerLightsSection } from "./LayerLightsSection";
 import { layerName } from "../../model/layer-names";
 import { layerMetadataOf } from "../../workbench/wanted";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };
 const go60 = offlineBoard("go60");

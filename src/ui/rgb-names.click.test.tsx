@@ -9,8 +9,8 @@ import { glove80Board } from "../session/mock/glove80";
 import { memorySession } from "../session/mock/board";
 import { mountWorkbench } from "../test/mount";
 import { speak, VOICES } from "../test/voices";
-import { termFor } from "./terms";
-import { useWorkbench } from "./state";
+import { termFor } from "./shared/terms";
+import { useWorkbench } from "./shared/state";
 import { ReviewWindow } from "./draft/ReviewWindow";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };

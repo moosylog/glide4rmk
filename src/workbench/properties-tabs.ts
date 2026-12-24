@@ -6,7 +6,7 @@ import type { CapabilityId } from "../capabilities";
 
 export type PropertiesTab = "details" | "room" | "options" | "studio" | "keyboard" | "testkeys";
 
-/** A tab's words in ui/terms-properties.ts; the timings tab keeps its old id. */
+/** A tab's words in ui/shared/terms-properties.ts; the timings tab keeps its old id. */
 export const tabTerm = (tab: PropertiesTab) => `properties.${tab === "options" ? "timings" : tab}` as const;
 
 /** The tabs of the Lights panel under the board (ui/lighting/LightsEditor.tsx): Effects, Key colors, Status. */

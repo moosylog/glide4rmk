@@ -10,8 +10,8 @@ import { defaultPointingMode } from "../../model/pointing";
 import { plain36Board } from "../../session/mock/plain36";
 import { isDisabled, mountWorkbench, type Mounted } from "../../test/mount";
 import { speak } from "../../test/voices";
-import { MessageHost } from "../messages/MessageHost";
-import { resetMessages } from "../messages/store";
+import { MessageHost } from "../shared/messages/MessageHost";
+import { resetMessages } from "../shared/messages/store";
 import { SidePanel } from "./SidePanel";
 
 const mo = (layer: number): KeyAction => ({ Single: { LayerOn: layer } });

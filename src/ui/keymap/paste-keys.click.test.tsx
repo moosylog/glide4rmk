@@ -7,10 +7,10 @@
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { selectedKeys } from "../../model/key-selection";
-import { getMessages } from "../messages/store";
+import { getMessages } from "../shared/messages/store";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { KeymapCenter } from "./KeymapCenter";
 
 const COLS = 14;

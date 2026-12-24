@@ -5,8 +5,8 @@ import type { Fork, KeyAction, Morse } from "../../model/wire";
 import { DOUBLE_TAP_PATTERN, HOLD_PATTERN, TAP_PATTERN } from "../../model/key-slots";
 import { emptyFork, emptyMorse, noModifiers } from "../../model/slots";
 import { noLabels, withLabel } from "../../model/behavior-labels";
-import { PREFERENCES, type OsChoice } from "../preferences";
-import { WorkbenchContext } from "../state";
+import { PREFERENCES, type OsChoice } from "../shared/preferences";
+import { WorkbenchContext } from "../shared/state";
 import { KeyEditor } from "./KeyEditor";
 
 const A = { Single: { Key: { Hid: "A" } } } as unknown as KeyAction;

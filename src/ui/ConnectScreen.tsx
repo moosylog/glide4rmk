@@ -18,13 +18,13 @@ import {
   WarningIcon,
   FileConfigIcon,
   LinkIcon,
-} from "./icons";
-import { Button } from "./kit";
-import { cx } from "./cx";
-import { UNAVAILABLE_REASON } from "./session-labels";
+} from "./shared/icons";
+import { Button } from "./shared/kit";
+import { cx } from "./shared/cx";
+import { UNAVAILABLE_REASON } from "./shared/session-labels";
 import { NEW_LAYOUT_BOARDS } from "../config/document-board";
-import { useTerms, type TermId } from "./terms";
-import type { LayoutSource } from "./transfer-actions";
+import { useTerms, type TermId } from "./shared/terms";
+import type { LayoutSource } from "./shared/transfer-actions";
 import { UrlImportDialog } from "./UrlImportDialog";
 import type { MoErgoBoard } from "../model/boards/transfer";
 import { profileById } from "../model/boards/profiles";

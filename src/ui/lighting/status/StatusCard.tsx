@@ -7,10 +7,10 @@ import type { LightingRgb8 } from "../../../model/lighting-types";
 import { cssRgb } from "../../../model/lighting/color";
 import { cardDots } from "../../../model/lighting/status-cards";
 import { keyCards, type CardId } from "../../../model/lighting/status-match";
-import { MiniBoard } from "../../canvas/MiniBoard";
-import { cx } from "../../cx";
-import { useWorkbench } from "../../state";
-import { useTerms } from "../../terms";
+import { MiniBoard } from "../../shared/canvas/MiniBoard";
+import { cx } from "../../shared/cx";
+import { useWorkbench } from "../../shared/state";
+import { useTerms } from "../../shared/terms";
 import { CardIcon } from "./cardInfo";
 import type { StatusCards } from "./useStatusCards";
 

@@ -6,11 +6,11 @@
 // running effect off so the stored lights show alone; the effect on top stays.
 
 import { useState } from "react";
-import { layerName } from "../layer-names";
-import { Button, Segmented } from "../kit";
-import { askConfirm, showToast } from "../messages/store";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import { layerName } from "../shared/layer-names";
+import { Button, Segmented } from "../shared/kit";
+import { askConfirm, showToast } from "../shared/messages/store";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 import type { Studio } from "./useStudio";
 import { RemoveEffect } from "./RemoveEffect";
 import { extensionLayersOf, extensionOf, layerMetadataOf } from "../../workbench/wanted";

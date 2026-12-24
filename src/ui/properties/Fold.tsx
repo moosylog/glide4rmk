@@ -4,7 +4,7 @@
 // <details> to nothing.
 
 import { useState, type ReactNode } from "react";
-import { cx } from "../cx";
+import { cx } from "../shared/cx";
 
 export function Fold({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);

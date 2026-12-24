@@ -3,7 +3,7 @@
 // on the way there.
 
 import { useRef } from "react";
-import { cx } from "../cx";
+import { cx } from "../shared/cx";
 
 export function Slider({
   label,

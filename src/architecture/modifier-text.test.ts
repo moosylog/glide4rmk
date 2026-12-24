@@ -1,5 +1,5 @@
 // Modifiers read the way the chosen computer writes them: ⌘ on a Mac, Ctrl and
-// Windows elsewhere. One file knows how (ui/keyface/modifiers.ts); text and key
+// Windows elsewhere. One file knows how (ui/shared/keyface/modifiers.ts); text and key
 // faces ask it. A Mac symbol written straight into a screen or a label is how
 // the key editor came to show ⌘ on Windows, so code never spells one out.
 // Comments may: they explain, they are never shown.
@@ -12,7 +12,7 @@ const SYMBOLS = /[⌃⌥⇧⌘⊞❖]/;
 
 /** Files that may spell a modifier symbol, and why. */
 const ALLOWED: Record<string, string> = {
-  "src/ui/keyface/modifiers.ts": "the one place that knows how each computer writes a modifier",
+  "src/ui/shared/keyface/modifiers.ts": "the one place that knows how each computer writes a modifier",
   "src/model/boards/glove80.ts": "the legends printed on the Glove80's own keycaps",
 };
 
@@ -30,7 +30,7 @@ function sources(dir: string): string[] {
 const withoutComments = (code: string) => code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
 
 describe("modifier text", () => {
-  it("comes from keyface/modifiers.ts, never a symbol written into the code", () => {
+  it("comes from shared/keyface/modifiers.ts, never a symbol written into the code", () => {
     const found = [...sources("src/ui"), ...sources("src/model")].flatMap((path) => {
       if (ALLOWED[path]) return [];
       const code = withoutComments(readFileSync(new URL(path, ROOT), "utf8"));

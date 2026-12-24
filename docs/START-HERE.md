@@ -42,7 +42,7 @@ The app is `src/`, a folder per layer: [ARCHITECTURE.md](ARCHITECTURE.md) says w
 2. **One way to the keyboard.** Every write reads fresh, writes only the difference and reads it back (`src/sync/`, [specs/sync.md](specs/sync.md)). Never write a whole table "to be sure"; never add a write that skips the path.
 3. **A change is a pure function.** A bulk change is an operation in `src/operations/`, image in, image out, with a plain test. Guard judges its result once; it is one Undo step.
 4. **One place per fact.** A board's facts are its profile in `src/model/boards/`; what a keyboard can do is a capability. Nothing else names a board or reads a raw firmware field (`src/architecture/board-facts.ts`, `probing.ts`).
-5. **Only the design system.** Theme tokens, the named type sizes, words from `ui/terms.ts`, modifiers as the person's computer writes them; tests fail otherwise ([STYLE-GUIDE.md](STYLE-GUIDE.md)).
+5. **Only the design system.** Theme tokens, the named type sizes, words from `ui/shared/terms.ts`, modifiers as the person's computer writes them; tests fail otherwise ([STYLE-GUIDE.md](STYLE-GUIDE.md)).
 
 ## Adding something
 
@@ -50,6 +50,6 @@ The app is `src/`, a folder per layer: [ARCHITECTURE.md](ARCHITECTURE.md) says w
 - **An operation:** a pure `run(image, input, facts)` in `src/operations/`, its inputs described as data, listed in `operations/catalog.ts`, with a test in `operations/`. Screens call it with `io.apply(name, input)` (ADR 0019).
 - **A capability:** an id in `src/capabilities/types.ts`, resolved in `capabilities/resolve.ts` from the connect-time facts, tested in `capabilities/capabilities.test.ts`; screens ask `useCapability(id)` (ADR 0002).
 - **Something new the keyboard stores:** a field of `KeyboardImage` (`src/sync/image.ts`), its read (`sync/read.ts`, with its entry in `READ_PARTS`; opening a keyboard reads through it too), or, for a part stored whole, one record in `sync/kinds/` (ADR 0076) that the read, the planner, the writer, the layer rewrite, Review & send and the file go through; a planner and a writer entry (`sync/plan.ts`, `sync/write.ts`). What you want holds it at once: `state.want` is a `KeyboardImage` (ADR 0058).
-- **A screen or a section:** listed in `src/ui/areas.ts`; words in `src/ui/terms.ts` in both voices; a render test with `renderInWorkbench` and, if it is clicked, a `*.click.test.tsx` with `mountWorkbench` (ADR 0030); a page in [specs/ui/](specs/ui/README.md).
+- **A screen or a section:** listed in `src/ui/shared/areas.ts`; words in `src/ui/shared/terms.ts` in both voices; a render test with `renderInWorkbench` and, if it is clicked, a `*.click.test.tsx` with `mountWorkbench` (ADR 0030); a page in [specs/ui/](specs/ui/README.md).
 - **A Flow:** a `.flows` file in `flows/shared/` or a board's folder ([flows/README.md](../flows/README.md), ADR 0025, 0027), with a test in `src/workbench/flows*.test.ts`.
 - **A decision:** an ADR with the next number ([adr/](adr/README.md)), then `npm run docs`.

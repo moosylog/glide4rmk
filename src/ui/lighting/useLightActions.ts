@@ -3,9 +3,9 @@
 // source's own tab writes it, and its message says what went and where it went
 // (the draft, the keyboard or the layout), consequence first.
 
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { showToast } from "../messages/store";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { showToast } from "../shared/messages/store";
 import type { IoWriteResult } from "../../workbench";
 import { rememberEffectsOn } from "../properties/useEffectsDraft";
 import { extensionLayersOf, extensionOf, lightingStateOf } from "../../workbench/wanted";

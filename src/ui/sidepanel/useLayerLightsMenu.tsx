@@ -4,8 +4,8 @@
 
 import { useState, type ReactNode } from "react";
 import { useLayerLights } from "../lighting/useLayerLights";
-import { RowMenu, type MenuEntry } from "../RowMenu";
-import { useTerms } from "../terms";
+import { RowMenu, type MenuEntry } from "../shared/RowMenu";
+import { useTerms } from "../shared/terms";
 
 export function useLayerLightsMenu() {
   const { listed, countOf, nameOf, busy, clear, copy } = useLayerLights();

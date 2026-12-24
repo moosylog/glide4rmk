@@ -12,7 +12,7 @@ import { glove80Board } from "../../../session/mock/glove80";
 import type { BoardSpec } from "../../../session/mock/board";
 import { mountWorkbench, type Mounted } from "../../../test/mount";
 import { VOICES, speak } from "../../../test/voices";
-import { termFor } from "../../terms";
+import { termFor } from "../../shared/terms";
 import { ProfileEditor } from "./ProfileEditor";
 import { holdTriggerPositionsOf } from "../../../workbench/wanted";
 

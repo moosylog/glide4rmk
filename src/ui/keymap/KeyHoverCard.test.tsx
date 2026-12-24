@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { testWorkbench } from "../../test/workbench";
 import type { KeyAction } from "../../model/wire";
 import type { KeyView } from "../../model/keyboard";
-import { WorkbenchContext } from "../state";
+import { WorkbenchContext } from "../shared/state";
 import { KeyHoverCard } from "./KeyHoverCard";
 import { speak, VOICES } from "../../test/voices";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 
 const key = { row: 0, col: 1, address: "LH-C5R1" } as unknown as KeyView;
 

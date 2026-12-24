@@ -1,4 +1,4 @@
-// The touchpads' part of the keymap's canvas (ui/canvas/part.ts): drawn where the board's profile places
+// The touchpads' part of the keymap's canvas (ui/shared/canvas/part.ts): drawn where the board's profile places
 // them, only where capabilities say the keyboard has pointing (never on a
 // board or file without it); each shows what it does on the open layer, as
 // GLIDE does (PadLegend.tsx), and opens its window when clicked (TouchpadWindow.tsx).
@@ -9,12 +9,12 @@ import { useMemo } from "react";
 import { drawnAddOns, fittedAddOns } from "../../model/boards/add-ons";
 import { pointingDeviceChanged, pointingModeKind, pointingModeOn } from "../../model/pointing";
 import { pointingKeys, pointingTapButton } from "../../model/pointing-settings";
-import type { PointingDeviceDecor } from "../canvas/decor";
-import type { CanvasPart } from "../canvas/part";
-import { savedWant } from "../saved-file";
-import { useWorkbench } from "../state";
-import { useCapabilities } from "../use-capabilities";
-import { useWorkbenchStore } from "../workbench-store";
+import type { PointingDeviceDecor } from "../shared/canvas/decor";
+import type { CanvasPart } from "../shared/canvas/part";
+import { savedWant } from "../shared/saved-file";
+import { useWorkbench } from "../shared/state";
+import { useCapabilities } from "../shared/use-capabilities";
+import { useWorkbenchStore } from "../shared/workbench-store";
 import { usePadWords } from "./padWords";
 import { openTouchpad, useOpenTouchpad } from "./touchpadWindow";
 import { TouchpadWindow } from "./TouchpadWindow";

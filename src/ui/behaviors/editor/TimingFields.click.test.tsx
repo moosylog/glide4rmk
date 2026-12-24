@@ -9,7 +9,7 @@ import { emptyMorse, emptyMorseProfile } from "../../../model/slots";
 import { glove80Board } from "../../../session/mock/glove80";
 import { isDisabled, mountWorkbench, type Mounted } from "../../../test/mount";
 import { VOICES, speak } from "../../../test/voices";
-import { TERMS, termFor, type TermId } from "../../terms";
+import { TERMS, termFor, type TermId } from "../../shared/terms";
 import { MorseEditor } from "./MorseEditor";
 import { ProfileEditor } from "./ProfileEditor";
 

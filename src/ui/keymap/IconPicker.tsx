@@ -3,9 +3,9 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { cx } from "../cx";
-import { Picture } from "../keyface/Picture";
-import { pictureSets } from "../keyface/pictures";
+import { cx } from "../shared/cx";
+import { Picture } from "../shared/keyface/Picture";
+import { pictureSets } from "../shared/keyface/pictures";
 import { RemoveIcon } from "../shared/appearanceIcons";
 
 export function IconPicker({

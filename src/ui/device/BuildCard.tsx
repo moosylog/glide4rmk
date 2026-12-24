@@ -8,8 +8,8 @@ import {
   parseBuildLabel,
   revsDiverge,
 } from "../../session/build-identity";
-import { Panel, Row, SectionLabel } from "../kit";
-import { useTerms } from "../terms";
+import { Panel, Row, SectionLabel } from "../shared/kit";
+import { useTerms } from "../shared/terms";
 
 /**
  * What this client and the firmware were each built from.

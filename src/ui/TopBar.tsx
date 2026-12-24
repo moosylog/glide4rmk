@@ -4,15 +4,15 @@
 
 import { lazy, Suspense } from "react";
 import { useGuardReport } from "./check/useGuardReport";
-import { useWorkbench } from "./state";
-import { useSharedDocumentTransfer } from "./transfer-actions";
+import { useWorkbench } from "./shared/state";
+import { useSharedDocumentTransfer } from "./shared/transfer-actions";
 import { openProperties, usePropertiesTab } from "./properties/store";
 
 const LayoutProperties = lazy(() =>
   import("./properties/LayoutProperties").then((m) => ({ default: m.LayoutProperties })),
 );
-import { Button } from "./kit";
-import { cx } from "./cx";
+import { Button } from "./shared/kit";
+import { cx } from "./shared/cx";
 import {
   SlidersIcon,
   CombinatorIcon,
@@ -22,19 +22,19 @@ import {
   PowerIcon,
   ShieldIcon,
   Wordmark,
-} from "./icons";
+} from "./shared/icons";
 import { openCheckLayout, useCheckLayoutOpen } from "./check/store";
 import { openFlows, useFlowsOpen } from "./flows/store";
 import { WhatYouWantButton } from "./want/WhatYouWantButton";
 import { FileMenus, FileReport } from "./FileMenus";
-import { useTerms } from "./terms";
-import { layerName } from "./layer-names";
-import type { Area, AreaId } from "./areas";
+import { useTerms } from "./shared/terms";
+import { layerName } from "./shared/layer-names";
+import type { Area, AreaId } from "./shared/areas";
 import { ConnectionChip } from "./draft/ConnectionChip";
 import { SettingsPanel } from "./SettingsPanel";
 import { RedoButton, UndoButton } from "./HistoryButtons";
 import { PhoneTools } from "./PhoneTools";
-import { usePhone } from "./use-phone";
+import { usePhone } from "./shared/use-phone";
 import { layerMetadataOf } from "../workbench/wanted";
 import { useLightsBoard } from "./lighting/useLightsBoard";
 

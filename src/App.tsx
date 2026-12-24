@@ -9,11 +9,11 @@ import type { RynkSession, SessionProvider, SessionTarget } from "./session/type
 import { keepLimits, keptLimits } from "./ui/kept-limits";
 import type { ConnectAttempt } from "./ui/ConnectScreen";
 import { ConnectScreen } from "./ui/ConnectScreen";
-import { SpinnerIcon } from "./ui/icons";
+import { SpinnerIcon } from "./ui/shared/icons";
 import { ReconnectStatus, type NotReconnected } from "./ui/ReconnectStatus";
 import { askOtherKeyboard } from "./ui/other-keyboard";
-import { useTerms } from "./ui/terms";
-import type { LayoutSource } from "./ui/transfer-actions";
+import { useTerms } from "./ui/shared/terms";
+import type { LayoutSource } from "./ui/shared/transfer-actions";
 import { setLink } from "./ui/draft/link";
 import type { ConnectedBundle } from "./session/bundle";
 import { errorMessage } from "./session/errors";

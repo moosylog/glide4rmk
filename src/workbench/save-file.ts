@@ -1,6 +1,6 @@
 // The file Save writes: the layout you want, rendered by the board's document
 // tools, read back by Guard first (ADR 0036), and the name it is downloaded
-// under. Save (ui/transfer-actions.ts) and the crash screen (ui/CrashScreen.tsx)
+// under. Save (ui/shared/transfer-actions.ts) and the crash screen (ui/CrashScreen.tsx)
 // both make it here, so a layout kept from a crash is saved as Save saves it.
 
 import { loadDocumentAdapter, NO_FILE_TOOLS } from "../config/adapters";

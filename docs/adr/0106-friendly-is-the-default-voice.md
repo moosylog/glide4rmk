@@ -18,4 +18,4 @@ ADR 0006 and 0040 left the default open and started in RMK's words. Someone new 
 
 ## Kept true by
 
-`src/ui/terms.test.ts`, `src/ui/keymap/KeyHoverCard.test.tsx`
+`src/ui/shared/terms.test.ts`, `src/ui/keymap/KeyHoverCard.test.tsx`

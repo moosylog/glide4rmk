@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { key } from "../test/image";
 import { mountWorkbench } from "../test/mount";
-import { MessageHost } from "./messages/MessageHost";
+import { MessageHost } from "./shared/messages/MessageHost";
 import { TopBar } from "./TopBar";
 
 const Shell = () => (

@@ -9,7 +9,7 @@ import type { LightingEffect } from "../../model/lighting-types";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { draftGroups, draftSize } from "../../workbench/draft/changes";
-import { readSetting, SETTING_KEYS, writeSetting } from "../settings";
+import { readSetting, SETTING_KEYS, writeSetting } from "../shared/settings";
 import { ConnectionChip } from "./ConnectionChip";
 import { DraftKeeper } from "./DraftKeeper";
 import { paintAction } from "../../test/state";

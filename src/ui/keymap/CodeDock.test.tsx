@@ -12,7 +12,7 @@ import { renderInWorkbench } from "../../test/workbench";
 import { speak, VOICES } from "../../test/voices";
 import { initialWorkbenchState } from "../../workbench";
 import { openBundle } from "../../workbench/open";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { CodeDock } from "./CodeDock";
 
 let glove80Session: RynkSession;

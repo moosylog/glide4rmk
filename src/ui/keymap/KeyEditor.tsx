@@ -15,16 +15,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Action, KeyAction } from "../../model/action-types";
 
-import { keyFace } from "../keyface/keyFace";
-import { useFaceContext } from "../keyface/useFaceContext";
+import { keyFace } from "../shared/keyface/keyFace";
+import { useFaceContext } from "../shared/keyface/useFaceContext";
 import { keyPlaceName } from "../../model/key-address";
-import { useUnwritten } from "../saved-file";
-import { useWorkbench } from "../state";
-import { useCapabilities } from "../use-capabilities";
+import { useUnwritten } from "../shared/saved-file";
+import { useWorkbench } from "../shared/state";
+import { useCapabilities } from "../shared/use-capabilities";
 import { selectedKeys } from "../../model/key-selection";
 import { timingInputOf } from "../../workbench/wanted";
 
-import { showToast } from "../messages/store";
+import { showToast } from "../shared/messages/store";
 import {
   morseUses,
   planSlotWrites,
@@ -53,8 +53,8 @@ import { appearanceStore } from "./appearanceStore";
 import { forkDoubleTap, keyTiming, withForkDoubleTap } from "../../model/key-behavior";
 import { labelAt } from "../../model/behavior-labels";
 import { SwitchLayer, type LayerKind } from "./SwitchLayer";
-import { useKeyText } from "../useKeyText";
-import { useTerms } from "../terms";
+import { useKeyText } from "../shared/useKeyText";
+import { useTerms } from "../shared/terms";
 import { usePadNoun } from "../pointing/usePadsOnCanvas";
 
 export function KeyEditor({ size = 310 }: { size?: number }) {

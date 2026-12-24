@@ -4,10 +4,10 @@
 // answer, both only what this keyboard or file can do:
 //   - the Flows offered for it (not those for another keyboard, nor those it
 //     cannot run: operations/flows' flowNotFor);
-//   - the places: a screen (a section of ui/areas.ts), a Properties tab,
+//   - the places: a screen (a section of ui/shared/areas.ts), a Properties tab,
 //     a touchpad's window, each with GLIDE-style intent words and only where
 //     the section, tab or pad is offered.
-// The words shown are the screen's (ui/terms-want.ts, `want.<id>` and
+// The words shown are the screen's (ui/shared/terms-want.ts, `want.<id>` and
 // `want.<id>.tip`, both voices); here are only what each is found by and
 // where it goes. Pure.
 
@@ -35,7 +35,7 @@ export interface WantFacts {
   flows: readonly Flow[];
   board: Board;
   has(capability: string): boolean;
-  /** The sections offered (ui/areas.ts' areasFor). */
+  /** The sections offered (ui/shared/areas.ts' areasFor). */
   sections: readonly Mode[];
   /** A keyboard, not a file. */
   connected: boolean;

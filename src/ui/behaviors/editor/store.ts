@@ -4,7 +4,7 @@
 
 import type { LibraryKind } from "../library";
 import type { BehaviorFocus } from "../focus";
-import { createWorkbenchStore, useWorkbenchStore } from "../../workbench-store";
+import { createWorkbenchStore, useWorkbenchStore } from "../../shared/workbench-store";
 
 export interface EditorTarget {
   kind: LibraryKind;

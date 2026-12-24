@@ -7,7 +7,7 @@ import type { KeyAction } from "../../model/action-types";
 import { testWorkbench } from "../../test/workbench";
 import { withTestWorkbench } from "../../test/harness";
 import type { TestWorkbench } from "../../test/harness";
-import { getMessages, resetMessages } from "../messages/store";
+import { getMessages, resetMessages } from "../shared/messages/store";
 import { confirmOverwriteOn, guardJudge } from "./guardIo";
 
 const key = (code: string): KeyAction => ({ Single: { Key: { Hid: code } } }) as KeyAction;

@@ -12,11 +12,11 @@ import { KeyLightFields } from "./KeyLightFields";
 import { PaintTools } from "./PaintTools";
 import { useLightChoice } from "./useLightChoice";
 import { WhyLit } from "./WhyLit";
-import { Button, Segmented } from "../kit";
+import { Button, Segmented } from "../shared/kit";
 import { LayerLightsSection } from "../properties/LayerLightsSection";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { ColorChoice, Swatch } from "../color/ColorChoice";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { ColorChoice, Swatch } from "../shared/color/ColorChoice";
 
 const EFFECTS = [
   { value: "Solid", label: "Steady" },

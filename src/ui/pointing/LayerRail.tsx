@@ -4,8 +4,8 @@
 // only the layers without one. Each row has its mode's icon.
 
 import type { PointingMode } from "../../model/action-types";
-import { TrashIcon } from "../icons";
-import { cx } from "../cx";
+import { TrashIcon } from "../shared/icons";
+import { cx } from "../shared/cx";
 import { pointingRowKind } from "../../model/pointing-settings";
 import { useInfo } from "./Info";
 import { ModeIcon } from "./ModeIcon";

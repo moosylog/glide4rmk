@@ -12,7 +12,7 @@ import { useFlowsOpen } from "../flows/store";
 import { KeymapCenter } from "../keymap/KeymapCenter";
 import { LayoutProperties } from "../properties/LayoutProperties";
 import { usePropertiesTab } from "../properties/store";
-import type { SectionId } from "../areas";
+import type { SectionId } from "../shared/areas";
 import { WhatYouWantButton } from "./WhatYouWantButton";
 
 const SECTIONS: SectionId[] = ["keymap", "morse", "macros", "forks", "profiles", "transforms", "usage"];

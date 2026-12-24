@@ -1,0 +1,111 @@
+// Settings kept in this browser (theme, wording, keyboard layout, pane sizes,
+// lighting presets): one place that reads and writes them, never throwing (a
+// private window may refuse storage; the app then simply forgets), and one way
+// to make a setting a small store screens can subscribe to. Every key is
+// listed here, so what the app keeps is visible in one place; a layout note's
+// key is in its declaration (config/layout-notes.ts).
+
+import { LAYOUT_NOTES } from "../../config/layout-notes";
+import type { KeptKind, WorkbenchStorage } from "../../workbench/keeping";
+
+/** Every key the app keeps. Do not rename one: people would lose the setting. */
+export const SETTING_KEYS = {
+  theme: "rynk:theme",
+  /** The colour themes the person made (ui/shared/theme/custom.ts). */
+  customThemes: "rynk:custom-themes",
+  wording: "rynk:wording",
+  locale: "rynk:locale",
+  sidePanelWidth: "rynk:side-panel-width",
+  keyEditorWidth: "rynk:key-editor-width",
+  keyEditorHeight: "rynk:key-editor-height",
+  codeDockWidth: "rynk:code-dock-width",
+  canvasHintDismissed: "rynk:canvas-hint-dismissed",
+  comboView: "rynk:combo-view",
+  /** Notes of the Guard window the person asked not to be warned about. */
+  guardDismissed: "rynk:guard-dismissed",
+  /** Preferences (ui/shared/preferences.ts). */
+  os: "rynk:os",
+  highlightSpecialKeys: "rynk:highlight-special-keys",
+  shiftedCharacters: "rynk:shifted-characters",
+  keyEditorSide: "rynk:key-editor-side",
+  sidePanelSide: "rynk:side-panel-side",
+  /** The keys under Lights: dark or light (ui/shared/preferences.ts). */
+  litKeys: "rynk:lit-keys",
+  /** Offer the workbench to the page's assistant (WebMCP, ADR 0090). */
+  assistant: "rynk:assistant",
+  /** The RGB Studio effect last pasted into Properties. */
+  studioEffect: "rynk:studio-effect",
+  /** Changes not yet sent to a keyboard, kept per device (ADR 0010). */
+  draft: (serial: string) => `rynk:draft:${serial || "unknown"}`,
+  /** Layer lighting presets on boards without scene storage, per device. */
+  layerLighting: (serial: string) => `rynkbench:layer-lighting:${serial || "unknown"}`,
+  /** The limits a keyboard of a board last reported, for its files (ADR 0123). */
+  boardLimits: (board: string) => `rynk:limits:${board}`,
+  /** The key mapping the person made for Convert, per pair of boards. */
+  boardMapping: (from: string, to: string) => `rynk:board-mapping:${from}-${to}`,
+  /** The effects' brightness to turn them back on at, per device: off is brightness 0 on the keyboard. */
+  effectsOnValue: (serial: string) => `rynk:effects-on-value:${serial || "unknown"}`,
+} as const;
+
+export function readSetting(key: string): string | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeSetting(key: string, value: string): void {
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(key, value);
+  } catch {
+    // Storage refused or full: the value still applies until the page closes.
+  }
+}
+
+export interface Setting<T> {
+  get(): T;
+  /** Changes it, saves it and tells subscribers; the same value does nothing. */
+  set(value: T): void;
+  subscribe(listener: () => void): () => void;
+  /** Reads it from storage again (the stored value may have changed). */
+  reload(): T;
+}
+
+/** A setting as a store. `parse` turns what is stored (or nothing) into a
+ *  valid value, so a missing or unknown one becomes the default. */
+export function createSetting<T>(
+  key: string,
+  parse: (raw: string | null) => T,
+  serialize: (value: T) => string = String,
+): Setting<T> {
+  let value = parse(readSetting(key));
+  const listeners = new Set<() => void>();
+  return {
+    get: () => value,
+    set(next) {
+      if (Object.is(next, value)) return;
+      value = next;
+      writeSetting(key, serialize(next));
+      for (const listener of listeners) listener();
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    reload() {
+      value = parse(readSetting(key));
+      return value;
+    },
+  };
+}
+
+const keptKey = (kind: KeptKind, serial: string) =>
+  kind === "draft" ? SETTING_KEYS.draft(serial) : `${LAYOUT_NOTES[kind].storageKey}:${serial || "unknown"}`;
+
+/** The workbench's storage in this browser (workbench/keeping.ts): the draft and
+ *  the layout notes, per keyboard, under their keys here. */
+export const browserStorage: WorkbenchStorage = {
+  read: (kind, serial) => readSetting(keptKey(kind, serial)),
+  write: (kind, serial, value) => writeSetting(keptKey(kind, serial), value),
+};

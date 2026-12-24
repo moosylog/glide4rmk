@@ -3,7 +3,7 @@ import type {
   HidKeyCode,
   ModifierCombination,
 } from "../../model/action-types";
-import { anyModifier } from "../labels";
+import { anyModifier } from "../shared/labels";
 
 export function pickedHidAction(code: HidKeyCode, mods: ModifierCombination): Action {
   return anyModifier(mods)

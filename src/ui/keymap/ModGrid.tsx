@@ -1,11 +1,11 @@
 // The eight modifiers as toggles, left hand above right, each written the way
-// the chosen computer writes it (keyface/modifiers.ts): ⌘ Command on a Mac,
+// the chosen computer writes it (shared/keyface/modifiers.ts): ⌘ Command on a Mac,
 // ⊞ Windows on Windows, Super on Linux.
 
 import type { ModifierCombination } from "../../model/action-types";
-import { cx } from "../cx";
-import { MODIFIER_ORDER, modifierLook } from "../keyface/modifiers";
-import { useOs } from "../preferences";
+import { cx } from "../shared/cx";
+import { MODIFIER_ORDER, modifierLook } from "../shared/keyface/modifiers";
+import { useOs } from "../shared/preferences";
 
 const SIDES = [
   { side: "left", label: "L" },

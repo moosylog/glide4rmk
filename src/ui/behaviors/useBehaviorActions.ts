@@ -5,8 +5,8 @@
 // operation through `io.apply`.
 
 import { slotRef } from "../../domain";
-import { useWorkbench } from "../state";
-import { askConfirm, showToast } from "../messages/store";
+import { useWorkbench } from "../shared/state";
+import { askConfirm, showToast } from "../shared/messages/store";
 import { labelAt } from "../../model/behavior-labels";
 import { valueOf, type CopiedBehavior } from "../../operations";
 import { useGoToSite } from "./useGoToSite";

@@ -3,7 +3,7 @@
 
 import { useLightView } from "./lightView";
 import { hasLighting } from "../../workbench/properties-tabs";
-import { useCapabilities } from "../use-capabilities";
+import { useCapabilities } from "../shared/use-capabilities";
 
 export function useLightsBoard() {
   const capabilities = useCapabilities();

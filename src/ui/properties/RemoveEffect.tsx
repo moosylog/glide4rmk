@@ -5,12 +5,12 @@
 
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 import { inDraft } from "../../model/link-state";
-import { Button } from "../kit";
+import { Button } from "../shared/kit";
 import { effectLabel } from "../lighting/effectLabel";
-import { showToast } from "../messages/store";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
-import { useCapabilities } from "../use-capabilities";
+import { showToast } from "../shared/messages/store";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
+import { useCapabilities } from "../shared/use-capabilities";
 import { effectProgramOf, extensionOf } from "../../workbench/wanted";
 
 export function RemoveEffect() {

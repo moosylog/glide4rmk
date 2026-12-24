@@ -13,7 +13,7 @@ import { mountWorkbench, type Mounted } from "../../test/mount";
 import { VOICES, speak } from "../../test/voices";
 import { KeyEditor } from "./KeyEditor";
 import { KeymapCenter } from "./KeymapCenter";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { LAYER_ACTION_KINDS, LAYER_KINDS } from "./layer-kinds";
 
 /** The canvas and the key editor below it, as the workbench shows them. */

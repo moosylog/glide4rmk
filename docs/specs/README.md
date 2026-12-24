@@ -8,7 +8,7 @@ One page per module: what it promises, its files and the tests that hold it. Wri
 | The draft: what you want beside its base, the history, Draft and Live | [draft.md](draft.md) | `src/workbench/draft/`, `src/workbench/apply.ts`, `src/ui/draft/` |
 | The reference graph and how each behavior is used | [graph-and-usage.md](graph-and-usage.md) | `src/domain/`, `src/workbench/usage.ts` |
 | Operations and Flows | [operations-and-flows.md](operations-and-flows.md) | `src/operations/`, `src/workbench/flows.ts`, `flows/` |
-| Capabilities: what a keyboard can do | [capabilities.md](capabilities.md) | `src/capabilities/`, `src/ui/use-capabilities.ts` |
+| Capabilities: what a keyboard can do | [capabilities.md](capabilities.md) | `src/capabilities/`, `src/ui/shared/use-capabilities.ts` |
 | The session and the promises every one keeps | [session.md](session.md) | `src/session/`, `src/session/contract.ts` |
 | GitHub and URL import: normalizing, downloading and importing a public layout link | [url-import.md](url-import.md) | `src/config/url-import.ts`, `src/ui/UrlImportDialog.tsx`, `src/ui/FileMenus.tsx`, `src/ui/ConnectScreen.tsx` |
 

@@ -3,7 +3,7 @@
 
 import { MatrixTester } from "../device/MatrixTester";
 import { LiveMode } from "../live/LiveMode";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 import { Fold } from "./Fold";
 
 export function TestKeysSection() {

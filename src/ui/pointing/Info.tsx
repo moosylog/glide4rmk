@@ -4,8 +4,8 @@
 // to name it.
 
 import { useId, useState } from "react";
-import { InfoIcon } from "../icons";
-import { cx } from "../cx";
+import { InfoIcon } from "../shared/icons";
+import { cx } from "../shared/cx";
 
 export function useInfo(label: string, text: string) {
   const id = useId();

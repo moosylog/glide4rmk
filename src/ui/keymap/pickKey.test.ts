@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOCALES } from "../locale";
+import { LOCALES } from "../shared/locale";
 import { HID_CODES, NOT_KEYS } from "../../model/hid-codes";
 import { allBehaviorTiles, behaviorEntries, behaviorTiles, layerTiles, narrowTo, listsGroup, pickKeyGroups, plainKey, searchesGroup, searchTiles, type TileGroup } from "./pickKey";
 

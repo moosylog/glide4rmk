@@ -16,18 +16,18 @@ import { decodeMacros, macroPreview } from "../../model/macros";
 import { labelAt } from "../../model/behavior-labels";
 import { noModifiers } from "../../model/slots";
 
-import { useWorkbench } from "../state";
-import { useCapabilities } from "../use-capabilities";
-import { layerName } from "../layer-names";
-import { LOCALES, activeLocale, getLocaleId, subscribeLocale } from "../locale";
-import { useOs } from "../preferences";
-import { termFor, useWording } from "../terms";
-import { MODIFIER_ORDER, chordText, type Modifier } from "../keyface/modifiers";
+import { useWorkbench } from "../shared/state";
+import { useCapabilities } from "../shared/use-capabilities";
+import { layerName } from "../shared/layer-names";
+import { LOCALES, activeLocale, getLocaleId, subscribeLocale } from "../shared/locale";
+import { useOs } from "../shared/preferences";
+import { termFor, useWording } from "../shared/terms";
+import { MODIFIER_ORDER, chordText, type Modifier } from "../shared/keyface/modifiers";
 import { LIBRARY_KINDS, behaviorTitle } from "../behaviors/library";
-import { cx } from "../cx";
+import { cx } from "../shared/cx";
 import { PickSearchBox } from "./PickSearchBox";
 
-import { anyModifier } from "../labels";
+import { anyModifier } from "../shared/labels";
 import { mergeModifiers } from "./actions";
 import {
   allBehaviorTiles,

@@ -12,10 +12,10 @@ import { key } from "../test/image";
 import { mountWorkbench, type MountOptions } from "../test/mount";
 import { VOICES } from "../test/voices";
 import { CrashGuard } from "./CrashScreen";
-import { MessageHost } from "./messages/MessageHost";
-import { useWorkbench } from "./state";
-import { DEFAULT_WORDING, setWording, termFor } from "./terms";
-import { endWorkbench } from "./workbench-store";
+import { MessageHost } from "./shared/messages/MessageHost";
+import { useWorkbench } from "./shared/state";
+import { DEFAULT_WORDING, setWording, termFor } from "./shared/terms";
+import { endWorkbench } from "./shared/workbench-store";
 
 let armed = false;
 /** A screen that throws while rendering once armed, on the next render. */

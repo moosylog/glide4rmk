@@ -6,12 +6,12 @@
 import { useMemo, type CSSProperties } from "react";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { layerAsRynk, layerFromFile } from "../../workbench/key-report-file";
-import { CloseIcon } from "../icons";
-import { Button } from "../kit";
-import { layerName } from "../layer-names";
-import { showToast } from "../messages/store";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import { CloseIcon } from "../shared/icons";
+import { Button } from "../shared/kit";
+import { layerName } from "../shared/layer-names";
+import { showToast } from "../shared/messages/store";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 import { closeCodeDock } from "./codeDockStore";
 import { useLayoutFile } from "./useLayoutFile";
 

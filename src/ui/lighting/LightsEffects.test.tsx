@@ -15,7 +15,7 @@ import { initialWorkbenchState } from "../../workbench";
 import { openBundle } from "../../workbench/open";
 import { LightsEffects } from "../../test/lights";
 import { speak, VOICES } from "../../test/voices";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 
 async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void): Promise<void> {

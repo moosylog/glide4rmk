@@ -6,7 +6,7 @@ import { key, layout, mo, row } from "../../test/image";
 import { testState } from "../../test/state";
 import { speak, VOICES } from "../../test/voices";
 import { renderInWorkbench } from "../../test/workbench";
-import { termFor } from "../terms";
+import { termFor } from "../shared/terms";
 import { CheckLayoutWindow } from "./CheckLayoutWindow";
 
 const sampleMorse: Morse = {

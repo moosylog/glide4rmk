@@ -17,9 +17,9 @@ import { offlineBoard } from "../session/offline/board";
 import { mountWorkbench, type Mounted } from "../test/mount";
 import { DraftKeeper } from "./draft/DraftKeeper";
 import { WhyLit } from "./lighting/WhyLit";
-import { MessageHost } from "./messages/MessageHost";
+import { MessageHost } from "./shared/messages/MessageHost";
 import { LightsEffects } from "../test/lights";
-import { termFor } from "./terms";
+import { termFor } from "./shared/terms";
 import { ConditionalRulesPanel } from "./lighting/ConditionalRulesPanel";
 import { SidePanel } from "./sidepanel/SidePanel";
 

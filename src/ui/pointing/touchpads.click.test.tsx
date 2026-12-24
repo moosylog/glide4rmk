@@ -14,8 +14,8 @@ import { offlineBoard } from "../../session/offline/board";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { KeyEditor } from "../keymap/KeyEditor";
 import { KeymapCenter } from "../keymap/KeymapCenter";
-import { savedWant } from "../saved-file";
-import { termFor } from "../terms";
+import { savedWant } from "../shared/saved-file";
+import { termFor } from "../shared/terms";
 
 const pad = (page: Mounted, id: number) => page.page.querySelector(`[data-pointing-device-id="${id}"]`);
 const testId = (page: Mounted, id: string) => page.page.querySelector<HTMLElement>(`[data-testid="${id}"]`);

@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { mountWorkbench } from "../../test/mount";
 import { FileMenus, FileReport } from "../FileMenus";
-import { iconData } from "../keyface/keyIconData";
+import { iconData } from "../shared/keyface/keyIconData";
 import { LayerSheet } from "./LayerSheet";
 
 describe("the sheet of a layer", () => {

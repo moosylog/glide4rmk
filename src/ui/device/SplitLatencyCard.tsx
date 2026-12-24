@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SplitCentralLatencyState } from "../../session/types";
 import { ask } from "../../workbench/queries";
-import { useWorkbench } from "../state";
-import { useDeviceDraft } from "../device-draft";
-import { SaveBar } from "../write-status";
-import { Button, Chip, Panel, SectionLabel } from "../kit";
-import { useTerms } from "../terms";
+import { useWorkbench } from "../shared/state";
+import { useDeviceDraft } from "../shared/device-draft";
+import { SaveBar } from "../shared/write-status";
+import { Button, Chip, Panel, SectionLabel } from "../shared/kit";
+import { useTerms } from "../shared/terms";
 
 /** The three latency knobs as text, so a half-typed number stays editable. */
 interface LatencyDraft {

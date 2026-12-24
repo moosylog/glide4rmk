@@ -14,7 +14,7 @@ import { flowsStartCategory, openFlows } from "./flows/store";
 import { lightView } from "./lighting/lightView";
 import { openProperties } from "./properties/store";
 import { Workbench } from "./Workbench";
-import { endWorkbench, workbenchStores } from "./workbench-store";
+import { endWorkbench, workbenchStores } from "./shared/workbench-store";
 
 let session: RynkSession | null = null;
 afterEach(async () => {

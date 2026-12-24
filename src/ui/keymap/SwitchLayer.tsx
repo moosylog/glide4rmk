@@ -4,13 +4,13 @@
 
 import { useState } from "react";
 
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 
-import { layerName } from "../layer-names";
+import { layerName } from "../shared/layer-names";
 
-import { cx } from "../cx";
+import { cx } from "../shared/cx";
 import { LAYER_KINDS, type LayerKind } from "./layer-kinds";
-import { useTerms } from "../terms";
+import { useTerms } from "../shared/terms";
 import { PICKED_TILE } from "./pickTiles";
 import { layerMetadataOf } from "../../workbench/wanted";
 

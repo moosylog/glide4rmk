@@ -16,9 +16,9 @@ import { effectRgb } from "../../../model/lighting/effect";
 import { BATTERY_LEVELS } from "../../../model/lighting/status-light";
 import { cardKind } from "../../../model/lighting/status-match";
 import { BAR_STYLES } from "../../../model/lighting/status-presets";
-import { TrashIcon } from "../../icons";
-import { Button, Segmented } from "../../kit";
-import { useTerms, type TermId } from "../../terms";
+import { TrashIcon } from "../../shared/icons";
+import { Button, Segmented } from "../../shared/kit";
+import { useTerms, type TermId } from "../../shared/terms";
 import { ColorRow } from "./ColorRow";
 import { batteryFits, useStatusCards } from "./useStatusCards";
 

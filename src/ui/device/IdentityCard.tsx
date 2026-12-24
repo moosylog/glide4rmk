@@ -1,8 +1,8 @@
 // What the keyboard says it is.
 
-import { Panel, Row, SectionLabel } from "../kit";
-import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import { Panel, Row, SectionLabel } from "../shared/kit";
+import { useWorkbench } from "../shared/state";
+import { useTerms } from "../shared/terms";
 
 const hex4 = (n: number) => `0x${n.toString(16).padStart(4, "0")}`;
 

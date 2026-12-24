@@ -5,8 +5,8 @@
 import { useState } from "react";
 import { formatFlowLog, type Flow, type FlowLog } from "../../operations/flows";
 import type { FlowRun } from "../../workbench/flows";
-import { Button } from "../kit";
-import { cx } from "../cx";
+import { Button } from "../shared/kit";
+import { cx } from "../shared/cx";
 
 /** The run log, folded away: for asking for help, so it can be copied. */
 function FlowRunLog({ log }: { log: FlowLog }) {

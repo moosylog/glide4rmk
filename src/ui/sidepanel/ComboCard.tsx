@@ -6,15 +6,15 @@
 import { useState, type MouseEvent, type ReactNode } from "react";
 import type { ComboDefinition, KeyAction } from "../../model/action-types";
 import { actionThrough, comboHasKey, comboLayer, comboNeeds, comboOutput, comboTriggerCount } from "../../model/combos";
-import { MiniBoard } from "../canvas/MiniBoard";
+import { MiniBoard } from "../shared/canvas/MiniBoard";
 
-import { layerName } from "../layer-names";
-import { useWorkbench } from "../state";
-import { cx } from "../cx";
-import { MoreIcon, WarningIcon } from "../icons";
+import { layerName } from "../shared/layer-names";
+import { useWorkbench } from "../shared/state";
+import { cx } from "../shared/cx";
+import { MoreIcon, WarningIcon } from "../shared/icons";
 import { PICKED } from "../clipboard/listKeys";
-import { useKeyText } from "../useKeyText";
-import { useTerms, type TermLookup } from "../terms";
+import { useKeyText } from "../shared/useKeyText";
+import { useTerms, type TermLookup } from "../shared/terms";
 import { layerMetadataOf } from "../../workbench/wanted";
 
 function warningOf(combo: ComboDefinition, twins: number, term: TermLookup): string | null {

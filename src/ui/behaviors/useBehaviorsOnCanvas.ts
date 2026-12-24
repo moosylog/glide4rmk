@@ -1,9 +1,9 @@
-// The behaviors' part of the keymap's canvas (ui/canvas/part.ts): the keys that
+// The behaviors' part of the keymap's canvas (ui/shared/canvas/part.ts): the keys that
 // use the behavior whose row is hovered, on the layer shown (hoveredBehavior.ts).
 
 import { useMemo } from "react";
-import type { CanvasPart } from "../canvas/part";
-import { useWorkbench } from "../state";
+import type { CanvasPart } from "../shared/canvas/part";
+import { useWorkbench } from "../shared/state";
 import { keysOnLayer, useHoveredBehavior } from "./hoveredBehavior";
 
 export function useBehaviorsOnCanvas(): CanvasPart {

@@ -2,9 +2,9 @@
 // button and the description.
 
 import type { ReactNode } from "react";
-import { SectionLabel, TextInput } from "../../kit";
-import { cx } from "../../cx";
-import { useTerms } from "../../terms";
+import { SectionLabel, TextInput } from "../../shared/kit";
+import { cx } from "../../shared/cx";
+import { useTerms } from "../../shared/terms";
 
 /** A group of settings in its own box. */
 export function FieldBox({ children }: { children: ReactNode }) {

@@ -8,14 +8,14 @@ What a connected keyboard (or a file) can do, decided once at connect, so screen
 - **An item record names its capability by its id** (`sync/kinds/`, ADR 0077): pointing, the lighting output, the rules and the macros are read only where the keyboard has them.
 - **Resolved once, from plain facts.** `firmwareFactsOf` turns the connect-time reads into facts; `resolveCapabilities` turns facts into the set (`src/capabilities/resolve.ts`). The layer imports nothing outside itself, so it runs without the wire package, a session or a screen.
 - **The ids today:** lighting (`lighting.state`, `.scenes`, `.rules` with `.rules.connection`, `.rules.indicators`, `.rules.device`, `.compiled`, `.extension`, `.output`, `.program`), `pointing`, `keys.doubleTap`, the Behavior Library's kinds (`behaviors.macros`, `.morse`, `.forks`, `.profiles`, `.profiles.holdTriggers`) `bluetooth` (its slots the host profiles; `bleProfilesOf`), `combos` (slots, and `perSlot`: keys per combo), `split` (slots: the peripheral halves), `storage` and `transfer.bulk`. `perSlot` says what one slot holds where that is limited (a combo's keys, a morse entry's patterns).
-- **Screens ask by id:** `useCapability(id)` and `useCapabilities()` (`src/ui/use-capabilities.ts`). They never test a connect-time field for null or read a firmware feature field of `caps` (`is_split`, `max_combos` …); geometry (`num_layers`, `num_rows`, `num_cols`, `num_encoders`) stays allowed.
+- **Screens ask by id:** `useCapability(id)` and `useCapabilities()` (`src/ui/shared/use-capabilities.ts`). They never test a connect-time field for null or read a firmware feature field of `caps` (`is_split`, `max_combos` …); geometry (`num_layers`, `num_rows`, `num_cols`, `num_encoders`) stays allowed.
 - **What a screen offers** when it needs more than one capability, a fact of the board or a connection is an offer (ADR 0054): `OFFERS` and `offer(id, context)` in `src/capabilities/offer.ts`, asked with `useOffer(id)`. The board's part comes from its profile as flags (`offerFactsOf`, `src/model/boards/profile.ts`). A no names the first thing missing (the connection, a capability, a board fact); the screen words it.
 - **A board's facts are not capabilities.** What a board is (geometry, LEDs, key groups, add-ons, the Magic layer) is its profile in `src/model/boards/`; what its firmware does is a capability. Nothing else names a board.
 - **New ids come with their first user.**
 
 ## Files
 
-`src/capabilities/types.ts`, `resolve.ts`, `offer.ts`, `lighting-features.ts`, `index.ts`; `src/ui/use-capabilities.ts`; the guard `src/architecture/probing.ts`.
+`src/capabilities/types.ts`, `resolve.ts`, `offer.ts`, `lighting-features.ts`, `index.ts`; `src/ui/shared/use-capabilities.ts`; the guard `src/architecture/probing.ts`.
 
 ## Tests
 

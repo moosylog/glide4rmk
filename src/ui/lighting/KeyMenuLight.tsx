@@ -8,10 +8,10 @@ import type { LightingRgb8 } from "../../model/lighting-types";
 import { hexToRgb, LED_PRESET_HEX, rgbToHex } from "../../model/lighting/color";
 import { shownColor, withColor } from "../../model/lighting/key-light";
 import { ledsOf, selectedKeys } from "../../model/key-selection";
-import { NoneSwatch, Swatch } from "../color/ColorChoice";
-import { useTerms } from "../terms";
-import { showToast } from "../messages/store";
-import { useWorkbench } from "../state";
+import { NoneSwatch, Swatch } from "../shared/color/ColorChoice";
+import { useTerms } from "../shared/terms";
+import { showToast } from "../shared/messages/store";
+import { useWorkbench } from "../shared/state";
 import type { KeyLights } from "./useKeyLights";
 
 function Swatches({ title, children }: { title: string; children: ReactNode }) {

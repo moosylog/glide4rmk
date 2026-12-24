@@ -3,7 +3,7 @@
 // where it went from the io's answer (`went`, workbench/io-result.ts) through
 // `whereItWent`.
 
-import { useWorkbench } from "../state";
+import { useWorkbench } from "../shared/state";
 import type { ChangeDestination } from "../../workbench";
 import { inDraft } from "../../model/link-state";
 

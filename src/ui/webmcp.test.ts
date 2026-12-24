@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { glove80Board } from "../session/mock/glove80";
 import { withTestWorkbench } from "../test/harness";
-import { PREFERENCES, resetPreferences } from "./preferences";
+import { PREFERENCES, resetPreferences } from "./shared/preferences";
 import { offerWorkbench, startAssistant, type BrowserTool } from "./webmcp";
 
 

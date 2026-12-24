@@ -20,7 +20,7 @@ import { ActionEditor } from "./keymap/ActionEditor";
 import { KeymapCenter } from "./keymap/KeymapCenter";
 import { lightView } from "./lighting/lightView";
 import { ConditionalRulesPanel } from "./lighting/ConditionalRulesPanel";
-import { termFor, type TermId, type TermValues, type Wording } from "./terms";
+import { termFor, type TermId, type TermValues, type Wording } from "./shared/terms";
 
 /** The term's text in `voice` is there; the other voice's is not, where they differ
  *  (in markup, as a whole element's text, since a short word can be part of another). */

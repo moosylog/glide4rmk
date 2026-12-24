@@ -1,7 +1,7 @@
 // What the app shows over the open workbench while it reconnects, and why it
 // could not (ADR 0110). The app shell owns the recovery; this only shows it.
 
-import { SpinnerIcon } from "./icons";
+import { SpinnerIcon } from "./shared/icons";
 
 /** Why the keyboard is not back, and whether Reconnect opens the chooser. */
 export interface NotReconnected {

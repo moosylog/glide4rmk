@@ -10,7 +10,7 @@ describe("the probing rule itself", () => {
   it("applies to production UI code only", () => {
     expect(isProbeChecked("src/ui/lighting/BackgroundPanel.tsx")).toBe(true);
     expect(isProbeChecked("src/ui/lighting/BackgroundPanel.test.tsx")).toBe(false);
-    expect(isProbeChecked("src/ui/state.tsx")).toBe(false);
+    expect(isProbeChecked("src/ui/shared/state.tsx")).toBe(false);
     expect(isProbeChecked("src/workbench/open.ts")).toBe(false);
     expect(isProbeChecked("src/session/link-session.ts")).toBe(false);
   });

@@ -5,8 +5,8 @@
 
 import { useEffect, useRef } from "react";
 import type { MacroStep } from "../../../model/macros";
-import { cx } from "../../cx";
-import { CloseIcon, GripIcon, TrashIcon, UndoIcon } from "../../icons";
+import { cx } from "../../shared/cx";
+import { CloseIcon, GripIcon, TrashIcon, UndoIcon } from "../../shared/icons";
 import { kindTone, useStepText } from "./macro-step-text";
 import { useStepDrag } from "./useStepDrag";
 import { MacroSpace } from "./MacroSpace";

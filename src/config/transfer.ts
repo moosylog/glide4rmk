@@ -86,7 +86,7 @@ export function readImport({ text, bundle, state, catalog }: ImportArgs): Layout
 /** Why a file's layers do not fit a keyboard that holds `limit`, naming the
  *  ones past it and what to do; null when they fit. Only a connected keyboard
  *  has a limit: a file opened without one opens on its own board, with all its
- *  layers (ui/transfer-actions.ts). */
+ *  layers (ui/shared/transfer-actions.ts). */
 export function layersThatDoNotFit(
   snapshot: Pick<RuntimeSnapshot, "layers" | "layer_names">,
   limit: number,
