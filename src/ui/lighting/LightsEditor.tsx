@@ -19,6 +19,7 @@ import type { LightsTab } from "../../workbench/properties-tabs";
 import { keyFace } from "../keyface/keyFace";
 import { useFaceContext } from "../keyface/useFaceContext";
 import { useWorkbench } from "../state";
+import { useCapabilities } from "../use-capabilities";
 import { useTerms } from "../terms";
 import { layerMetadataOf } from "../../workbench/wanted";
 import { useEffectsDraft, type EffectsDraft } from "../properties/useEffectsDraft";
@@ -27,6 +28,8 @@ import { LightsEffectsTab } from "./LightsEffectsTab";
 import { LightsKeyTab, LightsLayerTools } from "./LightsKeyTab";
 import { LightsPanel } from "./LightsPanel";
 import { LightsStatusTab } from "./LightsStatusTab";
+import { StatusLightPanel } from "./status/StatusLightPanel";
+import { statusStore, useStatusStore } from "./status/statusStore";
 import { useEscape } from "./useEscape";
 import { useEditorTabs } from "./useEditorTabs";
 import { useEditorBeside } from "../keymap/use-editor-beside";
@@ -44,6 +47,7 @@ export function LightsEditor({ size }: { size: number }) {
   const { bundle, state, dispatch } = useWorkbench();
   const term = useTerms();
   const face = useFaceContext();
+  const capabilities = useCapabilities();
   const fx = useEffectsDraft();
   useShownPick(fx);
   const showLights = useCallback((lights: { on: boolean; brightness: number } | undefined) => lightView.setUnapplied({ lights }), []);
@@ -70,15 +74,23 @@ export function LightsEditor({ size }: { size: number }) {
   const key = selection ? bundle.model.keys.find((each) => each.row === selection.row && each.col === selection.col) : undefined;
   const several = selectedKeys(state.view.selection).length;
   const name = layerName(layerMetadataOf(state), layer);
+  const picking = useStatusStore().picking;
+  const cards = tab === "status" && capabilities.has("lighting.rules");
   // The way back to the whole keyboard: no key chosen, no Paint or Select, Effects.
   const back = useCallback(() => {
+    statusStore.set({ picking: null, card: null });
     lightView.setBrush(null);
     lightView.setSelecting(false);
     lightView.setTab("all");
     dispatch({ type: "select", selection: null });
   }, [dispatch]);
   const away = selection !== null || view.brush !== null || view.selecting;
-  useEscape(away ? back : null);
+  // While a card waits for a key, Escape ends the wait and nothing else.
+  const cancel = useCallback(() => {
+    if (statusStore.get().picking === "keys") lightView.setSelecting(false);
+    statusStore.set({ picking: null });
+  }, []);
+  useEscape(picking ? cancel : away ? back : null);
 
   // Effects is about the whole keyboard: the chosen key's card, and the way back
   // from it, would only push the effects down, off a phone's screen.
@@ -103,6 +115,7 @@ export function LightsEditor({ size }: { size: number }) {
         </p>
       )}
       {chosen}
+      {cards && !stacked && <StatusLightPanel />}
       {away && (!whole || view.brush !== null || view.selecting) && (
         <Button variant="outline" className="self-start px-2.5 py-1 text-small" data-lights-back onClick={back}>
           ← {term("lights.back")}
@@ -122,7 +135,7 @@ export function LightsEditor({ size }: { size: number }) {
           <LightsLayerTools />
         </div>
       )}
-      {tab === "status" && <LightsStatusTab ledId={key?.ledId} />}
+      {tab === "status" && <LightsStatusTab stacked={stacked} />}
       {fx.error && <ErrorBanner message={fx.error} />}
       </div>
     </EditorPanel>

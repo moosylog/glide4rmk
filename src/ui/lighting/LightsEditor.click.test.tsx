@@ -199,36 +199,26 @@ describe("lights switched off", () => {
 });
 
 describe("status lights", () => {
-  const row = (page: Mounted) => page.page.querySelector<HTMLElement>("[data-status-row]");
+  const card = (page: Mounted) => page.page.querySelector<HTMLElement>('[data-status-card="caps_lock"]')!;
 
-  it("are set on the clicked key, listed on Indicators and removed there, on an opened file", async () => {
+  it("are put on the clicked key by their card and deleted beside their name, on an opened file", async () => {
     const page = await lit({ fixture: "plain", mode: "live" });
     await page.click(page.button(/Indicators/));
-    expect(page.shows("Click a key, then choose what it shows")).toBe(true);
     await page.click(page.canvasKey(0, 0));
-    await page.click(page.button(/^Caps Lock $/));
+    await page.click(card(page));
     expect(page.state().want.runtimeConditionalScenes.length).toBeGreaterThan(0);
-    expect(page.button(/^Caps Lock $/).getAttribute("aria-pressed")).toBe("true");
-    await page.click(page.button(/^Num Lock $/));
-    await page.click(page.button(/Indicators/));
-    expect(row(page)?.textContent).toContain("Num Lock");
-    await page.click(page.button(/Remove the status light of/));
+    expect(card(page).getAttribute("aria-pressed")).toBe("true");
+    await page.click(page.button("Delete the Caps Lock light"));
     expect(page.state().want.runtimeConditionalScenes).toEqual([]);
-    expect(row(page)).toBeNull();
+    expect(card(page).dataset.set).toBeUndefined();
   });
 
-  it("stay on Indicators when a key or a row is clicked, with the rules closed at the bottom", async () => {
+  it("stay on Indicators when a card is clicked, with everything else closed under Advanced", async () => {
     const page = await lit({ board: { ...glove80Board, seedRuntimeConditionalScenes: [] }, mode: "draft" });
     await page.click(page.button(/Indicators/));
-    await page.click(page.canvasKey(0, 1));
-    await page.click(page.button(/^USB $/));
-    await page.click(page.button(/Done with this key/));
-    await page.click(page.button(/Indicators/));
-    await page.click(row(page)!);
+    await page.click(card(page));
     expect(page.page.querySelector("[data-lights-status]")).not.toBeNull();
-    expect(page.button(/^USB $/).getAttribute("aria-pressed")).toBe("true");
-    const rules = page.page.querySelector<HTMLDetailsElement>("[data-rules]")!;
-    expect(rules.open).toBe(false);
-    expect(rules.textContent).toMatch(/Add (status light|rule)/);
+    expect(page.page.querySelector<HTMLDetailsElement>("[data-advanced]")!.open).toBe(false);
+    expect(page.page.querySelector("[data-advanced] [data-rules]")!.textContent).toMatch(/Add (status light|rule)/);
   });
 });

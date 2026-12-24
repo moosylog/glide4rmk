@@ -69,6 +69,8 @@ export function useKeyLights() {
     preview,
     /** The light the tab edits for a key: its stored one. */
     lightOf: storedOf,
+    /** A battery bar's keys, empty to full. */
+    fillOrder,
     /** Gives keys a light on the layer shown, one change judged and undone as one. */
     set(light: KeyLight, leds: readonly number[]): Promise<IoWriteResult> {
       return io.apply("set_key_light", { layer, leds: light.kind === "bar" ? fillOrder(leds) : leds, light });

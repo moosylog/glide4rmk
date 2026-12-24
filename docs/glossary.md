@@ -30,7 +30,7 @@ One word, one meaning. Code, docs and screens use these terms. The app's own wor
 - **Paint:** the Key tab's brush: click or drag over keys to give them the tab's light; one Undo step per stroke.
 - **Select (several keys):** more than one key selected on the keymap (⌘ or Ctrl with a click, Shift with a click, or the Key tab's Select). A light chosen reaches them all; everything for one key acts on the last selected (ADR 0024).
 - **Custom (timing):** a key light's effect with its timing in numbers: Period, Duty (Blink, in percent) or Step (Breathe), Phase. The named speeds are Fast, Normal and Slow.
-- **Battery bar:** three to eight selected keys given one status light together: they light one after the other as a half's battery fills (the Key tab's Shows, Battery bar).
+- **Battery bar:** three to eight selected keys given one status light together: they light one after the other as a half's battery fills (its Battery card on the Status tab).
 - **Magic layer:** MoErgo's layer for controlling the keyboard (Bluetooth, USB, RGB, Bootloader), with its status lights while held; on a Glove80 or Go60 the "MoErgo Magic layer" Flow sets up the layer named Magic, or adds one (ADR 0035, 0038).
 - **Behavior:** a numbered slot RMK stores that keys refer to: a macro, a Morse entry / Tap pattern, a Fork / Modifier Swap, or a Profile / Tap timing. Listed in the Behavior Library (ADR 0020).
 - **Hold-trigger keys** (RMK: positional hold triggers; friendly: which keys can make it a hold): the keys whose press turns a pending tap-hold of a profile into a hold. Chosen on a board in the profile's editor; none follows the board default, an empty board default lets every key (ADR 0051).

@@ -1,6 +1,6 @@
 # 0109. The Lights panel has three tabs, named for what is in them
 
-**Status:** Accepted; amended by 0113
+**Status:** Accepted; amended by 0113, 0121
 
 **History:** Amends ADR 0100 and 0101. Amended by ADR 0113: one list of tabs; no Keys | Lights switch. The tabs are now Effects, Colors and Status (RMK voice: Effects, Per key, Indicators), under the heading Lights (RGB); the names below are the ones first chosen.
 

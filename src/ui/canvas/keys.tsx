@@ -230,7 +230,7 @@ function KeyShapeImpl({
  */
 function KeyRingImpl({ view, decor }: { view: KeyView; decor: KeyDecor }) {
   const { shape } = view;
-  if (!decor.selected && !decor.highlight && !decor.inSelection && !decor.usedBy && !decor.pasteTarget) return null;
+  if (!decor.selected && !decor.highlight && !decor.inSelection && !decor.usedBy && !decor.pasteTarget && !decor.suggested) return null;
 
   return (
     <g
@@ -267,10 +267,11 @@ function KeyRingImpl({ view, decor }: { view: KeyView; decor: KeyDecor }) {
             className="animate-usage-pulse"
           />
         )}
-        {/* where a paste would land */}
-        {decor.pasteTarget && (
+        {/* where a paste would land, or a light could go */}
+        {(decor.pasteTarget || decor.suggested) && (
           <KeyRects
-            data-paste-target={`${view.row},${view.col}`}
+            data-paste-target={decor.pasteTarget ? `${view.row},${view.col}` : undefined}
+            data-suggested={decor.suggested ? `${view.row},${view.col}` : undefined}
             shape={shape}
             inset={CAP_INSET - 0.08}
             rx={0.16}

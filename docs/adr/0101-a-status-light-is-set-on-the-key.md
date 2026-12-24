@@ -1,6 +1,6 @@
 # 0101. A status light is set on the key
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0121
 
 **History:** Amends ADR 0100.
 

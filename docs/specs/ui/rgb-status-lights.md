@@ -2,42 +2,41 @@
 
 ## Purpose
 
-Lights that follow a condition (a lock, the battery, a connection, a layer), ADR 0068, 0101. A key's status light is set on the Lights panel's Status tab, under "Shows", and listed there ([lights.md](lights.md)). The rule table and what the firmware lights on its own are closed at the bottom of the tab.
+Lights that follow a condition (a lock, the battery, a connection, a layer), ADR 0068, 0101. Each status light is a card on the Lights panel's Status tab, for the layer shown (ADR 0121, [lights.md](lights.md)). The light being edited is in the panel's left column.
 
 ## Diagram
 
 ```
-+--------------------------------------------------------------+
-| Status:  Click a key, then choose what it shows …            |
-|          [ Select ] [ Paint ]                                |
-|          Shows  Caps Lock  Num Lock  Scroll Lock  Battery …  |
-|          When on ●●●   When off ⊘●●                          |
-|          STATUS LIGHTS ON BASE                               |
-|          ● Left hand · row 2, column 4        Caps Lock   🗑 |
-|          [ Status lights for your Glove80, in Flows ]        |
-|          ▸ Status light rules                                |
-|          ▸ Built-in lights                                   |
-+--------------------------------------------------------------+
++---------------------+----------------------------------------+
+| Left hand · row 4 × | [Caps Lock ●] [Num Lock +] [Scroll  +] |
+| Caps Lock        🗑 | [  board    ]  on Magic                |
+| When on  ●●●        | ▸ Advanced                             |
+| When off ⊘●●        |                                        |
+| [ + Add key ]       |                                        |
++---------------------+----------------------------------------+
 ```
 
 ## Parts
 
 | Part | Files |
 |---|---|
-| What a key shows, and its fields | `src/ui/keymap/KeyLightFields.tsx`, `src/ui/lighting/LightsStatusTab.tsx` |
-| The list on the Status tab | `src/ui/lighting/LightsStatusTab.tsx` |
-| Status setups in Flows (MoErgo boards) | `src/ui/lighting/StatusSetupsInFlows.tsx` |
-| The rules you set, closed at the bottom of Status (in the draft until Send) | `src/ui/lighting/ConditionalRulesPanel.tsx`, `src/ui/lighting/rules/` |
-| The firmware's own lights, read-only, closed at the bottom of Status | `src/ui/lighting/FirmwareRulesPanel.tsx`, `src/model/lighting/firmware-rules.ts` |
+| The cards, and putting a light on a key | `src/ui/lighting/LightsStatusTab.tsx`, `src/ui/lighting/status/` |
+| Recognising and changing a card's rules | `src/model/lighting/status-match.ts`, `status-cards.ts`, `status-light.ts` |
+| Status setups in Flows (MoErgo boards), under Advanced | `src/ui/lighting/StatusSetupsInFlows.tsx` |
+| The rules you set, under Advanced (in the draft until Send) | `src/ui/lighting/ConditionalRulesPanel.tsx`, `src/ui/lighting/rules/` |
+| The firmware's own lights, read-only, under Advanced | `src/ui/lighting/FirmwareRulesPanel.tsx`, `src/model/lighting/firmware-rules.ts` |
 
 ## States
 
+- **A set card** shows its colours, how many keys, and the board with them lit (locks). Clicking it chooses its key and writes nothing.
+- **An unset card** is small, with "+". With a key chosen on the board a click puts the light there; else the card waits for one key (Escape, the card again or another layer ends the wait).
+- **Another layer** with the light is named in a muted line ("on Magic", "also on Base"); a compiled one says it is built in.
+- **The left column** has the light's name, its colours (reset to default, off), its keys with a delete each, "Add key" and "Delete all". A key without an LED says so.
+- **A key bound to a lock** with no light on the layer is outlined.
 - **On the board:** every status light set on the layer is lit, in its on color (a battery light: the color above its level).
-- **Status setups** only on a board whose setups are Flows (`lighting.statusSetups`).
-- **Shows** and the list need the rule table (`lighting.rules`). A battery bar is offered with several keys chosen.
-- **The rules**: add, reorder, edit, remove; "waits for Send" while they are in the draft. On a connected keyboard, matching rules preview as `active` from the keyboard's live reports (including maintenance mode and automatic split-link state when the firmware reports them).
+- **Without the rule table** (`lighting.rules`) there are no cards: the tab says what the layer has.
+- **The rules**: add, reorder, edit, remove; "waits for Send" while they are in the draft. On a connected keyboard, matching rules preview as `active` from the keyboard's live reports.
 - **Built-in lights** where the firmware has compiled scenes or rules (`lighting.compiled`): counted, grouped, never editable.
-- **With nothing set** the list says so.
 
 ## Messages
 

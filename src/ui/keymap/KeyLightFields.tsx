@@ -1,26 +1,16 @@
-// The fields under a chosen light in the Lights panel: a colour and its
-// effect, at a named speed or (Custom) with its timing in numbers; for a
-// status light what it shows (a lock, the battery, a battery bar over several
-// keys, a Bluetooth profile, USB, whether RGB effects are on, the lighting
-// policy) and that one's own fields. Every colour is the same ColorChoice.
+// The fields under a chosen light: a colour and its effect, at a named speed
+// or (Custom) with its timing in numbers. Every colour is the same ColorChoice.
+// Used by Light colors and by a status light rule.
 
 import { useState, type ReactNode } from "react";
-import type { LightingEffect, LightingRgb8 } from "../../model/lighting-types";
+import type { LightingRgb8 } from "../../model/lighting-types";
 import { SPEEDS, speedOf, speedTiming, type KeyLight, type Speed } from "../../model/lighting/key-light";
-import { BATTERY_LEVELS } from "../../model/lighting/status-light";
-import { barFits } from "../../model/lighting/key-light";
-import { BAR_STYLES, effectsStatusRules, policyStatusRules, STATUS_COLORS } from "../../model/lighting/status-presets";
-import { effectColor } from "../lighting/decor";
 import type { EffectKind } from "../../model/lighting/effect";
 import { ColorChoice } from "../lighting/ColorChoice";
 import { EffectTimingFields } from "../lighting/EffectEditor";
-import { LED_PRESETS } from "../../model/lighting/color";
 import { cx } from "../cx";
 import type { KeyLights } from "./useKeyLights";
-import { useTerms, type TermId } from "../terms";
-import { SHOWS, showsOf, type Shows, type StatusKind } from "./status-shows";
-
-const [RED, , , GREEN] = LED_PRESETS;
+import { useTerms } from "../terms";
 
 const EFFECTS: Array<{ id: EffectKind; label: string }> = [
   { id: "Solid", label: "Steady" },
@@ -33,87 +23,6 @@ const SPEED_CHOICES: Array<{ id: Speed | "custom"; label: string }> = [
   { id: SPEEDS.slow, label: "Slow" },
   { id: "custom", label: "Custom" },
 ];
-/** Whose battery a light shows: the firmware numbers the halves 0 (left) and 1 (right). */
-const HALVES = [
-  { id: 0, label: "Left half" },
-  { id: 1, label: "Right half" },
-];
-
-/** "Shows": what a status light follows. With no status light on the key none is pressed. */
-export function StatusShows({ light, lights, keys, onChange }: {
-  light: KeyLight | null;
-  lights: KeyLights;
-  keys: number;
-  onChange: (light: KeyLight) => unknown;
-}) {
-  const term = useTerms();
-  const status = light && light.kind !== "off" && light.kind !== "below" && light.kind !== "color" ? light : null;
-  const offered = { wireless: lights.bleProfiles > 0, bar: barFits(keys), effects: lights.effectsLight, policy: lights.policyLight };
-  const shows = SHOWS.filter((option) => !option.needs || offered[option.needs] || (status && option.id === showsOf(status))).map((option) => ({
-    id: option.id,
-    label: option.isTerm ? term(option.label as TermId) : option.label,
-  }));
-  return (
-    <Field label={term("keyLight.shows")}>
-      <Segments options={shows} value={status ? showsOf(status) : null} onPick={(id) => onChange(showing(status, id))} />
-    </Field>
-  );
-}
-
-/** The status light that shows `shows`, keeping a lock light's colours from one lock to another. */
-function showing(light: StatusKind | null, shows: Shows): StatusKind {
-  if (shows === "battery") return { kind: "battery", level: 40, below: RED, above: GREEN };
-  if (shows === "bar") return { kind: "bar", style: "bands" };
-  if (shows === "bluetooth") return { kind: "bluetooth", profile: 0 };
-  if (shows === "usb") return { kind: "usb" };
-  if (shows === "effects") return { kind: "effects" };
-  if (shows === "policy") return { kind: "policy" };
-  return light?.kind === "lock" ? { ...light, lock: shows } : { kind: "lock", lock: shows, on: RED, off: null };
-}
-
-const effectsOf = (rules: ReturnType<typeof effectsStatusRules>) => rules.map((rule) => rule.cell.effect);
-const [EFFECTS_ON, EFFECTS_OFF] = effectsOf(effectsStatusRules(0, 0));
-const [ALWAYS_ON, ALWAYS_OFF, POWERED_ONLY] = effectsOf(policyStatusRules(0, 0));
-
-/** What a status light's colours mean: a Bluetooth profile's and USB's in the status preset's colours. */
-const STATES: Record<"bluetooth" | "usb" | "effects" | "policy", Array<{ effect: LightingEffect; label: string; isTerm?: true }>> = {
-  bluetooth: [
-    { effect: STATUS_COLORS.empty, label: "Free" },
-    { effect: STATUS_COLORS.bonded, label: "Paired" },
-    { effect: STATUS_COLORS.advertising, label: "Pairing" },
-    { effect: STATUS_COLORS.selected, label: "Chosen" },
-    { effect: STATUS_COLORS.active, label: "In use" },
-  ],
-  usb: [
-    { effect: STATUS_COLORS.bonded, label: "Unplugged" },
-    { effect: STATUS_COLORS.selected, label: "Plugged in" },
-    { effect: STATUS_COLORS.active, label: "In use" },
-  ],
-  effects: [
-    { effect: EFFECTS_ON, label: "On" },
-    { effect: EFFECTS_OFF, label: "state.off", isTerm: true },
-  ],
-  policy: [
-    { effect: ALWAYS_ON, label: "Always on" },
-    { effect: ALWAYS_OFF, label: "Always off" },
-    { effect: POWERED_ONLY, label: "On USB power" },
-  ],
-};
-
-function States({ of }: { of: keyof typeof STATES }) {
-  const term = useTerms();
-  return (
-    <div className="flex flex-wrap gap-x-3 gap-y-1">
-      {STATES[of].map((state) => (
-        <span key={state.label} className="flex items-center gap-1.5 text-small text-mute">
-          <span className="size-2.5 rounded-sm border border-cap-edge" style={{ background: effectColor(state.effect) }} />
-          {state.isTerm ? term(state.label as TermId) : state.label}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-start gap-4">
@@ -148,11 +57,9 @@ function Segments<T extends string | number>({ options, value, onPick }: {
   );
 }
 
-export function KeyLightFields({ light, lights, keys, onChange, onTyping }: {
-  light: KeyLight;
+export function KeyLightFields({ light, lights, onChange, onTyping }: {
+  light: Extract<KeyLight, { kind: "color" }>;
   lights: KeyLights;
-  /** How many keys get the light: a battery bar is several. */
-  keys: number;
   /** Gives the keys `light`; false, or a promise of false, when that was refused. */
   onChange: (light: KeyLight) => unknown;
   /** A timing number as it is typed, before it settles. */
@@ -162,22 +69,13 @@ export function KeyLightFields({ light, lights, keys, onChange, onTyping }: {
   // fields afresh for each): the numbers stay open even while they match a named speed.
   const [numbers, setNumbers] = useState(false);
   const term = useTerms();
-  const color = (value: LightingRgb8 | null, pick: (next: LightingRgb8 | null) => void, darkTitle?: string) => (
-    <ColorChoice
-      value={value}
-      onPick={pick}
-      darkTitle={darkTitle}
-      used={lights.yours}
-      usage={lights.usage}
-      onRecolor={lights.recolor}
-    />
+  const color = (value: LightingRgb8 | null, pick: (next: LightingRgb8 | null) => void) => (
+    <ColorChoice value={value} onPick={pick} used={lights.yours} usage={lights.usage} onRecolor={lights.recolor} />
   );
-
-  if (light.kind === "color") {
-    const animated = light.effect !== "Solid";
-    const speed = speedOf(light.effect, light.timing);
-    const custom = numbers || speed === null;
-    return (
+  const animated = light.effect !== "Solid";
+  const speed = speedOf(light.effect, light.timing);
+  const custom = numbers || speed === null;
+  return (
       <>
         <Field label={term("keyLight.color")}>{color(light.color, (next) => next && onChange({ ...light, color: next }))}</Field>
         <Field label={term("rgb.effect")}>
@@ -215,64 +113,4 @@ export function KeyLightFields({ light, lights, keys, onChange, onTyping }: {
         </Field>
       </>
     );
-  }
-  if (light.kind === "off" || light.kind === "below") return null;
-  return (
-    <>
-      <StatusShows light={light} lights={lights} keys={keys} onChange={onChange} />
-      {light.kind === "lock" && (
-        <>
-          <Field label="When on">{color(light.on, (next) => next && onChange({ ...light, on: next }))}</Field>
-          <Field label="When off">{color(light.off, (off) => onChange({ ...light, off }), "Dark while the lock is off")}</Field>
-        </>
-      )}
-      {light.kind === "battery" && (
-        <>
-          {lights.split && (
-            <Field label={term("device.battery")}>
-              <Segments options={HALVES} value={light.node ?? 0} onPick={(node) => onChange({ ...light, node })} />
-            </Field>
-          )}
-          <Field label="Level">
-            <Segments
-              options={BATTERY_LEVELS.map((level) => ({ id: level as number, label: `${level}%` }))}
-              value={light.level}
-              onPick={(level) => onChange({ ...light, level })}
-            />
-          </Field>
-          <Field label="Below">{color(light.below, (next) => next && onChange({ ...light, below: next }))}</Field>
-          <Field label="Above">{color(light.above, (next) => next && onChange({ ...light, above: next }))}</Field>
-        </>
-      )}
-      {light.kind === "bluetooth" && (
-        <Field label={term("ble.profile")}>
-          <div className="flex flex-col gap-2">
-            <Segments
-              options={Array.from({ length: Math.max(lights.bleProfiles, light.profile + 1) }, (_, slot) => ({ id: slot, label: String(slot + 1) }))}
-              value={light.profile}
-              onPick={(profile) => onChange({ ...light, profile })}
-            />
-            <States of="bluetooth" />
-          </div>
-        </Field>
-      )}
-      {light.kind === "bar" && (
-        <>
-          {lights.split && (
-            <Field label={term("device.battery")}>
-              <Segments options={HALVES} value={light.node ?? 0} onPick={(node) => onChange({ ...light, node })} />
-            </Field>
-          )}
-          <Field label={term("lights.barColors")}>
-            <Segments options={BAR_STYLES} value={light.style} onPick={(style) => onChange({ ...light, style })} />
-          </Field>
-        </>
-      )}
-      {(light.kind === "usb" || light.kind === "effects" || light.kind === "policy") && (
-        <Field label={term("lights.barColors")}>
-          <States of={light.kind} />
-        </Field>
-      )}
-    </>
-  );
 }

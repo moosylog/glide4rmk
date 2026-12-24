@@ -201,6 +201,40 @@ export function GripIcon(props: IconProps) {
   );
 }
 
+export function CapsLockIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8 2l5.5 5.5H11V11H5V7.5H2.5zM5 14h6" />
+    </svg>
+  );
+}
+
+export function NumLockIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="2" y="2" width="12" height="12" rx="2" />
+      <path d="M5.5 10.8V5.2l5 5.6V5.2" />
+    </svg>
+  );
+}
+
+export function ScrollLockIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8 2v12M5 5l3-3 3 3M5 11l3 3 3-3" />
+    </svg>
+  );
+}
+
+export function BatteryIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="1.5" y="5" width="11" height="6" rx="1.4" />
+      <path d="M14.5 7v2M4 7v2M6.5 7v2" />
+    </svg>
+  );
+}
+
 export function PlusIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

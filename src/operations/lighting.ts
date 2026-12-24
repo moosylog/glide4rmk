@@ -75,6 +75,8 @@ const KEY_LIGHT: Schema<KeyLight> = about(
       object({ kind: literal("usb") }),
       object({ kind: literal("effects") }),
       object({ kind: literal("policy") }),
+      object({ kind: literal("maintenance") }),
+      object({ kind: literal("layer"), shown: about(integer(0), "The layer whose being on lights it.") }),
       object({
         kind: literal("bar"),
         style: choice(["bands", "stock"]),
@@ -82,7 +84,7 @@ const KEY_LIGHT: Schema<KeyLight> = about(
       }),
     ),
   ),
-  "off; below (the layer below shows); color, with an effect and its timing; a status light (lock, battery, bluetooth, usb, effects, policy); or bar, several keys as a battery bar.",
+  "off; below (the layer below shows); color, with an effect and its timing; a status light (lock, battery, bluetooth, usb, effects, policy, maintenance, layer); or bar, several keys as a battery bar.",
 );
 
 const KEY_EFFECTS = about(list(object({ led: LED, effect: LIGHTING_EFFECT })), "Each key's LED and its light.");
@@ -105,6 +107,18 @@ export const setKeyLight: Operation<{ layer: number; leds: readonly number[]; li
     const painted = oneCellPerKey(plan.paint.map((cell): LightingSceneCell => ({ layer, led_id: cell.led_id, effect: cell.effect })));
     const scenes = kept.length === image.scenes.length && painted.length === 0 ? image.scenes : [...kept, ...painted];
     return withLighting(image, facts, { scenes, rules: plan.rules ?? undefined });
+  },
+};
+
+export const setStatusLights: Operation<{ layer: number; rules: Rules; leds: readonly number[] }> = {
+  name: "set_status_lights",
+  description: "Changes status lights on a layer: the condition rule table as it is after the change, and the keys that got a light, whose colors set per key on that layer go. One change.",
+  input: object({ layer: LAYER, rules: about(list(RULE), "Every rule, top to bottom."), leds: about(list(LED), "The keys that got a status light.") }),
+  run(image, { layer, rules, leds }, facts) {
+    if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
+    const lit = new Set(leds);
+    const scenes = image.scenes.filter((cell) => cell.layer !== layer || !lit.has(cell.led_id));
+    return withLighting(image, facts, { scenes: scenes.length === image.scenes.length ? image.scenes : scenes, rules: [...rules] });
   },
 };
 

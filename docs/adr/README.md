@@ -116,7 +116,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0098](0098-effect-frames-from-the-firmwares-crate.md) | Effect frames come from the firmware's effect crate | Accepted |
 | [0099](0099-the-board-shows-what-the-keyboard-shows.md) | The board shows what the keyboard shows | Accepted; amended by 0112, 0113 |
 | [0100](0100-lights-are-one-panel.md) | Lights are one panel on the board | Accepted |
-| [0101](0101-a-status-light-is-set-on-the-key.md) | A status light is set on the key | Accepted |
+| [0101](0101-a-status-light-is-set-on-the-key.md) | A status light is set on the key | Accepted; amended by 0121 |
 | [0102](0102-the-keys-view-shows-no-lights.md) | The Keys view shows no lights | Accepted; amended by 0113 |
 | [0103](0103-one-gate-lighting-waits-in-the-draft.md) | One gate: lighting waits in the draft | Accepted; amended by 0111 |
 | [0104](0104-a-file-remembers-what-was-saved.md) | A file asks before unsaved changes are lost | Accepted |
@@ -124,7 +124,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0106](0106-friendly-is-the-default-voice.md) | Friendly is the default voice | Accepted |
 | [0107](0107-the-board-is-one-tab-stop.md) | The board is one Tab stop | Accepted |
 | [0108](0108-phone-tools-in-one-menu.md) | A phone keeps Undo and Save in view, the rest in one menu | Accepted |
-| [0109](0109-the-lights-panel-has-three-tabs.md) | The Lights panel has three tabs, named for what is in them | Accepted; amended by 0113 |
+| [0109](0109-the-lights-panel-has-three-tabs.md) | The Lights panel has three tabs, named for what is in them | Accepted; amended by 0113, 0121 |
 | [0110](0110-reconnect-finds-the-keyboard-again.md) | Reconnect finds the keyboard again | Accepted |
 | [0111](0111-try-out-is-removed.md) | Try out is removed: nothing lights the keyboard past Draft | Accepted |
 | [0112](0112-the-board-follows-the-open-light-tab.md) | The board shows only the open tab's lights | Accepted |
@@ -136,4 +136,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0118](0118-a-deleted-layers-decorations-are-shelved.md) | A deleted layer's decorations are shelved | Accepted |
 | [0119](0119-a-layers-lights-are-in-its-menu.md) | A layer's lights are in its menu | Accepted |
 | [0120](0120-effect-settings-at-the-left.md) | The effects' settings are at the left of the Lights panel | Accepted |
+| [0121](0121-status-lights-are-cards.md) | A status light is a card, for the layer shown | Accepted |
 <!-- /adr-index -->

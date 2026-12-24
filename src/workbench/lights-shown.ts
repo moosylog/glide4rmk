@@ -5,7 +5,9 @@
 import type { LightingBackgroundState } from "../model/lighting-types";
 import { compositeScenes, type LitCell } from "../model/lighting/compositor";
 import { effectRgb } from "../model/lighting/effect";
-import { statusLightLeds, statusLightOf, statusShownColor } from "../model/lighting/status-light";
+import { shownEffect } from "../model/lighting/status-cards";
+import { statusLightLeds } from "../model/lighting/status-light";
+import { keyCards } from "../model/lighting/status-match";
 import { maskHasLayer } from "../model/lighting/wake-layers";
 import type { LightsTab } from "./properties-tabs";
 import type { WorkbenchState } from "./state";
@@ -125,8 +127,8 @@ function statusLights(
     },
   );
   for (const led of statusLightLeds(rules, layer)) {
-    const light = statusLightOf(rules, layer, led);
-    if (light) cells.set(led, { effect: { Solid: { color: statusShownColor(light) } }, source: "rule" });
+    const [light] = keyCards(rules, layer, led);
+    if (light) cells.set(led, { effect: { Solid: { color: effectRgb(shownEffect(light)) } }, source: "rule" });
   }
   return cells;
 }

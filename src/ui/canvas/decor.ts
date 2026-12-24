@@ -34,6 +34,8 @@ export interface KeyDecor {
   usedBy?: boolean;
   /** A paste would overwrite it (pointing at the clipboard bar's Paste): a dashed accent outline. */
   pasteTarget?: boolean;
+  /** A light could go here (a lock's own key on the Status tab): a dashed outline. */
+  suggested?: boolean;
   /** Member of the current bulk selection. */
   inSelection?: boolean;
   /** Not paintable / not interactive right now. */

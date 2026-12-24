@@ -44,6 +44,8 @@ import { useLightsBoard } from "../lighting/useLightsBoard";
 import { LightsBar } from "../lighting/LightsBar";
 import { LitKeysSwitch } from "../lighting/LitKeysSwitch";
 import { lightsShown } from "../../workbench/lights-shown";
+import { cardsOnLayer, lockKeyOf } from "../../model/lighting/status-cards";
+import { statusStore } from "../lighting/status/statusStore";
 import { cx } from "../cx";
 import { beginStroke } from "../draft/useHistory";
 import type { KeyLight } from "../../model/lighting/key-light";
@@ -104,6 +106,12 @@ export function KeymapCenter() {
     [lightsBoard, state.want, state.reports, state.view.uiLayer, light.tab, light.unapplied],
   );
   const playing = lightsBoard && light.tab === "all";
+  const statusTab = lightsBoard && light.tab === "status";
+  // A key bound to a lock with no light yet on the layer is outlined as a place for it.
+  const lockLights = useMemo(
+    () => (statusTab ? cardsOnLayer(state.want.runtimeConditionalScenes, state.view.uiLayer) : null),
+    [statusTab, state.want.runtimeConditionalScenes, state.view.uiLayer],
+  );
   const chosen = useKeySelection(light.selecting ? "many" : null);
   useArrowKeys();
 
@@ -164,6 +172,7 @@ export function KeymapCenter() {
       inSelection: among && !selected,
       highlight: dropTarget,
       usedBy: usedKeys?.has(`${key.row},${key.col}`) ?? false,
+      suggested: lockLights !== null && key.ledId !== undefined && lockKeyOf(action) !== null && !lockLights.has(lockKeyOf(action)!),
       pasteTarget: pasteTargets.has(`${key.row},${key.col}`),
       lifted,
       special: highlightSpecial && action !== undefined ? specialKind(action, face) : undefined,
@@ -246,6 +255,8 @@ export function KeymapCenter() {
       // On Effects a click is a key press for the effect (LitCanvas), no more.
       if (playing) return;
       moves.cancelKeyboardMove();
+      // A Status card waiting for a key takes this one.
+      if (statusTab && !chosen.secondary(event) && statusStore.press(key)) return;
       // A secondary click opens the quick menu, which selects for itself.
       if (chosen.press(key, event) || chosen.secondary(event)) return;
       if (light.brush) {
@@ -258,11 +269,12 @@ export function KeymapCenter() {
       if (light.brush) paintKey(key, light.brush);
     },
     onKeyKeyboardActivate: (key, event) => {
+      if (statusTab && event.key !== "Escape" && statusStore.press(key)) return;
       if (!playing || event.key !== "Enter") keyboardActivateKey(key, event);
     },
     onKeyFocus: moves.keyboardFocus,
     onKeyDragChange: moves.dragChange,
-    keyDraggable: () => !playing && !light.brush && !chosen.dragSelects(),
+    keyDraggable: () => !playing && !light.brush && !chosen.dragSelects() && !statusStore.get().picking,
     onKeyDrop: moves.dragDrop,
     onEncoderPointerDown: (enc) => {
       dispatch({ type: "select", selection: { type: "encoder", id: enc.id } });
@@ -273,6 +285,11 @@ export function KeymapCenter() {
     onAddOnActivate: pads.onAddOnActivate,
     onBackgroundPointerDown: () => {
       moves.cancelKeyboardMove();
+      // The empty board ends a card's wait for a key, and no more.
+      if (statusStore.get().picking) {
+        lightView.setSelecting(false);
+        return statusStore.set({ picking: null });
+      }
       // A Paint drag can start off the keys too: it is still one stroke.
       if (light.brush) beginStroke(io);
       // Under Lights the empty board is the way back to the whole keyboard.

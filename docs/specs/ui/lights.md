@@ -28,8 +28,8 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 | Lights and brightness | `src/ui/lighting/LightsPanel.tsx`, `Slider.tsx` |
 | **Effects**: the effect cards; the second effect (closed until opened), RGB Studio, the background. The switch, palette, speed and settings at the left, or above the cards where the panel is stacked ([rgb-effects.md](rgb-effects.md)) | `LightsEffectsTab.tsx`, `EffectControls.tsx` |
 | **Colors**: the clicked key's colour, Paint and Select; under it the shared room and how layers light; a layer's own Copy and Clear are in its ⋮ menu ([rgb-layer-lights.md](rgb-layer-lights.md)) | `LightsKeyTab.tsx` |
-| **Status**: what the chosen keys show, the status lights set; the rules and built-in lights closed at the bottom ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx` |
-| What Colors and Status share: the keys chosen and giving them a light | `src/ui/keymap/useLightChoice.ts` |
+| **Status**: a card per status light for the layer shown; the light being edited in the left column; the rest under Advanced ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx`, `status/` |
+| Keys chosen on Colors and giving them a light | `src/ui/keymap/useLightChoice.ts` |
 | Turning the effect and the background off ("Why is this key lit?") | `src/ui/lighting/useLightActions.ts` |
 
 ## Where you are, and the way back
@@ -62,7 +62,7 @@ Buttons take the width of their content. The open tab is one column of at most 4
 - **Saving**: there is no Apply. A pick is stored at once, a slider when it is let go (`Slider.tsx`): in Draft it waits for Send, in Live it goes to the keyboard (ADR 0103).
 - **Off** keeps a key unlit; **No color** takes the key's light away, so the effect shows through (each says so on hover). The key menu's struck-through swatch is Off.
 - **Off is off**: with Lights off the board lights nothing, with the effects off no effect plays on the board or on the effect cards, at once and whatever is clicked after.
-- **Paint** belongs to its tab: a brush with a status light ends on Colors, one with a colour ends on Status.
+- **Paint** is for colors: a brush ends on Status, where lights are set by their cards.
 - **The other half** says here when it is behind (ADR 0064).
 
 ## Tests

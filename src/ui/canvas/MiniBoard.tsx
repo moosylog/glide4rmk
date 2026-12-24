@@ -6,7 +6,13 @@
 import type { KeyboardModel, KeyView } from "../../model/keyboard";
 import { boardViewBox, rectAttrs } from "./geometry";
 
-export function MiniBoard({ model, marked, tiny = false }: { model: KeyboardModel; marked: (key: KeyView) => boolean; tiny?: boolean }) {
+export function MiniBoard({ model, marked, tiny = false, colorOf }: {
+  model: KeyboardModel;
+  marked: (key: KeyView) => boolean;
+  tiny?: boolean;
+  /** A marked key's colour, in place of the accent. */
+  colorOf?: (key: KeyView) => string | undefined;
+}) {
   const vb = boardViewBox(model);
   return (
     <svg viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} className="block h-full w-full" aria-hidden>
@@ -20,7 +26,7 @@ export function MiniBoard({ model, marked, tiny = false }: { model: KeyboardMode
                 key={i}
                 {...rectAttrs(part, 0.09)}
                 rx={0.14}
-                fill={on ? "var(--color-accent-fill)" : tiny ? "var(--color-line-strong)" : "var(--color-cap-low)"}
+                fill={on ? (colorOf?.(key) ?? "var(--color-accent-fill)") : tiny ? "var(--color-line-strong)" : "var(--color-cap-low)"}
                 stroke={on || tiny ? "none" : "var(--color-line-strong)"}
                 strokeWidth={0.05}
               />

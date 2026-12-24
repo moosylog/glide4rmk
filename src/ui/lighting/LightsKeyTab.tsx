@@ -58,7 +58,7 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
       </div>
       <fieldset disabled={unusable} className={unusable ? "flex min-w-0 flex-col gap-3 opacity-50" : "flex min-w-0 flex-col gap-3"}>
         {full ? (
-          <KeyLightFields key={`${state.view.uiLayer}:${leds.join()}`} light={colour} lights={lights} keys={1} onChange={choose} onTyping={onTyping} />
+          <KeyLightFields key={`${state.view.uiLayer}:${leds.join()}`} light={colour} lights={lights} onChange={choose} onTyping={onTyping} />
         ) : more ? (
           <ColorChoice value={colour?.color ?? null} onPick={(color) => color && paint(color)} used={lights.yours} usage={lights.usage} onRecolor={lights.recolor} />
         ) : (
