@@ -1,7 +1,7 @@
 // The keyboard on the keymap screen: the layer heading, the canvas with its
 // selection, drag-to-move, copy and paste, the key quick menu, the hover card
 // and a key's details (KeyDetails.tsx). Keys are edited below it
-// (KeyEditor.tsx); encoders in SideInspector.tsx; a touchpad opens its window (ui/pointing/). Several keys can be selected (useKeySelection.ts): the
+// (KeyEditor.tsx); encoders in SideInspector.tsx. Several keys can be selected (useKeySelection.ts): the
 // last one is the key the editor, the quick menu, copy and paste work on; arrow keys walk it (useArrowKeys.ts). Over the canvas, the clipboard bar
 // (ui/clipboard/ClipboardBar.tsx) above the pill; pointing at its Paste outlines the keys a paste would overwrite.
 // Lighting adds its own part (ui/canvas/part.ts, ADR 0125); who takes a press first is in canvasPresses.ts.
@@ -43,13 +43,10 @@ import { useLightsOnCanvas } from "../lighting/useLightsOnCanvas";
 import { cx } from "../cx";
 import { useKeyClipboard } from "./useKeyClipboard";
 import { usePadsOnCanvas } from "../pointing/usePadsOnCanvas";
-import { TouchpadWindow } from "../pointing/TouchpadWindow";
 
-import { useCapabilities } from "../use-capabilities";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
 import { useBehaviorsOnCanvas } from "../behaviors/useBehaviorsOnCanvas";
-import { drawnAddOns } from "../../model/boards/add-ons";
 
 export function KeymapCenter() {
   const keyText = useKeyText();
@@ -57,7 +54,6 @@ export function KeymapCenter() {
   const face = useFaceContext();
   const highlightSpecial = usePreference(PREFERENCES.highlightSpecialKeys);
   const shiftedEverywhere = usePreference(PREFERENCES.shiftedCharacters) === "all";
-  const capabilities = useCapabilities();
   const cols = bundle.caps.num_cols;
   const layer = state.want.layers[state.view.uiLayer];
   const moves = useKeyMoves();
@@ -69,7 +65,6 @@ export function KeymapCenter() {
   useEffect(() => {
     latestStateRef.current = state;
   });
-  const pads = usePadsOnCanvas();
 
   // A copy or paste refused, in the pill until the next copy or paste.
   const [clipMessage, setClipMessage] = useState<string | null>(null);
@@ -84,12 +79,9 @@ export function KeymapCenter() {
   );
 
   const lighting = useLightsOnCanvas();
-  const parts = combineParts([useBehaviorsOnCanvas(), lighting]);
+  const parts = combineParts([useBehaviorsOnCanvas(), usePadsOnCanvas(), lighting]);
   const { board } = parts;
   const looks = useAppearance();
-  // The touchpad modules this layout fits, where the board's profile places them (ADR 0028).
-  const pointing = capabilities.has("pointing");
-  const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.notes.modules, pointing), [bundle.boardProfile, state.notes.modules, pointing]);
   /** Appearance's Paint gives a key its colors, on the layer shown. */
   const paintLooks = (key: KeyView) => void io.decorate(state.view.uiLayer, [key.row * cols + key.col], looks.brush);
   const brush = lighting.presses.brush ?? (looks.painting ? paintLooks : null);
@@ -201,8 +193,6 @@ export function KeymapCenter() {
         state.view.selection.id === enc.id,
       staged: unwritten({ kind: "encoder", layer: state.view.uiLayer, id: enc.id }),
     }),
-    pointingDevices: pads.devices,
-    pointingDeviceDecorFor: pads.decorFor,
     onKeyContextMenu: (key, event) => {
       dispatch({ type: "select", selection: selectionShowing(state.view.selection, key) });
       // From the keyboard (the menu key, Shift+F10) there is no pointer: open by the key.
@@ -220,10 +210,7 @@ export function KeymapCenter() {
     onEncoderPointerDown: (enc) => {
       dispatch({ type: "select", selection: { type: "encoder", id: enc.id } });
     },
-    onPointingDeviceActivate: pads.onActivate,
-    addOns,
-    addOnDecorFor: pads.addOnDecorFor,
-    onAddOnActivate: pads.onAddOnActivate,
+    ...parts.devices,
   };
 
   return (
@@ -297,7 +284,7 @@ export function KeymapCenter() {
         />
       )}
       {details && <KeyDetails keyView={details.key} layer={details.layer} onClose={() => setDetails(null)} />}
-      <TouchpadWindow />
+      {parts.windows}
     </div>
   );
 }

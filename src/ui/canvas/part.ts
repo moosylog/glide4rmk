@@ -36,6 +36,12 @@ export interface PartBoard {
   tools: ReactNode;
 }
 
+/** Pointing devices and add-on modules on the board, and what a click on one does. */
+export type PartDevices = Pick<
+  KeyboardCanvasProps,
+  "pointingDevices" | "pointingDeviceDecorFor" | "onPointingDeviceActivate" | "addOns" | "addOnDecorFor" | "onAddOnActivate"
+>;
+
 export interface CanvasPart {
   /** What it adds to a key's look. */
   look?: (key: KeyView, action: KeyAction | undefined) => Partial<KeyDecor>;
@@ -44,4 +50,7 @@ export interface CanvasPart {
   menu?: (key: KeyView, close: () => void) => MenuEntry[];
   /** Null while the keyboard is drawn plain. */
   board?: PartBoard | null;
+  devices?: PartDevices;
+  /** A window of its own, which opens and closes itself. */
+  window?: ReactNode;
 }

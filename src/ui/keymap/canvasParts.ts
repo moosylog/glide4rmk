@@ -3,10 +3,11 @@
 // goes over an earlier one, menu entries follow each other, and the first board
 // is the one shown. Presses have an order of their own (canvasPresses.ts).
 
+import { Children } from "react";
 import type { KeyAction } from "../../model/action-types";
 import type { KeyView } from "../../model/keyboard";
 import type { KeyDecor } from "../canvas/decor";
-import type { CanvasPart, PartBoard } from "../canvas/part";
+import type { CanvasPart, PartBoard, PartDevices } from "../canvas/part";
 import type { MenuEntry } from "../RowMenu";
 
 export function combineParts(parts: readonly CanvasPart[]) {
@@ -18,5 +19,7 @@ export function combineParts(parts: readonly CanvasPart[]) {
     },
     menu: (key: KeyView, close: () => void): MenuEntry[] => parts.flatMap((part) => part.menu?.(key, close) ?? []),
     board: parts.reduce<PartBoard | null>((first, { board }) => first ?? board ?? null, null),
+    devices: Object.assign({}, ...parts.map(({ devices }) => devices)) as PartDevices,
+    windows: Children.toArray(parts.map((part) => part.window)),
   };
 }

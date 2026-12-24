@@ -24,7 +24,7 @@ canvas                        window
 
 | Part | Files |
 |---|---|
-| The pad on the canvas: a round keycap with its mode's icon and word, the mouse with the button a tap ends up as (or arrow keys), a pencil that says it can be changed, its name and summary as its tooltip and accessible name; drawn only with the `pointing` capability and a place from the board's profile | `src/ui/pointing/usePadsOnCanvas.ts`, `PadLegend.tsx`, `ModeIcon.tsx`, `src/ui/canvas/devices.tsx`, `src/model/boards/go60.ts` |
+| The pad on the canvas: a round keycap with its mode's icon and word, the mouse with the button a tap ends up as (or arrow keys), a pencil that says it can be changed, its name and summary as its tooltip and accessible name; drawn only with the `pointing` capability and a place from the board's profile | `src/ui/pointing/usePadsOnCanvas.tsx`, `PadLegend.tsx`, `ModeIcon.tsx`, `src/ui/canvas/devices.tsx`, `src/model/boards/go60.ts` |
 | The window (a modal that holds the focus; Escape closes a key picker first), its title and the states without settings | `src/ui/pointing/TouchpadWindow.tsx`, `useDialogFocus.ts`, `touchpadWindow.ts` |
 | The rail: the default ("Every layer", or "Other layers"), each layer of its own with its mode's icon and remove, "+ For one layer…", what a layer is on an (i); on a phone it scrolls with the settings | `src/ui/pointing/LayerRail.tsx` |
 | The mode choice (icon tiles with the pads' words), the chosen mode's moving picture with one short line beside it (the pad's words, "For fine aiming" for Precise; steps for Drag and Hold-drag), Reset, what is not shown | `src/ui/pointing/ModeEditor.tsx`, `ModeIcon.tsx`, `PadDemo.tsx`, `Info.tsx` |
@@ -33,7 +33,7 @@ canvas                        window
 | The keys, as keycaps around a mouse, shown first for Arrows and Keys, dimmed where the direction is off; each opens the key picker, brought into view | `src/ui/pointing/KeyPad.tsx`, `intoView.ts` |
 | Click or tap, for every mode: Cursor's button (another than left is stored as CursorRemap); Scroll's and Sniper's the pad's own left click, shown alone, locked, why on an (i); Keypad's key; Drag's and Press's held button; Caret's nothing | `src/ui/pointing/TapField.tsx`, `ButtonPicker.tsx`, `pointingTap` in `src/model/pointing-settings.ts` |
 | The button, as GLIDE's click choice: a mouse whose parts are clicked, and left, right, middle, back and forward by name | `src/ui/pointing/ButtonPicker.tsx`, `MouseDrawing.tsx`, `.mouse-*` in `src/index.css` |
-| A fitted touchpad module: drawn and clickable only where the firmware drives it, as that pointing device (ADR 0081, 0083); else kept in the layout and not shown | `src/ui/pointing/usePadsOnCanvas.ts`, `src/model/boards/add-ons.ts` |
+| A fitted touchpad module: drawn and clickable only where the firmware drives it, as that pointing device (ADR 0081, 0083); else kept in the layout and not shown | `src/ui/pointing/usePadsOnCanvas.tsx`, `src/model/boards/add-ons.ts` |
 | A board's devices without a place on the drawing, beside an encoder: Configure, remove, add by number | `src/ui/pointing/DeviceList.tsx` |
 | The rules behind all of it | `src/model/pointing.ts` (rail, modes offered), `src/model/pointing-speed.ts`, `src/model/pointing-settings.ts` |
 
