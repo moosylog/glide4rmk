@@ -175,6 +175,10 @@ function keyAction<P>(profile: Schema<P>) {
       TapHold: about(tuple(ACTION, ACTION, profile), "[tap action, hold action, timing profile]."),
       Morse: about(integer(0), "A tap pattern's slot."),
       LayerModTap: about(tuple(layer, exactly<ModifierKey>()(choice(MODIFIER_KEYS)), HID_KEY), "[layer while held, modifier, key on tap]."),
+      Unknown: about(
+        tuple(integer(0), exactly<ModifierKey>()(choice(MODIFIER_KEYS)), HID_KEY),
+        "A key of standard RMK's that GLIDE4RMK does not know, as it was read: leave it, copy it or replace it, but do not make one.",
+      ),
     }),
   );
 }

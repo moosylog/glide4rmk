@@ -86,6 +86,8 @@ function harness(rows: number, product: string, layerMetadata: LayerMetadata[] |
       max_combos: 32,
       max_forks: 32,
     },
+    image: { pointing: null },
+    sizes: {},
   } as unknown as ConnectedBundle;
   const layers = Array.from({ length: CAPACITY }, () => Array.from({ length: rows * 14 }, () => "Transparent" as const));
   const state = testState({ state: {

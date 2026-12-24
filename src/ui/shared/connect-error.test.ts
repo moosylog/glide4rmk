@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { handshakeError, VersionMismatchError } from "../../session/errors";
+import { handshakeError, UnreadableKeyError, VersionMismatchError } from "../../session/errors";
 import { connectErrorWords } from "./connect-error";
 import { termFor, type TermLookup } from "./terms";
 
@@ -28,6 +28,12 @@ describe("why a keyboard did not open", () => {
     for (const newer of ["0.4", "1.0", "0.10"]) {
       expect(connectErrorWords(mismatch(newer), technical)).toContain(`Rynk ${newer}, newer than the 0.3 GLIDE4RMK speaks. Update GLIDE4RMK`);
       expect(connectErrorWords(mismatch(newer), friendly)).toMatch(/newer than this GLIDE4RMK\. Update GLIDE4RMK/);
+    }
+  });
+
+  it("says a key could not be read, that nothing changed and what to do, in both voices", () => {
+    for (const voice of [technical, friendly]) {
+      expect(connectErrorWords(new UnreadableKeyError(), voice)).toMatch(/GLIDE4RMK (does not know|cannot read), most likely a sticky key.*Nothing on (the|your) keyboard was changed\. Take the sticky keys/);
     }
   });
 

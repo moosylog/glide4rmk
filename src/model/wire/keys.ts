@@ -4,7 +4,10 @@
 /** A KeyAction is the action at a keyboard position, stored in keymap. */
 export type KeyAction =
   | "No" | "Transparent" | { Single: Action } | { Tap: Action } | { TapHold: [Action, Action, number] }
-  | { Morse: number } | { LayerModTap: [number, ModifierKey, HidKeyCode] };
+  | { Morse: number } | { LayerModTap: [number, ModifierKey, HidKeyCode] }
+  // Not the firmware's: a key this app does not know, on standard RMK, as the
+  // client read it, so that it is written back as it was (session/link-keys.ts).
+  | { Unknown: [number, ModifierKey, HidKeyCode] };
 
 /** A single basic action that a keyboard can execute. */
 export type Action =

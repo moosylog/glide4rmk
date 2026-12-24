@@ -190,7 +190,9 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
             ? "Same as the layer below. Pick an action to give this key its own."
             : slots.kind === "morse"
               ? `${keyText.describe(action)}. Edit it under Behaviors → Morse, or pick an action to replace it.`
-              : `${keyText.describe(action)}. Edit it under Every action, or pick an action to replace it.`}
+              : typeof action === "object" && "Unknown" in action
+                ? `${term("keys.unknown")}. ${term("keys.unknownNote")}`
+                : `${keyText.describe(action)}. Edit it under Every action, or pick an action to replace it.`}
         </p>
       )}
 

@@ -148,6 +148,6 @@ export async function runFlow(
   );
   if (!committed.ok) return stop(committed.message);
   endLog(log, "done", "Applied as one change");
-  const noted = { ...report, lines: [...report.lines, ...(folded.notes ?? []).map((text) => ({ text, ok: false }))] };
+  const noted = { ...report, lines: [...report.lines, ...[...(folded.notes ?? []), ...(committed.notes ?? [])].map((text) => ({ text, ok: false }))] };
   return { ok: true, message: report.message || `${flow.title} is done.`, report: noted, log };
 }

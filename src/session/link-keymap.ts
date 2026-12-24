@@ -4,21 +4,24 @@
 
 import type {
   ComboDefinition,
+  KeyAction as WireKey,
   DeviceCapabilities,
-  Fork,
-  KeyAction,
   LayerState,
   MacroOp,
   Morse,
   RynkClient,
 } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Fork, KeyAction } from "../model/wire";
 import type { LayerKeymap, LayerSnapshot } from "./types";
+import { asKept, forkAsKept, isLayerModTap, readingKeys, toWire, type AsksFirmware } from "./link-keys";
 import { retryBusy } from "./flash-writes";
 
 /** What these readers need of the session: its client and its capabilities, read once. */
 export interface KeymapLink {
   client: RynkClient;
   capabilities(): Promise<DeviceCapabilities>;
+  /** Whether the keyboard runs standard RMK. */
+  standard: AsksFirmware;
 }
 
 /** Decode the protocol's least-significant-bit-first active-layer bitmap. */
@@ -44,26 +47,25 @@ export async function readAllLayers(link: KeymapLink): Promise<LayerKeymap[]> {
   const layers: LayerKeymap[] = [];
   for (let layer = 0; layer < caps.num_layers; layer++) {
     const actions: KeyAction[] = [];
-    if (caps.bulk_transfer_supported) {
-      while (actions.length < perLayer) {
-        const row = Math.floor(actions.length / caps.num_cols);
-        const col = actions.length % caps.num_cols;
-        const page = await link.client.get_keymap_bulk(layer, row, col);
-        if (page.actions.length === 0) {
-          throw new Error(`keymap bulk read stalled at layer ${layer}, key ${actions.length}`);
-        }
-        actions.push(...page.actions.slice(0, perLayer - actions.length));
-      }
-    } else {
-      for (let key = 0; key < perLayer; key++) {
-        actions.push(
-          await link.client.get_key(layer, Math.floor(key / caps.num_cols), key % caps.num_cols),
-        );
-      }
-    }
+    while (actions.length < perLayer) actions.push(...(await readKeys(link, caps, layer, actions.length, perLayer)));
     layers.push({ layer, actions });
   }
   return layers;
+}
+
+/** The layer's keys from `start` on, at least one: a page, or one key on firmware without bulk transfer. */
+async function readKeys({ client, standard }: KeymapLink, { bulk_transfer_supported, num_cols }: DeviceCapabilities, layer: number, start: number, perLayer: number): Promise<KeyAction[]> {
+  const at = (key: number) => [layer, Math.floor(key / num_cols), key % num_cols] as const;
+  if (!bulk_transfer_supported) return asKept(standard, [await readingKeys(standard, () => client.get_key(...at(start)))]);
+  const page = await readingKeys(standard, () => client.get_keymap_bulk(...at(start)));
+  if (page.actions.length === 0) throw new Error(`keymap bulk read stalled at layer ${layer}, key ${start}`);
+  const actions = page.actions.slice(0, perLayer - start);
+  if (!actions.some(isLayerModTap) || !(await standard())) return actions;
+  // Another key's length is not this one's: every key after it in the page may
+  // have moved up or down a place, so each is read by itself.
+  const single: WireKey[] = [];
+  for (let key = start; key < start + actions.length; key++) single.push(await readingKeys(standard, () => client.get_key(...at(key))));
+  return asKept(standard, single);
 }
 
 export async function replaceAllLayers(link: KeymapLink, layers: LayerKeymap[]): Promise<void> {
@@ -88,13 +90,13 @@ export async function writeRows(link: KeymapLink, layer: number, startRow: numbe
   const caps = await link.capabilities();
   const start = startRow * caps.num_cols;
   if (caps.bulk_transfer_supported) {
-    await link.client.write_keymap_from(layer * caps.num_rows * caps.num_cols + start, actions);
+    await link.client.write_keymap_from(layer * caps.num_rows * caps.num_cols + start, actions.map(toWire));
     return;
   }
   for (const [index, action] of actions.entries()) {
     const key = start + index;
     await retryBusy(() =>
-      link.client.set_key(layer, Math.floor(key / caps.num_cols), key % caps.num_cols, action),
+      link.client.set_key(layer, Math.floor(key / caps.num_cols), key % caps.num_cols, toWire(action)),
     );
   }
 }
@@ -139,7 +141,7 @@ export async function readForks(link: KeymapLink): Promise<Fork[]> {
   const caps = await link.capabilities();
   const forks: Fork[] = [];
   for (let index = 0; index < caps.max_forks; index++) {
-    forks.push(await link.client.get_fork(index));
+    forks.push(await forkAsKept(link.standard, () => link.client.get_fork(index)));
   }
   return forks;
 }

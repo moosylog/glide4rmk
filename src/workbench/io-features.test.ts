@@ -20,6 +20,8 @@ function legacy(bundle: Pick<ConnectedBundle, "caps" | "sceneStatus" | "runtimeC
     lightingOutputSupported: bundle.lightingState !== null && bundle.lightingOutputMode !== null,
     macroSpace: null,
     holdTriggerCapacity: null,
+    // Added for standard RMK (ADR 0132): the bundles here lack nothing.
+    extendedKeys: true,
     // Added for Guard (ADR 0128): the bundles here name no limit.
     comboKeys: null,
     patternsPerMorse: null,

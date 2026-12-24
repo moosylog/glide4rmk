@@ -21,5 +21,9 @@ export const CONNECT_TERMS = {
     technical: "This keyboard's firmware speaks Rynk {keyboard}, newer than the {app} GLIDE4RMK speaks. Update GLIDE4RMK (in a browser, reload this page), then connect again.",
     friendly: "This keyboard's firmware is newer than this GLIDE4RMK. Update GLIDE4RMK (in a browser, reload this page), then connect again.",
   },
+  "connect.unreadableKey": {
+    technical: "The keymap could not be read: a key in it is of a kind GLIDE4RMK does not know, most likely a sticky key of standard RMK's. Nothing on the keyboard was changed. Take the sticky keys out of its keymap, then connect again.",
+    friendly: "This keyboard has a kind of key GLIDE4RMK cannot read, most likely a sticky key. Nothing on your keyboard was changed. Take the sticky keys off it in the app you made them with, then connect again.",
+  },
   "connect.bluetooth": { technical: "Bluetooth", friendly: "Bluetooth" },
 } as const;

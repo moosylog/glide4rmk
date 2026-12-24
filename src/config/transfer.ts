@@ -67,6 +67,7 @@ export function readImport({ text, bundle, state, catalog }: ImportArgs): Layout
     bundle.model,
   );
   const snapshot = converted.snapshot;
+  const extendedKeys = resolveCapabilities(firmwareFactsOf(bundle)).has("keys.extended");
   preflightLighting(snapshot, bundle, state);
   return {
     format,
@@ -79,7 +80,7 @@ export function readImport({ text, bundle, state, catalog }: ImportArgs): Layout
       paramEffects: [...new Set((snapshot.lighting?.effects ? snapshot.lighting.effect_params : []).map(({ effect }) => effect))],
     },
     onto: (current, want, pointingUnread) =>
-      layoutOnto(snapshot, want, { caps: bundle.caps, capacities: bundle, state: current, pointingUnread }),
+      layoutOnto(snapshot, want, { caps: bundle.caps, capacities: bundle, state: current, extendedKeys, pointingUnread }),
   };
 }
 

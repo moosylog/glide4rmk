@@ -147,6 +147,7 @@ function tapHoldTitle(profile: number, hold: Action, context: PartsContext): { t
 function ownParts(action: KeyAction, context: PartsContext, doubleTap: Action | null): KeyParts {
   if (action === "No") return only("nothing");
   if (action === "Transparent") return only("nothing of its own (uses the key below it on the previous layer)");
+  if ("Unknown" in action) return only(termFor("keys.unknown", "friendly"));
   if ("LayerModTap" in action) {
     const [layer, modifier, tap] = action.LayerModTap;
     return {

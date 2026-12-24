@@ -48,7 +48,7 @@ export function liveKeyActionGlyph(action: KeyAction, shift: boolean, text: Text
   if ("Tap" in action) {
     return { text: printableActionLabel(action.Tap, shift, text.os) ?? actionLabel(action.Tap, text) };
   }
-  if ("LayerModTap" in action) return keyActionGlyph(action, [], text);
+  if ("LayerModTap" in action || "Unknown" in action) return keyActionGlyph(action, [], text);
   const [tap, hold] = action.TapHold;
   return {
     text: printableActionLabel(tap, shift, text.os) ?? actionLabel(tap, text),

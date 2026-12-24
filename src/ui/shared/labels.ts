@@ -360,7 +360,7 @@ export function keyActionDescription(action: KeyAction, text: TextContext): stri
     const [layer, modifier, tap] = action.LayerModTap;
     return `Tap ${hidLabel(tap, text.os)} / hold ${layerRef(text.names, layer, `layer ${layer}`)} with ${hidLabel(modifier, text.os)}`;
   }
-  return "Unknown action";
+  return termFor("keys.unknown", "technical");
 }
 
 export function actionDescription(action: Action, text: TextContext): string {

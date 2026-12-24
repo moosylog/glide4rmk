@@ -10,13 +10,13 @@
 // nothing broken reaches the keyboard. A key the keyboard already holds is not
 // sent at all (ADR 0012).
 
-import { patchBetween } from "../sync";
+import { knownPatch, leftOutWords, patchBetween, valueAt, type PatchEntry } from "../sync";
 import type { WorkbenchAction, WorkbenchState } from "./state";
 import { sameValue } from "../model/deep-equal";
 import { busyOf } from "../model/busy-state";
 import { inDraft } from "../model/link-state";
 import type { IoContext, IoResult, IoWriteResult } from "./io";
-import { destinationOf, SENDING } from "./io-result";
+import { destinationOf, refused, SENDING } from "./io-result";
 import { travelled } from "./draft/base";
 import { makeWorkbenchReducer } from "./reducer";
 
@@ -37,7 +37,7 @@ export const movedSince = (before: WorkbenchState, now: WorkbenchState): boolean
  *  own send (workbench/host.ts). `judged: false` only for dropping the whole
  *  draft: what the keyboard holds is what it goes back to. */
 export async function judgedEdit(
-  context: Judging & Pick<IoContext, "dispatch" | "cols" | "session">,
+  context: Judging & Pick<IoContext, "dispatch" | "cols" | "session" | "features">,
   actions: readonly WorkbenchAction[] | (() => readonly WorkbenchAction[]),
   { judged = true }: { judged?: boolean } = {},
 ): Promise<IoWriteResult> {
@@ -45,7 +45,9 @@ export async function judgedEdit(
   for (;;) {
     if (busyOf(getState()).batchBusy) return SENDING;
     const before = getState();
-    const made = typeof actions === "function" ? actions() : actions;
+    const { actions: made, left } = knownActions(typeof actions === "function" ? actions() : actions, before, context);
+    const said = leftOutWords(left);
+    if (left.length > 0 && made.length === 0) return refused("unsupported", said[0]);
     const after = judged ? made.reduce(makeWorkbenchReducer(), before) : before;
     if (patchBetween(before.want, after.want).length > 0) {
       const pass = await context.judge(before.want, after.want);
@@ -54,8 +56,33 @@ export async function judgedEdit(
       if (movedSince(before, getState())) continue;
     }
     for (const action of made) dispatch(action);
-    return { ok: true, went: destinationOf(context.session.kind === "offline", inDraft(getState())) };
+    return { ok: true, went: destinationOf(context.session.kind === "offline", inDraft(getState())), ...(said.length > 0 ? { notes: said } : {}) };
   }
+}
+
+/** The actions without the keys this keyboard would take for others (ADR 0132);
+ *  one that has nothing else to change drops out. */
+function knownActions(
+  actions: readonly WorkbenchAction[],
+  { want }: WorkbenchState,
+  { cols, features }: Pick<IoContext, "cols" | "features">,
+): { actions: readonly WorkbenchAction[]; left: string[] } {
+  const left: string[] = [];
+  const known = (patch: readonly PatchEntry[]) => {
+    const kept = knownPatch(patch, (item) => valueAt(want, item), cols, features.extendedKeys);
+    left.push(...kept.left);
+    return kept.left.length > 0 ? kept.value : null;
+  };
+  const made = actions.flatMap((action): WorkbenchAction[] => {
+    if (action.type === "draftRestore") {
+      const patch = known(action.patch);
+      return patch === null ? [action] : patch.length > 0 ? [{ ...action, patch }] : [];
+    }
+    if (action.type !== "wantSet") return [action];
+    const values = known(action.values.map(({ item, value }) => ({ item, before: undefined, after: value })));
+    return values === null ? [action] : values.length > 0 ? [{ ...action, values: values.map(({ item, after }) => ({ item, value: after })) }] : [];
+  });
+  return { actions: made, left };
 }
 
 /** Guard's say on an Undo or Redo: what it would make is judged like any edit. */

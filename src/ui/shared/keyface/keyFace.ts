@@ -181,9 +181,9 @@ function withMacroNames(glyph: KeyGlyph, action: KeyAction, ctx: FaceContext): K
 /** "Highlight special keys", by GLIDE's rule (core/keycodes/keyIcons.js
  *  defaultKeyColor there): a Bluetooth key, else anything that is not a plain
  *  key press (a layer, a hold, a macro, a lighting or system key). An empty or
- *  transparent key, and a key, chord or modifier press, have none. */
+ *  transparent key, one this app does not know, and a key, chord or modifier press, have none. */
 export function specialKind(action: KeyAction, ctx: FaceContext): SpecialKey | undefined {
-  if (typeof action !== "object") return undefined;
+  if (typeof action !== "object" || "Unknown" in action) return undefined;
   const single = "Single" in action ? action.Single : "Tap" in action ? action.Tap : undefined;
   if (single === undefined) return "action";
   if (typeof single !== "object") return single === "No" ? undefined : "action";

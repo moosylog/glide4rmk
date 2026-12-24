@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import { SessionLog } from "./diagnostics";
-import { VersionMismatchError } from "./errors";
+import { UnreadableKeyError, VersionMismatchError } from "./errors";
 import { openLinkSession } from "./open-link";
 import type { RynkByteLink } from "./rynk-link";
 import { RynkFrameBuffer } from "./rynk-link";
@@ -46,15 +46,18 @@ function cobsEncode(data: number[]): Uint8Array {
   return new Uint8Array([...out, 0]);
 }
 
-/** A keyboard that speaks Rynk `minor` of major 0 and knows only `ANSWERS`. */
-function keyboard(minor: number): RynkByteLink {
+/** What a stand-in answers beside `ANSWERS`, given the request's payload. */
+type Answers = Record<number, (request: number[]) => number[]>;
+
+/** A keyboard that speaks Rynk `minor` of major 0 and knows only `ANSWERS` and `more`. */
+function keyboard(minor: number, more: Answers = {}): RynkByteLink {
   const replies = new RynkFrameBuffer();
   return {
     label: "Stand-in",
     async send(frame) {
-      const [low, high, seq] = cobsDecode(frame);
+      const [low, high, seq, ...request] = cobsDecode(frame);
       const command = low | (high << 8);
-      const payload = command === 0x0001 ? [0x00, 0x00, minor] : (ANSWERS[command] ?? UNKNOWN_CMD);
+      const payload = command === 0x0001 ? [0x00, 0x00, minor] : (more[command]?.(request) ?? ANSWERS[command] ?? UNKNOWN_CMD);
       replies.push(cobsEncode([low, high, seq, ...payload]));
     },
     recv: () => replies.recv(),
@@ -102,5 +105,76 @@ describe("standard RMK over a link", () => {
     const failure = await openLinkSession(keyboard(minor), hooks).then(() => null, (error: unknown) => error);
     expect(failure).toBeInstanceOf(VersionMismatchError);
     expect(failure).toMatchObject({ code: "version", keyboard: `0.${minor}`, app: "0.3", keyboardIsOlder });
+  });
+});
+
+const GET_KEY = 0x0101;
+const SET_KEY = 0x0102;
+const GET_KEYMAP = 0x0107;
+const SET_KEYMAP = 0x0108;
+const GET_LAYER_NAME = 0x0109;
+const NO = [0x00];
+/** Standard RMK's `Sticky(Modifier(LShift), profile 4)`: the fork's client reads the bytes as `LayerModTap(2, LAlt, A)`. */
+const STICKY_SHIFT = [0x06, 0x02, 0x02, 0x04];
+
+describe("a sticky key of standard RMK's", () => {
+  /** The stand-in's one layer of 2 x 3 keys, as it stores them; `named`: it keeps layer names, as the fork does. */
+  function holding(keys: number[][], { named = false } = {}) {
+    const written: number[][] = [];
+    const link = keyboard(3, {
+      [GET_KEY]: ([, row, col]) => [0x00, ...keys[row * 3 + col]],
+      [SET_KEY]: (request) => (written.push(request), [0x00]),
+      [GET_KEYMAP]: ([, row, col]) => {
+        const left = keys.slice(row * 3 + col);
+        return [0x00, left.length, ...left.flat()];
+      },
+      [SET_KEYMAP]: (request) => (written.push(request), [0x00]),
+      // An occupied layer without a name.
+      [GET_LAYER_NAME]: () => (named ? [0x00, 0x01, 0x00] : UNKNOWN_CMD),
+    });
+    return { link, written };
+  }
+  const withSession = async (link: RynkByteLink, check: (session: Awaited<ReturnType<typeof openLinkSession>>) => Promise<void>) => {
+    const session = await openLinkSession(link, hooks);
+    try {
+      await check(session);
+    } finally {
+      await session.close().catch(() => undefined);
+    }
+  };
+
+  it("reads as a key GLIDE4RMK does not know, and is written back byte for byte", async () => {
+    const { link, written } = holding([NO, STICKY_SHIFT, NO, NO, NO, NO]);
+    await withSession(link, async (session) => {
+      const [{ actions }] = await session.keymap.readAll();
+      expect(actions).toEqual(["No", { Unknown: [2, "LAlt", "A"] }, "No", "No", "No", "No"]);
+      await session.keymap.setRows(0, 0, ["Transparent", ...actions.slice(1, 3)]);
+      expect(written.map((request) => request.join(" ")).join(" ")).toContain(STICKY_SHIFT.join(" "));
+    });
+  });
+
+  it("is read key by key where a page holds one, so no key takes its neighbor's place", async () => {
+    // Sticky(A, profile 0) leaves a byte that reads as a key more, and
+    // Sticky(LShift, the default) followed by nothing reads as a key less.
+    const { link } = holding([[0x06, 0x01, 0x00, 0x04, 0x00], NO, [0x06, 0x02, 0x02, 0xff], NO, [0x01], NO]);
+    await withSession(link, async (session) => {
+      await expect(session.keymap.readAll()).rejects.toBeInstanceOf(UnreadableKeyError);
+    });
+  });
+
+  it("that cannot be read at all fails the read in a sentence", async () => {
+    const { link } = holding([NO, [0x06, 0x01, 0x00, 0x04, 0xff], NO, NO, NO, NO]);
+    await withSession(link, async (session) => {
+      const failure = await session.keymap.readAll().then(() => null, (error: unknown) => error);
+      expect(failure).toBeInstanceOf(UnreadableKeyError);
+      expect(String((failure as Error).message)).not.toMatch(/decode|trailing|GetKey/i);
+    });
+  });
+
+  it("is the fork's own key on a keyboard that keeps layer names", async () => {
+    const { link } = holding([NO, STICKY_SHIFT, NO, NO, NO, NO], { named: true });
+    await withSession(link, async (session) => {
+      expect((await session.keymap.readAll())[0].actions[1]).toEqual({ LayerModTap: [2, "LAlt", "A"] });
+    });
   });
 });

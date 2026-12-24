@@ -1,4 +1,4 @@
-// What failed, as a value. The session layer reports four kinds of failure
+// What failed, as a value. The session layer reports five kinds of failure
 // the rest of the app must tell apart, because each calls for a different
 // reaction:
 //
@@ -7,6 +7,7 @@
 //   busy         the firmware's flash queue is full: nothing was applied, and
 //                the same request is welcome again shortly
 //   timeout      the keyboard did not answer: the link is closed
+//   unreadable   a key on the keyboard is of a kind the client cannot read
 //   version      the keyboard speaks another version of Rynk: nothing works
 //                until its firmware or this app is updated
 //
@@ -16,7 +17,7 @@
 // a rejected request. `classifyError` is the one place that reads that text and
 // turns it into a code; everything else asks for the code.
 
-export type SessionErrorCode = "unsupported" | "busy" | "timeout" | "version";
+export type SessionErrorCode = "unsupported" | "busy" | "timeout" | "unreadable" | "version";
 
 export class SessionError extends Error {
   readonly code: SessionErrorCode;
@@ -34,6 +35,15 @@ export class UnsupportedError extends SessionError {
   constructor(what: string, options?: ErrorOptions) {
     super("unsupported", `this firmware does not support ${what}`, options);
     this.name = "UnsupportedError";
+  }
+}
+
+/** The keyboard holds a key the client cannot read: standard RMK's sticky key
+ *  (link-keys.ts). The start screen says it in the app's voice (ui/shared/connect-error.ts). */
+export class UnreadableKeyError extends SessionError {
+  constructor(options?: ErrorOptions) {
+    super("unreadable", "a key on this keyboard is of a kind GLIDE4RMK cannot read, probably a sticky key", options);
+    this.name = "UnreadableKeyError";
   }
 }
 

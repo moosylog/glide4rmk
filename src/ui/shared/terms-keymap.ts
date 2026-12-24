@@ -21,6 +21,12 @@ export const KEYMAP_TERMS = {
   // What a key does, where it is only told (ui/keymap/KeySummary.tsx).
   "keys.doesNothing": { technical: "No action", friendly: "Does nothing" },
   "keys.sameAsBelow": { technical: "Transparent: falls through to the layer below", friendly: "Same as the layer below" },
+  // A key of standard RMK's this app does not know (model/wire/keys.ts, Unknown).
+  "keys.unknown": { technical: "A key GLIDE4RMK does not know, most likely a sticky key", friendly: "A key GLIDE4RMK does not know" },
+  "keys.unknownNote": {
+    technical: "It stays as it is on the keyboard and is not in a saved file. Pick an action to replace it.",
+    friendly: "It keeps working on your keyboard, but is not in a saved file. Pick an action to replace it.",
+  },
   "review.moreKeys": { technical: "and {count} more", friendly: "and {count} more" },
   // The key editor's tabs and the headings over their three groups (EditorPanel.tsx).
   "editor.group.pressed": { technical: "Keymap", friendly: "On press" },

@@ -21,8 +21,10 @@ export function useRestoreEarlier() {
     /** Guard speaks for itself; any other refusal (a Send running) is said here, and the offer stays. */
     async restore(kept: KeptDraft) {
       const done = await io.restoreDraft(kept);
-      if (done.ok) setEarlier(null);
-      else if (!done.guarded) showToast(`The earlier changes were not put back: ${done.message}`, { tone: "danger" });
+      if (done.ok) {
+        setEarlier(null);
+        if (done.notes) showToast(done.notes.join(" "));
+      } else if (!done.guarded) showToast(`The earlier changes were not put back: ${done.message}`, { tone: "danger" });
     },
     forget(kept: KeptDraft) {
       io.forgetDraft(kept);

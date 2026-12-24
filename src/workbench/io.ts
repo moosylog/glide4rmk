@@ -198,6 +198,8 @@ export interface IoFeatures {
   macroSpace: { slots: number; bytes: number } | null;
   /** Hold-trigger keys the keyboard keeps for all profiles together; null when it keeps none. */
   holdTriggerCapacity: number | null;
+  /** Whether it has the fork's own keys; standard RMK would take them for others. */
+  extendedKeys: boolean;
   /** How much one combo and one tap pattern hold (Guard). */
   comboKeys: number | null;
   patternsPerMorse: number | null;
@@ -217,6 +219,7 @@ const NO_IO_FEATURES: IoFeatures = {
   lightingOutputSupported: false,
   macroSpace: null,
   holdTriggerCapacity: null,
+  extendedKeys: true,
   comboKeys: null,
   patternsPerMorse: null,
 };
@@ -239,6 +242,7 @@ export function ioFeaturesFor(bundle: ConnectedBundle): IoFeatures {
     lightingOutputSupported: capabilities.has("lighting.output"),
     macroSpace: macroSpaceOf(capabilities.get("behaviors.macros")),
     holdTriggerCapacity: capabilities.get("behaviors.profiles.holdTriggers")?.slots ?? null,
+    extendedKeys: capabilities.has("keys.extended"),
     comboKeys: bundle.caps.max_combo_keys || null,
     patternsPerMorse: bundle.caps.max_patterns_per_key || null,
   };

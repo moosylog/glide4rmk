@@ -2,7 +2,7 @@
 // keys a half, on standard RMK instead of the fork the MoErgo boards run
 // (standard-rmk.ts). It counts eight combos it will not tell this app about, and
 // keeps no layer names, tap-hold profiles or behavior options: the board that
-// proves such a keyboard opens, changes and saves nothing it did not read.
+// proves such a keyboard, with a sticky key on its second layer, opens, changes and saves nothing it did not read.
 
 import type { DeviceCapabilities, EncoderAction, HidKeyCode, Key, KeyAction } from "../../model/wire";
 import { emptyMorseProfile } from "../../model/slots";
@@ -40,6 +40,9 @@ const thumbRow = (thumbs: KeyAction[]): KeyAction[] =>
   Array.from({ length: COLS }, (_, col): KeyAction => thumbs[THUMBS.indexOf(col)] ?? "No");
 const transparentThumbs = () => thumbRow(THUMBS.map((): KeyAction => "Transparent"));
 
+/** Standard RMK's `Sticky(Modifier(LShift), profile 4)`, as the link gives a key GLIDE4RMK does not know (link-keys.ts). */
+const stickyKey: KeyAction = { Unknown: [2, "LAlt", "A"] };
+
 const defaultLayers: KeyAction[][] = [
   [
     ...keys("Tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "Backspace"),
@@ -49,7 +52,8 @@ const defaultLayers: KeyAction[][] = [
   ],
   [
     ...keys("Tab", "Kc1", "Kc2", "Kc3", "Kc4", "Kc5", "Kc6", "Kc7", "Kc8", "Kc9", "Kc0", "Delete"),
-    ...transparentRow().slice(0, COLS / 2),
+    stickyKey,
+    ...transparentRow().slice(1, COLS / 2),
     ...keys("Left", "Down", "Up", "Right", "Home", "End"),
     ...transparentRow(),
     ...transparentThumbs(),

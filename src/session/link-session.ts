@@ -49,6 +49,7 @@ import {
   writeRows,
   type KeymapLink,
 } from "./link-keymap";
+import { asksFirmware, comboToWire, encoderAsKept, encoderToWire, forkToWire, toWire } from "./link-keys";
 import { lightingOps, type LightingLink } from "./link-lighting";
 
 /** Transport-specific pieces a LinkSession cannot know itself. */
@@ -156,17 +157,17 @@ export class LinkSession implements RynkSession {
       setAutoSwitchTransport: (enabled) => this.run(() => client.set_auto_switch_transport(enabled)),
     };
 
-    const keys: KeymapLink = { client, capabilities: () => this.capabilities() };
+    const keys: KeymapLink = { client, capabilities: () => this.capabilities(), standard: asksFirmware(client) };
     this.keymap = {
       readAll: () => this.run(() => readAllLayers(keys)),
       replaceAll: (layers) => this.run(() => replaceAllLayers(keys, layers)),
       setKey: (layer, row, col, action) =>
-        this.run(() => retryBusy(() => client.set_key(layer, row, col, action))),
+        this.run(() => retryBusy(() => client.set_key(layer, row, col, toWire(action)))),
       setRows: (layer, startRow, actions) =>
         this.run(() => writeRows(keys, layer, startRow, actions)),
-      getEncoder: (encoderId, layer) => this.run(() => client.get_encoder(encoderId, layer)),
+      getEncoder: (encoderId, layer) => this.run(() => encoderAsKept(keys.standard, () => client.get_encoder(encoderId, layer))),
       setEncoder: (encoderId, layer, action) =>
-        this.run(() => client.set_encoder(encoderId, layer, action)),
+        this.run(() => client.set_encoder(encoderId, layer, encoderToWire(action))),
       currentLayer: () => this.run(() => client.get_current_layer()),
       defaultLayer: () => this.run(() => client.get_default_layer()),
       layerState: () => this.run(() => readLayerState(keys)),
@@ -180,7 +181,7 @@ export class LinkSession implements RynkSession {
 
     this.combos = {
       readAll: () => this.run(() => readCombos(keys)),
-      set: (index, combo) => this.run(() => client.set_combo_definition(index, combo)),
+      set: (index, combo) => this.run(() => client.set_combo_definition(index, comboToWire(combo))),
     };
 
     this.morse = {
@@ -190,7 +191,7 @@ export class LinkSession implements RynkSession {
 
     this.forks = {
       readAll: () => this.run(() => readForks(keys)),
-      set: (index, fork) => this.run(() => client.set_fork(index, fork)),
+      set: (index, fork) => this.run(() => client.set_fork(index, forkToWire(fork))),
     };
 
     this.macros = {

@@ -7,6 +7,7 @@
 import { sameValue } from "../model/deep-equal";
 import { normalizePointingConfig, pointingConfigsEqual } from "../model/pointing";
 import { partOf, WHOLE_ITEMS, type FileLimits } from "../sync/kinds";
+import { knownImage, patchBetween } from "../sync";
 import { ITEM_RECORDS } from "../sync/kinds/records";
 import { slot } from "../sync/kinds/slot";
 import type { FileContext, FileReports, FileSection } from "../sync/kinds/indexed";
@@ -32,6 +33,8 @@ export interface LayoutLimits {
   /** How many profiles it keeps, and the slot counts the read found. */
   capacities: Pick<ConnectedBundle, "morseProfileCapacity" | "sizes">;
   state: { reports: FileReports };
+  /** Whether the keyboard has the fork's own keys (`keys.extended`). */
+  extendedKeys: boolean;
   /** Why the pointing configuration could not be read, when it could not. */
   pointingUnread?: string;
 }
@@ -45,6 +48,31 @@ interface Build {
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 export function layoutOnto(snapshot: RuntimeSnapshot, want: KeyboardImage, limits: LayoutLimits): ImportedLayout {
+  const made = fileOnto(snapshot, want, limits);
+  const known = knownImage(made.image, patchBetween(want, made.image), snapshot.cols, limits.extendedKeys);
+  if (known.left.length === 0) return made;
+  // Put over again with those keys as they were, so that what it reports is what it changed.
+  const again = fileOnto(withKeysOf(snapshot, known.value), want, limits);
+  return { ...again, skipped: [...again.skipped, ...known.left.map((what) => `${what}: this keyboard does not know it`)] };
+}
+
+/** The file with the keys, tap patterns, forks and macros of `image`, as far as it lists them. */
+function withKeysOf(snapshot: RuntimeSnapshot, image: KeyboardImage): RuntimeSnapshot {
+  const { behaviors } = snapshot;
+  const listed = <T,>(own: readonly T[] | undefined, table: readonly unknown[] | undefined) => own && table && (table.slice(0, own.length) as T[]);
+  return {
+    ...snapshot,
+    layers: listed(snapshot.layers, image.layers)!,
+    behaviors: behaviors && {
+      ...behaviors,
+      morses: image.morse.length > 0 ? listed(behaviors.morses, image.morse) : behaviors.morses,
+      forks: image.forks.length > 0 ? listed(behaviors.forks, image.forks) : behaviors.forks,
+      macros: image.macroOps ? listed(behaviors.macros, image.macroOps) : behaviors.macros,
+    },
+  };
+}
+
+function fileOnto(snapshot: RuntimeSnapshot, want: KeyboardImage, limits: LayoutLimits): ImportedLayout {
   const build: Build = { image: want, applied: [], skipped: [] };
   const context = contextOf(limits);
   behaviorsOnto(build, snapshot, context);
@@ -106,7 +134,7 @@ function recordedOnto(build: Build, values: object | undefined, section: "behavi
     const what = list ? (file.title ?? `${file.noun}s`) : file.noun;
     const slots = limits.sizes[kind] ?? 0;
     const unfit = file.check?.(value as never, limits);
-    if (build.image[part] === undefined) build.skipped.push(`${what} (${file.unread ?? "unsupported by this keyboard"})`);
+    if ((build.image[part] ?? null) === null) build.skipped.push(`${what} (${file.unread ?? "unsupported by this keyboard"})`);
     else if (file.sized && list && value.length > slots) build.skipped.push(`${what} (${value.length}; this keyboard holds ${slots})`);
     else if (unfit) build.skipped.push(`${what} (${unfit})`);
     else if (set(build, part, structuredClone(value) as KeyboardImage[typeof part])) build.applied.push(list ? plural(value.length, file.noun) : file.noun);

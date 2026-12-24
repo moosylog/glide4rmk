@@ -18,8 +18,8 @@ import type {
   ExtensionCatalog,
   ImportNote,
   KeyTopologyInput,
-  ParsedConfig,
-  RuntimeSnapshot,
+  ParsedConfig as FileConfig,
+  RuntimeSnapshot as FileSnapshot,
 } from "../vendor/moergo-config-wasm/moergo_config_wasm";
 import { boardForMatrixCells } from "../model/boards/transfer";
 import type { LightingTopology, RynkSession } from "../session/types";
@@ -28,6 +28,7 @@ import { partOf, WHOLE_ITEMS } from "../sync/kinds";
 import { ITEM_RECORDS } from "../sync/kinds/records";
 import type { FileReports, FileSection } from "../sync/kinds/indexed";
 import type { KeyboardImage } from "../sync/image";
+import type { KeyAction } from "../model/wire";
 import type { LayoutNotes } from "./layout-notes";
 import type { Reports } from "../model/reports";
 import { withBlinkDuties } from "../model/lighting/effect";
@@ -36,7 +37,11 @@ import { withOffTimings } from "./off-timings";
 import { withKnownKeyNames } from "./zmk-key-aliases";
 import { initWasm as initRynkWasm } from "../session/wasm";
 
-export type { ConfigFormat, ExtensionCatalog, ImportNote, ParsedConfig, RuntimeSnapshot };
+export type { ConfigFormat, ExtensionCatalog, ImportNote };
+
+/** A layout as a file describes it; made from a keyboard, it may hold keys a file cannot (`withoutUnknownKeys`). */
+export type RuntimeSnapshot = Omit<FileSnapshot, "layers"> & { layers: KeyAction[][] };
+export type ParsedConfig = Omit<FileConfig, "snapshot"> & { snapshot: RuntimeSnapshot };
 
 let wasmReady: Promise<unknown> | null = null;
 
@@ -202,6 +207,20 @@ export function parseDocument(
   return duties.notes.length === 0 ? parsed : { ...parsed, notes: [...parsed.notes, ...duties.notes] };
 }
 
+/** The snapshot with "No" for each key read as `Unknown` (session/link-keys.ts), which keys and forks hold. */
+function withoutUnknownKeys(snapshot: RuntimeSnapshot): FileSnapshot {
+  const known = (key: KeyAction) => (typeof key === "object" && "Unknown" in key ? "No" : key);
+  const { behaviors } = snapshot;
+  return {
+    ...snapshot,
+    layers: snapshot.layers.map((keys) => keys.map(known)),
+    behaviors: behaviors && {
+      ...behaviors,
+      forks: behaviors.forks?.map((fork) => ({ ...fork, trigger: known(fork.trigger), negative_output: known(fork.negative_output), positive_output: known(fork.positive_output) })),
+    },
+  };
+}
+
 /** Render live state as a document. `previous` is the file being replaced: it
  *  carries the layer ids, and the labels for slots the firmware reports vacant
  *  or does not store; for MoErgo output it is also the template that preserves
@@ -213,6 +232,7 @@ export function renderDocument(
   format: ConfigFormat,
   previous?: string,
 ): string {
+  // Neither format has a key this app does not know: its place says nothing, and Guard's check of the file names it.
   // The template is read the same way, so its behaviors are found again, not replaced.
-  return render_config_as(snapshot, catalog, format, previous === undefined ? undefined : asTheConverterReads(previous));
+  return render_config_as(withoutUnknownKeys(snapshot), catalog, format, previous === undefined ? undefined : asTheConverterReads(previous));
 }

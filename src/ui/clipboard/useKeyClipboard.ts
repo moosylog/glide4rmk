@@ -126,15 +126,16 @@ export function useKeyClipboard(): KeyClipboard {
       }
       const pasted = landed?.ok ? landed.keys : [{ row, col }];
       const count = pasted.length;
+      const notes = result.notes ? ` ${result.notes.join(" ")}` : "";
       magicClipboard.pasted(heldKeys(clip, text as string, pasted));
       if (count > 1) dispatch({ type: "select", selection: selectionWith(null, pasted, "add") });
       if (style) {
         const where = keyText.layer(layer);
         showToast(count > 1 ? term("clip.pastedStyleMany", { count, layer: where }) : term("clip.pastedStyleOne", { layer: where }), { tone: "ok" });
       } else if (count > 1) {
-        showToast(term("clip.pasted", { count, layer: keyText.layer(layer) }), { tone: "ok" });
+        showToast(term("clip.pasted", { count, layer: keyText.layer(layer) }) + notes, { tone: "ok" });
       } else {
-        showToast(`Pasted ${keyText.describe(clip.keys[0].action)} to ${keyText.layer(layer)}, r${row} c${col}.`, { tone: "ok" });
+        showToast(`Pasted ${keyText.describe(clip.keys[0].action)} to ${keyText.layer(layer)}, r${row} c${col}.${notes}`, { tone: "ok" });
       }
     };
     void clipboardText().then(paste);

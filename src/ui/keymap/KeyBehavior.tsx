@@ -1,7 +1,8 @@
 // The key editor's behavior line, above the slots, as GLIDE names the behavior
 // a key is bound to: what kind it is, its name, its timing, how many keys share
 // it, and the forks that change it (the one that is the key's double tap shows
-// as On Double Tap instead). A plain key has no line.
+// as On Double Tap instead). A plain key, and one
+// this app does not know, has no line.
 
 import type { KeyAction } from "../../model/action-types";
 import { keyForks, keyTiming } from "../../model/key-behavior";
@@ -19,7 +20,7 @@ export function KeyBehavior({ action, doubleTapFork }: { action: KeyAction; doub
   const term = useTerms();
   const wording = useWording();
   const keyText = useKeyText();
-  if (typeof action !== "object" || "Single" in action || "Tap" in action) return null;
+  if (typeof action !== "object" || "Single" in action || "Tap" in action || "Unknown" in action) return null;
 
   const timing = keyTiming(action, timingInputOf(state));
   const forks = keyForks(action, state.want.forks).filter((index) => index !== doubleTapFork);

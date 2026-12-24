@@ -153,6 +153,10 @@ function differencesBetween(meant: RuntimeSnapshot, back: RuntimeSnapshot, named
       if (sameValue(action, got[offset])) return;
       const row = Math.floor(offset / meant.cols);
       const col = offset % meant.cols;
+      if (typeof action === "object" && "Unknown" in action) {
+        found.push(`${layerName(layer)}, key r${row},c${col} is not in the file: GLIDE4RMK does not know this key`);
+        return;
+      }
       found.push(`${layerName(layer)}, key r${row},c${col} reads back as another key`);
     });
   }

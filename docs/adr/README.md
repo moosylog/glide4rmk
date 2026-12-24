@@ -147,4 +147,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0129](0129-the-layouts-types-are-ours.md) | The layout's types are ours | Accepted |
 | [0130](0130-a-part-the-firmware-does-not-tell.md) | A part the firmware does not tell is absent | Accepted |
 | [0131](0131-type-check-only-what-changed.md) | The type check redoes only what changed | Accepted |
+| [0132](0132-a-key-the-keyboard-does-not-know.md) | A key the keyboard would take for another is left out | Accepted |
 <!-- /adr-index -->

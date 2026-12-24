@@ -29,6 +29,8 @@ export function KeySummary({ action, slots }: { action: KeyAction; slots: KeySlo
   } else if (slots.kind === "morse") {
     const kind = termFor(LIBRARY_KINDS.morse.one, wording);
     text = `${kind}: ${labelAt(state.notes.labels, "morse", slots.index)?.name || `${kind} ${slots.index}`}`;
+  } else if (typeof action === "object" && "Unknown" in action) {
+    text = term("keys.unknown");
   } else {
     text = `${term("behavior.layerModTap")}: ${keyText.describe(action)}`;
   }

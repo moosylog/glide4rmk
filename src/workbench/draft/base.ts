@@ -25,15 +25,21 @@ import {
 import type { LightingState } from "../../model/wire";
 import { sameValue } from "../../model/deep-equal";
 
-/** What you want, kept to what the keyboard keeps: a part `base` lacks is
- *  absent, and there are no layer names or combos where none were read. */
+/** A part that was not read: absent, or the behavior options as null. */
+const isLacked = (base: KeyboardImage, part: keyof KeyboardImage) => base[part] === undefined || (part === "behaviorOptions" && base[part] === null);
+
+/** What you want, kept to what the keyboard keeps: a part `base` lacks stays
+ *  so, and there are no layer names or combos where none were read. */
 export function keptWant(base: KeyboardImage, want: KeyboardImage): KeyboardImage {
-  const lacked = (Object.keys(want) as (keyof KeyboardImage)[]).filter((part) => base[part] === undefined && want[part] !== undefined);
+  const lacked = (Object.keys(want) as (keyof KeyboardImage)[]).filter((part) => isLacked(base, part) && (want[part] ?? null) !== null);
   const names = base.metadata.length === 0 && want.metadata.length > 0;
   const combos = base.combos.length === 0 && want.combos.length > 0;
   if (lacked.length === 0 && !names && !combos) return want;
   const kept = { ...want, ...(names ? { metadata: [] } : {}), ...(combos ? { combos: [] } : {}) };
-  for (const part of lacked) delete kept[part];
+  for (const part of lacked) {
+    if (base[part] === undefined) delete kept[part];
+    else Object.assign(kept, { [part]: null });
+  }
   return kept;
 }
 

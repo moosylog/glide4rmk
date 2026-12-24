@@ -9,6 +9,7 @@ export { differences, itemKey, valueAt, withValues } from "./items";
 export type { Patch, PatchEntry } from "./patch";
 export { applyPatch, invertPatch, joinPatches, patchBetween, rebase } from "./patch";
 export { conflicts } from "./conflicts";
+export { knownImage, knownPatch, leftOutWords } from "./foreign-keys";
 export type { FailedRead, ImageFeatures, ReadImage, ReadOptions, ReadPart, ReadSizes } from "./read";
 export { isAbsent, partsOf, readImage, readSettings } from "./read";
 export { mutableLighting } from "./lighting-state";

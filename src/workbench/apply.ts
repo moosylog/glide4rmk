@@ -8,7 +8,7 @@ import type { WorkbenchState } from "./state";
 import type { ConnectedBundle } from "../session/bundle";
 import { deviceOf } from "../model/device-state";
 import { runOperation, type InputOf, type OperationFacts, type OperationName } from "../operations";
-import { applyPatch, patchBetween, withValues, type KeyboardImage, type SyncItem } from "../sync";
+import { applyPatch, knownImage, leftOutWords, patchBetween, withValues, type KeyboardImage, type SyncItem } from "../sync";
 import { sendStaged } from "./draft/send";
 import type { IoContext } from "./io";
 import { destinationOf, refused, SENDING, type IoResult, type IoWriteResult, type Refusal } from "./io-result";
@@ -78,14 +78,19 @@ export type Made = ({ ok: true; image: KeyboardImage } & CommitOptions) | Refusa
  *  so a commit never drops another change (ADR 0116). */
 export async function commitImage(context: IoContext, make: (state: WorkbenchState) => Made, options?: JudgeOptions): Promise<IoWriteResult> {
   const { getState, dispatch } = context;
-  const went = (): IoWriteResult => ({ ok: true, went: destinationOf(context.session.kind === "offline", inDraft(getState())) });
+  let said: string[] = [];
+  const went = (): IoWriteResult => ({ ok: true, went: destinationOf(context.session.kind === "offline", inDraft(getState())), ...(said.length > 0 ? { notes: said } : {}) });
   for (;;) {
     if (busyOf(getState()).batchBusy) return SENDING;
     const state = getState();
     const made = make(state);
     if (!made.ok) return made;
-    const { image, layerOrder, notes } = made;
+    const { layerOrder, notes } = made;
+    // A key this keyboard would take for another one is left as it was, and said (ADR 0132).
+    const { value: image, left } = knownImage(made.image, patchBetween(state.want, made.image), context.cols, context.features.extendedKeys);
     const change = patchBetween(state.want, image);
+    said = leftOutWords(left);
+    if (left.length > 0 && change.length === 0) return refused("unsupported", said[0]);
     const labels = notes?.labels && ([state.notes.labels, notes.labels] as const);
     if (change.length === 0) {
       // A change only to the layout's notes (names, descriptions, modules): nothing
@@ -137,7 +142,7 @@ export function applyOperation<Name extends OperationName>(context: IoContext, n
     if (!result.ok) return result.input ? { ...refused("invalid", result.message), input: result.input } : refused("invalid", result.message);
     said = result.notes;
     return { ok: true, image: result.image, layerOrder: result.layerOrder, notes: notesOfResult(result) };
-  }, options).then((done) => (done.ok && said ? { ...done, notes: said } : done));
+  }, options).then((done) => (done.ok && said ? { ...done, notes: [...said, ...(done.notes ?? [])] } : done));
 }
 
 /** A Live edit of single values (a key, a slot, a setting): one commit, judged

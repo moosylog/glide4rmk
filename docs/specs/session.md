@@ -26,6 +26,10 @@ that value on the next save.
 
 While Rynk is 0.x both sides must speak exactly the same version. A keyboard that speaks another one does not open: the handshake fails with a `VersionMismatchError` (`errors.ts`), and the start screen or the reconnect message says which of the two to update, in both voices (`src/ui/shared/connect-error.ts`).
 
+## A key it does not know
+
+On standard RMK a sticky key comes under the number of a key of the fork's (`src/session/link-keys.ts`, ADR 0132). The session gives it as `Unknown`, with what the client read, and writes it back as the same bytes; a page of keys that holds one is read again key by key. One the client cannot read fails the read with an `UnreadableKeyError`, which the start screen and the reconnect message say in both voices.
+
 ## After a drop
 
 A session remembers that its link dropped (`disconnected`) and tells a handler that registers afterwards; opening a bundle fails when the link closed partway, so the retry runs again. Sessions that cannot drop (files, simulated boards) leave it out.
@@ -45,7 +49,7 @@ A contract run can be kept and replayed (ADR 0091). `recordSession` (`src/sessio
 
 ## Files
 
-`src/session/types.ts`, `bundle.ts` (what an open produces: `ConnectedBundle`), `contract.ts`, `contract-flag.ts`, `transcript.ts`, `record-session.ts`, `replay-session.ts`, `errors.ts`, `unsupported.ts`, `reconnect.ts`, `recovery.ts`; transports in `webhid/`, `webbluetooth/`, `webserial/`, `native/`, `native-ble/`, and their shared core `link-session.ts` with its parts by topic (`link-watchdog.ts`, `link-keymap.ts`, `link-lighting.ts`, `link-lighting-reads.ts`); `mock/`, `offline/`; `src/ui/device/useContractHandle.ts`.
+`src/session/types.ts`, `bundle.ts` (what an open produces: `ConnectedBundle`), `contract.ts`, `contract-flag.ts`, `transcript.ts`, `record-session.ts`, `replay-session.ts`, `errors.ts`, `link-keys.ts`, `unsupported.ts`, `reconnect.ts`, `recovery.ts`; transports in `webhid/`, `webbluetooth/`, `webserial/`, `native/`, `native-ble/`, and their shared core `link-session.ts` with its parts by topic (`link-watchdog.ts`, `link-keymap.ts`, `link-lighting.ts`, `link-lighting-reads.ts`); `mock/`, `offline/`; `src/ui/device/useContractHandle.ts`.
 
 ## Tests
 
