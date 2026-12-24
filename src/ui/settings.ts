@@ -21,6 +21,8 @@ export const SETTING_KEYS = {
   codeDockWidth: "rynk:code-dock-width",
   canvasHintDismissed: "rynk:canvas-hint-dismissed",
   comboView: "rynk:combo-view",
+  /** Notes of the Guard window the person asked not to be warned about. */
+  guardDismissed: "rynk:guard-dismissed",
   /** Preferences (ui/preferences.ts). */
   os: "rynk:os",
   highlightSpecialKeys: "rynk:highlight-special-keys",

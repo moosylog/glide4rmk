@@ -1,5 +1,6 @@
 // Types for the layout-check engine (`workbench/layout-check.ts`).
 
+import type { Fix } from "../operations";
 import type { SavedCheck } from "../config/saved-check";
 import type { Ref } from "../domain";
 import type { BehaviorKind, BehaviorLabels } from "../model/behavior-labels";
@@ -20,6 +21,7 @@ export const CHECK_CATEGORIES: readonly CheckCategory[] = [
 
 export type CheckRuleId =
   | "macro-loop"
+  | "duplicate-name"
   | "broken-reference"
   | "unreachable-layer"
   | "transparent-on-default"
@@ -54,6 +56,7 @@ export type KeyOrEncoderPlace =
 export type FindingMeta =
   | { rule: "broken-reference"; owner: Ref; missing: Ref }
   | { rule: "macro-loop"; macro: number }
+  | { rule: "duplicate-name"; name: string; kind: "layer" | "macros" | "morse" | "forks" | "profiles" | "combos"; slot: number }
   | {
       rule: "unreachable-layer";
       layer: number;
@@ -94,6 +97,8 @@ export interface LayoutFinding {
   explanation: string;
   details?: readonly string[];
   meta: FindingMeta;
+  /** What "Fix automatically" does about it, when that needs no guessing. */
+  fix?: Fix;
 }
 
 export interface LayoutCheckCounts {

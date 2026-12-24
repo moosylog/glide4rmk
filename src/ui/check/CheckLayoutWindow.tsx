@@ -5,8 +5,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { layerMetadataOf, morseProfilesOf } from "../../workbench/wanted";
 import {
-  checkLayout,
-  layoutCheckInputOf,
   type CheckSeverity,
   type CheckTarget,
   type LayoutFinding,
@@ -21,8 +19,10 @@ import { useWorkbench } from "../state";
 import { useTerms, useWording } from "../terms";
 import { useSharedDocumentTransfer } from "../transfer-actions";
 import { WordingPill } from "../WordingPill";
-import { categoryTitle, formatFinding, type FormatContext } from "./format";
+import { categoryTitle, formatFinding, formatFixed, type FormatContext } from "./format";
+import { useGuardReport } from "./useGuardReport";
 import { closeCheckLayout } from "./store";
+import { showToast } from "../messages/store";
 import { groupByUrgency } from "./urgency";
 
 type SeverityFilter = "all" | CheckSeverity;
@@ -41,18 +41,21 @@ function FindingRow({
   finding,
   ctx,
   onJump,
+  onDismiss,
 }: {
   finding: LayoutFinding;
   ctx: FormatContext;
   onJump: (target: CheckTarget) => void;
+  onDismiss: (finding: LayoutFinding) => void;
 }) {
+  const term = useTerms();
   const formatted = formatFinding(finding, ctx);
   return (
     <li
       data-finding={finding.id}
       data-severity={finding.severity}
       className={cx(
-        "flex items-start gap-3 rounded-xl border px-3.5 py-2.5",
+        "flex flex-wrap items-start gap-3 rounded-xl border px-3.5 py-2.5",
         finding.severity === "error"
           ? "border-danger/40 bg-danger-dim/20"
           : "border-line bg-well/50",
@@ -80,12 +83,22 @@ function FindingRow({
           <ChevronRightIcon size={12} />
         </Button>
       )}
+        {finding.severity !== "error" && (
+          <button
+            type="button"
+            onClick={() => onDismiss(finding)}
+            className="ml-6 basis-full cursor-pointer text-left text-small text-faint underline-offset-2 hover:text-ink hover:underline"
+          >
+            {term("check.dismiss")}
+          </button>
+        )}
     </li>
   );
 }
 
 export function CheckLayoutWindow() {
-  const { bundle, state, dispatch } = useWorkbench();
+  const { bundle, state, dispatch, io } = useWorkbench();
+  const [fixed, setFixed] = useState<readonly string[]>([]);
   const { workspaceName } = useSharedDocumentTransfer();
   const term = useTerms();
   const wording = useWording();
@@ -109,16 +122,7 @@ export function CheckLayoutWindow() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const report = useMemo(
-    () =>
-      checkLayout(
-        layoutCheckInputOf(state, bundle, {
-          savedCheck: fileCheck.result?.check ?? null,
-          savedFormat: fileCheck.result?.formatLabel,
-        }),
-      ),
-    [state, bundle, fileCheck.result],
-  );
+  const report = useGuardReport(fileCheck.result?.check ?? null, fileCheck.result?.formatLabel);
 
   const formatCtx = useMemo<FormatContext>(
     () => ({
@@ -172,6 +176,15 @@ export function CheckLayoutWindow() {
     } catch (error) {
       setFileCheck({ busy: false, result: null, error: errorMessage(error) });
     }
+  };
+
+  const fixable = report.findings.filter((finding) => finding.fix);
+  const fixAll = async () => {
+    const lines = fixable.map((finding) => formatFixed(finding, formatCtx));
+    const result = await io.apply("fix_layout", { fixes: fixable.map((finding) => finding.fix!) });
+    if (result.ok) setFixed(lines);
+    // Guard speaks for itself.
+    else if (!result.guarded) showToast(result.message, { tone: "danger" });
   };
 
   const canCheckFile = canCheckSavedLayout(bundle);
@@ -252,6 +265,28 @@ export function CheckLayoutWindow() {
         )}
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          {fixed.length > 0 && (
+            <div data-testid="check-fixlog" role="status" className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-line bg-well/50 px-3.5 py-2.5">
+              <div className="min-w-0">
+                <div className="text-ui font-semibold text-ink">
+                  {fixed.length === 1 ? term("check.fixedOne") : term("check.fixedMany", { count: fixed.length })}
+                </div>
+                <ul className="mt-1 flex flex-col gap-0.5 text-small text-mute">
+                  {fixed.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+              <Button variant="ghost" className="shrink-0 py-1 text-body" onClick={() => setFixed([])}>
+                {term("check.dismissLog")}
+              </Button>
+            </div>
+          )}
+          {fixable.length > 0 && (
+            <Button className="mb-4 py-1 text-body" onClick={() => void fixAll()}>
+              {term("check.fixAll", { count: fixable.length })}
+            </Button>
+          )}
           {counts.total === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-xl border border-line-soft bg-well/50 px-6 py-10 text-center">
               <ShieldIcon size={28} className="text-ok" />
@@ -279,7 +314,7 @@ export function CheckLayoutWindow() {
                         </div>
                         <ul className="flex flex-col gap-2">
                           {items.map((finding) => (
-                            <FindingRow key={finding.id} finding={finding} ctx={formatCtx} onJump={jumpTo} />
+                            <FindingRow key={finding.id} finding={finding} ctx={formatCtx} onJump={jumpTo} onDismiss={report.dismiss} />
                           ))}
                         </ul>
                       </section>
@@ -287,6 +322,14 @@ export function CheckLayoutWindow() {
                   </div>
                 </section>
               ))}
+            </div>
+          )}
+          {report.hidden > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-small text-mute">
+              <span>{term("check.hidden", { count: report.hidden })}</span>
+              <Button variant="ghost" className="py-1 text-small" onClick={report.restore}>
+                {term("check.restore")}
+              </Button>
             </div>
           )}
         </div>

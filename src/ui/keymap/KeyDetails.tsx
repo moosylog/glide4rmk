@@ -12,7 +12,7 @@ import { bleProfilesOf } from "../../capabilities";
 import type { KeyView } from "../../model/keyboard";
 import { buildKeyReport, keyFindings, keyReportJson } from "../../workbench/key-report";
 import { keyAsRynk, keyFromFile } from "../../workbench/key-report-file";
-import { checkLayout, layoutCheckInputOf } from "../../workbench/layout-check";
+import { useGuardReport } from "../check/useGuardReport";
 import { formatFinding } from "../check/format";
 import { DetailsDialog } from "../details/DetailsDialog";
 import { Markdown } from "../details/Markdown";
@@ -35,7 +35,7 @@ export function KeyDetails({ keyView, layer, onClose }: { keyView: KeyView; laye
     () => buildKeyReport(state, cols, { layer, row: keyView.row, col: keyView.col, address: keyView.address, led: keyView.ledId }),
     [state, cols, layer, keyView],
   );
-  const findings = useMemo(() => checkLayout(layoutCheckInputOf(state, bundle)).findings, [state, bundle]);
+  const { findings } = useGuardReport();
   const friendly = useMemo(() => {
     // A key as support writes it, "LH C5R3"; a board without addresses, in words.
     const where = (row: number, col: number) => {

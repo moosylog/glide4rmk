@@ -3,8 +3,6 @@
 // menu opens are those of the wide bar; Settings and "What do you want to do?"
 // stay mounted out of sight to hold theirs.
 
-import { useMemo } from "react";
-import { checkLayout, layoutCheckInputOf } from "../workbench/layout-check";
 import type { Area } from "./areas";
 import { openCheckLayout } from "./check/store";
 import { FileMenus } from "./FileMenus";
@@ -17,6 +15,7 @@ import { useWorkbench } from "./state";
 import { useTerms } from "./terms";
 import { useSharedDocumentTransfer } from "./transfer-actions";
 import { UndoButton } from "./HistoryButtons";
+import { useGuardReport } from "./check/useGuardReport";
 import { openWhatYouWant } from "./want/store";
 import { WhatYouWantButton } from "./want/WhatYouWantButton";
 
@@ -30,14 +29,10 @@ export function PhoneTools({
   onKeymap: () => void;
 }) {
   const term = useTerms();
-  const { bundle, state, history } = useWorkbench();
+  const { bundle, history } = useWorkbench();
   const { closeFile } = useSharedDocumentTransfer();
   const offline = bundle.session.kind === "offline";
-  const { want, notes } = state;
-  const found = useMemo(
-    () => checkLayout(layoutCheckInputOf({ want, notes }, bundle)).counts.total,
-    [want, notes, bundle],
-  );
+  const found = useGuardReport().counts.total;
 
   const items: MenuEntry[] = [
     { id: "redo", label: "Redo", disabled: !history.canRedo, reason: "Nothing to redo" },

@@ -3,6 +3,7 @@
 // it runs. The workbench's catalog (workbench/calls.ts) lists these beside the
 // io's own calls, for Flows and later WebMCP; nothing is registered.
 
+import { fixLayout } from "./fixes";
 import { setKeys, swapKeys } from "./keys";
 import { setKeyDecorations } from "./decorations";
 import { pasteKeys, pasteKeyStyle } from "./paste-keys";
@@ -69,6 +70,7 @@ const NAMED = {
   paste_key_style: pasteKeyStyle,
   paste_layers: pasteLayers,
   paste_combos: pasteCombos,
+  fix_layout: fixLayout,
 } as const;
 
 /** GLIDE4RMK's first names, still run until ADR 0031 retires them; never listed. */

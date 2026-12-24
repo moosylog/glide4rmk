@@ -32,9 +32,11 @@ import {
   type LayoutFinding,
 } from "./layout-check-types";
 import { analyzeUsage, usageInputOf } from "./usage";
+import { brokenFix, duplicateNameFindings, twinFix } from "./layout-check-fixes";
 
 export * from "./layout-check-types";
 export { macroSendsNothing, morseSendsNothing };
+export { findingSignature } from "./layout-check-fixes";
 
 /** Builds `LayoutCheckInput` from the open workbench's current wanted state. */
 export function layoutCheckInputOf(
@@ -195,6 +197,7 @@ export function checkLayout(
       title: `${refText(from, cols, layerName)} points at missing ${refText(to, cols, layerName)}`,
       explanation: `${refText(to, cols, layerName)} does not exist in this layout, so this reference does nothing.`,
       meta: { rule: "broken-reference", owner: from, missing: to },
+      fix: brokenFix(input, from, to),
     });
   };
   for (const edge of dangling(graph)) addBroken(edge.from, edge.to);
@@ -215,6 +218,8 @@ export function checkLayout(
       meta: { rule: "macro-loop", macro },
     });
   }
+
+  for (const finding of duplicateNameFindings(input)) addFinding(finding);
 
   // 2. Unreachable layers (from usage report / reference graph).
   for (const layer of usage.layers) {
@@ -260,7 +265,9 @@ export function checkLayout(
   });
 
   // 4. Combos.
-  checkComboBindings(image, usage, decodedMacros, layerName, addFinding);
+  checkComboBindings(image, usage, decodedMacros, layerName, (finding) =>
+    addFinding(finding.meta.rule === "combo-duplicate" ? { ...finding, fix: twinFix(input, finding.meta.combo, finding.meta.twin) } : finding),
+  );
 
   // 5. Behaviors: unused macros, morse slots, profiles; forks that can't fire or send nothing.
   const labelCtx = { labels: input.labels ?? noLabels(), profiles };

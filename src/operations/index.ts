@@ -22,3 +22,4 @@ export { behaviorsAsText } from "./behavior-text";
 export type { Board, DescribedLayer, Description } from "./describe";
 export { describe } from "./describe";
 export type { ComboSet } from "./combos";
+export type { Fix } from "./fixes";

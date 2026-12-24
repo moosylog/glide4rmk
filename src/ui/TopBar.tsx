@@ -2,8 +2,8 @@
 // name, Open and Save, the screens that open over the keymap, then history,
 // batch, live status, display settings and Close.
 
-import { lazy, Suspense, useMemo } from "react";
-import { checkLayout, layoutCheckInputOf } from "../workbench/layout-check";
+import { lazy, Suspense } from "react";
+import { useGuardReport } from "./check/useGuardReport";
 import { useWorkbench } from "./state";
 import { useSharedDocumentTransfer } from "./transfer-actions";
 import { openProperties, usePropertiesTab } from "./properties/store";
@@ -220,14 +220,9 @@ function PropertiesButton({ className }: { className: string }) {
 
 /** GLIDE4RMK Guard: opens one list of what looks wrong, with a count badge. */
 function GuardButton() {
-  const { bundle, state } = useWorkbench();
-  const { want, notes } = state;
   const open = useCheckLayoutOpen();
   const term = useTerms();
-  const { counts } = useMemo(
-    () => checkLayout(layoutCheckInputOf({ want, notes }, bundle)),
-    [want, notes, bundle],
-  );
+  const { counts } = useGuardReport();
   const iconTone = counts.error > 0 ? "text-danger" : counts.warning > 0 ? "text-warn" : "text-ok";
   return (
     <button

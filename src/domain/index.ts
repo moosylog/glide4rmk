@@ -9,3 +9,4 @@ export { keyActionIsBound, keyActionReferences, mapActionLayers, mapForkSlots, m
 export type { GuardFinding, GuardInput, GuardLimits, GuardRuleId, GuardTier } from "./guard";
 export { judgeChange } from "./guard";
 export { loopingMacros } from "./macro-loops";
+export { newDuplicates } from "./duplicate-names";

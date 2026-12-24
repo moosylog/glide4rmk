@@ -116,3 +116,44 @@ describe("the Guard window", () => {
     expect(page.page.querySelector('[data-testid="opened-editor"]')?.textContent).toBe("morse:0");
   });
 });
+
+describe("the Guard window's fixes and hidden notes", () => {
+  it("fixes what needs no guessing as one Undo step, and lists what it did", async () => {
+    const page = await mountWorkbench(<Harness />, { fixture: "plain", mode: "draft" });
+    const twin: ComboDefinition = {
+      Positions: { positions: [{ row: 0, col: 0 }, { row: 0, col: 1 }], output: { Single: { Key: { Hid: "X" } } }, layers: 0xffffffff },
+    };
+    await page.run(async () => {
+      expect(await page.bench.io.setSlot("combos", 0, twin)).toMatchObject({ ok: true });
+      expect(await page.bench.io.setSlot("combos", 1, twin)).toMatchObject({ ok: true });
+    });
+    await page.run(() => openCheckLayout());
+    await page.click(page.button("Fix automatically (1)"));
+    await page.until(() => page.shows("Fixed 1 problem. You can undo this."), "the fix log");
+    expect(page.state().want.combos[1]).not.toEqual(twin);
+    expect(page.state().want.combos[0]).toEqual(twin);
+    await page.run(() => page.bench.io.travel("undo"));
+    expect(page.state().want.combos[1]).toEqual(twin);
+  });
+
+  it("hides a note asked not to warn about, until what it is about changes", async () => {
+    const page = await mountWorkbench(<Harness />, { fixture: "plain", mode: "draft" });
+    const note = () => page.page.querySelector('[data-finding="combo-incomplete:0:keys"]');
+    const oneKey = (code: string) =>
+      page.run(async () => {
+        const combo: ComboDefinition = { Positions: { positions: [{ row: 0, col: 0 }], output: { Single: { Key: { Hid: code as "X" } } }, layers: 0xffffffff } };
+        expect(await page.bench.io.setSlot("combos", 0, combo)).toMatchObject({ ok: true });
+      });
+    await oneKey("X");
+    await page.run(() => openCheckLayout());
+    await page.click(page.button("Don't warn me about this"));
+    expect(note()).toBeNull();
+    expect(page.shows("Hidden notes: 1")).toBe(true);
+    expect(page.page.querySelector('[data-testid="check-layout-count"]')).toBeNull();
+    await page.click(page.button("Show them again"));
+    expect(note()).not.toBeNull();
+    await page.click(page.button("Don't warn me about this"));
+    await oneKey("Y");
+    expect(note()).not.toBeNull();
+  });
+});

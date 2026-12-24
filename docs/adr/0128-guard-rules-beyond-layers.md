@@ -20,4 +20,5 @@ Each rule is one entry in `GUARD_RULES`, reports only what the change newly brea
 
 ## Consequences
 
+- The Guard window fixes only what keeps every key doing what it did, and errors can't be hidden (`docs/specs/ui/check-layout.md`).
 - A stop has no "Apply anyway".

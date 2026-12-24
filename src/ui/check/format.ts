@@ -118,6 +118,8 @@ export function formatFinding(finding: LayoutFinding, ctx: FormatContext): Forma
         jumpLabel,
       };
     }
+    case "duplicate-name":
+      return { title: t("check.duplicateNameTitle", { name: meta.name }), explanation: t("check.duplicateNameExplain"), jumpLabel };
     case "macro-loop": {
       const macro = formatBehavior("macros", meta.macro, ctx);
       return { title: t("check.macroLoopTitle", { macro }), explanation: t("check.macroLoopExplain"), jumpLabel };
@@ -272,4 +274,11 @@ export function formatFinding(finding: LayoutFinding, ctx: FormatContext): Forma
         jumpLabel,
       };
   }
+}
+
+/** What a fix did, as the fix log says it. */
+export function formatFixed(finding: LayoutFinding, ctx: FormatContext): string {
+  const { title } = formatFinding(finding, ctx);
+  const done: TermId = finding.fix?.fix === "number-name" ? "check.fixedName" : finding.fix?.fix === "drop-combo" ? "check.fixedCombo" : "check.fixedEmptied";
+  return termFor(done, ctx.wording, { title });
 }
