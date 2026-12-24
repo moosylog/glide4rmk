@@ -13,6 +13,8 @@ Each rule is one entry in `GUARD_RULES`, reports only what the change newly brea
 - **A macro that never ends** (stop). RMK queues a macro that a step runs and plays it next (`keyboard/macros.rs`), so a macro that reaches itself types for ever. The two halves around `PauseForRelease` are followed apart (`domain/macro-loops.ts`). Only macros can loop: RMK fires each fork once per press, and a tap pattern's actions are not tap patterns.
 - **The Guard window lists what is already there** (`macro-loop`, an error), as a layout that was opened stays editable.
 
+- **Live writes a value once** (`workbench/realtime.ts`). RMK reports lights "on" while a layer wakes them, whatever it was told (`lighting/standard/engine.rs`), and stores every such write in flash. A value the keyboard reads back otherwise than written is taken as the keyboard holds it, in the same Undo step, never written again.
+
 ## Consequences
 
 - A stop has no "Apply anyway".

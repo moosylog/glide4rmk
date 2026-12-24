@@ -8,7 +8,8 @@
 // write path's planner and writer, read back: one write in flight, and never
 // two within 250 ms (a quick second pick waits and sends the latest), so picks
 // cost little flash. A write that fails puts them back as the keyboard holds
-// them.
+// them, and so does a value it reads back otherwise: a value is written once,
+// never until the keyboard agrees.
 
 import { differences, planSync, readSettings, valueAt, withValues, writePlan, type ItemKind, type KeyboardImage, type SyncItem } from "../sync";
 import { errorMessage } from "../session/errors";
@@ -24,6 +25,8 @@ const REALTIME_KINDS: ReadonlySet<ItemKind> = new Set(["lightingState", "extensi
 
 /** The least time between two realtime writes, in milliseconds. */
 const REALTIME_GAP_MS = 250;
+
+const KEPT_ITS_OWN = "The keyboard kept its own setting, so that is what shows";
 
 export interface RealtimeWriter {
   /** Has a pick written soon, once its edit (`judgedEdit`) is made; answers what the edit did. */
@@ -48,6 +51,13 @@ export function realtimeWriter(
   let again = false;
   let last = -Infinity;
   const judging = new Set<Promise<unknown>>();
+
+  /** Makes what you want of these items what the keyboard holds, in the pick's own Undo step. */
+  function takeBack(items: ReadonlyArray<{ item: SyncItem }>) {
+    if (items.length === 0) return;
+    const { base, want } = getState();
+    dispatch({ type: "commit", image: withValues(want, items.map(({ item }) => ({ item, value: valueAt(base, item) }))), join: true });
+  }
 
   async function writeOnce(): Promise<boolean> {
     const state = getState();
@@ -83,17 +93,19 @@ export function realtimeWriter(
       const effectParams = parts.effectParams ? { effectParams: { ...base.effectParams, ...parts.effectParams } } : {};
       dispatch({ type: "read", values: readValues(base, { ...base, ...parts, ...effectParams }) });
       if (lighting) dispatch({ type: "reported", part: { kind: "state", state: lighting } });
-      dispatch({ type: "busy", busy: { lightingError: null } });
+      // What the keyboard reports otherwise than written (lights "on" while a
+      // layer wakes them) is taken as it is: writing it again changes nothing
+      // and wears the flash.
+      const held = getState();
+      const otherwise = latest.filter(({ item, value }) => sameValue(valueAt(held.want, item), value) && !sameValue(valueAt(held.base, item), value));
+      takeBack(otherwise);
+      dispatch({ type: "busy", busy: { lightingError: otherwise.length > 0 ? KEPT_ITS_OWN : null } });
     } catch (error) {
       const message = errorMessage(error);
       dispatch({ type: "busy", busy: finished("lighting", message) });
       // Live has no draft to keep them in: put back what the keyboard holds.
-      const after = getState();
       // A pick made while this write ran is not part of it: it stays, and is written next.
-      const back = latest
-        .filter(({ item, value }) => sameValue(valueAt(after.want, item), value))
-        .map(({ item }) => ({ item, value: valueAt(after.base, item) }));
-      dispatch({ type: "commit", image: withValues(after.want, back), join: true });
+      takeBack(latest.filter(({ item, value }) => sameValue(valueAt(getState().want, item), value)));
       return false;
     }
     return true;
