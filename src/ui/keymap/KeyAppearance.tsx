@@ -14,7 +14,7 @@ import { appearanceOf } from "../keyface/keyLook";
 import { Picture } from "../keyface/Picture";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
-import { EditIcon, EyeIcon, EyeOffIcon, PaintIcon, RemoveIcon } from "./appearanceIcons";
+import { EditIcon, EyeIcon, EyeOffIcon, PaintIcon, RemoveIcon } from "../shared/appearanceIcons";
 import { appearanceStore, useAppearance } from "./appearanceStore";
 import { AppearanceText } from "./AppearanceText";
 import { IconPicker } from "./IconPicker";

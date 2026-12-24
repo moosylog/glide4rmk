@@ -11,9 +11,9 @@ import { keyPlaceName } from "../../model/key-address";
 import { selectedKeys } from "../../model/key-selection";
 import { layerName } from "../layer-names";
 import { cx } from "../cx";
-import { EditorHeading, EditorPanel } from "../keymap/EditorPanel";
+import { EditorHeading, EditorPanel } from "../shared/EditorPanel";
 import { Button, ErrorBanner } from "../kit";
-import type { EditorTab } from "../keymap/editorTabs";
+import type { EditorTab } from "../shared/editorTabs";
 import { lightView, useLightView } from "./lightView";
 import type { LightsTab } from "../../workbench/properties-tabs";
 import { keyFace } from "../keyface/keyFace";
@@ -30,9 +30,9 @@ import { LightsPanel } from "./LightsPanel";
 import { LightsStatusTab } from "./LightsStatusTab";
 import { StatusLightPanel } from "./status/StatusLightPanel";
 import { statusStore, useStatusStore } from "./status/statusStore";
-import { useEscape } from "./useEscape";
+import { useEscape } from "../shared/useEscape";
 import { useEditorTabs } from "./useEditorTabs";
-import { useEditorBeside } from "../keymap/use-editor-beside";
+import { useEditorBeside } from "../shared/use-editor-beside";
 import { useNarrow } from "../use-phone";
 
 /** Puts what a dragged effect slider shows on the board. */

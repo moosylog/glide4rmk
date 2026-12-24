@@ -7,7 +7,7 @@ import type { Action, ModifierCombination } from "../../model/action-types";
 import { noModifiers } from "../../model/slots";
 import type { KeySlots, Slot } from "../../model/key-slots";
 import { KEY_OF_MODIFIER } from "../../model/modifier-keys";
-import type { EditorTab } from "./editorTabs";
+import type { EditorTab } from "../shared/editorTabs";
 import { layerActionOf, type LayerKind } from "../../model/layer-kinds";
 import type { Pick, Tile, TileGroup } from "./pickTiles";
 import { MODIFIER_ORDER, type Modifier } from "../keyface/modifiers";

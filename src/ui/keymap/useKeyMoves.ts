@@ -10,7 +10,7 @@ import type { KeyView } from "../../model/keyboard";
 import { planKeyDrop, type KeyPlace } from "../../model/key-moves";
 import { keyPlaceName } from "../../model/key-address";
 
-import { useEscape } from "../lighting/useEscape";
+import { useEscape } from "../shared/useEscape";
 import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import { useKeyText } from "../useKeyText";

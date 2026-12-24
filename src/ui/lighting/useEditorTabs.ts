@@ -1,7 +1,7 @@
 // The panel's one list of tabs: the key tabs, and the light tabs this keyboard
 // or file has something for.
 
-import { KEY_TABS, type EditorTab } from "../keymap/editorTabs";
+import { KEY_TABS, type EditorTab } from "../shared/editorTabs";
 import { useCapabilities } from "../use-capabilities";
 import { useLightsBoard } from "./useLightsBoard";
 

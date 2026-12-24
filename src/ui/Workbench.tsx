@@ -21,7 +21,7 @@ import { ComboEditor } from "./keymap/ComboEditor";
 import { ComboFocusCanvas } from "./keymap/ComboFocusCanvas";
 import { useComboFocus } from "./keymap/useComboFocus";
 import { BoardEditor } from "./lighting/BoardEditor";
-import { useEditorBeside } from "./keymap/use-editor-beside";
+import { useEditorBeside } from "./shared/use-editor-beside";
 import { PREFERENCES, usePreference } from "./preferences";
 import { offerWorkbench } from "./webmcp";
 import { CheckLayoutWindow } from "./check/CheckLayoutWindow";
@@ -52,7 +52,7 @@ function SectionLoading() {
 import { LIBRARY_ORDER } from "./behaviors/library";
 import { ResizeHandle } from "./panes";
 import { usePaneSize } from "./use-pane-size";
-import { useTabColumnHeight } from "./keymap/tabColumnHeight";
+import { useTabColumnHeight } from "./shared/tabColumnHeight";
 import { browserStorage, SETTING_KEYS } from "./settings";
 import { InspectorShell } from "./kit";
 import { cx } from "./cx";
@@ -130,7 +130,7 @@ export function KeymapScreen() {
   const stacked = "max-lg:flex-none";
   // The panel starts tall enough for the whole column of tabs, where the window
   // leaves the board its room. Lower than that, the column scrolls
-  // (keymap/TabColumn.tsx).
+  // (shared/TabColumn.tsx).
   const column = useTabColumnHeight();
   const windowHeight = typeof window === "undefined" ? 0 : window.innerHeight;
   const tall = Math.max(PANEL_HIGH, Math.min(column, windowHeight - BOARD_ROOM));

@@ -36,8 +36,8 @@ import {
 } from "../../model/key-slots";
 
 import { OtherBehaviors } from "./OtherBehaviors";
-import { EditorHeading, EditorPanel, EditorPrompt } from "./EditorPanel";
-import type { EditorTab, KeyTab } from "./editorTabs";
+import { EditorHeading, EditorPanel, EditorPrompt } from "../shared/EditorPanel";
+import type { EditorTab, KeyTab } from "../shared/editorTabs";
 import { lightView, useLightView } from "../lighting/lightView";
 import { useEditorTabs } from "../lighting/useEditorTabs";
 

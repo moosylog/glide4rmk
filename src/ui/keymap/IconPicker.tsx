@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { cx } from "../cx";
 import { Picture } from "../keyface/Picture";
 import { pictureSets } from "../keyface/pictures";
-import { RemoveIcon } from "./appearanceIcons";
+import { RemoveIcon } from "../shared/appearanceIcons";
 
 export function IconPicker({
   current,
