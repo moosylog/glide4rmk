@@ -21,7 +21,6 @@ import { keyPlaceName } from "../../model/key-address";
 import { useWorkbench } from "../state";
 import { useUnwritten } from "../saved-file";
 
-import { decorationAt } from "../../model/decorations";
 import { keyLook } from "../keyface/keyLook";
 import { RowMenu, type MenuEntry } from "../RowMenu";
 import { KeyHoverCard } from "./KeyHoverCard";
@@ -29,7 +28,7 @@ import { KeyDetails } from "./KeyDetails";
 import { CanvasPill } from "./CanvasPill";
 import { useCanvasHint } from "./canvasHint";
 import { combineParts } from "./canvasParts";
-import { canvasPresses } from "./canvasPresses";
+import { canvasPresses, pressesInOrder } from "./canvasPresses";
 import { ClipboardBar } from "../clipboard/ClipboardBar";
 import { pasteBlocked, pasteLabel } from "../clipboard/clipBar";
 import { useMagicClipboard } from "../clipboard/useMagicClipboard";
@@ -38,7 +37,7 @@ import { useKeyMoves } from "./useKeyMoves";
 import { useArrowKeys } from "./useArrowKeys";
 import { useKeySelection } from "./useKeySelection";
 import { selectedKeys, selectionShowing } from "../../model/key-selection";
-import { useAppearance } from "./appearanceStore";
+import { useAppearanceOnCanvas } from "./useAppearanceOnCanvas";
 import { useLightsOnCanvas } from "../lighting/useLightsOnCanvas";
 import { cx } from "../cx";
 import { useKeyClipboard } from "./useKeyClipboard";
@@ -79,13 +78,11 @@ export function KeymapCenter() {
   );
 
   const lighting = useLightsOnCanvas();
-  const parts = combineParts([useBehaviorsOnCanvas(), usePadsOnCanvas(), lighting]);
+  const appearance = useAppearanceOnCanvas();
+  const parts = combineParts([useBehaviorsOnCanvas(), usePadsOnCanvas(), appearance, lighting]);
   const { board } = parts;
-  const looks = useAppearance();
-  /** Appearance's Paint gives a key its colors, on the layer shown. */
-  const paintLooks = (key: KeyView) => void io.decorate(state.view.uiLayer, [key.row * cols + key.col], looks.brush);
-  const brush = lighting.presses.brush ?? (looks.painting ? paintLooks : null);
-  const chosen = useKeySelection(lighting.presses.choosing, brush);
+  const claims = pressesInOrder({ lighting: lighting.presses, appearance: appearance.presses });
+  const chosen = useKeySelection(claims.choosing, claims.brush);
   useArrowKeys();
 
   const hinting = useCanvasHint();
@@ -94,11 +91,11 @@ export function KeymapCenter() {
   const decorFor = (key: KeyView): KeyDecor => {
     const action = layer?.[key.row * cols + key.col];
     const stagedBinding = unwritten({ kind: "key", layer: state.view.uiLayer, offset: key.row * cols + key.col });
-    // The face, and what GLIDE gave the key (ADR 0094): shared with the print and the picture.
+    // Shared with the print and the picture.
     const { glyph, appearance } = keyLook({
       action,
       boardLabel: key.label,
-      decoration: looks.hidden ? undefined : decorationAt(state.notes.decorations, state.view.uiLayer, key.row * cols + key.col),
+      decoration: parts.decoration(key),
       morse: state.want.morse,
       face,
       shifted: shiftedEverywhere || state.view.uiLayer === 0,
@@ -112,7 +109,7 @@ export function KeymapCenter() {
       moveDestination?.row === key.row && moveDestination.col === key.col;
     const source = drag?.source ?? keyboardMove?.source;
     const lifted = source?.row === key.row && source.col === key.col;
-    const keyboardMoveHint = lighting.presses.inert
+    const keyboardMoveHint = claims.inert
       ? ""
       : keyboardMove
         ? lifted
@@ -139,14 +136,7 @@ export function KeymapCenter() {
     };
   };
 
-  const presses = canvasPresses({
-    part: lighting.presses,
-    brush,
-    chosen,
-    moves,
-    dispatch,
-    io,
-  });
+  const presses = canvasPresses({ part: claims, chosen, moves, dispatch, io });
 
   // The keys Copy in a key's menu takes: the selection when the key is in it, else the key.
   const copiedWith = (key: KeyView) => {
@@ -244,7 +234,7 @@ export function KeymapCenter() {
                 onPreview={setPastePreview}
               />
             )}
-            <CanvasPill message={moves.status(lighting.presses.inert) ?? clipMessage} hint={!clipboard.held && !board} />
+            <CanvasPill message={moves.status(claims.inert) ?? clipMessage} hint={!clipboard.held && !board} />
             {board?.bar}
           </div>
         }

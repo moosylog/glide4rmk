@@ -1,10 +1,11 @@
 // The features' parts of the keymap's canvas (ui/canvas/part.ts) as one. The
 // order of the list decides, and KeymapCenter.tsx writes it once: a later look
-// goes over an earlier one, menu entries follow each other, and the first board
-// is the one shown. Presses have an order of their own (canvasPresses.ts).
+// goes over an earlier one, menu entries follow each other, and of a decoration
+// or a board the first is the one shown. Presses have an order of their own (canvasPresses.ts).
 
 import { Children } from "react";
 import type { KeyAction } from "../../model/action-types";
+import type { KeyDecoration } from "../../model/decorations";
 import type { KeyView } from "../../model/keyboard";
 import type { KeyDecor } from "../canvas/decor";
 import type { CanvasPart, PartBoard, PartDevices } from "../canvas/part";
@@ -12,6 +13,7 @@ import type { MenuEntry } from "../RowMenu";
 
 export function combineParts(parts: readonly CanvasPart[]) {
   return {
+    decoration: (key: KeyView): KeyDecoration | undefined => parts.map((part) => part.decoration?.(key)).find(Boolean),
     /** A key is marked as not sent when any part marks it. */
     look(key: KeyView, action: KeyAction | undefined): Partial<KeyDecor> {
       const looks = parts.map((part) => part.look?.(key, action) ?? {});

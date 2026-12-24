@@ -2,10 +2,10 @@
 // place that order is written (ADR 0125); a feature only says what it does with
 // a press that reaches it (ui/canvas/part.ts).
 //
-//   1. a board that is only for show: nothing more happens
+//   1. a board that is only for show: nothing more happens, and no brush works
 //   2. a feature waiting for a key (never a secondary click); such a press picks no key up
 //   3. selecting: Select on, Ctrl or ⌘, Shift; a secondary click ends here, for the key menu
-//   4. the brush, for the key and those the press is dragged over
+//   4. the brush, for the key and those the press is dragged over: lighting's, else Appearance's
 //   5. a plain press: the key alone is selected, and a drag picks it up
 //
 // Enter and Space go the same way without the brush: Enter selects, Space
@@ -23,23 +23,33 @@ import type { useKeySelection } from "./useKeySelection";
 
 type Presses = Pick<KeyboardCanvasProps, "onKeyPointerDown" | "onKeyPointerEnter" | "onKeyKeyboardActivate" | "keyDraggable" | "onBackgroundPointerDown">;
 
+/** What the features do with a press as one, asked in the order written here. */
+export function pressesInOrder({ lighting, appearance }: { lighting: PartPresses; appearance: PartPresses }): Required<PartPresses> {
+  const order = [lighting, appearance];
+  const inert = order.some((part) => part.inert);
+  return {
+    inert,
+    take: (key) => order.some((part) => part.take?.(key)),
+    takeEmpty: () => order.some((part) => part.takeEmpty?.()),
+    waiting: () => order.some((part) => part.waiting?.()),
+    choosing: order.map((part) => part.choosing).find(Boolean) ?? null,
+    brush: inert ? null : (order.map((part) => part.brush).find(Boolean) ?? null),
+  };
+}
+
 export function canvasPresses({
   part,
-  brush: inHand,
   chosen,
   moves,
   dispatch,
   io,
 }: Pick<WorkbenchContextValue, "dispatch" | "io"> & {
-  part: PartPresses;
-  /** The brush in hand, whoever's it is. */
-  brush: PartPresses["brush"];
+  part: Required<PartPresses>;
   chosen: ReturnType<typeof useKeySelection>;
   moves: ReturnType<typeof useKeyMoves>;
 }): Presses {
   const select = (key: KeyView) => dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } });
-  // On a board only for show the brush rests, for a drag over its keys too.
-  const brush = part.inert ? null : inHand;
+  const { brush } = part;
   // Whether a feature took the press under way. The canvas asks keyDraggable just
   // after the press, when what the feature waited for is already over.
   let taken = false;
