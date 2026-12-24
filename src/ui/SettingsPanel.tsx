@@ -346,6 +346,7 @@ export function SettingsPanel({ onKeymap }: { onKeymap: () => void }) {
           <>
             <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
             <aside
+              role="dialog"
               aria-label="Settings"
               className={cx(
                 "fixed inset-0 z-50 flex flex-col bg-panel shadow-2xl animate-fade-up",

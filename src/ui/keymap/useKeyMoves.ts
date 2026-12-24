@@ -5,11 +5,12 @@
 // up the canvas pill says what Space and Escape do. The writes are
 // model/key-moves' plan.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyView } from "../../model/keyboard";
 import { planKeyDrop, type KeyPlace } from "../../model/key-moves";
 import { keyPlaceName } from "../../model/key-address";
 
+import { useEscape } from "../lighting/useEscape";
 import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import { useKeyText } from "../useKeyText";
@@ -29,6 +30,8 @@ export interface Carry {
 const copyHeld = (event: { ctrlKey: boolean; metaKey: boolean; altKey: boolean }) =>
   event.ctrlKey || event.metaKey || event.altKey;
 
+const cancelled = (why: string) => showToast(`Nothing moved: ${why}`);
+
 export function useKeyMoves() {
   const keyText = useKeyText();
   const { bundle, state, dispatch, io } = useWorkbench();
@@ -38,8 +41,6 @@ export function useKeyMoves() {
   const [carry, setCarry] = useState<Carry | null>(null);
   const [keyboardMove, setKeyboardMove] = useState<(DragState & { layer: number }) | null>(null);
   const dragLayer = useRef<number | null>(null);
-
-  const cancelled = (why: string) => showToast(`Nothing moved: ${why}`);
 
   // A move belongs to the layer it started on.
   const keyboardLayer = useRef<number | null>(null);
@@ -53,6 +54,13 @@ export function useKeyMoves() {
     setDrag(null);
     setKeyboardMove(null);
   }, [layer]);
+
+  // Escape cancels a move from the keyboard wherever the focus is, and does no more.
+  const escape = useCallback(() => {
+    cancelled("the move was canceled");
+    setKeyboardMove(null);
+  }, []);
+  useEscape(keyboardMove && escape, { first: true });
 
   // The carried key follows the pointer while a drag is on.
   const dragging = drag !== null;
@@ -105,13 +113,8 @@ export function useKeyMoves() {
       void drop(source, destination, dragLayer.current ?? layer, carry?.copy ?? false);
     },
 
-    /** Space picks a key up, Space on another drops it there (a swap); Escape cancels. */
-    keyboardStep(key: KeyView, event: { key: string }) {
-      if (event.key === "Escape") {
-        if (keyboardMove) cancelled("the move was canceled");
-        setKeyboardMove(null);
-        return;
-      }
+    /** Space picks a key up, Space on another drops it there (a swap). */
+    keyboardStep(key: KeyView) {
       if (!keyboardMove) {
         setKeyboardMove({ layer, source: key, destination: null });
         return;

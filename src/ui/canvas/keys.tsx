@@ -158,9 +158,8 @@ function KeyShapeImpl({
       onKeyDown={
         keyboardInteractive
           ? (ev) => {
-              if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Escape")
-                return;
-              if (ev.key !== "Escape") ev.preventDefault();
+              if (ev.key !== "Enter" && ev.key !== " ") return;
+              ev.preventDefault();
               onKeyboardActivate?.(view, ev);
             }
           : undefined
