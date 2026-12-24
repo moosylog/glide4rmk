@@ -6,7 +6,7 @@ import {
   oneCellPerKey,
   overBudgetMessage,
   overBy,
-  sceneBudget,
+  nearLimit, sceneBudget,
   stylesOverBy,
   withLayerCells,
 } from "./scene-budget";
@@ -105,5 +105,14 @@ describe("the scene-cell budget", () => {
       "These lights don't fit: the layout would need 80 different lights and the keyboard holds 64, all layers together. " +
         "Used by Base (80): reuse colors or effects across keys, or clear a layer's lights, to free 16.",
     );
+  });
+});
+
+describe("nearly full", () => {
+  it("starts at 80% of either limit", () => {
+    const budget = (used: number, styles: number) => ({ capacity: 160, used, layers: [], styles: { capacity: 64, used: styles } });
+    expect(nearLimit(budget(127, 51))).toEqual({ cells: false, styles: false });
+    expect(nearLimit(budget(128, 52))).toEqual({ cells: true, styles: true });
+    expect(nearLimit({ capacity: 160, used: 0, layers: [] })).toEqual({ cells: false, styles: false });
   });
 });

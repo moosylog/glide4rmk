@@ -145,7 +145,7 @@ describe.each(VOICES)("in the %s voice", (voice) => {
   it("each layer's lights, the effects and the status lights speak in both voices", async () => {
     speak(voice);
     const layers = await renderOnBoard(glove80Board, <LayerLightsSection />);
-    speaks(layers, voice, "rgb.policyTop", "rgb.policyStack", "rgb.wakeLayers", "rgb.clearEllipsis");
+    speaks(layers, voice, "rgb.layerSettings", "rgb.policyTop", "rgb.policyStack", "rgb.wakeLayers");
     const effects = await renderOnBoard(glove80Board, <LightsEffects />);
     speaks(effects, voice, "rgb.effect", "rgb.palette", "rgb.background");
     const bg = await renderOnBoard(ortho60Board, <BackgroundPanel />);

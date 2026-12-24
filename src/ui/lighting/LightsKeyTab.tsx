@@ -1,7 +1,7 @@
 // The Lights panel's Key colors tab: a few colours, and "…" for any other; how a
 // colour shows (steady, blink, breathe); Off; No colour; Paint and Select; and
-// one line on why the key looks as it does. Under it (LightsLayerTools)
-// each layer's lights (copy, clear, how layers light).
+// one line on why the key looks as it does. Under it (LightsLayerTools) what
+// all layers share: the room for their lights and how layers light.
 
 import { useState } from "react";
 import type { LightingRgb8 } from "../../model/lighting-types";
@@ -29,7 +29,7 @@ const SPEED_CHOICES = [
   { value: String(SPEEDS.slow), label: "Slow" },
 ];
 
-/** Under the colours: each layer's lights. */
+/** Under the colours: what concerns every layer's lights. */
 export function LightsLayerTools() {
   return <LayerLightsSection />;
 }

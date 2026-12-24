@@ -149,7 +149,7 @@ describe.each([...BOARDS, ...PROFILE_BOARDS])("%s", (_board, spec) => {
         if (lit) expect(draw(<LightsEffects />)).toContain("Background");
         if (capabilities.has("lighting.extension")) expect(draw(<LightsEffects />)).toContain('role="switch"');
         if (capabilities.has("lighting.scenes") || capabilities.has("lighting.program")) expect(draw(<StudioSection />)).toContain('aria-label="Effect code"');
-        expect(draw(<LayerLightsSection />).includes("data-scene-budget")).toBe(capabilities.has("lighting.scenes"));
+        expect(draw(<LayerLightsSection />).includes("data-layer-lighting")).toBe(capabilities.has("lighting.scenes"));
         if (capabilities.has("lighting.rules")) expect(draw(<LightsStatusTab />)).toContain("data-lights-status");
         if (capabilities.has("lighting.compiled")) expect(draw(<FirmwareRulesPanel />)).toBeDefined();
       });

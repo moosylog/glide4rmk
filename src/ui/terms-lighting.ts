@@ -37,6 +37,15 @@ export const LIGHTING_TERMS = {
     technical: "This doesn't fit: {used} of {capacity} scene styles with this, all layers. Reuse colors or effects across keys, or clear a layer's lights, to free {over}.",
     friendly: "This doesn't fit: {used} of {capacity} different lights with this, all layers together. Reuse colors or effects across keys, or clear a layer's lights, to free {over}.",
   },
+  // Colors, from 80% of either limit.
+  "lighting.nearCells": {
+    technical: "Almost full: {used} of {capacity} scene cells are used, all layers together.",
+    friendly: "Almost full: {used} of {capacity} key lights are used, all layers together.",
+  },
+  "lighting.nearStyles": {
+    technical: "Almost full: {used} of {capacity} scene styles are used.",
+    friendly: "Almost full: {used} of {capacity} different colors and effects are used.",
+  },
   // Paste style in the key menu: only the copied keys' lights, not what they do.
   "clip.pasteStyleOne": { technical: "Paste style (scene cell)", friendly: "Paste its light only" },
   "clip.pasteStyleMany": { technical: "Paste style of {count} keys (scene cells)", friendly: "Paste the lights of {count} keys only" },
@@ -59,11 +68,13 @@ export const LIGHTING_TERMS = {
   "rgb.compiled": { technical: "{count} compiled, read-only", friendly: "{count} built in, always there" },
   "rgb.pool": { technical: "{used} of {capacity} scene styles", friendly: "{used} of {capacity} different lights" },
   // Each layer's own key lights (ADR 0068).
-  "rgb.eachLayer": { technical: "Scenes per layer", friendly: "Each layer" },
   "rgb.layerCount": { technical: "{count} scene cells", friendly: "{count} keys lit" },
-  "rgb.layerNone": { technical: "No scene cells", friendly: "No lights" },
-  "rgb.editOnKeys": { technical: "Edit on the keys", friendly: "Edit on the keys" },
-  "rgb.copyTo": { technical: "Copy to…", friendly: "Copy to…" },
+  "rgb.copyLights": { technical: "Copy scene cells to…", friendly: "Copy lights to…" },
+  "rgb.clearLights": { technical: "Clear scene cells…", friendly: "Clear lights…" },
+  "rgb.unusedLayer": {
+    technical: "{layer} is not in the layer list and still holds {count} scene cells.",
+    friendly: "{layer} is not in your layer list, but still has {count} lit keys.",
+  },
   "rgb.copyToHeading": { technical: "Copy {layer}'s scene cells to", friendly: "Copy {layer}'s lights to" },
   "rgb.clearLayerAsk": { technical: "Clear {layer}'s scene cells?", friendly: "Clear {layer}'s lights?" },
   "rgb.clearLayerBody": {
@@ -208,7 +219,6 @@ export const LIGHTING_TERMS = {
   "state.off": { technical: "Off", friendly: "Off" },
   // Layer lights, effects & background (ui/properties/, ui/lighting/).
   "rgb.lights": { technical: "Lights", friendly: "Lights" },
-  "rgb.clearEllipsis": { technical: "Clear…", friendly: "Clear…" },
   "rgb.clearLightsConfirm": { technical: "Clear lights", friendly: "Clear lights" },
   "rgb.layerPolicy": { technical: "When several layers are on", friendly: "When several layers are on" },
   "rgb.policyTop": { technical: "Top layer only", friendly: "Top layer only" },

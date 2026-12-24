@@ -2,7 +2,7 @@
 // Every light can be removed (ADR 0068): on the simulated Glove80 and
 // the Go60, a key is lit by every source the person can set, then each source
 // is removed from where the Lights panel has it, in Live: the layer's lights
-// from Key colors, the status lights from Status, the try-out light from the
+// from each layer's ⋮ menu, the status lights from Status, the try-out light from the
 // connection chip, the effect and the background from Effects. Then
 // "Why is this key lit?" lists only what the firmware has built in, and the
 // keyboard reads back none of them. (The key: keymap/WhyLit.click.test.tsx.)
@@ -19,8 +19,9 @@ import { DraftKeeper } from "./draft/DraftKeeper";
 import { WhyLit } from "./keymap/WhyLit";
 import { MessageHost } from "./messages/MessageHost";
 import { LightsEffects } from "../test/lights";
+import { termFor } from "./terms";
 import { ConditionalRulesPanel } from "./lighting/ConditionalRulesPanel";
-import { LayerLightsSection } from "./properties/LayerLightsSection";
+import { SidePanel } from "./sidepanel/SidePanel";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };
 const go60 = offlineBoard("go60");
@@ -37,7 +38,7 @@ async function litEverywhere(board: BoardSpec, led: number) {
   const page = await mountWorkbench(
     <>
       <DraftKeeper />
-      <LayerLightsSection />
+      <SidePanel />
       <ConditionalRulesPanel />
       <LightsEffects />
       <WhyLit led={led} layer={0} />
@@ -61,11 +62,11 @@ describe.each(BOARDS)("every light removed from its own screen, on the %s", (_, 
   it("leaves only what the firmware has built in", async () => {
     const page = await litEverywhere(board, led);
 
-    // Layer lights: every layer's lights, cleared from their rows.
-    for (;;) {
-      const clear = page.page.querySelector('[data-layer-lights] button[data-action="clear"]');
-      if (!clear) break;
-      await page.click(clear);
+    // Layer lights: each lit layer's, from its ⋮ menu in the layer list.
+    while (page.state().want.scenes.length > 0) {
+      const layer = page.state().want.scenes[0].layer;
+      await page.click(page.page.querySelector(`[data-row="${layer}"] button[title^="Layer actions"]`)!);
+      await page.click([...document.querySelectorAll("[role=menuitem]")].find((one) => one.textContent === termFor("rgb.clearLights", "technical"))!);
       await page.click(page.button("Clear lights"));
       await page.wait(10);
     }

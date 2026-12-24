@@ -92,6 +92,15 @@ export const stylesOverBy = (budget: SceneBudget): number =>
 /** Whether either the cell table or the distinct-light style pool is over capacity. */
 export const isOverBudget = (budget: SceneBudget): boolean => overBy(budget) > 0 || stylesOverBy(budget) > 0;
 
+/** The share of a limit from which the screen says the room is running out. */
+const NEARLY = 0.8;
+
+/** Which of the two limits is at least 80% used. */
+export const nearLimit = (budget: SceneBudget): { cells: boolean; styles: boolean } => ({
+  cells: budget.used >= budget.capacity * NEARLY,
+  styles: budget.styles !== undefined && budget.styles.used >= budget.styles.capacity * NEARLY,
+});
+
 /** Whether going from `before` to `after` needs room the keyboard lacks: over
  *  cell capacity with more cells than before, or over style-pool capacity with
  *  more distinct lights than before. A change that frees cells/styles always

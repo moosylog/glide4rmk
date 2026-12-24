@@ -13,7 +13,7 @@ One page per screen: what it is for, a rough drawing, its parts, its states, the
 | [layout-properties.md](layout-properties.md) | Layout properties' Details tab: name, keyboard, add-ons, key groups |
 | [lights.md](lights.md) | The Lights panel under the board: the switch, brightness and the tabs Effects, Colors and Status |
 | [rgb-effects.md](rgb-effects.md) | The effects in the Lights panel: the effects, the effect on top, what RGB Studio left running, the background |
-| [rgb-layer-lights.md](rgb-layer-lights.md) | Each layer's lights in the Lights panel: each layer's lights cleared, copied or edited, the budget, how layers light |
+| [rgb-layer-lights.md](rgb-layer-lights.md) | A layer's lights: copied and cleared from its ⋮ menu; the shared budget and how layers light under Colors |
 | [rgb-status-lights.md](rgb-status-lights.md) | Status lights in the Lights panel: status setups in Flows, your rules, the firmware's own lights |
 | [rgb-studio.md](rgb-studio.md) | Layout properties' RGB Studio tab: an effect run on the keyboard or put on a layer |
 

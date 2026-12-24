@@ -1,6 +1,6 @@
 // The left side panel, as in GLIDE: the keymap's contents as lists. Layers
 // (add one with the button under them, AddLayer.tsx; pick one, and from its ⋮ menu or a right-click: rename, copy, paste, move,
-// delete; Ctrl/⌘-click picks several to copy, Ctrl/⌘ C and V in the list copy
+// delete, and copy or clear its lights; Ctrl/⌘-click picks several to copy, Ctrl/⌘ C and V in the list copy
 // and paste) and Combos (ComboList.tsx; a row opens Focus Mode), and
 // under them the way into the Behavior Library (behaviors/BehaviorLibrary.tsx).
 // The panel never edits a key; it chooses what the canvas and the editor show:
@@ -9,6 +9,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { layerName } from "../layer-names";
+import { occupiedLayers } from "../../model/layer-names";
 import { pointingDraftDirty } from "../../workbench";
 import { useBusy, useDevice, useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
@@ -20,6 +21,7 @@ import { GripIcon, MoreIcon } from "../icons";
 import { RowMenu, type MenuEntry } from "../RowMenu";
 import { useRowMenu } from "../use-row-menu";
 import { ComboList } from "./ComboList";
+import { useLayerLightsMenu } from "./useLayerLightsMenu";
 import { AddLayer } from "./AddLayer";
 import { useComboFocus } from "../keymap/useComboFocus";
 import { BehaviorLibrary, LibraryEntry } from "../behaviors/BehaviorLibrary";
@@ -105,6 +107,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
   const term = useTerms();
   const magic = useMagicClipboard();
   const pick = usePick<number>();
+  const lights = useLayerLightsMenu();
   const [renaming, setRenaming] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [details, setDetails] = useState<number | null>(null);
@@ -115,9 +118,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
   useEffect(() => setRenaming(null), [layerCount]);
 
   const numLayers = bundle.caps.num_layers;
-  const layers = metadata
-    ? metadata.flatMap((entry, layer) => (entry.occupied ? [layer] : []))
-    : Array.from({ length: numLayers }, (_, layer) => layer);
+  const layers = occupiedLayers(metadata, numLayers);
   const canRename = metadata !== null;
   // A layer nothing can reach says so on its row, with the place that would turn it on a click away.
   const cols = bundle.caps.num_cols;
@@ -194,6 +195,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
       { id: "copy", label: copyLabel("layers", pick.rowsFor(layer).length, term) },
       { id: "paste", label: listPasteLabel(magic.held, "layers", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },
       { id: "details", label: term("details.show") },
+      ...lights.entries(layer),
       "-",
       {
         id: "up",
@@ -339,10 +341,15 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
           y={menu.at.y}
           label={layerName(layerMetadataOf(state), menu.at.id)}
           items={items(menu.at.id)}
-          onAction={(id) => menu.at && act(menu.at.id, id)}
+          onAction={(id) => {
+            if (!menu.at) return;
+            act(menu.at.id, id);
+            lights.act(menu.at, id);
+          }}
           onClose={menu.close}
         />
       )}
+      {lights.menu}
       {details !== null && <LayerDetails layer={details} onClose={() => setDetails(null)} />}
       <AddLayer
         onAdded={(layer, added) => {

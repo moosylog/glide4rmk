@@ -1,6 +1,6 @@
-// The layers' lights (ADR 0068) on simulated boards, in both
-// voices: every layer with how many keys it lights and its actions, the budget
-// all layers share, and how layers light up and which wake the lights.
+// Under the Colors tab's colors (ADR 0119) on simulated boards, in both voices:
+// lights on a slot the layer list does not show, the room all layers share once
+// it is nearly full, and how layers light up and which wake the lights.
 
 import { describe, expect, it } from "vitest";
 import type { WorkbenchState } from "../../workbench/state";
@@ -25,25 +25,30 @@ async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void):
 }
 
 const draw = (bundle: ConnectedBundle, state: Partial<WorkbenchState> = {}) => renderInWorkbench(<LayerLightsSection />, { bundle, state });
-/** One layer's row. */
-const row = (html: string, layer: number) => new RegExp(`data-layer-lights="${layer}".*?</li>`).exec(html)?.[0] ?? "";
 const lit = (layer: number, count: number) => Array.from({ length: count }, (_, led) => ({ layer, led_id: led, effect: { Solid: { color: { r: 255, g: 0, b: 0 } } } }));
 
 describe("Layer lights", () => {
-  it.each(VOICES)("lists every layer with the keys it lights, and Clear and Copy only where it lights some (%s)", async (voice) => {
+  it.each(VOICES)("says nothing about the room until 80%% of it is used (%s)", async (voice) => {
     speak(voice);
+    await onBoard({ ...glove80Board, sceneCapacity: 100 }, (bundle) => {
+      const want = (count: number) => ({ ...initialWorkbenchState(bundle).want, scenes: lit(0, count) });
+      expect(draw(bundle, { want: want(79) })).not.toContain("data-scene-budget");
+      expect(draw(bundle, { want: want(80) })).toContain(termFor("lighting.nearCells", voice, { used: 80, capacity: 100 }));
+      expect(draw(bundle, { want: want(80) })).not.toContain("text-danger");
+    });
+  });
+
+  it("shows lights left on a slot the layer list does not show, with Clear", async () => {
+    speak("friendly");
     await onBoard(glove80Board, (bundle) => {
-      const used = bundle.image.scenes.length;
-      const html = draw(bundle);
-      expect([...html.matchAll(/data-layer-lights="(\d+)"/g)]).toHaveLength(bundle.caps.num_layers);
-      // The Glove80's stock lights are on Lower (layer 1).
-      expect(row(html, 1)).toContain(termFor("rgb.layerCount", voice, { count: used }));
-      expect(row(html, 1)).toContain('data-action="clear"');
-      expect(row(html, 1)).toContain('data-action="copy"');
-      expect(row(html, 0)).toContain(termFor("rgb.layerNone", voice));
-      expect(row(html, 0)).not.toContain("data-action");
-      for (const layer of [0, 1]) expect(row(html, layer)).toContain(termFor("rgb.editOnKeys", voice));
-      expect(html).toContain(termFor("lighting.budget", voice, { used, capacity: glove80Board.sceneCapacity! }));
+      const start = initialWorkbenchState(bundle).want;
+      // Every slot of the simulated Glove80 is in use: free the last one.
+      const slot = start.metadata!.length - 1;
+      const metadata = start.metadata!.map((entry, layer) => (layer === slot ? { ...entry, occupied: false } : entry));
+      const html = draw(bundle, { want: { ...start, metadata, scenes: [...start.scenes, ...lit(slot, 3)] } });
+      expect([...html.matchAll(/data-hidden-lights="(\d+)"/g)].map((match) => Number(match[1]))).toEqual([slot]);
+      expect(html).toContain(termFor("rgb.clearLights", "friendly"));
+      expect(draw(bundle)).not.toContain("data-hidden-lights");
     });
   });
 
@@ -51,6 +56,8 @@ describe("Layer lights", () => {
     speak("technical");
     await onBoard(glove80Board, (bundle) => {
       const html = draw(bundle);
+      expect(html).toContain("<details class=");
+      expect(html).not.toContain("<details open");
       expect(html).toContain("Top layer only");
       expect(html).toContain("Every active layer");
       expect(html).toContain("Wake the lights while they are off");
