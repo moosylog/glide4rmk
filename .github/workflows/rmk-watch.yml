@@ -1,0 +1,41 @@
+name: RMK watch
+
+# Once a week, or by hand (Actions > RMK watch > Run workflow): compares the
+# snapshots RMK keeps of its Rynk protocol, in standard RMK and in the fork,
+# with those at our pin (scripts/rmk-watch.mjs). A change is kept in one issue,
+# updated while it is open; no change opens nothing. It changes no code and
+# moves no pin.
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# Two runs at once could each open an issue.
+concurrency:
+  group: rmk-watch
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Compare the protocol, and keep the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/rmk-watch.mjs --issue
