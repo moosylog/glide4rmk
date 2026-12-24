@@ -23,14 +23,14 @@ export type BehaviorValue = BehaviorValues[BehaviorKind];
 /** A behavior of any kind, with its value. */
 export type AnyBehavior = { [K in BehaviorKind]: { kind: K; value: BehaviorValues[K] } }[BehaviorKind];
 
-/** The longest name a tap-hold profile can have on the keyboard. */
+/** The longest name a tap-hold profile can have on the keyboard, in UTF-8 bytes. */
 const PROFILE_NAME_MAX = 32;
 
 /** Why a profile cannot have this name, beside the others' names, or null: the one rule, for the editor and the operations. */
 export function profileNameProblem(name: string, others: readonly string[] = []): string | null {
   const wanted = name.trim();
   if (!wanted) return "A profile needs a name";
-  if (wanted.length > PROFILE_NAME_MAX) return `A profile's name has at most ${PROFILE_NAME_MAX} characters`;
+  if (new TextEncoder().encode(wanted).length > PROFILE_NAME_MAX) return `A profile's name has at most ${PROFILE_NAME_MAX} UTF-8 bytes`;
   return others.some((other) => other.toLowerCase() === wanted.toLowerCase()) ? `Another profile is called ${wanted}` : null;
 }
 

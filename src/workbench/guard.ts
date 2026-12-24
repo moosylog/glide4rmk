@@ -4,7 +4,7 @@
 // needs someone to answer; the screen passes `ask` (a question in a window),
 // any other caller (a test, later WebMCP) has nobody to ask, so the change is refused.
 
-import { judgeChange, type GuardFinding } from "../domain";
+import { judgeChange, type GuardFinding, type GuardInput, type GuardLimits } from "../domain";
 import { guardInputOf } from "../operations";
 import type { KeyboardImage } from "../sync";
 import type { Judge } from "./apply";
@@ -18,15 +18,17 @@ export interface GuardVoice {
 
 function plainStop(stops: readonly GuardFinding[]): string {
   const missing = stops.filter((finding) => finding.rule === "broken-reference").length;
+  if (missing === 0 && stops.some((finding) => finding.rule === "does-not-fit")) return "Nothing was changed: it is more than this keyboard can hold";
   if (missing === 0) return "Nothing was changed: a macro would run itself and never stop";
   return `Nothing was changed: ${missing === 1 ? "a layer or slot it points at does not exist" : `${missing} layers and slots it points at do not exist`}`;
 }
 
 /** Guard's judge for a board with `cols` columns. A refusal carries its
  *  reason and Guard's findings, so a caller without the screen can act on it. */
-export function guardOf(cols: number, voice: GuardVoice = {}): Judge {
+export function guardOf(cols: number, voice: GuardVoice = {}, limits?: GuardLimits): Judge {
+  const inputOf = (image: KeyboardImage): GuardInput => ({ ...guardInputOf(image, cols), limits });
   return async (before, after, { ask = true } = {}) => {
-    const findings = judgeChange(guardInputOf(before, cols), guardInputOf(after, cols));
+    const findings = judgeChange(inputOf(before), inputOf(after));
     const stops = findings.filter((finding) => finding.tier === "stop");
     if (stops.length > 0) return { ok: false, message: (voice.stopped ?? plainStop)(stops, after), guarded: true, reason: "stopped", findings: stops };
     const asks = findings.filter((finding) => finding.tier === "ask");

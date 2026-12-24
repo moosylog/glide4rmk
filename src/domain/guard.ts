@@ -10,6 +10,7 @@ import type { Graph } from "./graph";
 import { activators, attributedEdges, dangling, reachableLayers } from "./queries";
 import type { Attributed } from "./queries";
 import { layerSlotMapping, type LayerSlot } from "../model/layer-structure";
+import { comboTriggerCount } from "../model/combos";
 import { layerRef, refKey, slotRef } from "./refs";
 import type { Ref, RefKind } from "./refs";
 import { keyActionIsBound } from "./sources";
@@ -18,7 +19,7 @@ import type { GraphSource } from "./sources";
 /** stop: the change is not made. ask: it is made only after a yes. */
 export type GuardTier = "stop" | "ask";
 
-export type GuardRuleId = "broken-reference" | "macro-loop" | "unreachable-layer";
+export type GuardRuleId = "broken-reference" | "does-not-fit" | "macro-loop" | "unreachable-layer";
 
 export interface GuardFinding {
   rule: GuardRuleId;
@@ -36,6 +37,13 @@ export interface GuardInput {
   /** The layer slots, used or not, with their names: a change that moves layers
    *  is judged layer by layer, not slot by slot. Absent: no layer moves. */
   metadata?: readonly LayerSlot[];
+  /** How much one combo and one tap pattern hold on this keyboard; absent when not known. */
+  limits?: GuardLimits;
+}
+
+export interface GuardLimits {
+  comboKeys?: number | null;
+  patternsPerMorse?: number | null;
 }
 
 interface Facts {
@@ -44,6 +52,7 @@ interface Facts {
   attributed: Attributed[];
   reachable: Set<number>;
   metadata?: readonly LayerSlot[];
+  limits?: GuardLimits;
 }
 
 /** Where each layer of `before` sits in `after`: matched by name when both
@@ -110,6 +119,27 @@ const GUARD_RULES: Record<GuardRuleId, GuardRule> = {
         .map((macro) => ({ subject: slotRef("macro", macro), places: [] }));
     },
   },
+  // A combo or tap pattern holding more than the keyboard takes, or a tap
+  // pattern naming the same taps twice (the keyboard keeps only one).
+  "does-not-fit": {
+    tier: "stop",
+    find(before, after) {
+      const { comboKeys, patternsPerMorse } = after.limits ?? {};
+      /** Over the limit and more than it held: an oversized one may still be trimmed. */
+      const tooBig = (now: number, was: number, limit: number | null | undefined) => !!limit && now > limit && now > was;
+      const twice = (actions: readonly (readonly [number, unknown])[]) => new Set(actions.map(([pattern]) => pattern)).size < actions.length;
+      const combos = after.source.combos.flatMap((combo, index) => {
+        const was = before.source.combos[index];
+        return tooBig(comboTriggerCount(combo), was ? comboTriggerCount(was) : 0, comboKeys) ? [slotRef("combo", index)] : [];
+      });
+      const morses = after.source.morse.flatMap((morse, index) => {
+        const was = before.source.morse[index]?.actions ?? [];
+        const broken = tooBig(morse.actions.length, was.length, patternsPerMorse) || (twice(morse.actions) && !twice(was));
+        return broken ? [slotRef("morse", index)] : [];
+      });
+      return [...combos, ...morses].map((subject) => ({ subject, places: [] }));
+    },
+  },
   // A layer with keys on it that the keyboard could reach and now cannot. A
   // layer is followed to its slot after the change, so a move cuts nothing off.
   "unreachable-layer": {
@@ -135,10 +165,10 @@ const GUARD_RULES: Record<GuardRuleId, GuardRule> = {
   },
 };
 
-function factsOf({ source, defaultLayer, metadata }: GuardInput): Facts {
+function factsOf({ source, defaultLayer, metadata, limits }: GuardInput): Facts {
   const graph = buildGraph(source);
   const attributed = attributedEdges(graph);
-  return { source, graph, attributed, reachable: reachableLayers(attributed, defaultLayer), metadata };
+  return { source, graph, attributed, reachable: reachableLayers(attributed, defaultLayer), metadata, limits };
 }
 
 /** What a change breaks that was not broken before, stops first. */

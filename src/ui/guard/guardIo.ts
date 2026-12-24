@@ -7,7 +7,7 @@
 import { keyActionIsBound } from "../../domain";
 import type { KeyAction } from "../../model/action-types";
 import type { ConnectedBundle } from "../../session/bundle";
-import { guardOf, type Judge, type WorkbenchState } from "../../workbench";
+import { guardOf, ioFeaturesFor, type Judge, type WorkbenchState } from "../../workbench";
 import type { SyncItem } from "../../sync";
 import { keyAtPosition, keyPlaceName } from "../../model/key-address";
 import { layerName } from "../layer-names";
@@ -39,7 +39,7 @@ export function guardJudge(bundle: ConnectedBundle): Judge {
       return text;
     },
     ask: (asks, after) => askConfirm(askRequest(asks, named(after))),
-  });
+  }, ioFeaturesFor(bundle));
 }
 
 /** Whether Send may overwrite what the keyboard changed since: a question in Guard's window. */

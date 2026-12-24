@@ -20,6 +20,9 @@ function legacy(bundle: Pick<ConnectedBundle, "caps" | "sceneStatus" | "runtimeC
     lightingOutputSupported: bundle.lightingState !== null && bundle.lightingOutputMode !== null,
     macroSpace: null,
     holdTriggerCapacity: null,
+    // Added for Guard (ADR 0128): the bundles here name no limit.
+    comboKeys: null,
+    patternsPerMorse: null,
   };
 }
 

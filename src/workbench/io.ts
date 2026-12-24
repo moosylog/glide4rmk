@@ -198,6 +198,9 @@ export interface IoFeatures {
   macroSpace: { slots: number; bytes: number } | null;
   /** Hold-trigger keys the keyboard keeps for all profiles together; null when it keeps none. */
   holdTriggerCapacity: number | null;
+  /** How much one combo and one tap pattern hold (Guard). */
+  comboKeys: number | null;
+  patternsPerMorse: number | null;
 }
 
 const NO_IO_FEATURES: IoFeatures = {
@@ -214,6 +217,8 @@ const NO_IO_FEATURES: IoFeatures = {
   lightingOutputSupported: false,
   macroSpace: null,
   holdTriggerCapacity: null,
+  comboKeys: null,
+  patternsPerMorse: null,
 };
 
 /** The io facade's view of the firmware, read from the capability set so the
@@ -234,6 +239,8 @@ export function ioFeaturesFor(bundle: ConnectedBundle): IoFeatures {
     lightingOutputSupported: capabilities.has("lighting.output"),
     macroSpace: macroSpaceOf(capabilities.get("behaviors.macros")),
     holdTriggerCapacity: capabilities.get("behaviors.profiles.holdTriggers")?.slots ?? null,
+    comboKeys: bundle.caps.max_combo_keys || null,
+    patternsPerMorse: bundle.caps.max_patterns_per_key || null,
   };
 }
 
@@ -281,7 +288,7 @@ export function makeIo(
 ): WorkbenchIo {
   const draft: IoContext["draft"] = (values) => (inDraft(getState()) ? judgedEdit(context, [{ type: "wantSet", values }]) : null);
   const realtime = realtimeWriter({ session, getState, dispatch, cols });
-  const context: IoContext = { session, getState, dispatch, cols, features, judge: judge ?? guardOf(cols), ledNodes, draft, realtime, confirmOverwrite };
+  const context: IoContext = { session, getState, dispatch, cols, features, judge: judge ?? guardOf(cols, {}, features), ledNodes, draft, realtime, confirmOverwrite };
   return {
     apply: (name, input) => applyOperation(context, name, input),
     setNotes: (notes) => dispatch({ type: "notesSet", notes }),

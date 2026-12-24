@@ -36,6 +36,12 @@ export function stopText(stops: readonly GuardFinding[], names: GuardNames): str
     ...new Set(stops.filter((finding) => finding.rule === rule).map((finding) => placeName(finding.subject, names))),
   ];
   const missing = named("broken-reference");
+  const tooBig = named("does-not-fit");
+  if (missing.length === 0 && tooBig.length > 0) {
+    return tooBig.length === 1
+      ? `Nothing was changed: ${tooBig[0]} holds more than this keyboard takes`
+      : `Nothing was changed: ${tooBig.length} combos and tap patterns hold more than this keyboard takes`;
+  }
   if (missing.length === 0) {
     const loops = named("macro-loop");
     return loops.length === 1

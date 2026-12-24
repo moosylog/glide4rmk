@@ -22,6 +22,7 @@ export {
 export { isDrafted, type Draft } from "./draft/base";
 export type { History, HistoryStep } from "./draft/history";
 export { type IoFeatures, type IoOptions, type IoWriteResult, type ChangeDestination, type IoResult, type Refusal, type RefusalReason, type KeyWrite, type WorkbenchDispatch, type WorkbenchIo } from "./io";
+export { ioFeaturesFor } from "./io";
 export { ledNodesOf, type Judge } from "./apply";
 export { guardOf, type GuardVoice } from "./guard";
 

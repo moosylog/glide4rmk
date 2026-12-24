@@ -6,6 +6,6 @@ export type { EdgeKind, Ref, RefKind } from "./refs";
 export { cellRef, layerRef, refKey, sameRef, slotRef } from "./refs";
 export type { EdgeSource, GraphSource, LayerPart, Owner, Reference, SlotChange, SlotRefKind } from "./sources";
 export { keyActionIsBound, keyActionReferences, mapActionLayers, mapForkSlots, mapKeyActionLayers, mapKeyActionSlots, mapMacroSlots, mapMorseSlots } from "./sources";
-export type { GuardFinding, GuardInput, GuardRuleId, GuardTier } from "./guard";
+export type { GuardFinding, GuardInput, GuardLimits, GuardRuleId, GuardTier } from "./guard";
 export { judgeChange } from "./guard";
 export { loopingMacros } from "./macro-loops";

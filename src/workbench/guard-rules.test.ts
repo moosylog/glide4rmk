@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { withTestWorkbench, type TestBoard } from "../test/harness";
 import { plain36Board } from "../session/mock/plain36";
 import { glove80Board } from "../session/mock/glove80";
-import type { MacroOp } from "../model/wire";
+import type { ComboDefinition, MacroOp, Morse } from "../model/wire";
+import { emptyMorse } from "../model/slots";
 
 const BOARDS: Array<[string, TestBoard]> = [
   ["a Glove80", { fixture: "plain" }],
@@ -31,6 +32,38 @@ describe("Guard stops a macro that would never end", () => {
       expect(await io.apply("add_behavior", { kind: "macros", value: run(first) })).toMatchObject({ ok: true });
       const second = state().want.macroOps!.findIndex((ops, i) => i !== first && JSON.stringify(ops) === JSON.stringify(run(first)));
       expect(await io.apply("update_behavior", { kind: "macros", slot: first, value: run(second) })).toMatchObject({ ok: false, guarded: true });
+    });
+  });
+});
+
+const plainKey = (code: string) => ({ Single: { Key: { Hid: code } } }) as never;
+const comboOf = (count: number): ComboDefinition => ({
+  Actions: { actions: "ABCDEFGHIJKL".slice(0, count).split("").map(plainKey), output: plainKey("Z"), layers: 0xffffffff },
+});
+const morseOf = (patterns: number[]) => ({ ...emptyMorse(), actions: patterns.map((pattern) => [pattern, { Key: { Hid: "A" } }]) }) as Morse;
+
+describe("Guard stops what the keyboard cannot hold", () => {
+  it.each(BOARDS)("on %s", async (_, board) => {
+    await withTestWorkbench(board, { mode: "draft" }, async ({ io, state, bundle }) => {
+      const { max_combo_keys: keys, max_patterns_per_key: patterns } = bundle.caps;
+      expect(await io.setSlot("combos", 0, comboOf(keys))).toMatchObject({ ok: true });
+      expect(await io.setSlot("combos", 0, comboOf(keys + 1))).toMatchObject({ ok: false, guarded: true });
+      expect(await io.apply("set_combos", { combos: [{ slot: 1, combo: comboOf(keys + 1) }] })).toMatchObject({ ok: false, guarded: true });
+      const many = Array.from({ length: patterns + 1 }, (_, i) => i + 2);
+      expect(await io.setSlot("morse", 0, morseOf(many.slice(1)))).toMatchObject({ ok: true });
+      expect(await io.setSlot("morse", 0, morseOf(many))).toMatchObject({
+        ok: false,
+        message: "Nothing was changed: it is more than this keyboard can hold",
+      });
+      expect(await io.setSlot("morse", 0, morseOf([2, 2]))).toMatchObject({ ok: false, guarded: true });
+      expect(state().want.morse[0].actions).toHaveLength(patterns);
+    });
+  });
+
+  it("counts a profile's name in bytes, as the keyboard does", async () => {
+    await withTestWorkbench(glove80Board, { mode: "draft" }, async ({ io }) => {
+      expect(await io.apply("add_behavior", { kind: "profiles", value: {} as never, name: "é".repeat(17) })).toMatchObject({ ok: false });
+      expect(await io.apply("add_behavior", { kind: "profiles", value: {} as never, name: "é".repeat(16) })).toMatchObject({ ok: true });
     });
   });
 });
