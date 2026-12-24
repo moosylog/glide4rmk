@@ -28,9 +28,8 @@ From the architecture review of 2026-12-24. In order: 114 and 115 are cheap and 
 
 ## Screens that change alone
 
-Decided in ADR 0125. None changes what a person sees. 109 and 111 only when a file is touched anyway.
+Decided in ADR 0125. None changes what a person sees. 111 only when a file is touched anyway.
 
-109. **The canvas's other features, the same way.** Why: clipboard, touchpads, appearance and the behavior hover are still branches in the canvas. Where: `ui/keymap/KeymapCenter.tsx`, `ui/clipboard/`, `ui/pointing/`, `ui/behaviors/`; one feature per commit, each a part as lighting's is (`ui/canvas/part.ts`, `ui/lighting/useLightsOnCanvas.tsx`), giving only what it has; `ui/keymap/canvasPresses.ts` keeps the order. Done when: the canvas only selects, moves and combines parts. M.
 110. **Import rules inside `ui/`.** Why: nothing stops a shared part importing a feature, or two features importing each other. Where: `src/architecture/boundaries.ts`; the shared parts move to a folder of their own. Done when: shared parts import no feature or shell, and keymap and lighting import each other one way at most, with the baseline still empty. M.
 111. **The kit holds what repeats.** Why: most buttons, selects and dialogs are written out in place, so a change of look is made in many files. Where: `ui/kit.tsx` and the screens. Done when: icon button, menu button, select and dialog are in the kit where they repeat; screens move over as they are touched. M.
 

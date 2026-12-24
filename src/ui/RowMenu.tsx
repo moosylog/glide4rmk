@@ -1,7 +1,7 @@
 // The menu of a list row (layers, combos) and of a top-bar "▾" button, as in
 // GLIDE: right-click a row, long-press it on a touch screen, or press its ⋮.
 // Drawn on document.body, so a scrolled list or a drawer never clips it. The
-// menu only asks; the list does the work.
+// menu only asks; the list, or the entry itself (`run`), does the work.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -17,6 +17,8 @@ export interface MenuItem {
   /** Why it is disabled, shown on hover. */
   reason?: string;
   danger?: boolean;
+  /** What it does, for an entry that brings its own; else the menu's `onAction` hears of it. */
+  run?: () => void;
 }
 /** A heading over the items after it. */
 export interface MenuHeading {
@@ -110,7 +112,8 @@ export function RowMenu({
               onClick={() => {
                 if (item.disabled) return;
                 onClose();
-                onAction(item.id);
+                if (item.run) item.run();
+                else onAction(item.id);
               }}
               className={cx(
                 "mx-1.5 flex w-[calc(100%-0.75rem)] cursor-pointer flex-col items-start rounded-lg px-2.5 py-1.5 text-left transition-colors duration-120",

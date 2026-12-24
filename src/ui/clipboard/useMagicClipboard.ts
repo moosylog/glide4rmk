@@ -1,5 +1,5 @@
 // Copy and paste of layers, combos and behaviors (the Magic Clipboard; keys
-// have their own gestures in ui/keymap/useKeyClipboard.ts). Copy puts the
+// have their own gestures in ui/clipboard/useKeyClipboard.ts). Copy puts the
 // text on the system clipboard and the clip in the workbench's store, which
 // opens the bar; Paste reads the system clipboard first (the store's text when
 // the browser refuses), says where something else pastes, and otherwise runs

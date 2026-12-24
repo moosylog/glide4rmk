@@ -18,4 +18,9 @@ describe("combineParts", () => {
     expect(all.board).toBe(board);
     expect(combineParts([{}]).board).toBeNull();
   });
+
+  it("has no bar when no part shows one, so the touch hint stays", () => {
+    expect(combineParts([{}, { bar: null }]).bars).toHaveLength(0);
+    expect(combineParts([{}, { bar: "bar", message: "Refused" }])).toMatchObject({ bars: ["bar"], message: "Refused" });
+  });
 });

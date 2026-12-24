@@ -1,20 +1,21 @@
 // The keyboard on the keymap screen: the layer heading, the canvas with its
-// selection, drag-to-move, copy and paste, the key quick menu, the hover card
-// and a key's details (KeyDetails.tsx). Keys are edited below it
-// (KeyEditor.tsx); encoders in SideInspector.tsx. Several keys can be selected (useKeySelection.ts): the
-// last one is the key the editor, the quick menu, copy and paste work on; arrow keys walk it (useArrowKeys.ts). Over the canvas, the clipboard bar
-// (ui/clipboard/ClipboardBar.tsx) above the pill; pointing at its Paste outlines the keys a paste would overwrite.
-// Lighting adds its own part (ui/canvas/part.ts, ADR 0125); who takes a press first is in canvasPresses.ts.
+// selection and drag-to-move, the key quick menu, the hover card and a key's
+// details (KeyDetails.tsx). Keys are edited below it (KeyEditor.tsx); encoders
+// in SideInspector.tsx. Several keys can be selected (useKeySelection.ts): the
+// last one is the key the editor and the quick menu work on; arrow keys walk
+// it (useArrowKeys.ts).
+// The features (lights, clipboard, touchpads, appearance, behaviors) each add a
+// part of their own (ui/canvas/part.ts, ADR 0125), combined here with
+// canvasParts.ts; who takes a press first is in canvasPresses.ts.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useState } from "react";
 
 import type { KeyView } from "../../model/keyboard";
 import { BoardWell, KeyboardCanvas } from "../KeyboardCanvas";
 import type { KeyDecor, KeyboardCanvasProps } from "../KeyboardCanvas";
 
 import { keyFace, specialKind } from "../keyface/keyFace";
-import { PREFERENCES, detectOs, usePreference } from "../preferences";
-import { appShortcut } from "../keyface/modifiers";
+import { PREFERENCES, usePreference } from "../preferences";
 import { useFaceContext } from "../keyface/useFaceContext";
 import { keyPlaceName } from "../../model/key-address";
 
@@ -29,18 +30,15 @@ import { CanvasPill } from "./CanvasPill";
 import { useCanvasHint } from "./canvasHint";
 import { combineParts } from "./canvasParts";
 import { canvasPresses, pressesInOrder } from "./canvasPresses";
-import { ClipboardBar } from "../clipboard/ClipboardBar";
-import { pasteBlocked, pasteLabel } from "../clipboard/clipBar";
-import { useMagicClipboard } from "../clipboard/useMagicClipboard";
+import { useClipboardOnCanvas } from "../clipboard/useClipboardOnCanvas";
 import { CarriedKey } from "./CarriedKey";
 import { useKeyMoves } from "./useKeyMoves";
 import { useArrowKeys } from "./useArrowKeys";
 import { useKeySelection } from "./useKeySelection";
-import { selectedKeys, selectionShowing } from "../../model/key-selection";
+import { selectionShowing } from "../../model/key-selection";
 import { useAppearanceOnCanvas } from "./useAppearanceOnCanvas";
 import { useLightsOnCanvas } from "../lighting/useLightsOnCanvas";
 import { cx } from "../cx";
-import { useKeyClipboard } from "./useKeyClipboard";
 import { usePadsOnCanvas } from "../pointing/usePadsOnCanvas";
 
 import { useKeyText } from "../useKeyText";
@@ -60,26 +58,11 @@ export function KeymapCenter() {
   const [keyMenu, setKeyMenu] = useState<{ x: number; y: number; key: KeyView } | null>(null);
   const [details, setDetails] = useState<{ key: KeyView; layer: number } | null>(null);
   const [hovered, setHovered] = useState<KeyView | null>(null);
-  const latestStateRef = useRef(state);
-  useEffect(() => {
-    latestStateRef.current = state;
-  });
-
-  // A copy or paste refused, in the pill until the next copy or paste.
-  const [clipMessage, setClipMessage] = useState<string | null>(null);
-  const clipboard = useKeyClipboard(latestStateRef, setClipMessage);
-  const magic = useMagicClipboard();
   const term = useTerms();
-  const [pastePreview, setPastePreview] = useState(false);
-  const pasteTargets = useMemo(
-    () => new Set(pastePreview ? clipboard.pasteTargets().map(({ row, col }) => `${row},${col}`) : []),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pastePreview, clipboard.held, state.view.selection, state.view.uiLayer],
-  );
 
   const lighting = useLightsOnCanvas();
   const appearance = useAppearanceOnCanvas();
-  const parts = combineParts([useBehaviorsOnCanvas(), usePadsOnCanvas(), appearance, lighting]);
+  const parts = combineParts([useBehaviorsOnCanvas(), usePadsOnCanvas(), appearance, lighting, useClipboardOnCanvas()]);
   const { board } = parts;
   const claims = pressesInOrder({ lighting: lighting.presses, appearance: appearance.presses });
   const chosen = useKeySelection(claims.choosing, claims.brush);
@@ -123,11 +106,10 @@ export function KeymapCenter() {
       ariaLabel: `${keyText.layer(state.view.uiLayer)}, ${keyPlaceName(key)}: ${
         action === undefined ? "unavailable" : keyText.describe(action)
       }.${among ? ` Selected with ${chosen.count - 1} more.` : ""}${keyboardMoveHint}`,
-      ariaKeyShortcuts: `Enter Space Escape Control+Enter Meta+Enter Shift+Enter${selected ? " Control+C Meta+C Control+V Meta+V" : ""}`,
+      ariaKeyShortcuts: ["Enter Space Escape Control+Enter Meta+Enter Shift+Enter", ...(selected ? parts.shortcuts : [])].join(" "),
       selected,
       inSelection: among && !selected,
       highlight: dropTarget,
-      pasteTarget: pasteTargets.has(`${key.row},${key.col}`),
       lifted,
       special: highlightSpecial && action !== undefined ? specialKind(action, face) : undefined,
       appearance,
@@ -138,29 +120,12 @@ export function KeymapCenter() {
 
   const presses = canvasPresses({ part: claims, chosen, moves, dispatch, io });
 
-  // The keys Copy in a key's menu takes: the selection when the key is in it, else the key.
-  const copiedWith = (key: KeyView) => {
-    const chosen = selectedKeys(state.view.selection);
-    return chosen.some((each) => each.row === key.row && each.col === key.col) ? chosen : [key];
-  };
-
-  // The key's quick menu, as in GLIDE: what it is, what lighting offers, then copy, paste and clear.
+  // The key's quick menu, as in GLIDE: what it is, what the features offer, then clear.
   const keyMenuItems = (key: KeyView): MenuEntry[] => {
     const bound = layer?.[key.row * cols + key.col] ?? "No";
-    const copying = copiedWith(key).length;
-    const held = clipboard.held;
     return [
       { heading: `${keyPlaceName(key)} · ${keyText.describe(bound)}` },
       ...parts.menu(key, () => setKeyMenu(null)),
-      { id: "copy", label: copying > 1 ? term("clip.copyMany", { count: copying }) : term("clip.copyOne"), hint: appShortcut("C", detectOs()) },
-      held && held.kind !== "keys"
-        ? { id: "paste", label: pasteLabel(held.kind, held.count, term), disabled: true, reason: pasteBlocked(held, "keys", term) ?? undefined }
-        : {
-            id: "paste",
-            label: (held?.count ?? 0) > 1 ? term("clip.pasteMany", { count: held?.count ?? 0 }) : term("clip.pasteOne"),
-            hint: appShortcut("V", detectOs()),
-          },
-      ...(clipboard.styleEntry ? [clipboard.styleEntry] : []),
       { id: "details", label: term("keyMenu.details") },
       "-",
       {
@@ -217,24 +182,11 @@ export function KeymapCenter() {
         model={bundle.model}
         flush
         // The touch hint takes a row of its own, so it covers no key.
-        topTakesRoom={board !== null || (hinting && !clipboard.held)}
+        topTakesRoom={board !== null || (hinting && parts.bars.length === 0)}
         top={
           <div className="flex flex-col items-center gap-2">
-            {clipboard.held && (
-              <ClipboardBar
-                held={clipboard.held}
-                selected={selectedKeys(state.view.selection).length}
-                copied={clipboard.selectionCopied}
-                onCopy={() => clipboard.run("copy", state.view.selection)}
-                onPaste={() => {
-                  const held = clipboard.held;
-                  if (held?.kind === "keys") clipboard.run("paste", state.view.selection);
-                  else if (held) void magic.paste(held.kind);
-                }}
-                onPreview={setPastePreview}
-              />
-            )}
-            <CanvasPill message={moves.status(claims.inert) ?? clipMessage} hint={!clipboard.held && !board} />
+            {parts.bars}
+            <CanvasPill message={moves.status(claims.inert) ?? parts.message} hint={parts.bars.length === 0 && !board} />
             {board?.bar}
           </div>
         }
@@ -264,10 +216,7 @@ export function KeymapCenter() {
           onClose={() => setKeyMenu(null)}
           onAction={(id) => {
             const target = keyMenu.key;
-            const selection = { type: "key" as const, row: target.row, col: target.col };
-            if (id === "copy") clipboard.run(id, copiedWith(target).length > 1 ? selectionShowing(state.view.selection, target) : selection);
-            else if (id === "paste" || id === "pasteStyle") clipboard.run(id, selection);
-            else if (id === "details") setDetails({ key: target, layer: state.view.uiLayer });
+            if (id === "details") setDetails({ key: target, layer: state.view.uiLayer });
             else if (id === "transparent") void io.setKey(state.view.uiLayer, target.row, target.col, "Transparent");
             else if (id === "clear") void io.setKey(state.view.uiLayer, target.row, target.col, "No");
           }}

@@ -1,7 +1,7 @@
 // The key clipboard's plan: what a copy takes, where a paste lands, and
 // whether a paste still targets its keys once the clipboard has been read.
 // The gestures and the system clipboard are the screen's
-// (`ui/keymap/useKeyClipboard.ts`); the paste itself is the `paste_keys`
+// (`ui/clipboard/useKeyClipboard.ts`); the paste itself is the `paste_keys`
 // operation, through `io`. Pure.
 
 import type { KeyAction } from "../model/wire";

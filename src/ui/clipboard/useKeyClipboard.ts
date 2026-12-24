@@ -11,8 +11,7 @@
 // copy carries each key's light, and the key menu's Paste style
 // (`paste_key_style`) pastes only those.
 
-import { useEffect, useRef } from "react";
-import type { MutableRefObject } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useWorkbench } from "../state";
 import type { WorkbenchState } from "../../workbench";
@@ -31,15 +30,14 @@ import { sameClip, serializeKeyClip } from "../../model/clip";
 import type { MatrixPlace } from "../../model/key-grid";
 import { selectedKeys, selectionWith } from "../../model/key-selection";
 import { showToast } from "../messages/store";
-import { heldKeys, heldOf, magicClipboard, useHeldClip, type HeldClip } from "../clipboard/clipStore";
-import { pasteBlocked } from "../clipboard/clipBar";
-import { clipboardText, putOnClipboard } from "../clipboard/useMagicClipboard";
-import { inClipList, keyClipboardShortcut } from "./clipboardShortcut";
+import { heldKeys, heldOf, magicClipboard, useHeldClip, type HeldClip } from "./clipStore";
+import { pasteBlocked } from "./clipBar";
+import { clipboardText, putOnClipboard } from "./useMagicClipboard";
+import { inClipList, keyClipboardShortcut } from "../keymap/clipboardShortcut";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
 import { useCapabilities } from "../use-capabilities";
 import { useLightsBoard } from "../lighting/useLightsBoard";
-import type { MenuItem } from "../RowMenu";
 
 function clipboardBoard(state: WorkbenchState, cols: number): ClipboardBoard {
   return { layers: state.want.layers, cols };
@@ -51,8 +49,10 @@ export type ClipboardStep = "copy" | "paste" | "pasteStyle";
 export interface KeyClipboard {
   /** Copies or pastes for a selection; returns whether it acted. */
   run: (step: ClipboardStep, selection: WorkbenchState["view"]["selection"]) => boolean;
-  /** The key menu's Paste style, on a board that stores lights with a light tab open; else null. */
-  styleEntry: MenuItem | null;
+  /** Paste style, on a board that stores lights with a light tab open: why it cannot now, or null; else null. */
+  style: { blocked: string | null } | null;
+  /** Why a copy or paste was refused, until the next one. */
+  message: string | null;
   /** What this workbench last copied or pasted. */
   held: HeldClip | null;
   /** The selected keys are what is on the clipboard. */
@@ -62,13 +62,15 @@ export interface KeyClipboard {
 }
 
 /** The step that copies or pastes for a selection, and the keyboard shortcuts. */
-export function useKeyClipboard(
-  latestStateRef: MutableRefObject<WorkbenchState>,
-  report: (message: string | null) => void,
-): KeyClipboard {
+export function useKeyClipboard(): KeyClipboard {
   const keyText = useKeyText();
   const term = useTerms();
   const { bundle, state, io, dispatch } = useWorkbench();
+  const [message, report] = useState<string | null>(null);
+  const latestStateRef = useRef(state);
+  useEffect(() => {
+    latestStateRef.current = state;
+  });
   const cols = bundle.caps.num_cols;
   const board = bundle.boardProfile?.id ?? null;
   const held = useHeldClip();
@@ -151,7 +153,7 @@ export function useKeyClipboard(
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [latestStateRef]);
+  }, []);
 
   const selection = state.view.selection?.type === "key" ? state.view.selection : null;
   const selectionCopied =
@@ -173,14 +175,7 @@ export function useKeyClipboard(
         ? null
         : term("clip.styleNoLights");
   const { lightsBoard } = useLightsBoard();
-  const styleEntry: MenuItem | null = lit && lightsBoard
-    ? {
-        id: "pasteStyle",
-        label: (held?.count ?? 0) > 1 ? term("clip.pasteStyleMany", { count: held?.count ?? 0 }) : term("clip.pasteStyleOne"),
-        disabled: styleReason !== null,
-        reason: styleReason ?? undefined,
-      }
-    : null;
+  const style = lit && lightsBoard ? { blocked: styleReason } : null;
 
-  return { run, held, selectionCopied, pasteTargets, styleEntry };
+  return { run, held, message, selectionCopied, pasteTargets, style };
 }

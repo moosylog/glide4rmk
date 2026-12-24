@@ -31,7 +31,7 @@ export interface PartPresses {
 /** What it shows in place of the plain keyboard. The hover card and the touch hint step aside for it. */
 export interface PartBoard {
   draw: (canvas: KeyboardCanvasProps) => ReactNode;
-  /** Over the board. */
+  /** Over the board, under the pill. */
   bar: ReactNode;
   /** In the board's corner. */
   tools: ReactNode;
@@ -51,6 +51,12 @@ export interface CanvasPart {
   presses?: PartPresses;
   /** Its entries in a key's menu, under the key's name; `close` closes the menu. */
   menu?: (key: KeyView, close: () => void) => MenuEntry[];
+  /** The shortcuts it answers on the selected key, as `aria-keyshortcuts` names them. */
+  shortcuts?: string;
+  /** Over the board, above the pill; the touch hint steps aside for it. */
+  bar?: ReactNode;
+  /** For the pill, while no move is under way. */
+  message?: string | null;
   /** Null while the keyboard is drawn plain. */
   board?: PartBoard | null;
   devices?: PartDevices;
