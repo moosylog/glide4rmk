@@ -30,7 +30,7 @@ export interface GraphSource {
    *  macro that runs another refers to it. Absent: macros refer to nothing. */
   macroActions?: readonly (readonly Action[])[];
   /** The macros' steps themselves: what Guard reads to find macros that never end. */
-  macroOps?: readonly (readonly MacroOp[])[];
+  macroOps?: readonly MacroSteps[];
   /** Each layer's encoders, by encoder id. Absent: no encoders. */
   encoders?: readonly (readonly EncoderAction[])[];
   /** The tap-hold profile slots that hold a profile. */
@@ -110,6 +110,28 @@ export function mapActionLayers(action: Action, change: (layer: number) => numbe
   const payload = action as Record<string, unknown>;
   const value = variant.shape === "pair" ? [changed, (payload[variant.tag] as unknown[])[1]] : changed;
   return { [variant.tag]: value } as Action;
+}
+
+/** A macro's steps, as the protocol gives them. */
+export type MacroSteps = readonly MacroOp[];
+
+/** What each half of a macro starts, press then release (after
+ *  `PauseForRelease`), as `macro * 2 + half`: a Tap step starts both halves of
+ *  the macro it names, Press the first, Release the second. */
+export function macroHalfStarts(ops: MacroSteps): [number[], number[]] {
+  const started = (action: Action, halves: readonly number[]) =>
+    typeof action !== "string" && "TriggerMacro" in action ? halves.map((half) => action.TriggerMacro * 2 + half) : [];
+  const starts = (op: MacroOp): number[] => {
+    if (typeof op === "string") return [];
+    if ("Tap" in op) return started(op.Tap, [0, 1]);
+    if ("Press" in op) return started(op.Press, [0]);
+    if ("Release" in op) return started(op.Release, [1]);
+    return [];
+  };
+  const pause = ops.indexOf("PauseForRelease");
+  const press = pause < 0 ? ops : ops.slice(0, pause);
+  const release = pause < 0 ? [] : ops.slice(pause + 1);
+  return [press.flatMap(starts), release.flatMap(starts)];
 }
 
 /** Where, within a key binding, a layer was found: a tap-hold's two actions
