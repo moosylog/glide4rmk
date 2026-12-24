@@ -146,6 +146,16 @@ describe("a Status card waiting for a key", () => {
     expect(openTab(page)).toBe("Effects");
   });
 
+  it("gathering a battery's keys, moves no key by a drag, even with Select turned off", async () => {
+    const page = await open("status");
+    await page.click(page.page.querySelector('[data-status-card="battery:0"]')!);
+    expect(statusStore.get().picking).toBe("keys");
+    await page.run(() => lightView.setSelecting(false));
+    const before = page.state().want.layers;
+    await page.drag(page.canvasKey(1, 0), page.canvasKey(2, 0));
+    expect(page.state().want.layers).toBe(before);
+  });
+
   it("waiting for none, a press selects, and the key is chosen on the board", async () => {
     const page = await open("status");
     await page.run(() => statusStore.set({ byCard: true }));
