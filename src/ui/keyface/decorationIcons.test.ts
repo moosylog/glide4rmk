@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { hasPicture } from "./keyFace";
 import { DECORATION_ICON_DATA, iconData, KEY_ICON_DATA } from "./keyIconData";
-import { searchPictures } from "./pictures";
+import { pictureSets } from "./pictures";
 
 describe("GLIDE's key pictures", () => {
   it("are drawable markup: a viewBox and only paths and circles", () => {
@@ -26,11 +26,12 @@ describe("GLIDE's key pictures", () => {
     expect(Object.keys(DECORATION_ICON_DATA).filter((id) => id in KEY_ICON_DATA)).toEqual([]);
   });
 
-  it("are found by part of a name, the best match first, a few at a time", () => {
-    const found = searchPictures("angle-double", 3);
-    expect(found).toHaveLength(3);
-    expect(found.every((id) => id.includes("angle-double"))).toBe(true);
-    expect(searchPictures("ANGLE-DOUBLE-UP", 3)[0]).toBe("fa-angle-double-up");
-    expect(searchPictures("  ", 4)).toEqual([]);
+  it("are offered by set, found by every word of the search", () => {
+    const all = pictureSets("");
+    expect(all.map((set) => set.name)).toEqual(["Font Awesome", "Tabler", "Game icons", "Other"]);
+    expect(all.flatMap((set) => set.ids)).toHaveLength(Object.keys(DECORATION_ICON_DATA).length);
+    expect(pictureSets("double UP").flatMap((set) => set.ids)).toContain("fa-angle-double-up");
+    expect(pictureSets("angle-double").flatMap((set) => set.ids).every((id) => id.includes("angle") && id.includes("double"))).toBe(true);
+    expect(pictureSets("no-such-thing")).toEqual([]);
   });
 });

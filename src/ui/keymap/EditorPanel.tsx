@@ -8,7 +8,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { cx } from "../cx";
 import { KeyPreview } from "../canvas/KeyPreview";
 import type { KeyGlyph } from "../labels";
-import { BoltIcon, BrushIcon, CloseIcon, KeymapIcon, LayersIcon, LightingIcon, PencilIcon, SlidersIcon } from "../icons";
+import { BoltIcon, BrushIcon, CloseIcon, KeymapIcon, LayersIcon, LightingIcon, SlidersIcon } from "../icons";
+import { AppearanceIcon } from "./appearanceIcons";
 import { TAB_GROUPS, type EditorTab } from "./editorTabs";
 import { TabColumn } from "./TabColumn";
 import { useTerms, type TermId } from "../terms";
@@ -18,7 +19,7 @@ const TABS: Record<EditorTab, { label: TermId; Icon: (props: { size?: number }) 
   pick: { label: "editor.tab.pick", Icon: KeymapIcon },
   layer: { label: "editor.tab.layer", Icon: LayersIcon },
   behaviors: { label: "editor.tab.behaviors", Icon: SlidersIcon },
-  appearance: { label: "editor.tab.appearance", Icon: PencilIcon },
+  appearance: { label: "editor.tab.appearance", Icon: AppearanceIcon },
   all: { label: "lights.tab.effects", Icon: LightingIcon },
   key: { label: "lights.tab.key", Icon: BrushIcon },
   status: { label: "lights.tab.status", Icon: BoltIcon },

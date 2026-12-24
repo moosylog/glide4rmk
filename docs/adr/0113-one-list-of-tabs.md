@@ -13,7 +13,7 @@ Lights sat behind a second switch, "Keys | Lights", beside the board, with its o
 - One list in three headed groups (Friendly / RMK voice):
   - **On press / Keymap**: Key / Keycode, Layer, Actions / Behaviors.
   - **Lights / RGB**: Effects, Colors / Per key, Status / Indicators.
-  - **App only / Editor only**: Appearance.
+  - **App only / Editor only**: Appearance ('Decorations' in RMK wording, as GLIDE).
 - Every name and heading is a term (`src/ui/terms-keymap.ts`, `terms-lighting.ts`), and a message that names a tab uses the same words. A group with no tab is not shown: a keyboard without lights has no Lights heading.
 - The names are short because the heading says what they belong to; a message that points to a tab names both (Lights → Status).
 - The heading says that Appearance stays on the screen, so the tab has no line of its own saying so.

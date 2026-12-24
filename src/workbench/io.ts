@@ -8,6 +8,7 @@
 // io-settings, io-import, io-drafts, io-device); this file is the
 // contract and puts them together.
 
+import { decorateKeys, type DecorationPatch } from "../model/decorations";
 import type {
   BehaviorConfig,
   EncoderAction,
@@ -64,6 +65,8 @@ export interface WorkbenchIo {
   /** Layout notes (config/layout-notes.ts) set by hand: one Undo step; the
    *  keyboard is not written, the layout file keeps them. */
   setNotes(notes: Partial<LayoutNotes>): void;
+  /** Changes how these keys of a layer look (model/decorations.ts), one step; none when nothing changes. */
+  decorate(layer: number, offsets: readonly number[], patch: DecorationPatch): void;
   /** A layout file over what you want, committed as an operation's result is;
    *  `notes`: what the file keeps beside the keys (behavior labels, add-on modules, marked key groups, key decorations). */
   importLayout(file: LayoutImport, notes?: Partial<LayoutNotes>): Promise<LayoutImported>;
@@ -282,6 +285,12 @@ export function makeIo(
   return {
     apply: (name, input) => applyOperation(context, name, input),
     setNotes: (notes) => dispatch({ type: "notesSet", notes }),
+    decorate(layer, offsets, patch) {
+      // Read now, not at the last render: a Paint stroke gives keys faster than the screen draws.
+      const before = getState().notes.decorations;
+      const decorations = decorateKeys(before, layer, offsets, patch);
+      if (decorations !== before) dispatch({ type: "notesSet", notes: { decorations } });
+    },
     importLayout: (file, notes) => importLayout(context, file, notes),
     runFlow: async (flow, values, env) => (await import("./flows")).runFlow(context, flow, values, env),
     realtimeSettled: () => realtime.settled(),

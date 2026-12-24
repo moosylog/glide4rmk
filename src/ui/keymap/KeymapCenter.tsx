@@ -39,6 +39,7 @@ import { useArrowKeys } from "./useArrowKeys";
 import { useKeySelection } from "./useKeySelection";
 import { selectedKeys, selectionShowing } from "../../model/key-selection";
 import { lightView, useLightView } from "./lightView";
+import { useAppearance } from "./appearanceStore";
 import { LitCanvas } from "../lighting/LitCanvas";
 import { useLightsBoard } from "../lighting/useLightsBoard";
 import { LightsBar } from "../lighting/LightsBar";
@@ -48,7 +49,6 @@ import { cardsOnLayer, lockKeyOf } from "../../model/lighting/status-cards";
 import { statusStore } from "../lighting/status/statusStore";
 import { cx } from "../cx";
 import { beginStroke } from "../draft/useHistory";
-import type { KeyLight } from "../../model/lighting/key-light";
 import { useKeyLights } from "./useKeyLights";
 import { useKeyClipboard } from "./useKeyClipboard";
 import { usePadsOnCanvas } from "../pointing/usePadsOnCanvas";
@@ -95,6 +95,8 @@ export function KeymapCenter() {
   // The layer's staged scene, previewed under the legends so bindings and
   // lighting can be judged together; the Lights panel paints it.
   const light = useLightView();
+  const looks = useAppearance();
+  const painting = light.brush !== null || looks.painting;
   // The touchpad modules this layout fits, where the board's profile places them (ADR 0028).
   const pointing = capabilities.has("pointing");
   const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.notes.modules, pointing), [bundle.boardProfile, state.notes.modules, pointing]);
@@ -142,7 +144,7 @@ export function KeymapCenter() {
     const { glyph, appearance } = keyLook({
       action,
       boardLabel: key.label,
-      decoration: decorationAt(state.notes.decorations, state.view.uiLayer, key.row * cols + key.col),
+      decoration: looks.hidden ? undefined : decorationAt(state.notes.decorations, state.view.uiLayer, key.row * cols + key.col),
       morse: state.want.morse,
       face,
       shifted: shiftedEverywhere || state.view.uiLayer === 0,
@@ -183,9 +185,11 @@ export function KeymapCenter() {
     };
   };
 
-  /** Paint gives a key the Key tab's light, on the layer shown; a stroke is one undo step. */
-  const paintKey = (key: KeyView, brush: KeyLight) => {
-    if (key.ledId !== undefined) lights.paint(brush, key.ledId);
+  /** Paint gives a key the Key tab's light, or Appearance's colors, on the layer shown; a stroke is one undo step. */
+  const paintKey = (key: KeyView) => {
+    if (light.brush) {
+      if (key.ledId !== undefined) lights.paint(light.brush, key.ledId);
+    } else if (looks.painting) io.decorate(state.view.uiLayer, [key.row * cols + key.col], looks.brush);
   };
 
   // The keys Copy in a key's menu takes: the selection when the key is in it, else the key.
@@ -259,14 +263,14 @@ export function KeymapCenter() {
       if (statusTab && !chosen.secondary(event) && statusStore.press(key)) return;
       // A secondary click opens the quick menu, which selects for itself.
       if (chosen.press(key, event) || chosen.secondary(event)) return;
-      if (light.brush) {
+      if (painting) {
         beginStroke(io);
-        paintKey(key, light.brush);
+        paintKey(key);
       } else dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } });
     },
     onKeyPointerEnter: (key, event) => {
       if (!(event.buttons & 1) || chosen.cross(key)) return;
-      if (light.brush) paintKey(key, light.brush);
+      paintKey(key);
     },
     onKeyKeyboardActivate: (key, event) => {
       if (statusTab && event.key !== "Escape" && statusStore.press(key)) return;
@@ -274,7 +278,7 @@ export function KeymapCenter() {
     },
     onKeyFocus: moves.keyboardFocus,
     onKeyDragChange: moves.dragChange,
-    keyDraggable: () => !playing && !light.brush && !chosen.dragSelects() && !statusStore.get().picking,
+    keyDraggable: () => !playing && !painting && !chosen.dragSelects() && !statusStore.get().picking,
     onKeyDrop: moves.dragDrop,
     onEncoderPointerDown: (enc) => {
       dispatch({ type: "select", selection: { type: "encoder", id: enc.id } });
@@ -291,7 +295,7 @@ export function KeymapCenter() {
         return statusStore.set({ picking: null });
       }
       // A Paint drag can start off the keys too: it is still one stroke.
-      if (light.brush) beginStroke(io);
+      if (painting) beginStroke(io);
       // Under Lights the empty board is the way back to the whole keyboard.
       else if (lightsBoard) {
         lightView.setSelecting(false);

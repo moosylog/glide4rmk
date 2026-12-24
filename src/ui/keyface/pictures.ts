@@ -1,15 +1,21 @@
-// Finding a key picture by what its name contains (the Appearance tab's picker). Pure.
+// GLIDE's key pictures by set, for the Appearance tab's picker. Pure.
 
 import { DECORATION_ICON_DATA } from "./keyIconData";
 
 const IDS = Object.keys(DECORATION_ICON_DATA).sort();
 
-/** Up to `limit` of GLIDE's picture ids that contain `query` (case aside): those that end or start with it first. */
-export function searchPictures(query: string, limit: number): string[] {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return [];
-  const rank = (id: string) => (id === needle ? 0 : id.endsWith(`-${needle}`) || id.startsWith(needle) ? 1 : 2);
-  return IDS.filter((id) => id.includes(needle))
-    .sort((a, b) => rank(a) - rank(b))
-    .slice(0, limit);
+/** GLIDE's sets in its order, by the start of a picture's id; the last takes the rest. */
+const SETS = [
+  { name: "Font Awesome", prefix: "fa-" },
+  { name: "Tabler", prefix: "tb-" },
+  { name: "Game icons", prefix: "gi-" },
+  { name: "Other", prefix: "" },
+];
+
+/** The sets with the pictures whose id has every word of `query`; an empty set is left out. */
+export function pictureSets(query: string): { name: string; ids: string[] }[] {
+  const words = query.toLowerCase().split(/[\s-]+/).filter(Boolean);
+  const setOf = (id: string) => SETS.find(({ prefix }) => id.startsWith(prefix))!;
+  const found = IDS.filter((id) => words.every((word) => id.includes(word)));
+  return SETS.map((set) => ({ name: set.name, ids: found.filter((id) => setOf(id) === set) })).filter((set) => set.ids.length > 0);
 }

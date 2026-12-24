@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted. Follows ADR 0094 (a key's colour, label and picture are a layout note), which kept GLIDE's `fa-…` picture names but drew only the key faces' own set; ADR 0014 (key faces).
+**History:** Amended: GLIDE's picker dialog replaces the search field. Follows ADR 0094 (a key's colour, label and picture are a layout note), which kept GLIDE's `fa-…` picture names but drew only the key faces' own set; ADR 0014 (key faces).
 
 ## Context
 
@@ -12,7 +12,7 @@ GLIDE writes a key's picture as an id such as `fa-angle-double-up`, `tb-bell` or
 
 - **GLIDE's whole picture set is data in the app.** `ui/keyface/decorationIcons.json` holds GLIDE's 196 pictures (`assets/decoration-icons`, Font Awesome Free, Tabler, game-icons.net and others; their licences apply) in the shape the key faces already draw: a viewBox, the paint attributes, the paths. Same ids as GLIDE, so a layout file round-trips unchanged. Nothing is fetched at run time, and nothing is user input.
 - **One lookup, `iconData(name)`** (`keyIconData.ts`): the key faces' own pictures first, GLIDE's after. `FaceRow`, the legend layout and `decorFor` use it; `hasPicture` says whether a name has a picture. A name with none stays in the file and shows the key's own legend.
-- **The Appearance tab searches them.** The picture field is a search (`searchPictures`, `ui/keyface/pictures.ts`): matching pictures show as buttons under it; a name typed out as GLIDE writes it works the same.
+- **The Appearance tab picks them in GLIDE's dialog** (`ui/keymap/IconPicker.tsx`): every picture by set with counts, a search by the words of its id (`pictureSets`, `ui/keyface/pictures.ts`), and "No icon".
 
 ## Alternatives
 

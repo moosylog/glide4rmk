@@ -50,6 +50,20 @@ export function withDecoration(decorations: Decorations, layer: number, offset: 
   return kept ? { ...rest, [place(layer, offset)]: kept } : rest;
 }
 
+/** What to change of a decoration: a field given replaces it, null or an empty text takes it off. */
+export type DecorationPatch = Partial<Record<keyof KeyDecoration, string | null>>;
+
+/** The decorations with `patch` on every key in `offsets` of a layer; these same ones when nothing changes. */
+export function decorateKeys(decorations: Decorations, layer: number, offsets: readonly number[], patch: DecorationPatch): Decorations {
+  let next = decorations;
+  for (const offset of offsets) {
+    const old = decorationAt(next, layer, offset);
+    const merged = cleanDecoration({ ...old, ...patch });
+    if (FIELDS.some((field) => merged?.[field] !== old?.[field])) next = withDecoration(next, layer, offset, merged);
+  }
+  return next;
+}
+
 /** The decorations after a layer rewrite: `order` is each destination slot's source slot (a layer
  *  operation's `layerOrder`), so a layer takes its keys' decorations where it goes and a deleted one's go. */
 export function followLayers(decorations: Decorations, order: readonly number[]): Decorations {

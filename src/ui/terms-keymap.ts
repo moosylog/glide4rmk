@@ -26,7 +26,7 @@ export const KEYMAP_TERMS = {
   "editor.tab.pick": { technical: "Keycode", friendly: "Key" },
   "editor.tab.layer": { technical: "Layer", friendly: "Layer" },
   "editor.tab.behaviors": { technical: "Behaviors", friendly: "Actions" },
-  "editor.tab.appearance": { technical: "Appearance", friendly: "Appearance" },
+  "editor.tab.appearance": { technical: "Decorations", friendly: "Appearance" },
   "layers.reachEmpty": { technical: "Not on a key yet. Pick a key, then Keymap → Layer.", friendly: "Not on a key yet. Pick a key, then On press → Layer." },
   "layers.reachNothing": { technical: "Nothing activates this layer", friendly: "No key turns this layer on" },
   "layers.reachFrom": {
@@ -65,10 +65,10 @@ export const KEYMAP_TERMS = {
   // Keymap quick menu & hover card (ui/keymap/KeymapCenter.tsx, KeyHoverCard.tsx)
   "keyMenu.details": { technical: "Show details…", friendly: "Show details…" },
   "keyMenu.transparent": { technical: "Same as layer below", friendly: "Same as layer below" },
-  // The Appearance tab (ui/keymap/KeyAppearance.tsx): takes a key cap's colour away, unlike keyLight.below.
-  "appearance.noColour": { technical: "No background", friendly: "No background" },
   // A key's appearance, in GLIDE's two voices (its Friendly and ZMK words).
   "appearance.apply": { technical: "Apply", friendly: "Apply" },
+  "appearance.swatchBackground": { technical: "Background", friendly: "Background" },
+  "appearance.swatchColor": { technical: "Color", friendly: "Color" },
   "appearance.background": { technical: "background", friendly: "Background" },
   "appearance.color": { technical: "color", friendly: "Color" },
   "appearance.icon": { technical: "icon", friendly: "Icon" },

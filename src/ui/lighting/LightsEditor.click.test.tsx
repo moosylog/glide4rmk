@@ -77,7 +77,7 @@ describe("one list of tabs", () => {
     const page = await mountWorkbench(screen, { board: glove80Board, mode: "draft" });
     await page.dispatch({ type: "show", layer: 0 });
     expect([...page.page.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)).toEqual([
-      "Keycode", "Layer", "Behaviors", "Effects", "Per key", "Indicators", "Appearance",
+      "Keycode", "Layer", "Behaviors", "Effects", "Per key", "Indicators", "Decorations",
     ]);
     expect([...page.page.querySelectorAll("[data-tab-heading]")].map((heading) => heading.textContent)).toEqual(["Keymap", "RGB", "Editor only"]);
     expect(page.page.querySelector('[role="switch"]')).toBeNull();

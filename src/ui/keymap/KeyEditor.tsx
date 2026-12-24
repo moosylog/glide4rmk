@@ -47,6 +47,7 @@ import { SlotList } from "./SlotList";
 import { KeyBehavior } from "./KeyBehavior";
 import { TimingPanel } from "./TimingPanel";
 import { KeyAppearance } from "./KeyAppearance";
+import { appearanceStore } from "./appearanceStore";
 import { forkDoubleTap, keyTiming, withForkDoubleTap } from "../../model/key-behavior";
 import { labelAt } from "../../model/behavior-labels";
 import { SwitchLayer, type LayerKind } from "./SwitchLayer";
@@ -81,12 +82,15 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   const follow = selectionId === null ? undefined : `${selectionId}:${slot}`;
   const followed = useRef(arrived ? follow : undefined);
   useEffect(() => {
-    if (follow !== undefined && follow !== followed.current) lightView.setKeyTab(tabFor(value, slot) as KeyTab);
+    // Appearance stays for the next key, as in GLIDE; a slot clicked leaves it (below).
+    if (follow !== undefined && follow !== followed.current && lightView.get().keyTab !== "appearance") lightView.setKeyTab(tabFor(value, slot) as KeyTab);
     followed.current = follow;
     // Only what is edited moves the tab, never the value changing under a pick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [follow]);
   useEffect(() => lightView.clearChosen(), []);
+  // Paint ends when its tab is left.
+  useEffect(() => appearanceStore.stopPainting, [tab]);
   const uses = useMemo(() => morseUses(state.want.layers), [state.want.layers]);
 
   const tabs = useEditorTabs();
@@ -164,7 +168,10 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
           offerDoubleTap={capabilities.has("keys.doubleTap")}
           doubleTapVia={viaFork ? labelAt(state.notes.labels, "forks", viaFork.fork)?.name || `fork ${viaFork.fork}` : null}
           gear={gearSlot ? { slot: gearSlot, open: timingOpen, onToggle: () => setTimingOpen((open) => !open) } : null}
-          onSelect={setSlot}
+          onSelect={(next) => {
+            setSlot(next);
+            if (tab === "appearance") lightView.setKeyTab(tabFor(slotValue(slots, next), next) as KeyTab);
+          }}
           onSwap={(from, to) => {
             const next = swapSlots(slots, from, to);
             if (next === null) return;
@@ -238,6 +245,7 @@ function IdleKeyEditor({
     <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={onTab}>
       {tab === "pick" && <PickKey onPick={none} disabled />}
       {tab === "layer" && <SwitchLayer onPick={none} disabled />}
+      {tab === "appearance" && <KeyAppearance />}
     </EditorPanel>
   );
 }
