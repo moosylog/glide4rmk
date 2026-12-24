@@ -275,6 +275,7 @@ export const LIGHTING_TERMS = {
   "lights.tab.status": { technical: "Indicators", friendly: "Status" },
   "lights.several": { technical: "{count} keys", friendly: "{count} keys" },
   "lights.back": { technical: "Whole keyboard", friendly: "Whole keyboard" },
+  "lights.whole": { technical: "Whole keyboard", friendly: "Whole keyboard" },
   "lights.statusOn": { technical: "Status lights on {layer}", friendly: "Status lights on {layer}" },
   "lights.statusNone": { technical: "None on {layer} yet.", friendly: "None on {layer} yet." },
   "lights.pickKey": { technical: "Click a key on the keyboard.", friendly: "Click a key on the keyboard." },

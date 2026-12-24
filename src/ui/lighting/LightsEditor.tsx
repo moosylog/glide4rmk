@@ -1,7 +1,7 @@
 // The panel under the board while a light tab is open, in the key editor's own
 // shape (EditorPanel): what is chosen on the left, the row of tabs and the
 // choices on the right. Lights on or off and their brightness sit at the left on every tab,
-// and on Effects the effects' settings under them.
+// under "Whole keyboard" and after a chosen key, and on Effects the effects' settings under them.
 // Effects is what plays over the whole board, Light colors gives keys their
 // light, Status lights is what follows the keyboard's state. The board shows what is picked before it is applied.
 // While the panel is open, Paint and Select work on the board.
@@ -105,22 +105,30 @@ export function LightsEditor({ size }: { size: number }) {
         doneLabel={term("lights.doneKey")}
       />
     ) : null;
-  const side = (
-    <div className={cx("flex w-full max-w-sm flex-col", tab === "all" ? "gap-2" : "gap-4")}>
+  const behind =
+    otherHalf === "behind" || otherHalf === "unlinked" ? (
+      <p className="text-small text-warn" data-other-half-line={otherHalf}>
+        {term(otherHalf === "behind" ? "send.otherHalfBehind" : "send.otherHalfUnlinked")}
+      </p>
+    ) : null;
+  const status = cards && !stacked ? <StatusLightPanel key="status" /> : null;
+  const wayBack = away && (!whole || view.brush !== null || view.selecting) && (
+    <Button key="back" variant="outline" className="self-start px-2.5 py-1 text-small" data-lights-back onClick={back}>
+      ← {term("lights.back")}
+    </Button>
+  );
+  // A chosen key's heading and settings lead; what is the whole keyboard's
+  // follows. Keyed, so the switch and slider stay mounted when the two swap.
+  const keyboard = (
+    <div key="keyboard" className={cx("flex flex-col", tab === "all" ? "gap-2" : "gap-4", chosen && "border-t border-line-soft pt-3 max-sm:pt-2")}>
       <LightsPanel onDraft={showLights} />
       {whole && !stacked && <EffectControls fx={fx} />}
-      {(otherHalf === "behind" || otherHalf === "unlinked") && (
-        <p className="text-small text-warn" data-other-half-line={otherHalf}>
-          {term(otherHalf === "behind" ? "send.otherHalfBehind" : "send.otherHalfUnlinked")}
-        </p>
-      )}
-      {chosen}
-      {cards && !stacked && <StatusLightPanel />}
-      {away && (!whole || view.brush !== null || view.selecting) && (
-        <Button variant="outline" className="self-start px-2.5 py-1 text-small" data-lights-back onClick={back}>
-          ← {term("lights.back")}
-        </Button>
-      )}
+      {behind}
+    </div>
+  );
+  const side = (
+    <div className={cx("flex w-full max-w-sm flex-col", tab === "all" ? "gap-2" : "gap-4 max-sm:gap-2")}>
+      {chosen ? [<div key="chosen">{chosen}</div>, status, wayBack, keyboard] : [keyboard, wayBack, status]}
     </div>
   );
 
