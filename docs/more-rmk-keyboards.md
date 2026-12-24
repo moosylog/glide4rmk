@@ -37,7 +37,7 @@ The choices:
 ## 2. What already works once a board speaks GLIDE4RMK's protocol
 
 - **Its shape:** the firmware sends its physical layout (`GetLayout`), so the board draws itself without a profile.
-- **No RGB:** screens follow the capabilities; a board without lighting hides Lighting (the simulated Plain 36).
+- **No RGB:** screens follow the capabilities; a board without lighting hides Lighting (the simulated Plain 36), and an imported file brings its keys and behaviors with its lights left out and named.
 - **Rotary encoders:** from the firmware's layout, drawn and editable (the simulated stub 48 and Ortho 60).
 - **Trackballs, trackpoints, touchpads:** their settings work without a profile (listed as "Device 0" …); only their place on the canvas comes from a profile (the Go60's pads). Either each profile gives positions, or the firmware's layout learns to carry them.
 - **Displays (OLED):** RMK drives them, but neither protocol has a command for them, so there is nothing to configure until the firmware exposes something (a renderer, a logo).

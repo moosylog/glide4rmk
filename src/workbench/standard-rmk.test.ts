@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComboDefinition } from "../model/wire";
 import { mockProvider, type BoardSpec } from "../session/mock/board";
 import { glove80Board } from "../session/mock/glove80";
+import { profileBoard } from "../session/mock/from-profile";
+import { profileById } from "../model/boards/profiles";
 import { hid } from "../session/mock/spec";
 import { onStandardRmk } from "../session/mock/standard-rmk";
 import { standard42Board } from "../session/mock/standard42";
@@ -13,6 +15,7 @@ import { layout } from "../test/image";
 import { planSync } from "../sync";
 import { runContract } from "../session/contract";
 import { openOfflineDocument } from "../session/offline/document";
+import { passEverything } from "./apply";
 import { importLayoutFile } from "./import-file";
 import { renderSave } from "./save-file";
 import type { KeptDraft } from "./draft/changes";
@@ -22,6 +25,8 @@ const COMBO: ComboDefinition = { Actions: { actions: [hid("A"), hid("B")], outpu
 const COMBO_TOML = fixtureText("tailorkey").split(/^(?=\[\[)/m).filter((block) => block.startsWith("[[combo]]")).slice(0, 2).join("");
 /** The board whose layout can be saved, on standard RMK, as it opens. */
 const glove80OnStandard: BoardSpec = onStandardRmk({ ...glove80Board, initialDefaultLayer: 0 });
+/** The same with the build's sixteen layers, as a full layout file needs. */
+const roomyOnStandard: BoardSpec = onStandardRmk(profileBoard(profileById("glove80")!));
 
 const save = (bench: TestWorkbench, format: "toml" | "moergo-json" = "toml") => renderSave(bench.bundle, bench.state(), format, { name: "standard" });
 
@@ -102,6 +107,49 @@ describe("what standard RMK does not tell", () => {
       if (!imported.ok) throw new Error(imported.message);
       expect(imported.layout.skipped).toContain("combos (unsupported by this keyboard)");
       expect(bench.state().want.combos).toEqual([]);
+    });
+  });
+
+  it.each([
+    ["with an effect of its own", (text: string) => text],
+    ["with an effect no keyboard here has", (text: string) => text.replace(/^effect = ".*"$/m, 'effect = "Aurora"')],
+  ])("leaves the lights of a file out, says so, and brings its keys and behaviors: a file %s", async (_name, edited) => {
+    const text = edited(fixtureText("tailorkey"));
+    await withTestWorkbench(roomyOnStandard, { mode: "draft", io: { judge: passEverything } }, async (bench) => {
+      const imported = await importLayoutFile({ bundle: bench.bundle, state: bench.state, io: bench.io }, text);
+      if (!imported.ok) throw new Error(imported.message);
+      expect(imported.layout.skipped).toContain("lights (unsupported by this keyboard)");
+      expect(imported.layout.changedKeys).toBeGreaterThan(50);
+      expect(imported.layout.applied.join()).toMatch(/morse slot/);
+      expect(bench.state().want.scenes).toEqual([]);
+      expect(await bench.io.applyBatch()).toMatchObject({ ok: true });
+      expect(bench.state().want).toEqual(bench.state().base);
+    });
+  });
+
+  it("saves the layout again over that file, which still has its lights", async () => {
+    const text = `${fixtureText("plain")}\n[lighting]\nbrightness = 136\n\n[lighting.effects]\neffect = "Aurora"\nvalue = 3\nspeed = 255\n`;
+    await withTestWorkbench(glove80OnStandard, { mode: "draft" }, async (bench) => {
+      expect(await importLayoutFile({ bundle: bench.bundle, state: bench.state, io: bench.io }, text)).toMatchObject({ ok: true, layout: { skipped: expect.arrayContaining(["lights (unsupported by this keyboard)"]) } });
+      const { text: saved } = await renderSave(bench.bundle, bench.state(), "toml", { name: "standard", previous: text });
+      expect(saved).not.toMatch(/\[lighting/);
+      expect((await importLayoutFile({ bundle: bench.bundle, state: bench.state, io: bench.io }, saved)).ok).toBe(true);
+    });
+  });
+
+  it("says nothing of lights when the file has none", async () => {
+    await withTestWorkbench(glove80OnStandard, { mode: "draft" }, async (bench) => {
+      const { text } = await save(bench);
+      const imported = await importLayoutFile({ bundle: bench.bundle, state: bench.state, io: bench.io }, text);
+      expect(imported).toMatchObject({ ok: true, layout: { skipped: expect.not.arrayContaining([expect.stringContaining("lights")]) } });
+    });
+  });
+
+  it("is refused as before on a keyboard with lights: an effect it does not know", async () => {
+    await withTestWorkbench(glove80Board, { mode: "draft" }, async (bench) => {
+      const text = fixtureText("tailorkey").replace(/^effect = ".*"$/m, 'effect = "Aurora"');
+      expect(await importLayoutFile({ bundle: bench.bundle, state: bench.state, io: bench.io }, text)).toMatchObject({ ok: false, message: expect.stringContaining("Aurora") });
+      expect(bench.state().want).toEqual(bench.state().base);
     });
   });
 

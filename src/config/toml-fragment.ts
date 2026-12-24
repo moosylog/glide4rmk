@@ -1,7 +1,8 @@
 // Pieces of a rendered layout file (MoErgo TOML), for showing one key with what
 // it uses: its token in its layer's `keys`, and the tables it refers to. It
 // reads the text the renderer wrote, so what it shows is what a save writes.
-// Pure text; it never parses or changes a layout.
+// `withoutLights` cuts the lights out of a file a keyboard without them opens.
+// Pure text; it never parses a layout.
 
 /** A layer's `keys` split into one token per matrix cell, row by row; `--` is
  *  a cell without a key. Commas and spaces inside parentheses stay in the token. */
@@ -76,4 +77,18 @@ export function keyToken(text: string, layer: number, offset: number): string | 
   const keys = entry ? /keys\s*=\s*"""([\s\S]*?)"""/.exec(entry)?.[1] : undefined;
   if (keys === undefined) return null;
   return splitKeys(keys)[offset] ?? null;
+}
+
+const HEADER = /^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(?:#.*)?$/;
+
+/** The file without its `lighting` tables, whose effects only a keyboard that
+ *  has them can name; the same text when it has none. */
+export function withoutLights(text: string): string {
+  let lights = false;
+  const kept = text.split("\n").filter((line) => {
+    const table = HEADER.exec(line)?.[1];
+    if (table !== undefined) lights = table === "lighting" || table.startsWith("lighting.");
+    return !lights;
+  });
+  return kept.join("\n");
 }

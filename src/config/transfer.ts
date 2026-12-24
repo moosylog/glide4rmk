@@ -21,10 +21,11 @@ import type { ConnectedBundle } from "../session/bundle";
 import type { DocumentState } from "./document";
 import { same } from "../model/deep-equal";
 import type { KeyboardImage } from "../sync/image";
-import { parseDocument, renderDocument, snapshotFromState } from "./document";
+import { detectFormat, parseDocument, renderDocument, snapshotFromState } from "./document";
 import type { ConfigFormat, ExtensionCatalog, ImportNote, RuntimeSnapshot } from "./document";
 import { layoutOnto, type ImportedLayout } from "./import-layout";
 import { decorationNotes } from "./decorations";
+import { withoutLights } from "./toml-fragment";
 import { withNotesInFile } from "./layout-notes";
 import { checkSaved, type SavedCheck } from "./saved-check";
 import { bleProfilesOf, firmwareFactsOf, resolveCapabilities } from "../capabilities";
@@ -56,7 +57,10 @@ interface ImportArgs {
 
 export function readImport({ text, bundle, state, catalog }: ImportArgs): LayoutImport {
   boardForTarget(bundle.info, bundle.caps.num_rows, bundle.caps.num_cols);
-  const { format, snapshot: sourceSnapshot, notes: parseNotes } = parseDocument(text, catalog, bundle.topology);
+  // A keyboard without lights names no effects, so it could not read a file's: they are left out unread, and said.
+  const readable = bundle.caps.lighting_enabled || detectFormat(text) !== "toml" ? text : withoutLights(text);
+  const unlit = readable === text ? [] : ["lights (unsupported by this keyboard)"];
+  const { format, snapshot: sourceSnapshot, notes: parseNotes } = parseDocument(readable, catalog, bundle.topology);
   const tooMany = layersThatDoNotFit(sourceSnapshot, bundle.caps.num_layers);
   if (tooMany) throw new Error(tooMany);
   const converted = transferSnapshot(
@@ -79,8 +83,10 @@ export function readImport({ text, bundle, state, catalog }: ImportArgs): Layout
       pointing: snapshot.pointing !== undefined,
       paramEffects: [...new Set((snapshot.lighting?.effects ? snapshot.lighting.effect_params : []).map(({ effect }) => effect))],
     },
-    onto: (current, want, pointingUnread) =>
-      layoutOnto(snapshot, want, { caps: bundle.caps, capacities: bundle, state: current, extendedKeys, pointingUnread }),
+    onto(current, want, pointingUnread) {
+      const layout = layoutOnto(snapshot, want, { caps: bundle.caps, capacities: bundle, state: current, extendedKeys, pointingUnread });
+      return { ...layout, skipped: [...layout.skipped, ...unlit] };
+    },
   };
 }
 

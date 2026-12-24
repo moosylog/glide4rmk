@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { arrayEntries, keyToken, layerEntry, splitKeys, table } from "./toml-fragment";
+import { arrayEntries, keyToken, layerEntry, splitKeys, table, withoutLights } from "./toml-fragment";
 
 const TAILORKEY = readFileSync(new URL("fixtures/tailorkey-v52-bilateral.toml", import.meta.url), "utf8");
 
@@ -69,5 +69,15 @@ describe("pieces of a layout file", () => {
     expect(layerEntry(withSub, 0)).toContain("[layer.pointing]\nmode = \"scroll\"");
     expect(layerEntry(withSub, 0)).not.toContain('name = "Next"');
     expect(layerEntry(withSub, 1)).toMatch(/^\[\[layer\]\]\nname = "Next"/);
+  });
+});
+
+describe("withoutLights", () => {
+  it("cuts the lighting tables, their sub-tables and nothing else", () => {
+    const before = 'default_layer = 0\n\n[[layer]]\nkeys = """\nKC_A\n"""\n';
+    const lights = "\n[lighting] # the lights\nbrightness = 1\n[lighting.effects]\neffect = \"X\"\n[[lighting.scene]]\nled = 1\n";
+    const after = "[behavior]\nlighting = 2\n[lightingish]\na = 1\n";
+    expect(withoutLights(before + lights + after)).toBe(`${before}\n${after}`);
+    expect(withoutLights(before + after)).toBe(before + after);
   });
 });
