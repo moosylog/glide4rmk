@@ -1,5 +1,5 @@
 // The light being edited, in the panel's left column (below the cards where
-// the panel is stacked): its name, its keys, its colours and the other things
+// the panel is stacked): whose colours it holds, its keys, its colours and the other things
 // it has to say. It acts on the layer shown only.
 
 import {
@@ -71,7 +71,7 @@ export function StatusLightPanel() {
   return (
     <div className="flex flex-col gap-3 border-t border-line-soft pt-3" data-status-panel={card}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-ui font-semibold text-ink">{name}</span>
+        <span className="text-ui font-semibold text-ink">{term("status.colorsOf", { light: name })}</span>
         {lights.writable && leds.length > 0 && !several && trash(term("status.delete", { light: name }), () => remove())}
       </div>
       {noLed}

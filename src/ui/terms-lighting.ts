@@ -299,6 +299,7 @@ export const LIGHTING_TERMS = {
   "status.on": { technical: "on {layers}", friendly: "on {layers}" },
   "status.alsoOn": { technical: "also on {layers}", friendly: "also on {layers}" },
   "status.replaced": { technical: "Replaced {light} on {key}", friendly: "Replaced {light} on {key}" },
+  "status.colorsOf": { technical: "{light} colors", friendly: "{light} colors" },
   "status.delete": { technical: "Delete the {light} light", friendly: "Delete the {light} light" },
   "status.pickKeys": { technical: "1 key, or 3 to 8 for a bar", friendly: "1 key, or 3 to 8 for a bar" },
   "status.done": { technical: "Done · {count}", friendly: "Done · {count}" },
