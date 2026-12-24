@@ -70,6 +70,15 @@ export const DEVICE_TERMS = {
     technical: "Poll the live key matrix and light up whatever is physically pressed — handy for checking switches and solder joints.",
     friendly: "Press keys on your keyboard to see them light up here — handy for checking switches.",
   },
+  // A keyboard on standard RMK keeps some commands until its unlock keys are held.
+  "device.lockedTest": {
+    technical: "The keyboard is locked, so it does not report its matrix, and GLIDE4RMK cannot unlock it yet. This says nothing about the switches.",
+    friendly: "Your keyboard is locked, so it does not say which keys you press, and GLIDE4RMK cannot unlock it yet. This does not mean a key is broken.",
+  },
+  "device.locked": {
+    technical: "Nothing was done: the keyboard is locked, and GLIDE4RMK cannot unlock it yet.",
+    friendly: "Nothing was changed: your keyboard is locked, and GLIDE4RMK cannot unlock it yet.",
+  },
 
   // Diagnostics card (ui/device/DiagnosticsCard.tsx)
   "device.diagnostics": { technical: "Session diagnostics", friendly: "Connection log" },

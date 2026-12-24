@@ -12,7 +12,7 @@ import {
 } from "../../firmware/native";
 import { describeBuild, parseBuildLabel } from "../../session/build-identity";
 import { Button, Chip, Panel, Row, SectionLabel } from "../shared/kit";
-import { errorMessage } from "../../session/errors";
+import { classifyError, errorMessage } from "../../session/errors";
 import { useWorkbench } from "../shared/state";
 import { askConfirm } from "../shared/messages/store";
 import { useTerms } from "../shared/terms";
@@ -71,11 +71,8 @@ export function FirmwareUpdateCard() {
       }
       setActivity("Firmware installed. Reconnect after both halves finish rebooting.");
     } catch (error) {
-      const message = errorMessage(error);
       setActivity(null);
-      setInstallError(/\bLocked\b/i.test(message)
-        ? "The keyboard's physical-presence lock is active. Unlock it on the keyboard, then try again."
-        : message);
+      setInstallError(classifyError(error) === "locked" ? term("device.locked") : term("firmware.failed", { message: errorMessage(error) }));
     } finally {
       setInstalling(false);
     }
@@ -105,7 +102,7 @@ export function FirmwareUpdateCard() {
         </Button>
       )}
       {activity && <div className="mt-3 text-body text-accent">{activity}</div>}
-      {installError && <div className="mt-2 text-body text-danger">{term("firmware.failed", { message: installError })}</div>}
+      {installError && <div className="mt-2 text-body text-danger">{installError}</div>}
     </Panel>
   );
 }

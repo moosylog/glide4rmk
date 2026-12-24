@@ -37,7 +37,11 @@ export function MatrixTester() {
   const [active, setActive] = useState(false);
   useHoldOpen(active);
   useSwallowKeys(active);
-  const indices = useMatrixPoll(active);
+  const { pressed: indices, locked } = useMatrixPoll(active);
+  // A locked keyboard says nothing of its keys: no test runs, rather than one where none lights up.
+  useEffect(() => {
+    if (locked) setActive(false);
+  }, [locked]);
   const pressed = useMemo(() => new Set(indices), [indices]);
 
   return (
@@ -46,9 +50,13 @@ export function MatrixTester() {
         <Button variant={active ? "outline" : "primary"} className="py-1" onClick={() => setActive((v) => !v)}>
           {active ? term("device.stopTest") : term("device.testMatrix")}
         </Button>
-        {active && <span className="tnum text-body text-mute">{term("tester.down", { count: pressed.size })}</span>}
+        {active && !locked && <span className="tnum text-body text-mute">{term("tester.down", { count: pressed.size })}</span>}
       </div>
-      <p className="mt-2 text-body leading-relaxed text-mute">{term("device.matrixTesterHint")}</p>
+      {locked ? (
+        <p role="status" className="mt-2 text-body leading-relaxed text-danger">{term("device.lockedTest")}</p>
+      ) : (
+        <p className="mt-2 text-body leading-relaxed text-mute">{term("device.matrixTesterHint")}</p>
+      )}
       <div data-testid="key-tester" className="canvas-well mt-3 overflow-x-auto rounded-xl border border-line-soft p-3">
         <div style={{ minWidth: cols * KEY_WIDTH }}>
           <KeyboardCanvas

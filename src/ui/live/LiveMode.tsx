@@ -150,7 +150,7 @@ export function LiveMode() {
   }, [io]);
   // Only a firmware that cannot report resolved modifiers needs the matrix
   // fallback; on everything else the poll stays off.
-  const pressedIndices = useMatrixPoll(device.modifierState === null);
+  const { pressed: pressedIndices } = useMatrixPoll(device.modifierState === null);
   const lighting = lightingStateOf(state);
   const outputMode = outputModeOf(state);
   const extension = extensionOf(state);

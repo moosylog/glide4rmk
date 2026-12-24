@@ -34,7 +34,8 @@ import type {
 import type { RynkByteLink } from "./rynk-link";
 import { sessionLog, type SessionLog } from "./diagnostics";
 import { hasLightingFeature } from "./lighting-features";
-import { unsupported } from "./unsupported";
+import { isUnsupportedError, unsupported } from "./unsupported";
+import { LockedError } from "./errors";
 import { retryBusy } from "./flash-writes";
 import { FLASH_TIMEOUT_MS, REQUEST_TIMEOUT_MS, watchdogClient } from "./link-watchdog";
 import {
@@ -68,6 +69,17 @@ export interface LinkSessionHooks {
   flashTimeoutMs?: number;
   /** Where to record the request trace. Defaults to the shared sessionLog. */
   log?: SessionLog;
+}
+
+/** The jump gets no answer, so a locked keyboard would ignore it in silence: its
+ *  lock is asked first. Firmware that cannot say jumps, as it always did. */
+async function jumpToBootloader(client: RynkClient): Promise<void> {
+  const locked = await client.get_lock_status().then((status) => status.locked, (error: unknown) => {
+    if (isUnsupportedError(error)) return false;
+    throw error;
+  });
+  if (locked) throw new LockedError();
+  await client.bootloader_jump();
 }
 
 export class LinkSession implements RynkSession {
@@ -135,7 +147,7 @@ export class LinkSession implements RynkSession {
       connectionStatus: () => this.run(() => client.get_connection_status()),
       rebootToBootloader: (target = { kind: "central" }) => this.run(() =>
         target.kind === "central"
-          ? client.bootloader_jump()
+          ? jumpToBootloader(client)
           : client.peripheral_bootloader_jump(target.slot)
       ),
       // The firmware reboots itself once the erase finishes; a host-sent

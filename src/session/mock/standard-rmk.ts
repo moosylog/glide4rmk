@@ -9,6 +9,7 @@
 // (.github/workflows/rmk-watch.yml) says when that table changes.
 
 import { knownToStandardRmk } from "../../model/standard-rmk";
+import { LockedError } from "../errors";
 import type { RynkSession } from "../types";
 import { latency } from "./latency";
 import type { BoardSpec } from "./spec";
@@ -51,10 +52,11 @@ export function answerStandardOnly(session: Pick<RynkSession, keyof typeof UNKNO
   }
   const { device, keymap, morse, forks, macros } = session;
   for (const name of LOCKED) device[name] = refuse("Locked");
-  // A jump to the bootloader gets no answer, so the client never hears that it is
-  // locked: nothing happens. The other half's jump is a command standard RMK lacks.
+  // A jump to the bootloader gets no answer, so the link asks for the lock first
+  // (link-session.ts). The other half's jump is a command standard RMK lacks.
   device.rebootToBootloader = async (target = { kind: "central" }) => {
     if (target.kind !== "central") await refuse("UnknownCmd")();
+    throw new LockedError();
   };
   // As the link reads it without GetLayerState (link-keymap.ts, readLayerState).
   keymap.layerState = async () => {

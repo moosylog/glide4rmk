@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { errorMessage } from "../../session/errors";
+import { classifyError, errorMessage } from "../../session/errors";
 import { useWorkbench } from "../shared/state";
 import { Button, Panel } from "../shared/kit";
 import { WarningIcon } from "../shared/icons";
@@ -27,15 +27,13 @@ function questionFor(action: DangerAction, term: TermLookup): ConfirmRequest {
   };
 }
 
-function dangerError(action: DangerAction, error: unknown): string {
+function dangerError(action: DangerAction, error: unknown, term: TermLookup): string {
+  if (classifyError(error) === "locked") return term("device.locked");
   const message = errorMessage(error);
-  if (/\bLocked\b/i.test(message)) {
-    return "The keyboard's physical-presence lock is active. Unlock it on the keyboard, then try again.";
-  }
   if (action === "wipe" && /\bUnimplemented\b/i.test(message)) {
-    return "This firmware does not support wiping stored settings.";
+    return "Failed: This firmware does not support wiping stored settings.";
   }
-  return message;
+  return `Failed: ${message}`;
 }
 
 export function DangerZone() {
@@ -58,7 +56,7 @@ export function DangerZone() {
       else await io.rebootToBootloader();
       setDone(action);
     } catch (err) {
-      setError({ action, message: dangerError(action, err) });
+      setError({ action, message: dangerError(action, err, term) });
     } finally {
       setBusy(null);
     }
@@ -100,7 +98,7 @@ export function DangerZone() {
       </p>
       {controls("bootloader", term("device.bootloaderAction"), "Rebooting…")}
       {error?.action === "bootloader" && (
-        <div className="mt-2 text-body text-danger">Failed: {error.message}</div>
+        <div className="mt-2 text-body text-danger">{error.message}</div>
       )}
 
       {storage && <div className="mt-4 border-t border-line-soft pt-4">
@@ -109,7 +107,7 @@ export function DangerZone() {
         </p>
         {controls("wipe", term("device.wipeAction"), "Wiping…")}
         {error?.action === "wipe" && (
-          <div className="mt-2 text-body text-danger">Failed: {error.message}</div>
+          <div className="mt-2 text-body text-danger">{error.message}</div>
         )}
       </div>}
     </Panel>

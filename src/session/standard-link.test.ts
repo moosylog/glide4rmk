@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import { SessionLog } from "./diagnostics";
-import { UnreadableKeyError, VersionMismatchError } from "./errors";
+import { classifyError, UnreadableKeyError, VersionMismatchError } from "./errors";
 import { openLinkSession } from "./open-link";
 import type { RynkByteLink } from "./rynk-link";
 import { RynkFrameBuffer } from "./rynk-link";
@@ -105,6 +105,50 @@ describe("standard RMK over a link", () => {
     const failure = await openLinkSession(keyboard(minor), hooks).then(() => null, (error: unknown) => error);
     expect(failure).toBeInstanceOf(VersionMismatchError);
     expect(failure).toMatchObject({ code: "version", keyboard: `0.${minor}`, app: "0.3", keyboardIsOlder });
+  });
+});
+
+const BOOTLOADER_JUMP = 0x0004;
+const LOCK_STATUS = 0x0006;
+/** `Err(Locked)`. */
+const LOCKED = [0x01, 0x07];
+
+describe("a locked keyboard over a link", () => {
+  /** The stand-in with its lock; `jumps` counts the jumps to the bootloader it was asked for. */
+  function withLock(status: number[]) {
+    const asked = { jumps: 0 };
+    const link = keyboard(3, {
+      0x0002: () => ANSWERS[0x0002].map((byte, at) => (at === 17 ? 0x01 : byte)), // the same, with Bluetooth
+      0x0005: () => LOCKED, // StorageReset
+      0x0705: () => LOCKED, // ClearBleProfile
+      0x0802: () => LOCKED, // GetMatrixState
+      [LOCK_STATUS]: () => status,
+      [BOOTLOADER_JUMP]: () => ((asked.jumps += 1), LOCKED),
+    });
+    return { link, asked };
+  }
+
+  it("says so to the key test, a reset and forgetting a profile, and before a jump that it would ignore", async () => {
+    // LockStatus{true,false,2,[(1,2),(3,4)]}
+    const { link, asked } = withLock([0x00, 0x01, 0x00, 0x02, 0x02, 0x01, 0x02, 0x03, 0x04]);
+    const { device, close } = await openLinkSession(link, hooks).then((session) => ({ device: session.device, close: () => session.close().catch(() => undefined) }));
+    for (const call of [device.matrixState, device.resetStorage, () => device.clearBleProfile(0), device.rebootToBootloader]) {
+      const failure = await call().then(() => null, (error: unknown) => error);
+      expect(classifyError(failure), String(failure)).toBe("locked");
+    }
+    expect(asked.jumps).toBe(0);
+    await close();
+  });
+
+  it.each([
+    ["unlocked", [0x00, 0x00, 0x00, 0x00, 0x00]],
+    ["without a lock to ask about", UNKNOWN_CMD],
+  ])("jumps to the bootloader when it is %s", async (_name, status) => {
+    const { link, asked } = withLock(status);
+    const session = await openLinkSession(link, hooks);
+    await session.device.rebootToBootloader();
+    expect(asked.jumps).toBe(1);
+    await session.close().catch(() => undefined);
   });
 });
 

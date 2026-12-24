@@ -7,7 +7,7 @@
 
 import { refused, type Refusal } from "./io-result";
 import type { SplitCentralLatencyPolicy, SplitCentralLatencyState } from "../session/types";
-import { errorMessage } from "../session/errors";
+import { classifyError, errorMessage } from "../session/errors";
 import { isUnsupportedError } from "../session/unsupported";
 import { readBleStatus } from "./ble-status";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
@@ -68,7 +68,7 @@ export function deviceIo({ session, dispatch, features }: IoContext): DeviceIo {
       if (readBack) dispatch({ type: "reported", part: { kind: "device", device: { connection: (await readBleStatus(session, readBack.expected)).connection } } });
       return { ok: true, went: "keyboard" };
     } catch (error) {
-      return refused("failed", errorMessage(error));
+      return refused(classifyError(error) === "locked" ? "locked" : "failed", errorMessage(error));
     }
   };
 

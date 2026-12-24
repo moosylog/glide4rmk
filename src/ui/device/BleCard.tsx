@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { bleProfilesOf } from "../../capabilities";
 import { selectedBle } from "../../model/device-state";
+import type { IoResult } from "../../workbench";
 import { errorMessage } from "../../session/errors";
 import { cx } from "../shared/cx";
 import { BleIcon, MoreIcon } from "../shared/icons";
@@ -24,7 +25,7 @@ export function BleCard() {
   const profiles = bleProfilesOf(useCapabilities());
   const menu = useRowMenu<number>();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<{ message: string; locked: boolean } | null>(null);
   // The connection topic carries BLE state, so the card reads what the rest of
   // the workbench already has instead of keeping a second, staler copy.
   const status = device.connection ? selectedBle(device.connection) : null;
@@ -33,18 +34,18 @@ export function BleCard() {
     if (device.connection !== null) return;
     let cancelled = false;
     io.loadBleStatus().catch((error) => {
-      if (!cancelled) setError(errorMessage(error));
+      if (!cancelled) setRefusal({ message: errorMessage(error), locked: false });
     });
     return () => {
       cancelled = true;
     };
   }, [io, device.connection]);
 
-  const run = async (change: () => Promise<{ ok: true } | { ok: false; message: string }>) => {
+  const run = async (change: () => Promise<IoResult>) => {
     setBusy(true);
-    setError(null);
+    setRefusal(null);
     const result = await change();
-    if (!result.ok) setError(result.message);
+    if (!result.ok) setRefusal({ message: result.message, locked: result.reason === "locked" });
     setBusy(false);
   };
 
@@ -111,7 +112,7 @@ export function BleCard() {
           onClose={menu.close}
         />
       )}
-      {error && <div className="mt-2 text-body text-danger">{term("device.notChanged", { message: error })}</div>}
+      {refusal && <div className="mt-2 text-body text-danger">{refusal.locked ? term("device.locked") : term("device.notChanged", { message: refusal.message })}</div>}
       <div className="mt-2">
         <AutoSwitchToggle />
       </div>

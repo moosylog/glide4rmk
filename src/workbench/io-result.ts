@@ -11,10 +11,10 @@ export type GuardReason = "stopped" | "rejected" | "unanswered";
 
 /** Why a change was refused. Guard's reasons, and: something else is being
  *  written (`busy`); the keyboard or the file has no such thing (`unsupported`);
- *  the keyboard changed it and keeps its own (`conflict`); the keyboard stopped
+ *  the keyboard changed it and keeps its own (`conflict`); it is locked (`locked`); the keyboard stopped
  *  answering (`linkClosed`); there is nothing to do (`nothing`, as Undo with no
  *  step); the change itself does not fit (`invalid`); the keyboard refused or failed (`failed`). */
-export type RefusalReason = GuardReason | "busy" | "unsupported" | "conflict" | "linkClosed" | "nothing" | "invalid" | "failed";
+export type RefusalReason = GuardReason | "busy" | "unsupported" | "conflict" | "locked" | "linkClosed" | "nothing" | "invalid" | "failed";
 
 export interface Refusal {
   ok: false;

@@ -26,7 +26,7 @@ GLIDE4RMK speaks Rynk as `colonelpanic8/rmk` (branch `assembled`, pinned in `fla
 | Opening | the lighting commands | Not asked: the keyboard says it has no lighting over Rynk |
 | Send | the `Set` of each of the above | Never sent: a part that was not read is not written |
 
-Standard RMK also keeps some commands locked until the keyboard's unlock keys are held (key test, flashing mode, reset, forgetting a Bluetooth profile). The app cannot unlock it yet.
+Standard RMK also keeps some commands locked until the keyboard's unlock keys are held (key test, flashing mode, reset, forgetting a Bluetooth profile). The app says so where the button was pressed, and asks for the lock before flashing mode, which the keyboard would ignore without an answer; it cannot unlock it yet (todo 120).
 
 The choices:
 

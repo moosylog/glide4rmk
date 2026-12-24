@@ -1,8 +1,10 @@
 // Live matrix polling, shared by the live view's press overlay and the device
 // tab's matrix tester. Both want the same thing: row-major indices of the keys
-// currently held down, refreshed while the panel is on screen.
+// currently held down, refreshed while the panel is on screen. A locked
+// keyboard does not tell, which is not the same as no key being down.
 
 import { useEffect, useRef, useState } from "react";
+import { classifyError } from "../../session/errors";
 import { useWorkbench } from "./state";
 
 const MATRIX_POLL_MS = 100;
@@ -25,14 +27,15 @@ export function pressedMatrixIndices(bitmap: number[], rows: number, cols: numbe
  * pressed keys. A hidden tab is not worth a request every 100 ms, so polling
  * stops with the page and resumes when it comes back; the last known state is
  * retained across transient read failures and cleared when polling is turned
- * off.
+ * off. A locked keyboard is asked once: `locked` says so until the next start.
  */
-export function useMatrixPoll(enabled: boolean, intervalMs = MATRIX_POLL_MS): number[] {
+export function useMatrixPoll(enabled: boolean, intervalMs = MATRIX_POLL_MS): { pressed: number[]; locked: boolean } {
   const { bundle } = useWorkbench();
   const { session } = bundle;
   const rows = bundle.caps.num_rows;
   const cols = bundle.caps.num_cols;
   const [pressed, setPressed] = useState<number[]>([]);
+  const [locked, setLocked] = useState(false);
   const inflight = useRef(false);
 
   const [visible, setVisible] = useState(
@@ -51,6 +54,7 @@ export function useMatrixPoll(enabled: boolean, intervalMs = MATRIX_POLL_MS): nu
       return;
     }
     if (!visible) return;
+    setLocked(false);
     let cancelled = false;
     const poll = async () => {
       if (inflight.current) return;
@@ -58,19 +62,22 @@ export function useMatrixPoll(enabled: boolean, intervalMs = MATRIX_POLL_MS): nu
       try {
         const matrix = await session.device.matrixState();
         if (!cancelled) setPressed(pressedMatrixIndices(matrix.pressed_bitmap, rows, cols));
-      } catch {
+      } catch (error) {
         // Legacy/transient read failure: retain the last matrix-derived state.
+        if (cancelled || classifyError(error) !== "locked") return;
+        clearInterval(timer);
+        setLocked(true);
       } finally {
         inflight.current = false;
       }
     };
-    void poll();
     const timer = setInterval(poll, intervalMs);
+    void poll();
     return () => {
       cancelled = true;
       clearInterval(timer);
     };
   }, [enabled, visible, session, rows, cols, intervalMs]);
 
-  return pressed;
+  return { pressed, locked };
 }

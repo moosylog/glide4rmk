@@ -1,4 +1,4 @@
-// What failed, as a value. The session layer reports five kinds of failure
+// What failed, as a value. The session layer reports six kinds of failure
 // the rest of the app must tell apart, because each calls for a different
 // reaction:
 //
@@ -7,6 +7,8 @@
 //   busy         the firmware's flash queue is full: nothing was applied, and
 //                the same request is welcome again shortly
 //   timeout      the keyboard did not answer: the link is closed
+//   locked       the keyboard keeps this command until its unlock keys are held:
+//                nothing was done, and this app cannot unlock it yet
 //   unreadable   a key on the keyboard is of a kind the client cannot read
 //   version      the keyboard speaks another version of Rynk: nothing works
 //                until its firmware or this app is updated
@@ -17,7 +19,9 @@
 // a rejected request. `classifyError` is the one place that reads that text and
 // turns it into a code; everything else asks for the code.
 
-export type SessionErrorCode = "unsupported" | "busy" | "timeout" | "unreadable" | "version";
+const LOCKED_WORDS = "the keyboard is locked, and GLIDE4RMK cannot unlock it yet";
+
+export type SessionErrorCode = "unsupported" | "busy" | "timeout" | "locked" | "unreadable" | "version";
 
 export class SessionError extends Error {
   readonly code: SessionErrorCode;
@@ -35,6 +39,15 @@ export class UnsupportedError extends SessionError {
   constructor(what: string, options?: ErrorOptions) {
     super("unsupported", `this firmware does not support ${what}`, options);
     this.name = "UnsupportedError";
+  }
+}
+
+/** The keyboard is locked, so it does nothing of what was asked. The firmware
+ *  answers `Locked`; a command it ignores while locked throws this instead. */
+export class LockedError extends SessionError {
+  constructor(options?: ErrorOptions) {
+    super("locked", LOCKED_WORDS, options);
+    this.name = "LockedError";
   }
 }
 
@@ -78,6 +91,7 @@ export function handshakeError(error: unknown): unknown {
 
 const UNSUPPORTED_WIRE = /UnknownCmd|Unimplemented|Unsupported|does not support/i;
 const BUSY_WIRE = /\bBusy\b/;
+const LOCKED_WIRE = /\bLocked\b/;
 const SCENE_STYLE_FULL_WIRE = /\bSceneStyleFull\s*\{\s*capacity:\s*(\d+)\s*\}/;
 const SCENE_FULL_WIRE = /\bSceneFull\s*\{\s*capacity:\s*(\d+)\s*\}/;
 
@@ -86,8 +100,9 @@ const SCENE_FULL_WIRE = /\bSceneFull\s*\{\s*capacity:\s*(\d+)\s*\}/;
 export function classifyError(error: unknown): SessionErrorCode | undefined {
   if (error instanceof SessionError) return error.code;
   const message = error instanceof Error ? error.message : String(error);
-  // The firmware's `Busy` rejection arrives as a `Rejected` error from the client.
+  // The firmware's `Busy` and `Locked` arrive as a `Rejected` error from the client.
   if (error instanceof Error && error.name === "Rejected" && BUSY_WIRE.test(message)) return "busy";
+  if (error instanceof Error && error.name === "Rejected" && LOCKED_WIRE.test(message)) return "locked";
   if (UNSUPPORTED_WIRE.test(message)) return "unsupported";
   return undefined;
 }
@@ -96,6 +111,7 @@ export function classifyError(error: unknown): SessionErrorCode | undefined {
  *  words, else an `Error`'s message or the value as a string. */
 export function errorMessage(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
+  if (classifyError(error) === "locked") return LOCKED_WORDS;
   const styleFull = SCENE_STYLE_FULL_WIRE.exec(raw);
   if (styleFull) {
     return `the layout uses more different lights than the keyboard's style pool of ${styleFull[1]} holds; reuse colors or effects across keys`;
