@@ -26,8 +26,9 @@ type LayerIo = Pick<
 /** A layer operation on an image, by name and input. */
 type LayerOperation = (image: KeyboardImage, facts: OperationFacts) => OperationResult;
 
-/** Why the keyboard's layers cannot be rewritten safely now; null when they can. */
-function unsafeToRewrite(state: WorkbenchState, features: IoFeatures): string | null {
+/** Why the keyboard's layers cannot be rewritten safely now; null when they can.
+ *  The side panel asks this too, so it never greys out what the io would do. */
+export function unsafeToRewrite(state: WorkbenchState, features: Pick<IoFeatures, "pointingSupported" | "lightingOutputSupported">): string | null {
   if (layerMetadataOf(state) === null) return "this firmware does not support persistent layer metadata";
   if (state.want.behaviorOptions === null) {
     return "behavior options could not be read, so layer references cannot be rewritten safely";

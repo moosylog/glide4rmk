@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { layerName } from "../layer-names";
 import { occupiedLayers } from "../../model/layer-names";
 import { pointingDraftDirty } from "../../workbench";
+import { unsafeToRewrite } from "../../workbench/io-layers";
 import { useBusy, useDevice, useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { askConfirm, showToast } from "../messages/store";
@@ -128,12 +129,11 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
     return found ? layerReach(found, metadata !== null || found.boundKeys > 0) : null;
   };
   const goTo = useGoToSite();
-  const structureSupported =
-    metadata !== null &&
-    capabilities.has("pointing") &&
-    state.want.behaviorOptions !== null &&
-    (!capabilities.has("lighting.state") || capabilities.has("lighting.output"));
-  const block = !structureSupported
+  const unsafe = unsafeToRewrite(state, {
+    pointingSupported: capabilities.has("pointing"),
+    lightingOutputSupported: capabilities.has("lighting.output"),
+  });
+  const block = unsafe !== null
     ? "This keyboard cannot change its layers yet"
     : busy.layerBusy
       ? term("layers.busy")
