@@ -23,8 +23,11 @@ The layers below the screens are kept apart by tests; nothing governs imports in
 
 - A new canvas feature is a part of its own, not another branch in the canvas.
 - Imports from one feature to another become a decision to make, not an accident.
-- Lighting's part came first (`src/ui/canvas/part.ts`, `src/ui/lighting/useLightsOnCanvas.tsx`; the order of a press: `src/ui/keymap/canvasPresses.ts`). The behavior hover, touchpads, appearance and the clipboard followed; what several of them give is put together in `src/ui/keymap/canvasParts.ts`, in the order `KeymapCenter.tsx` lists them. The rest is todo 110 and 111.
+- Lighting's part came first (`src/ui/shared/canvas/part.ts`, `src/ui/lighting/useLightsOnCanvas.tsx`; the order of a press: `src/ui/keymap/canvasPresses.ts`). The behavior hover, touchpads, appearance and the clipboard followed; what several of them give is put together in `src/ui/keymap/canvasParts.ts`, in the order `KeymapCenter.tsx` lists them.
+- Where each kind lives: shared parts in `src/ui/shared/` (the canvas, key faces, messages and themes among them), a feature in any other folder of `src/ui/`, the shell in `src/ui/` itself (`Workbench.tsx`, `TopBar.tsx`, `BoardEditor.tsx`, which puts the key editor and the lights together).
+- Keymap and lighting import each other one way: the keymap shows the lights, lighting stands on its own. Other features still import each other both ways; each pair gets a rule when it is separated.
+- The rest is todo 111.
 
 ## Kept true by
 
-`src/architecture/file-size.test.ts` for size. The import rules join `src/architecture/boundaries.test.ts` with todo 110; until then, review.
+`src/architecture/boundaries.test.ts`, with an empty baseline: `shared-parts-stand-alone`, `features-never-import-the-shell` and `lighting-never-imports-keymap` in `src/architecture/boundaries.ts`. `src/architecture/file-size.test.ts` for size. The canvas's parts and the narrow reads: review.

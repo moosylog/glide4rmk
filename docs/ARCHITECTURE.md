@@ -53,7 +53,7 @@ The full description, with what goes through this path and what does not yet: [s
 
 | Layer | Its job | Imports (tested) |
 |---|---|---|
-| `ui/` | Screens, React context and hooks, words (`terms.ts`), themes, key faces, the canvas, Guard's questions (`guard/`), module stores that end with the workbench (`workbench-store.ts`) | anything below; never a transport, a simulated board or the wire package |
+| `ui/` | Screens, of three kinds (ADR 0125). `shared/`: React context and hooks, the kit, words (`terms.ts`), themes, key faces, the canvas, messages, module stores that end with the workbench (`workbench-store.ts`). Every other folder: one feature (`keymap/`, `lighting/`, Guard's questions in `guard/`). The files in `ui/` itself: the shell | anything below; never a transport, a simulated board or the wire package. `shared/` imports no feature and no shell, a feature never the shell, `lighting/` never `keymap/` |
 | `workbench/` | The open workbench without a screen (`host.ts`: the screens, the tests and WebMCP open the same one): opening a keyboard (`open.ts`), state (`initial-state.ts`), `reducer.ts`, `io.ts` and its parts (`io-keys`, `io-layers`, `io-lighting`, `io-settings`, `io-import`, `io-drafts`, `io-device`), committing (`apply.ts`), the draft (`draft/`), the usage report (`usage.ts`), key details (`key-report.ts`) | every core layer; never `ui/` |
 | `operations/` | Named changes, the catalog (`catalog.ts`), the description Flows read (`describe.ts`), the `.flows` runner (`flows/`) | `model/`, `domain/`, `layers/`, the pure parts of `sync/`; never a session, `config/`, `workbench/` or `ui/` |
 | `sync/` | The write path: `image`, `items`, `patch`, `plan`, `read`, `write`, `conflicts` | `model/`, the session interface |
