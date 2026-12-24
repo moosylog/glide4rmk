@@ -31,7 +31,7 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 89. **More of GLIDE's print options.** Why: the sheet prints one layer in the light theme; GLIDE also prints several layers on a page, picks the paper and direction, shows combos, explains the symbols and prints in black and white. Where: `ui/print/PrintHost.tsx`, `ui/print/LayerSheet.tsx`; GLIDE `dev/core/print/` (the plan and the paint). Done when: a print dialog offers the ones worth having (ADR 0096 lists what is left out). S.
 95. **Read what GLIDE changed on canvas, side panel, top bar and Properties.** Why: `scripts/glide-since.sh` cannot find those four rows' commits in the shallow clone of `glide-src`. Where: `docs/glide-parity.md`; run `git -C ../glide-src fetch --depth=3000 origin main` first. Done when: each row's commit is set and what GLIDE changed since is ported or listed. S.
     Also not yet compared with GLIDE: its hold-tap spec (`docs/specs/ui/behaviors.md` in glide-src) with our tap-timing editors, and the key picker tile by tile.
-106. **Check my layout: dismiss a note, fix all.** Why: GLIDE has "Don't warn me about this" on a note, one button that fixes all that can be fixed, and a log of what it fixed. Where: `ui/check/`; its Check my layout spec in glide-src. Done when: both are there; a fix is only what needs no guessing. M.
+106. **Guard window: dismiss a note, fix all.** Why: GLIDE has "Don't warn me about this" on a note, one button that fixes all that can be fixed, and a log of what it fixed. Where: `ui/check/`; its Check my layout spec in glide-src. Done when: both are there; a fix is only what needs no guessing. M.
 
 ## Parked
 

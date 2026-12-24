@@ -46,16 +46,6 @@ export function LightingIcon(props: IconProps) {
   );
 }
 
-export function DeviceIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <rect x="4" y="4" width="8" height="8" rx="1.4" />
-      <path d="M6.5 1.5v2.5M9.5 1.5v2.5M6.5 12v2.5M9.5 12v2.5M1.5 6.5H4M1.5 9.5H4M12 6.5h2.5M12 9.5h2.5" />
-    </svg>
-  );
-}
-
-/** Advanced mode: two keys chorded into one output — a combinator. */
 export function CombinatorIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

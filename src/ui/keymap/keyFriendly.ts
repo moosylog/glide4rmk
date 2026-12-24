@@ -18,7 +18,7 @@ export interface FriendlyContext extends PartsContext {
   /** A key by its place, as support writes it: "LH C5R3". */
   where: (row: number, col: number) => string;
   combos: readonly ComboDefinition[];
-  /** What Check my layout says about this key, in words. */
+  /** What the Guard window says about this key, in words. */
   notes: readonly string[];
   /** The app's build and the keyboard, for the footer. */
   build: string;

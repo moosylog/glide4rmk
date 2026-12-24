@@ -22,7 +22,7 @@ GLIDE has GLIDE Guard: everything that protects a layout from being corrupted, b
 ## Consequences
 
 - A new rule is one entry in `GUARD_RULES` with its test; screens never decide integrity.
-- Check my layout will show the same rules on demand. Combos, morse, macros and settings join Guard as they join the draft.
+- The Guard window (ADR 0126) shows the same rules on demand. Combos, morse, macros and settings join Guard as they join the draft.
 - Undo and redo restore an earlier state and are not judged; draft restore is covered by the check at Send.
 
 ## Kept true by

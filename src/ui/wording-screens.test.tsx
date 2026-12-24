@@ -81,7 +81,7 @@ describe.each(VOICES)("in the %s voice", (voice) => {
     expect(html).toContain(termFor("ble.profiles", voice));
   });
 
-  it("Check my layout speaks in the chosen voice", () => {
+  it("the Guard window speaks in the chosen voice", () => {
     speak(voice);
     const html = renderInWorkbench(
       <CheckLayoutWindow />,

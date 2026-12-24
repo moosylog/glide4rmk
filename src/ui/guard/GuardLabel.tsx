@@ -2,12 +2,14 @@
 // fixes), so people learn to recognise it (ADR 0011).
 
 import { ShieldIcon } from "../icons";
+import { useTerms } from "../terms";
 
 export function GuardLabel() {
+  const term = useTerms();
   return (
     <span className="inline-flex shrink-0 items-center gap-1 text-caption font-semibold uppercase tracking-widest text-accent">
       <ShieldIcon size={12} />
-      GLIDE4RMK Guard
+      {term("check.title")}
     </span>
   );
 }

@@ -1,17 +1,19 @@
-# Check my layout
+# Guard window
 
 ## Purpose
+
+What GLIDE4RMK Guard finds, on demand. Guard itself acts as changes are made (ADR 0011): no layout change gets past it, and each is one Undo step (`src/workbench/one-gate.test.ts`).
 
 One list of everything that looks wrong in what you want (`state.want`) — broken references (Guard's rules), unreachable layers, keys that send nothing, combo problems, unused or non-firing behaviors, and saved-file round-trip issues (`src/config/saved-check.ts`) — each with a one-click jump to the layer, key, encoder, combo, or behavior editor.
 
 ## Diagram
 
 ```
-Top bar, right:  [⚙]  [🛡 Check (4)]  [📦 Flows]
+Top bar, right:  [⚙]  [🛡 Guard (4)]  [📦 Flows]
 
-Check my layout window
+Guard window
 +---------------------------------------------------------------+
-| 🛡 Check my layout                         [Friendly | RMK] × |
+| 🛡 GLIDE4RMK Guard                         [Friendly | RMK] × |
 | (1 error) (2 warnings) (1 cleanup)                            |
 | [All (4)] [Errors (1)] [Warnings (2)] [Cleanup (1)]           |
 +---------------------------------------------------------------+

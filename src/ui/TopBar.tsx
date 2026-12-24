@@ -16,7 +16,6 @@ import { cx } from "./cx";
 import {
   SlidersIcon,
   CombinatorIcon,
-  DeviceIcon,
   FlowsIcon,
   KeymapIcon,
   MenuIcon,
@@ -43,24 +42,6 @@ const AREA_ICON: Record<AreaId, typeof KeymapIcon> = {
   behaviors: CombinatorIcon,
 };
 
-/** The keyboard itself, in the Properties window: only with one attached. */
-function KeyboardButton() {
-  const term = useTerms();
-  const { bundle } = useWorkbench();
-  if (bundle.session.kind === "offline") return null;
-  return (
-    <button
-      type="button"
-      onClick={() => openProperties("keyboard")}
-      title={term("area.device")}
-      className="flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-body font-semibold text-ink transition-all duration-150 hover:bg-hover"
-    >
-      <DeviceIcon size={15} />
-      <span className="max-xl:hidden">{term("area.device")}</span>
-    </button>
-  );
-}
-
 /** The keymap and the screens that open over it. */
 function ScreenNav({ areas, current, onArea }: { areas: Area[]; current: AreaId; onArea: (area: Area) => void }) {
   const term = useTerms();
@@ -86,7 +67,6 @@ function ScreenNav({ areas, current, onArea }: { areas: Area[]; current: AreaId;
           </button>
         );
       })}
-      <KeyboardButton />
     </nav>
   );
 }
@@ -156,8 +136,12 @@ export function TopBar({
       ) : (
         <div className="contents">
           <FileMenus />
-          <div className="h-5 w-px shrink-0 bg-line" />
-          <ScreenNav areas={areas} current={current} onArea={onArea} />
+          {areas.length > 0 && (
+            <>
+              <div className="h-5 w-px shrink-0 bg-line" />
+              <ScreenNav areas={areas} current={current} onArea={onArea} />
+            </>
+          )}
 
           <div className="flex-1" />
 
@@ -175,7 +159,7 @@ export function TopBar({
           <div className="flex shrink-0 items-center gap-3 order-1 ml-auto">
             <div className="h-6 w-px bg-line-soft" />
             <SettingsPanel onKeymap={onKeymap} />
-            <CheckLayoutButton />
+            <GuardButton />
             <FlowsButton />
             {offline && (
               <Button variant="ghost" onClick={() => void closeFile()} title="Close file">
@@ -232,8 +216,8 @@ function PropertiesButton({ className }: { className: string }) {
   );
 }
 
-/** Check my layout: opens one list of what looks wrong, with a count badge. */
-function CheckLayoutButton() {
+/** GLIDE4RMK Guard: opens one list of what looks wrong, with a count badge. */
+function GuardButton() {
   const { bundle, state } = useWorkbench();
   const { want, notes } = state;
   const open = useCheckLayoutOpen();

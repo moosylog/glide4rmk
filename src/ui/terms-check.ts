@@ -1,9 +1,9 @@
-// Words for Check my layout, in both voices (src/ui/terms.ts).
+// Words for the Guard window, in both voices (src/ui/terms.ts).
 // Spread into TERMS so every screen and check message follows Friendly | RMK.
 
 export const CHECK_TERMS = {
-  "check.title": { technical: "Check my layout", friendly: "Check my layout" },
-  "check.buttonLabel": { technical: "Check", friendly: "Check" },
+  "check.title": { technical: "GLIDE4RMK Guard", friendly: "GLIDE4RMK Guard" },
+  "check.buttonLabel": { technical: "Guard", friendly: "Guard" },
   "check.allGood": {
     technical: "Everything looks good: no problems found.",
     friendly: "Everything looks good: no problems found.",

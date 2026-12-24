@@ -9,7 +9,7 @@ One page per screen: what it is for, a rough drawing, its parts, its states, the
 | [touchpads.md](touchpads.md) | A keyboard's touchpads and pointing devices: the pad on the canvas and its window, by default and per layer |
 | [behaviors.md](behaviors.md) | The Behavior Library in the side panel, All your behaviors, and the behavior editor |
 | [review-and-send.md](review-and-send.md) | The connection chip, Draft and Live, Review & send, the kept draft |
-| [check-layout.md](check-layout.md) | Check my layout: unreachable layers, broken references, keys that send nothing, unused behaviors, saved-file check |
+| [check-layout.md](check-layout.md) | Guard window: unreachable layers, broken references, keys that send nothing, unused behaviors, saved-file check |
 | [layout-properties.md](layout-properties.md) | the Properties window: name, keyboard, add-ons, key groups, Room, This keyboard, Test keys |
 | [lights.md](lights.md) | The Lights panel under the board: the switch, brightness and the tabs Effects, Colors and Status |
 | [rgb-effects.md](rgb-effects.md) | The effects in the Lights panel: the effects, the effect on top, what RGB Studio left running, the background |

@@ -15,7 +15,7 @@ The layout's name and keyboard, what it has beyond keys, how much more fits, and
 
 ## The window
 
-One window (`src/ui/properties/LayoutProperties.tsx`, `PropertiesNav.tsx`), opened by the sliders beside the layout's name, or on This keyboard by the top bar's Keyboard button (ADR 0124). Tabs under two headings (`src/workbench/properties-tabs.ts`): Layout (Details, Room, Timings, RGB Studio) and, with a keyboard attached, Keyboard (This keyboard, Test keys). On a phone the tabs wrap under their heading. Esc and a click outside close it, except during a key test, a firmware install or a reset (`useHoldOpen`, `store.ts`); Timings not yet saved are asked about first.
+One window (`src/ui/properties/LayoutProperties.tsx`, `PropertiesNav.tsx`), opened by the sliders beside the layout's name (Properties in a phone's ⋮ menu); it is the one way to the keyboard's own settings (ADR 0126). Tabs under two headings (`src/workbench/properties-tabs.ts`): Layout (Details, Room, Timings, RGB Studio) and, with a keyboard attached, Keyboard (This keyboard, Test keys). On a phone the tabs wrap under their heading. Esc and a click outside close it, except during a key test, a firmware install or a reset (`useHoldOpen`, `store.ts`); Timings not yet saved are asked about first.
 
 ## Room
 

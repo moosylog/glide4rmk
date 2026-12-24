@@ -1,4 +1,4 @@
-// Check my layout sorts findings by what to do first (severity), then by
+// The Guard window sorts findings by what to do first (severity), then by
 // mechanism (category) inside each urgency.
 
 import { CHECK_CATEGORIES, type CheckCategory, type CheckSeverity, type LayoutFinding } from "../../workbench/layout-check";

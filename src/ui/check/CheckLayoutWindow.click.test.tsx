@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Check my layout interaction tests: opening from the top bar,
+// Guard window interaction tests: opening from the top bar,
 // checking a clean layout and its saved file, seeing findings update with edits,
 // filtering by severity, and clicking jump buttons to navigate to a key, layer,
 // combo, or behavior editor.
@@ -27,14 +27,14 @@ function Harness() {
   );
 }
 
-describe("Check my layout", () => {
+describe("the Guard window", () => {
   it("opens from the top bar, reports a clean Glove80 layout, and verifies saved file round-trip", async () => {
     const page = await mountWorkbench(<Harness />, { fixture: "plain", mode: "draft" });
 
     expect(page.page.querySelector('[data-testid="check-layout-count"]')).toBeNull();
     await page.click(page.page.querySelector('[data-testid="check-layout-open"]')!);
 
-    expect(page.shows("Check my layout")).toBe(true);
+    expect(page.shows("GLIDE4RMK Guard")).toBe(true);
     expect(page.shows("Everything looks good: no problems found.")).toBe(true);
 
     await page.click(page.button("Check file save"));

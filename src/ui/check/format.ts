@@ -1,4 +1,4 @@
-// Voice-aware wording for Check my layout findings: turns each
+// Voice-aware wording for Guard window findings: turns each
 // structured finding from `workbench/layout-check.ts` into text in the active
 // voice (Friendly | RMK), naming keys by layer and physical position where
 // known and behaviors by their user-given name or voice-appropriate kind.

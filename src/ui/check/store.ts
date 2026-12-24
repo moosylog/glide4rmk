@@ -1,4 +1,4 @@
-// Whether the Check my layout window is open: one small store so the top bar's
+// Whether the Guard window is open: one small store so the top bar's
 // button opens it and jumping to a finding closes it. Ends with the workbench
 // (ui/workbench-store.ts, ADR 0024).
 
