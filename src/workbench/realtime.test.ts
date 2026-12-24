@@ -50,7 +50,7 @@ describe("lighting in Draft (ADR 0103)", () => {
 describe("lighting in Live (ADR 0103)", () => {
   it("brightness reaches the keyboard at once, as one Undo step", async () => {
     await withBoard(false, async (session, io, state) => {
-      io.setLightingState({ ...lights(state()), output_brightness: 42 });
+      await io.setLightingState({ ...lights(state()), output_brightness: 42 });
       expect(lightingStateOf(state())?.output_brightness).toBe(42);
       await io.realtimeSettled();
       expect((await session.lighting.state()).output_brightness).toBe(42);

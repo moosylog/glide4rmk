@@ -46,7 +46,7 @@ function withErrorsCleared(state: WorkbenchState, items: readonly SyncItem[]): W
 
 /** Edits: each changes what you want and is one step of the history (ADR 0018).
  *  Reads change it too, by following the keyboard, and are no step. */
-const COMMITS = new Set<WorkbenchAction["type"]>(["wantSet", "commit", "notesSet", "batchDiscard"]);
+const COMMITS = new Set<WorkbenchAction["type"]>(["wantSet", "commit", "notesSet", "batchDiscard", "draftRestore"]);
 
 function withStep(before: WorkbenchState, after: WorkbenchState, join: boolean): WorkbenchState {
   const changes = patchBetween(before.want, after.want);

@@ -2,10 +2,12 @@
 // layers and the extension effect with its parameters. In Draft the controls
 // change what you want through the io's `draft`, judged by Guard and refused
 // while Send runs (ADR 0018); in Live they are written at once, the lights and
-// effects by the writer in realtime.ts (ADR 0103).
+// effects by the writer in realtime.ts (ADR 0103), judged the same way (ADR 0126).
 
 import { commitValues } from "./apply";
-import type { IoContext, WorkbenchIo } from "./io";
+import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
+import type { SyncItem } from "../sync";
+import { judgedEdit } from "./guard-io";
 import { checkOtherHalf } from "./draft/other-half";
 
 type LightingIo = Pick<
@@ -31,6 +33,10 @@ export function lightingIo(context: IoContext): LightingIo {
       () => dispatch({ type: "reported", part: { kind: "params", effect, items: [] } }),
     );
   };
+
+  // Live's lights and effects: the same judged edit as Draft's, then the writer.
+  const live = (values: Array<{ item: SyncItem; value: unknown }>): Promise<IoWriteResult> =>
+    realtime.follow(judgedEdit(context, [{ type: "wantSet", values }]));
 
   return {
     checkOtherHalf: () => checkOtherHalf(session, dispatch),
@@ -70,7 +76,7 @@ export function lightingIo(context: IoContext): LightingIo {
     },
     setLightingState(mutable) {
       const values = [{ item: { kind: "lightingState" as const }, value: mutable }];
-      return draft(values) ?? Promise.resolve(realtime.commit(values));
+      return draft(values) ?? live(values);
     },
     setScenePolicy(policy) {
       const values = [{ item: { kind: "layerPolicy" as const }, value: policy }];
@@ -86,7 +92,7 @@ export function lightingIo(context: IoContext): LightingIo {
         ...(getState().reports.lighting.extensionLayers ? [{ item: { kind: "extensionOverlay" as const }, value: overlay ?? null }] : []),
         ...params.map(({ effect, index, value }) => ({ item: { kind: "effectParam" as const, effect, index }, value })),
       ];
-      return draft(values) ?? Promise.resolve(realtime.commit(values));
+      return draft(values) ?? live(values);
     },
     loadExtensionParams: loadParams,
   };

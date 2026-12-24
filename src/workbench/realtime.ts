@@ -3,8 +3,8 @@
 // goes to the keyboard at once. In Draft these wait in the draft like every
 // other change (ADR 0103) and nothing here writes.
 //
-// A pick is still a commit to what you want and one Undo step. The writer then
-// brings the keyboard to what you want for these items only, through the one
+// A pick is still a commit to what you want, judged by Guard and one Undo step
+// (`judgedEdit`, ADR 0126). The writer then brings the keyboard to what you want for these items only, through the one
 // write path's planner and writer, read back: one write in flight, and never
 // two within 250 ms (a quick second pick waits and sends the latest), so picks
 // cost little flash. A write that fails puts them back as the keyboard holds
@@ -13,9 +13,9 @@
 import { differences, planSync, readSettings, valueAt, withValues, writePlan, type ItemKind, type KeyboardImage, type SyncItem } from "../sync";
 import { errorMessage } from "../session/errors";
 import type { IoContext } from "./io";
-import { SENDING, type IoWriteResult } from "./io-result";
+import type { IoWriteResult } from "./io-result";
 import { readValues } from "./draft/base";
-import { busyOf, finished } from "../model/busy-state";
+import { finished } from "../model/busy-state";
 import { inDraft } from "../model/link-state";
 import { sameValue } from "../model/deep-equal";
 
@@ -26,9 +26,9 @@ const REALTIME_KINDS: ReadonlySet<ItemKind> = new Set(["lightingState", "extensi
 const REALTIME_GAP_MS = 250;
 
 export interface RealtimeWriter {
-  /** Commits these items to what you want and has them written soon; refused while Send writes. */
-  commit(values: Array<{ item: SyncItem; value: unknown }>): IoWriteResult;
-  /** Resolves once nothing is waiting or being written (for tests). */
+  /** Has a pick written soon, once its edit (`judgedEdit`) is made; answers what the edit did. */
+  follow(edit: Promise<IoWriteResult>): Promise<IoWriteResult>;
+  /** Resolves once nothing is being judged, waiting or being written. */
   settled(): Promise<void>;
 }
 
@@ -47,6 +47,7 @@ export function realtimeWriter(
   let running: Promise<void> | null = null;
   let again = false;
   let last = -Infinity;
+  const judging = new Set<Promise<unknown>>();
 
   async function writeOnce(): Promise<boolean> {
     const state = getState();
@@ -118,14 +119,18 @@ export function realtimeWriter(
   }
 
   return {
-    commit(values) {
-      if (busyOf(getState()).batchBusy) return SENDING;
-      dispatch({ type: "wantSet", values });
-      schedule();
-      return { ok: true, went: "keyboard" };
+    follow(edit) {
+      const made = edit
+        .then((result) => {
+          if (result.ok) schedule();
+          return result;
+        })
+        .finally(() => judging.delete(made));
+      judging.add(made);
+      return made;
     },
     async settled() {
-      while (running) await running;
+      while (judging.size > 0 || running) await Promise.all([...judging, running]);
     },
   };
 }
