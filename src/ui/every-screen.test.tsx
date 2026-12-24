@@ -136,7 +136,7 @@ describe.each([...BOARDS, ...PROFILE_BOARDS])("%s", (_board, spec) => {
         expect(/aria-label="(Lights|RGB)"/.test(html)).toBe(spec.capabilities.lighting_enabled);
       });
 
-      it("draws the Layout properties tabs and the Lights panel it offers", () => {
+      it("draws the Properties tabs and the Lights panel it offers", () => {
         const capabilities = resolveCapabilities(firmwareFactsOf(bundle));
         const parts = { bundle, state: initialWorkbenchState(bundle) };
         const transfer = { workspaceName: "my-layout", migrationTarget: null };

@@ -81,7 +81,7 @@ export interface DocumentTransfer {
   dismissReport: () => void;
   /** Display name of the workspace; follows the file an offline import opened. */
   workspaceName: string;
-  /** Renames it (Layout properties); a file saved later takes this name. */
+  /** Renames it (Properties); a file saved later takes this name. */
   renameWorkspace: (name: string) => void;
   importFile: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
   importSource: (source: LayoutSource) => Promise<void>;

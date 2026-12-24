@@ -25,7 +25,7 @@ const GROUPS: Array<[string, string, Array<[HidKeyCode, string, string?]>]> = [
   ["editing", "Editing & files", [
     ["AcUndo", "Undo"], ["AcRedo", "Redo"], ["AcCut", "Cut"], ["AcCopy", "Copy"], ["AcPaste", "Paste"],
     ["AcFind", "Find", "search"], ["AcNew", "New"], ["AcOpen", "Open"], ["AcSave", "Save"], ["AcPrint", "Print"],
-    ["AcClose", "Close"], ["AcExit", "Quit", "exit"], ["AcProperties", "Properties"],
+    ["AcClose", "Close"], ["AcExit", "Quit", "exit"], ["AcProperties", "Item properties"],
   ]],
   ["old-editing", "Keyboard editing keys", [
     ["Undo", "Undo key"], ["Cut", "Cut key"], ["Copy", "Copy key"], ["Paste", "Paste key"], ["Find", "Find key", "search"],

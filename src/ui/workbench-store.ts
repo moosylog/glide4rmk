@@ -1,5 +1,5 @@
 // The screens' module stores that hold what one workbench is doing: a pick of
-// keys on the board, the lit view and trying out, the open Layout properties
+// keys on the board, the lit view and trying out, the open Properties
 // and Flows window, the behavior row whose keys are lit, the draft kept from an
 // earlier visit (ADR 0024). Each is made with `createWorkbenchStore`, which
 // registers it; `endWorkbench` puts every one back to where it started, so the

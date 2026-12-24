@@ -1,22 +1,23 @@
-// Layout properties, as GLIDE's (ui/layoutProperties.jsx there): one large
-// window with its parts as tabs on the left. GLIDE4RMK's parts: Details (name,
-// keyboard), Room (how much more fits), Firmware options (keyboard-wide timings), RGB Studio (ADR 0050) and, with a keyboard attached,
-// Insights (what it does now). Each part saves the way it does elsewhere (the
-// draft, or the keyboard); opened from the sliders by the name.
+// The Properties window, as GLIDE's (ui/layoutProperties.jsx there): one large
+// window with its parts as tabs on the left, under Layout (Details, Room,
+// Timings, RGB Studio) and, with a keyboard attached, Keyboard (Insights). Each
+// part saves the way it does elsewhere (the draft, or the keyboard); opened
+// from the sliders by the name.
 
 import { lazy, Suspense, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { cx } from "../cx";
 import { CloseIcon, SpinnerIcon } from "../icons";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { useSharedDocumentTransfer } from "../transfer-actions";
 import { DetailsSection } from "./DetailsSection";
 import { RoomSection } from "./RoomSection";
-import { TERMS, useTerms, type TermId } from "../terms";
+import { useTerms } from "../terms";
 import { FirmwareOptions } from "./FirmwareOptions";
-import { leaveProperties, usePropertiesTab, useUnsavedTimings, type PropertiesTab } from "./store";
-import { propertiesTabsOffered } from "../../workbench/properties-tabs";
+import { dismissProperties, leaveProperties, usePropertiesTab } from "./store";
+import { PropertiesNav } from "./PropertiesNav";
+import { ExperimentalTag } from "./ExperimentalTag";
+import { propertiesTabsOffered, tabTerm } from "../../workbench/properties-tabs";
 
 const StudioSection = lazy(() =>
   import("./StudioSection").then((m) => ({ default: m.StudioSection })),
@@ -34,55 +35,31 @@ function TabLoading() {
   );
 }
 
-const TABS: { id: PropertiesTab; name: string | TermId; help: string | TermId }[] = [
-  { id: "details", name: "Details", help: "The layout's name and the keyboard it is for." },
-  { id: "room", name: "Room", help: "room.help" },
-  {
-    id: "options",
-    name: "Firmware options",
-    help: "Keyboard-wide timings. The defaults suit most people; morse entries can override tap timings per key.",
-  },
-  {
-    id: "studio",
-    name: "RGB Studio",
-    help: "An effect from RGB Studio on the keyboard: run as it is where the firmware takes effect programs, or put on a layer.",
-  },
-  { id: "insights", name: "Insights", help: "What the keyboard is doing now: its active layers, lights and keys, as it reports them." },
-];
-
-function ExperimentalTag() {
-  const term = useTerms();
-  return <span className="ml-2 rounded-full border border-current px-1.5 align-middle text-caption font-medium">{term("studio.experimental")}</span>;
-}
-
 export function LayoutProperties() {
   const tab = usePropertiesTab();
-  const unsavedTimings = useUnsavedTimings();
   const { bundle } = useWorkbench();
   const capabilities = useCapabilities();
   const { workspaceName } = useSharedDocumentTransfer();
   const offered = propertiesTabsOffered((id) => capabilities.has(id), bundle.session.kind !== "offline");
   const term = useTerms();
-  const said = (text: string | TermId) => (text in TERMS ? term(text as TermId) : text);
-  const tabs = TABS.filter((entry) => offered.includes(entry.id)).map((entry) => ({ ...entry, name: said(entry.name), help: said(entry.help) }));
 
   useEffect(() => {
     if (tab === null) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) void leaveProperties(null);
+      if (event.key === "Escape" && !event.defaultPrevented) dismissProperties();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [tab]);
 
   if (tab === null) return null;
-  const current = tabs.find((entry) => entry.id === tab) ?? tabs[0];
+  const current = offered.includes(tab) ? tab : offered[0];
   const keyboard = bundle.boardProfile?.name ?? bundle.model.name;
 
   return createPortal(
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center bg-well/80 backdrop-blur-md sm:p-4"
-      onClick={() => void leaveProperties(null)}
+      onClick={dismissProperties}
     >
       <div
         role="dialog"
@@ -102,49 +79,30 @@ export function LayoutProperties() {
           </button>
         </div>
         <div className="flex min-h-0 flex-1 max-sm:flex-col">
-          <nav className="flex shrink-0 gap-1 border-line p-2 max-sm:overflow-x-auto max-sm:border-b sm:w-56 sm:flex-col sm:border-r">
-            {tabs.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                aria-current={entry.id === current.id ? "page" : undefined}
-                onClick={() => void leaveProperties(entry.id)}
-                className={cx(
-                  "cursor-pointer rounded-lg px-3 py-2.5 text-left text-body font-semibold whitespace-nowrap transition-colors",
-                  entry.id === current.id ? "bg-accent-fill text-on-accent" : "text-mute hover:bg-hover hover:text-ink",
-                )}
-              >
-                {entry.name}
-                {entry.id === "studio" && <ExperimentalTag />}
-                {entry.id === "options" && unsavedTimings && (
-                  <span role="img" aria-label="Unsaved timings" className="ml-2 inline-block size-1.5 rounded-full bg-warn align-middle" />
-                )}
-              </button>
-            ))}
-          </nav>
+          <PropertiesNav offered={offered} current={current} />
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6">
             <div className="mb-4">
               <h4 className="text-ui font-semibold text-ink">
-                {current.name}
-                {current.id === "studio" && <ExperimentalTag />}
+                {term(tabTerm(current))}
+                {current === "studio" && <ExperimentalTag />}
               </h4>
-              <p className="mt-0.5 text-body leading-relaxed text-mute">{current.help}</p>
-              {current.id === "studio" && <p className="mt-1 text-body leading-relaxed text-warn">{term("studio.expect")}</p>}
+              <p className="mt-0.5 text-body leading-relaxed text-mute">{term(`${tabTerm(current)}.help`)}</p>
+              {current === "studio" && <p className="mt-1 text-body leading-relaxed text-warn">{term("studio.expect")}</p>}
             </div>
             <Suspense fallback={<TabLoading />}>
-              {current.id === "details" && <DetailsSection />}
-              {current.id === "room" && <RoomSection />}
-              {current.id === "insights" && (
+              {current === "details" && <DetailsSection />}
+              {current === "room" && <RoomSection />}
+              {current === "insights" && (
                 <div className="flex min-h-[480px] flex-1 gap-4 max-lg:flex-col">
                   <LiveMode />
                 </div>
               )}
-              {current.id === "options" && (
+              {current === "options" && (
                 <div className="max-w-xl">
                   <FirmwareOptions />
                 </div>
               )}
-              {current.id === "studio" && (
+              {current === "studio" && (
                 <div className="max-w-xl">
                   <StudioSection />
                 </div>

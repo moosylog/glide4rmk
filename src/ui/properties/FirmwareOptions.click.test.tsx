@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Layout properties → Firmware options: unsaved timings are marked, and leaving
+// Properties → Timings: unsaved timings are marked, and leaving
 // the tab or the window asks (Keep editing / Discard / Save timings).
 
 import { describe, expect, it } from "vitest";
@@ -45,12 +45,12 @@ async function type(page: Mounted, value: string) {
 
 const tab = (page: Mounted) => page.page.querySelector("[data-open]")!.getAttribute("data-open");
 
-describe("leaving Firmware options with unsaved timings", () => {
+describe("leaving Timings with unsaved timings", () => {
   it("marks the tab and asks before leaving; Keep editing stays", async () => {
     const page = await setup();
-    expect(tabButton("Firmware options").querySelector('[aria-label="Unsaved timings"]')).toBeNull();
+    expect(tabButton("Timings").querySelector('[aria-label="Unsaved timings"]')).toBeNull();
     await type(page, "123");
-    expect(tabButton("Firmware options").querySelector('[aria-label="Unsaved timings"]')).not.toBeNull();
+    expect(tabButton("Timings").querySelector('[aria-label="Unsaved timings"]')).not.toBeNull();
     await page.click(tabButton("Details"));
     await page.until(() => page.shows("Leave with unsaved timings?") || document.body.textContent!.includes("Leave with unsaved timings?"), "the question");
     await page.click(page.button("Keep editing"));
@@ -65,7 +65,7 @@ describe("leaving Firmware options with unsaved timings", () => {
     await page.until(() => document.body.textContent!.includes("Leave with unsaved timings?"), "the question");
     await page.click(page.button("Discard"));
     await page.until(() => tab(page) === "details", "Details open");
-    await page.click(tabButton("Firmware options"));
+    await page.click(tabButton("Timings"));
     await page.until(() => body('input[type="number"]') !== null, "the timings shown");
     expect((body('input[type="number"]') as HTMLInputElement).value).not.toBe("123");
   });

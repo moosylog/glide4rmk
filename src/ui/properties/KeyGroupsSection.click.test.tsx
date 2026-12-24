@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Layout properties → Details → Key groups (ADR 0057): offered on a board the
+// Properties → Details → Key groups (ADR 0057): offered on a board the
 // registry does not know, marking the keys selected on the keymap.
 
 import { describe, expect, it } from "vitest";

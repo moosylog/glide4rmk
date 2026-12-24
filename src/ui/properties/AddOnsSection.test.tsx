@@ -9,7 +9,7 @@ const profile = (addOns: BoardProfile["addOns"]) => ({ boardProfile: { addOns } 
 // A test profile: the Glove80's places, as a build that drives them would name them.
 const DRIVEN = GLOVE80_ADD_ONS.map((place, i) => ({ ...place, deviceId: i }));
 
-describe("Layout properties: add-ons", () => {
+describe("Properties: add-ons", () => {
   it("switches driven touchpad modules for this layout", () => {
     const html = renderInWorkbench(<AddOnsSection label="" />, { bundle: profile(DRIVEN), state: { notes: { modules: ["rh-cirque"] } } });
     expect(html).toContain("Left touchpad");

@@ -1,6 +1,6 @@
 // The actions that trigger a combo matching by action, and the way to add one
 // that sits on no key (picked from the key picker, like the removed Combos
-// tab), plus the link to the chord window in Layout properties.
+// tab), plus the link to the chord window in Properties.
 
 import type { KeyAction } from "../../model/action-types";
 import { KeyPreview } from "../canvas/KeyPreview";

@@ -1,4 +1,4 @@
-// Layout properties' RGB Studio tab (ADR 0050), in both voices: the pasted
+// the Properties window's RGB Studio tab (ADR 0050), in both voices: the pasted
 // effect's own settings, then the effect run on the keyboard as a program
 // where the firmware runs them, else fitted to a layer's key lights, with the
 // missing Custom effect said plainly.

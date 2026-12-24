@@ -1,4 +1,4 @@
-// Layout properties' RGB Studio tab (ADR 0050): an effect from moosylog's RGB
+// the Properties window's RGB Studio tab (ADR 0050): an effect from moosylog's RGB
 // Studio, pasted from its code editor, its settings as controls, shown moving
 // on this board, then run on the keyboard or put on a layer (StudioOutput).
 // The preview shows what the keyboard will draw, or the effect as Studio does.

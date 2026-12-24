@@ -21,7 +21,7 @@ describe("key groups the person marks", () => {
     await withTestWorkbench(plain36Board, { mode: "live" }, async (bench) => {
       const { io, state, bundle } = bench;
       expect(bench.flows.board.groups).toBeNull();
-      expect(flowNotFor(create, bench.flows.board, bench.flows.has)).toBe("Needs the home row marked: Layout properties → Details → Key groups.");
+      expect(flowNotFor(create, bench.flows.board, bench.flows.has)).toBe("Needs the home row marked: Properties → Details → Key groups.");
 
       // The plain 36's home row: A S D F and J K L ; on its middle row.
       const home = bundle.model.keys

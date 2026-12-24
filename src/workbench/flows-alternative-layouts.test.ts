@@ -90,7 +90,7 @@ describe("Different typing layout on TailorKey for RMK", () => {
       const before = state().want.layers;
       expect(await io.runFlow(flow, {}, { ...env, board: { id: null, cols: 14, keyCount: 80, groups: null } })).toMatchObject({
         ok: false,
-        message: "Needs the letters and home row marked: Layout properties → Details → Key groups.",
+        message: "Needs the letters and home row marked: Properties → Details → Key groups.",
       });
       expect(state().want.layers).toBe(before);
     });

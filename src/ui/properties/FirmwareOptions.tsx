@@ -1,6 +1,6 @@
-// Layout properties → Firmware options: the keyboard-wide timings (combo,
+// Properties → Timings: the keyboard-wide timings (combo,
 // one-shot, tap intervals, the flow-tap window), as GLIDE keeps its firmware
-// options in Layout properties. Written through the device draft (io.setBehavior).
+// options in Properties. Written through the device draft (io.setBehavior).
 
 import { useEffect, useRef, useState } from "react";
 import type { BehaviorConfig } from "../../model/action-types";

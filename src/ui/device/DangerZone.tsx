@@ -5,6 +5,7 @@ import { Button, Panel } from "../kit";
 import { WarningIcon } from "../icons";
 import { askConfirm, type ConfirmRequest } from "../messages/store";
 import { useTerms, type TermLookup } from "../terms";
+import { useHoldOpen } from "../properties/store";
 
 type DangerAction = "bootloader" | "wipe";
 
@@ -43,6 +44,7 @@ export function DangerZone() {
   const [error, setError] = useState<{ action: DangerAction; message: string } | null>(null);
   const [done, setDone] = useState<DangerAction | null>(null);
   const offline = bundle.session.kind === "offline";
+  useHoldOpen(busy !== null);
 
   const fire = async (action: DangerAction) => {
     setBusy(action);

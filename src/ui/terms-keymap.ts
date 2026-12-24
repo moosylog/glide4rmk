@@ -60,7 +60,7 @@ export const KEYMAP_TERMS = {
   "combo.pickTrigger": { technical: "Pick the action that triggers this combo", friendly: "Pick a key this combo watches for" },
   "combo.removeTrigger": { technical: "Remove trigger", friendly: "Take out" },
   "combo.window": { technical: "Combo timeout…", friendly: "Press-within time…" },
-  "combo.windowHint": { technical: "How close together the keys must land: set in Layout properties.", friendly: "How close together the keys must be pressed: set in Layout properties." },
+  "combo.windowHint": { technical: "How close together the keys must land: set in Properties → Timings.", friendly: "How close together the keys must be pressed: set in Properties → Timings." },
   "combo.matching": { technical: "Match keys", friendly: "Find the keys" },
   "combo.matchActions": { technical: "Match actions", friendly: "By what keys type" },
   "combo.matchPositions": { technical: "Match positions", friendly: "By key position" },

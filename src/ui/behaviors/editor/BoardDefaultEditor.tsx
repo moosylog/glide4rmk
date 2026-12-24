@@ -1,6 +1,6 @@
 // The board default's keys that make a hold (RMK's profile 255), in the editor
 // shell as a profile's are: the timing a tap-hold without a profile follows is
-// the keyboard's (Layout properties), so this window holds the keys alone.
+// the keyboard's (Properties), so this window holds the keys alone.
 // Apply is one operation, set_hold_triggers.
 
 import { useState } from "react";

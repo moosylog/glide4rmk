@@ -1,4 +1,4 @@
-// Layout properties → Details → Add-ons (ADR 0028): what the keyboard has
+// Properties → Details → Add-ons (ADR 0028): what the keyboard has
 // beyond keys, only where its firmware drives it (ADR 0083). A built-in add-on
 // (the Go60's touchpads) is shown as fitted; a module is switched on or off for
 // this layout, kept in the layout file, one Undo step. With none offered the

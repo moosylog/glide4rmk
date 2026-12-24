@@ -1,4 +1,4 @@
-// Layout properties → Details, as GLIDE's: the layout's name and its keyboard
+// Properties → Details, as GLIDE's: the layout's name and its keyboard
 // (with Convert to the other MoErgo board). Layout files here carry no title,
 // tags or notes; what the keyboard holds is on the Room tab.
 

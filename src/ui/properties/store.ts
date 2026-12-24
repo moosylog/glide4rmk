@@ -1,7 +1,8 @@
-// Whether Layout properties is open, and on which tab: one small store, so the
-// top bar's button and links elsewhere (Combos' "set in Layout properties")
+// Whether Properties is open, and on which tab: one small store, so the
+// top bar's button and links elsewhere (Combos' "set in Properties → Timings")
 // open the same window. It ends with the workbench (ui/workbench-store.ts).
 
+import { useEffect } from "react";
 import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
 import { askConfirm } from "../messages/store";
 import { getWording, termFor } from "../terms";
@@ -25,7 +26,24 @@ export function usePropertiesTab(): PropertiesTab | null {
   return useWorkbenchStore(shown);
 }
 
-/** Whether the Firmware options tab holds timings not yet saved. */
+/** How many things under way keep the window open: a key test, an install, a reset. */
+const holds = createWorkbenchStore(0);
+
+/** While `active`, Esc and a click outside leave the window open (its close button still works). */
+export function useHoldOpen(active: boolean): void {
+  useEffect(() => {
+    if (!active) return;
+    holds.set(holds.get() + 1);
+    return () => holds.set(Math.max(0, holds.get() - 1));
+  }, [active]);
+}
+
+/** Esc or a click outside the window. */
+export function dismissProperties(): void {
+  if (holds.get() === 0) void leaveProperties(null);
+}
+
+/** Whether the Timings tab holds timings not yet saved. */
 const unsavedTimings = createWorkbenchStore(false);
 let saveTimings: (() => Promise<boolean>) | null = null;
 

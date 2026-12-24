@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Puts an effect from [RGB Studio](https://moosylog.github.io/rgb_studio/) on the keyboard (ADR 0050): run as it is, compiled to the firmware's effect program, where the keyboard has a Custom effect that runs one; or fitted to one layer's stored key lights (scene cells), moving or still. A tab of Layout properties.
+Puts an effect from [RGB Studio](https://moosylog.github.io/rgb_studio/) on the keyboard (ADR 0050): run as it is, compiled to the firmware's effect program, where the keyboard has a Custom effect that runs one; or fitted to one layer's stored key lights (scene cells), moving or still. A tab of Properties.
 
 ## Experimental
 

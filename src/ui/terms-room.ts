@@ -3,7 +3,6 @@
 import type { Term } from "./terms";
 
 export const ROOM_TERMS = {
-  "room.help": { technical: "How much still fits on the keyboard.", friendly: "How much more fits on your keyboard." },
   "room.free": { technical: "Changing what a key does uses none of these tables.", friendly: "Changing what a key does uses no room." },
   "room.check": { technical: "Check these", friendly: "Check these" },
   "room.plenty": { technical: "Plenty of room", friendly: "Plenty of room" },

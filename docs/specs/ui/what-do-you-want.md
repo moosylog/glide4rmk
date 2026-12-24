@@ -22,8 +22,8 @@ top bar:  … [File] [Screens]          [🔍 What do you want to do?] [↶][↷
 | Part | Files |
 |---|---|
 | The button, left of Undo as in GLIDE; the question beside the icon on wide screens | `src/ui/want/WhatYouWantButton.tsx`, `src/ui/TopBar.tsx` |
-| The window: the search box, before a search the intro and every place this keyboard offers, while searching the Flows and the places that match, best first; a row opens a Flow in the Flows window, a screen, a Layout properties tab or a touchpad's window | `src/ui/want/WhatYouWantWindow.tsx`, `store.ts`, `openFlow` in `src/ui/flows/store.ts` |
-| What is found and where it goes: the Flows offered for this keyboard that it can run, and the places (a screen of `src/ui/areas.ts`, a Layout properties tab, a touchpad) with GLIDE-style intent words, only where offered | `src/workbench/what-you-want.ts`, `src/workbench/properties-tabs.ts` |
+| The window: the search box, before a search the intro and every place this keyboard offers, while searching the Flows and the places that match, best first; a row opens a Flow in the Flows window, a screen, a Properties tab or a touchpad's window | `src/ui/want/WhatYouWantWindow.tsx`, `store.ts`, `openFlow` in `src/ui/flows/store.ts` |
+| What is found and where it goes: the Flows offered for this keyboard that it can run, and the places (a screen of `src/ui/areas.ts`, a Properties tab, a touchpad) with GLIDE-style intent words, only where offered | `src/workbench/what-you-want.ts`, `src/workbench/properties-tabs.ts` |
 | The search: whole words, plurals as singular, filler left out, the word being typed as a prefix, keywords over titles, phrases over words, far-behind answers dropped | `src/model/intent-search.ts` |
 | The words, both voices | `src/ui/terms-want.ts` |
 

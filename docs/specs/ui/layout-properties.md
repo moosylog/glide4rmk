@@ -1,4 +1,4 @@
-# Layout properties: Details
+# Properties
 
 ## Purpose
 
@@ -12,6 +12,10 @@ The layout's name and keyboard, what it has beyond keys, and how much more fits.
 | Key mapping: where each key goes when converting; edited, kept in this browser (`src/ui/board-mapping.ts`), used by Convert (`src/model/boards/transfer-edits.ts`) | `src/ui/properties/ConversionMapping.tsx` |
 | Add-ons: only places the board's firmware drives, on a keyboard with pointing (ADR 0083). Built in is shown as fitted; a module is switched for this layout, one Undo step. With none offered there is no section, and the layout keeps its modules (ADR 0028) | `src/ui/properties/AddOnsSection.tsx`, `src/model/boards/add-ons.ts` |
 | Key groups (ADR 0057) | `src/ui/properties/KeyGroupsSection.tsx` |
+
+## The window
+
+One window (`src/ui/properties/LayoutProperties.tsx`, `PropertiesNav.tsx`), opened by the sliders beside the layout's name. Tabs under two headings (`src/workbench/properties-tabs.ts`): Layout (Details, Room, Timings, RGB Studio) and, with a keyboard attached, Keyboard (Insights). On a phone the tabs wrap under their heading. Esc and a click outside close it, except during a key test, a firmware install or a reset (`useHoldOpen`, `store.ts`); Timings not yet saved are asked about first.
 
 ## Room
 

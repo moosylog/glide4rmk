@@ -1,4 +1,4 @@
-// Layout properties → Details → Key groups (ADR 0057): on a board the registry
+// Properties → Details → Key groups (ADR 0057): on a board the registry
 // does not know, the person marks which keys are the letters, the home row,
 // the thumbs and the other rows, so Flows that need them run there too. Keys
 // are chosen on the keymap first; the layout file keeps the marks, one Undo

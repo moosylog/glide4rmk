@@ -4,7 +4,7 @@
 // answer, both only what this keyboard or file can do:
 //   - the Flows offered for it (not those for another keyboard, nor those it
 //     cannot run: operations/flows' flowNotFor);
-//   - the places: a screen (a section of ui/areas.ts), a Layout properties tab,
+//   - the places: a screen (a section of ui/areas.ts), a Properties tab,
 //     a touchpad's window, each with GLIDE-style intent words and only where
 //     the section, tab or pad is offered.
 // The words shown are the screen's (ui/terms-want.ts, `want.<id>` and

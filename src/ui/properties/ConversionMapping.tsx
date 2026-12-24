@@ -1,4 +1,4 @@
-// Layout properties → Details → Key mapping (todo 33): where each key
+// Properties → Details → Key mapping (todo 33): where each key
 // lands when the layout is converted to the other MoErgo board. The built-in
 // map is the start; each key can be sent to another place or left out, and the
 // result is kept in this browser (ui/board-mapping.ts) for the next conversion.

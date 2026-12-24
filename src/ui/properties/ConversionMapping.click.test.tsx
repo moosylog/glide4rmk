@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Layout properties → Details → Key mapping (todo 33): a key is sent to another
+// Properties → Details → Key mapping (todo 33): a key is sent to another
 // place, the choice is kept for the next conversion, and the built-in map comes back.
 
 import { describe, expect, it } from "vitest";

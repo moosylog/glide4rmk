@@ -76,7 +76,7 @@ export function FileConfigIcon(props: IconProps) {
   );
 }
 
-/** GLIDE's sliders: Layout properties (and the key editor's Other actions). */
+/** GLIDE's sliders: Properties (and the key editor's Other actions). */
 export function SlidersIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

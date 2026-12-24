@@ -31,7 +31,7 @@ export const SETTING_KEYS = {
   litKeys: "rynk:lit-keys",
   /** Offer the workbench to the page's assistant (WebMCP, ADR 0090). */
   assistant: "rynk:assistant",
-  /** The RGB Studio effect last pasted into Layout properties. */
+  /** The RGB Studio effect last pasted into Properties. */
   studioEffect: "rynk:studio-effect",
   /** Changes not yet sent to a keyboard, kept per device (ADR 0010). */
   draft: (serial: string) => `rynk:draft:${serial || "unknown"}`,

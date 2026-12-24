@@ -3,7 +3,7 @@
 // search, every place this keyboard offers ("How do I…"); while searching, the
 // Flows and places that match, best first (workbench/what-you-want.ts). Each
 // row is one click: a Flow opens in the Flows window, a place opens its
-// screen, its Layout properties tab or its touchpad's window.
+// screen, its Properties tab or its touchpad's window.
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";

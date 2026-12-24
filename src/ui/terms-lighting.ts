@@ -143,7 +143,7 @@ export const LIGHTING_TERMS = {
   "rgb.onKeyboard": { technical: "on the keyboard", friendly: "on the keyboard" },
   "rgb.inDraft": { technical: "in the draft: press Send", friendly: "in the draft: press Send" },
   "rgb.inFile": { technical: "in the layout", friendly: "in the layout" },
-  // RGB Studio (Layout properties, ADR 0050): an effect run as the firmware's effect program, or fitted to a layer's key lights.
+  // RGB Studio (Properties, ADR 0050): an effect run as the firmware's effect program, or fitted to a layer's key lights.
   // Custom RGB from RGB Studio is marked Experimental wherever a person meets it.
   "studio.experimental": { technical: "Experimental", friendly: "Experimental" },
   "studio.experimentalName": { technical: "{name} (experimental)", friendly: "{name} (experimental)" },

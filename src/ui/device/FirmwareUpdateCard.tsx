@@ -15,6 +15,7 @@ import { Button, Chip, Panel, Row, SectionLabel } from "../kit";
 import { errorMessage } from "../../session/errors";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
+import { useHoldOpen } from "../properties/store";
 
 export function FirmwareUpdateCard() {
   const { bundle, io } = useWorkbench();
@@ -26,6 +27,8 @@ export function FirmwareUpdateCard() {
   const [activity, setActivity] = useState<string | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
   const automatic = nativeFirmwareInstallerAvailable();
+  const [installing, setInstalling] = useState(false);
+  useHoldOpen(installing);
 
   useEffect(() => {
     if (!firmware) return;
@@ -50,6 +53,7 @@ export function FirmwareUpdateCard() {
     if (!release) return;
     setArmed(false);
     setInstallError(null);
+    setInstalling(true);
     try {
       for (const { target, asset } of firmwareInstallOrder(release.targets)) {
         setActivity(`Downloading and verifying ${target.label}…`);
@@ -66,6 +70,8 @@ export function FirmwareUpdateCard() {
       setInstallError(/\bLocked\b/i.test(message)
         ? "The keyboard's physical-presence lock is active. Unlock it on the keyboard, then try again."
         : message);
+    } finally {
+      setInstalling(false);
     }
   };
 

@@ -10,11 +10,11 @@ One page per screen: what it is for, a rough drawing, its parts, its states, the
 | [behaviors.md](behaviors.md) | The Behavior Library in the side panel, All your behaviors, and the behavior editor |
 | [review-and-send.md](review-and-send.md) | The connection chip, Draft and Live, Review & send, the kept draft |
 | [check-layout.md](check-layout.md) | Check my layout: unreachable layers, broken references, keys that send nothing, unused behaviors, saved-file check |
-| [layout-properties.md](layout-properties.md) | Layout properties' Details tab: name, keyboard, add-ons, key groups |
+| [layout-properties.md](layout-properties.md) | the Properties window's Details tab: name, keyboard, add-ons, key groups |
 | [lights.md](lights.md) | The Lights panel under the board: the switch, brightness and the tabs Effects, Colors and Status |
 | [rgb-effects.md](rgb-effects.md) | The effects in the Lights panel: the effects, the effect on top, what RGB Studio left running, the background |
 | [rgb-layer-lights.md](rgb-layer-lights.md) | A layer's lights: copied and cleared from its ⋮ menu; the shared budget and how layers light under Colors |
 | [rgb-status-lights.md](rgb-status-lights.md) | Status lights in the Lights panel: status setups in Flows, your rules, the firmware's own lights |
-| [rgb-studio.md](rgb-studio.md) | Layout properties' RGB Studio tab: an effect run on the keyboard or put on a layer |
+| [rgb-studio.md](rgb-studio.md) | the Properties window's RGB Studio tab: an effect run on the keyboard or put on a layer |
 
-Still to write, most changed first: the side panel's layers and combos (`src/ui/sidepanel/`), Layout properties (`src/ui/properties/`, apart from its Details tab, its five lighting tabs and RGB Studio), the top bar (`src/ui/TopBar.tsx`), the Flows window (`src/ui/flows/`), the Device screen (`src/ui/device/`), Settings (`src/ui/SettingsPanel.tsx`), the start screen (`src/ui/ConnectScreen.tsx`), the Live view (`src/ui/live/`).
+Still to write, most changed first: the side panel's layers and combos (`src/ui/sidepanel/`), Properties (`src/ui/properties/`, apart from its Details tab, its five lighting tabs and RGB Studio), the top bar (`src/ui/TopBar.tsx`), the Flows window (`src/ui/flows/`), the Device screen (`src/ui/device/`), Settings (`src/ui/SettingsPanel.tsx`), the start screen (`src/ui/ConnectScreen.tsx`), the Live view (`src/ui/live/`).

@@ -17,11 +17,11 @@ What the two voices of the app's words (`src/ui/terms.ts`, ADR 0006 and 0040) do
 | Profiles | "None created yet", "Create" | the profile's layout-file keys |
 | Device | — | the capability record's field names (`max_combos`, `num_ble_profiles`) next to each fact |
 | Live view | "Layer stack" | the active-layer bitmask and modifier byte as Rynk reports them |
-| Layout properties → Details | — | the capability record's field names |
-| Layout properties → Firmware options, Add-ons | — | each option's key in the layout file |
+| Properties → Details | — | the capability record's field names |
+| Properties → Timings, Add-ons | — | each option's key in the layout file |
 | Lights panel → Colors, each layer's lights | — | scene counts as the firmware gives them |
 | Lights panel → effects | — | effect ids, palette ids, scene counts as the firmware gives them |
-| Layout properties → Status lights | — | the rule's predicate as encoded (`ble_state`, `led_id`) — the cell already says LED |
+| Properties → Status lights | — | the rule's predicate as encoded (`ble_state`, `led_id`) — the cell already says LED |
 | Review & send | — | the planned writes, item by item (`set_keymap` row 3), as `planSync` makes them |
 | Connection chip | the two mode sentences | the transport (`webhid`, `ble`) |
 | Flows | — | the operations a Flow returned, by name, before they run |

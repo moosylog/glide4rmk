@@ -1,4 +1,4 @@
-// Live mode (Layout properties → Insights): previews live maintenance-mode and
+// Live mode (Properties → Insights): previews live maintenance-mode and
 // automatic split-link rules on the canvas and shows their state in the panel.
 
 import { describe, expect, it } from "vitest";

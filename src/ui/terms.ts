@@ -24,6 +24,7 @@ import { BEHAVIOR_TERMS } from "./terms-behaviors";
 import { TIMING_TERMS } from "./terms-timing";
 import { WANT_TERMS } from "./terms-want";
 import { ROOM_TERMS } from "./terms-room";
+import { PROPERTIES_TERMS } from "./terms-properties";
 
 export type Wording = "technical" | "friendly";
 
@@ -52,9 +53,10 @@ export const TERMS = {
   ...BEHAVIOR_TERMS,
   ...WANT_TERMS,
   ...ROOM_TERMS,
+  ...PROPERTIES_TERMS,
   // Windows the top bar opens, named the same wherever they are pointed to.
   "flows.title": { technical: "Flows Automations", friendly: "Flows Automations" },
-  "properties.title": { technical: "Layout properties", friendly: "Layout properties" },
+  "properties.title": { technical: "Properties", friendly: "Properties" },
   "area.layout": { technical: "Keymap", friendly: "Layout" },
   "area.behaviors": { technical: "Behaviors", friendly: "Behaviors" },
   "area.device": { technical: "Device", friendly: "Keyboard" },
@@ -79,7 +81,7 @@ export const TERMS = {
   // When changes reach the keyboard (ADR 0010): the app's own words, the same in both voices.
   "send.draft": { technical: "Draft", friendly: "Draft" },
   "send.live": { technical: "Live", friendly: "Live" },
-  // The keyboard a layout is for (Layout properties → Details).
+  // The keyboard a layout is for (Properties → Details).
   "layout.keyboard": { technical: "Keyboard", friendly: "Keyboard" },
   // The key picker: its tabs that are not one word in both voices (ActionEditor), and its group of keys that control the keyboard.
   "editor.dragToSwap": { technical: "Drag a card onto another to swap what they send.", friendly: "Drag a card onto another to swap them." },

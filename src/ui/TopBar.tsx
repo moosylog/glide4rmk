@@ -123,7 +123,7 @@ export function TopBar({
         <span className="max-w-[220px] truncate text-body font-semibold text-mute max-sm:hidden" title={workspaceName}>
           {workspaceName}
         </span>
-        {/* As in GLIDE: the sliders beside the layout's name open Layout properties. */}
+        {/* As in GLIDE: the sliders beside the layout's name open Properties. */}
         <PropertiesButton className="max-sm:hidden" />
       </div>
       {propertiesOpen && (
@@ -198,7 +198,7 @@ export function TopBar({
   );
 }
 
-/** The sliders that open Layout properties. */
+/** The sliders that open Properties. */
 function PropertiesButton({ className }: { className: string }) {
   const term = useTerms();
   return (
@@ -206,7 +206,7 @@ function PropertiesButton({ className }: { className: string }) {
       type="button"
       onClick={() => openProperties()}
       aria-label={term("properties.title")}
-      title="Layout properties: name, keyboard, firmware options and lighting"
+      title="Properties: name, keyboard, timings and lighting"
       className={cx("-ml-1.5 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink hover:bg-hover max-sm:ml-0", className)}
     >
       <SlidersIcon size={16} />

@@ -7,12 +7,14 @@ import { useMatrixPoll } from "../matrix-poll";
 import { Button, Panel, SectionLabel } from "../kit";
 import { SpinnerIcon } from "../icons";
 import { useTerms } from "../terms";
+import { useHoldOpen } from "../properties/store";
 
 export function MatrixTester() {
   const { bundle } = useWorkbench();
   const term = useTerms();
   const cols = bundle.caps.num_cols;
   const [active, setActive] = useState(false);
+  useHoldOpen(active);
   const indices = useMatrixPoll(active);
   const pressed = useMemo(() => new Set(indices), [indices]);
 

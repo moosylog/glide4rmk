@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // A combo that matches actions takes a trigger picked from the key picker (an
-// action on no key) and links to the chord window in Layout properties.
+// action on no key) and links to the chord window in Properties.
 
 import { describe, expect, it } from "vitest";
 import type { ComboDefinition, KeyAction } from "../../model/action-types";
@@ -53,7 +53,7 @@ describe("a combo's triggers", () => {
     expect(page.page.querySelector('[data-testid="combo-add-trigger"]')).toBeNull();
   });
 
-  it("links to the chord window in Layout properties", async () => {
+  it("links to the chord window in Properties", async () => {
     const page = await open(seed);
     await page.click(page.page.querySelector('[data-testid="combo-window-link"]')!);
     expect(page.page.querySelector('[data-testid="properties-tab"]')!.textContent).toBe("options");
