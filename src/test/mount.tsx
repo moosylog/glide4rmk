@@ -57,7 +57,8 @@ export interface Mounted {
   /** A drag with the primary button from one element to another. With
    *  `crossing` the pointer passes over those elements on its way. With `touch`
    *  a finger does it: the first element is entered just before the press and
-   *  keeps the pointer, so every move and the end go to it and no other is entered. */
+   *  keeps the pointer, so every move and the end go to it and no other is entered.
+   *  What captures the pointer at the press gets the rest of the drag, as in a browser. */
   drag: (from: Element, to: Element, options?: Held & { crossing?: Element[]; touch?: boolean }) => Promise<void>;
   /** A screen-state action, as a screen would dispatch it (the layer shown, a selection). */
   dispatch: (action: WorkbenchAction) => Promise<void>;
@@ -177,6 +178,8 @@ export async function mountWorkbench(node: ReactNode, options: MountOptions): Pr
       const held = { ...modifiers(options), pointerType: options.touch ? "touch" : "mouse" };
       // No layout here: the canvas asks what is under the pointer, so the drag answers it.
       let under: Element = from;
+      // Who gets the moves and the end in place of what is under the pointer.
+      let captor: Element | null = options.touch ? from : null;
       const original = document.elementFromPoint;
       document.elementFromPoint = () => under;
       try {
@@ -185,11 +188,11 @@ export async function mountWorkbench(node: ReactNode, options: MountOptions): Pr
           const leaving = under;
           under = onto;
           x += 20;
-          if (leaving !== onto && !options.touch) {
+          if (leaving !== onto && !captor) {
             leaving.dispatchEvent(pointer("pointerout", { clientX: x, clientY: 1, buttons: 1, relatedTarget: onto, ...held }));
             onto.dispatchEvent(pointer("pointerover", { clientX: x, clientY: 1, buttons: 1, relatedTarget: leaving, ...held }));
           }
-          (options.touch ? from : onto).dispatchEvent(pointer("pointermove", { clientX: x, clientY: 1, buttons: 1, ...held }));
+          (captor ?? onto).dispatchEvent(pointer("pointermove", { clientX: x, clientY: 1, buttons: 1, ...held }));
         };
         if (options.touch) {
           act(() => void from.dispatchEvent(pointer("pointerover", { clientX: x, clientY: 1, buttons: 1, ...held })));
@@ -198,9 +201,11 @@ export async function mountWorkbench(node: ReactNode, options: MountOptions): Pr
         act(() => {
           from.dispatchEvent(pointer("pointerdown", { clientX: x, clientY: 1, button: 0, buttons: 1, ...held }));
         });
+        for (let at: Element | null = from; at; at = at.parentElement) if (at.hasPointerCapture(1)) captor = at;
         for (const onto of [...(options.crossing ?? []), to]) act(() => move(onto));
         act(() => {
-          (options.touch ? from : to).dispatchEvent(pointer("pointerup", { clientX: x, clientY: 1, button: 0, buttons: 0, ...held }));
+          (captor ?? to).dispatchEvent(pointer("pointerup", { clientX: x, clientY: 1, button: 0, buttons: 0, ...held }));
+          captor?.releasePointerCapture(1);
         });
         await settle();
       } finally {

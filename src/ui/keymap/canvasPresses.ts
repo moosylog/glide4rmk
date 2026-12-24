@@ -10,8 +10,8 @@
 //
 // Enter and Space go the same way without the brush: Enter selects, Space
 // moves (not on a board only for show). Escape is only for the move, whatever
-// the board. On the empty board: a feature, then the brush's stroke, then the
-// selection is cleared.
+// the board. On the empty board: a feature, then the selection is cleared; a
+// drag from there moves the board (canvas/BoardWell.tsx), and paints nothing.
 
 import type { KeyView } from "../../model/keyboard";
 import type { PartPresses } from "../canvas/part";
@@ -74,10 +74,7 @@ export function canvasPresses({
     keyDraggable: () => !taken && !part.inert && !brush && !chosen.dragSelects() && !part.waiting(),
     onBackgroundPointerDown() {
       moves.cancelKeyboardMove();
-      if (part.takeEmpty()) return;
-      // A drag with the brush can start off the keys too: it is still one stroke.
-      if (brush) beginStroke(io);
-      dispatch({ type: "select", selection: null });
+      if (!part.takeEmpty()) dispatch({ type: "select", selection: null });
     },
   };
 }

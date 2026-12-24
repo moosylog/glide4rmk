@@ -232,13 +232,13 @@ describe("Paint", () => {
     expect(painted(page)).toEqual(leds(page, [0, 0]));
   });
 
-  it("started off the keys is one step too, and stays on the tab", async () => {
+  it("started off the keys moves the board: nothing is painted, and Paint and the tab stay", async () => {
     const page = await painting();
     const before = steps(page);
     await page.drag(board(page), page.canvasKey(0, 2), { crossing: [page.canvasKey(0, 1)] });
     await page.wait(5);
-    expect(painted(page)).toEqual(leds(page, [0, 0], [0, 1], [0, 2]));
-    expect(steps(page)).toBe(before + 1);
+    expect(painted(page)).toEqual(leds(page, [0, 0]));
+    expect(steps(page)).toBe(before);
     expect(openTab(page)).toBe("Per key");
     expect(lightView.get().brush).not.toBeNull();
     expect(chosen(page)).toEqual([]);

@@ -37,7 +37,7 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 - On Effects a click (or Enter) on a key presses it: the running effects that answer typing play it, and the tab stays. No key is chosen there.
 - On Colors and Status a click on a key chooses it: the panel's left column names it and its layer, the board outlines it, and another click (or an arrow key) moves to another. A choice is stored as it is made, so moving loses nothing.
 - **The left column**: Lights and Brightness are under a "Whole keyboard" label on every tab. A chosen key (Colors, Status) comes before them: its heading, on Status the light being edited, and the way back, then a line. With no key chosen they are first.
-- **Back to the whole keyboard**: the "← Whole keyboard" button, the ×, Escape (`src/ui/lighting/useEscape.ts`) and a click on the empty board. Each drops the selection, ends Paint and Select and shows Effects. While Paint is on, a drag that starts off the keys stays a stroke.
+- **Back to the whole keyboard**: the "← Whole keyboard" button, the ×, Escape (`src/ui/lighting/useEscape.ts`) and a click on the empty board. Each drops the selection, ends Paint and Select and shows Effects. While Paint is on, a click on the empty board drops only the selection: Paint and the tab stay. A drag there moves the board and paints nothing.
 - With a light tab open the board shows no key hover card: it is about what keys do.
 - While an effect runs, a line above the board says screen colors and timing differ a little from the keyboard's lights. "Click a key to press it" joins it on Effects only.
 - On Effects the effects' settings are in the left column, under Lights and Brightness ([rgb-effects.md](rgb-effects.md), ADR 0120).

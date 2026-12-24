@@ -43,7 +43,7 @@ export function useLightsOnCanvas(): CanvasPart {
           statusStore.set({ picking: null });
           return true;
         }
-        // Unless a Paint drag starts there, it is the way back to the whole keyboard.
+        // It is the way back to the whole keyboard, except while painting.
         if (lightsBoard && !brush) {
           lightView.setSelecting(false);
           lightView.setTab("all");
