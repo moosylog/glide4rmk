@@ -7,7 +7,7 @@ import { stagedBetween } from "../../model/lighting/compare";
 import { cardsOnLayer } from "../../model/lighting/status-cards";
 import { lightingBaseFor, lightingDraftFor } from "../../workbench";
 import { lightsShown } from "../../workbench/lights-shown";
-import type { LightView } from "../keymap/lightView";
+import type { LightView } from "./lightView";
 import { useWorkbench } from "../state";
 
 export function useCanvasLights(light: LightView, lightsBoard: boolean) {

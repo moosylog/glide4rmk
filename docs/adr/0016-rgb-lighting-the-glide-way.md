@@ -37,4 +37,4 @@ Lighting is its own top-bar area with two tabs, both named for what they are onl
 
 ## Kept true by
 
-`src/ui/keymap/KeyLightFields.test.tsx`, `src/model/lighting/key-light.test.ts`
+`src/ui/lighting/KeyLightFields.test.tsx`, `src/model/lighting/key-light.test.ts`

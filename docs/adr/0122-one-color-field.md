@@ -22,4 +22,4 @@ Keys on screen (Appearance) and LEDs (Lights Colors, Lights Status, the key menu
 
 ## Kept true by
 
-`src/model/color-palette.test.ts`, `src/ui/keymap/KeyMenuLight.test.tsx`, `src/ui/keymap/KeyAppearance.click.test.tsx`.
+`src/model/color-palette.test.ts`, `src/ui/lighting/KeyMenuLight.test.tsx`, `src/ui/keymap/KeyAppearance.click.test.tsx`.

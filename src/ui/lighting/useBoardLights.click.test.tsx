@@ -10,7 +10,7 @@ import { mountWorkbench, type Mounted } from "../../test/mount";
 import { buildEffect, DEFAULT_TIMING, type EffectKind } from "../../model/lighting/effect";
 import { lightsShown } from "../../workbench/lights-shown";
 import type { LightsTab } from "../../workbench/properties-tabs";
-import { useLightView } from "../keymap/lightView";
+import { useLightView } from "./lightView";
 import { useWorkbench } from "../state";
 import { LightsKeyTab } from "./LightsKeyTab";
 import { useBoardLights } from "./useBoardLights";

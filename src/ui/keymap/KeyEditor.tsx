@@ -38,7 +38,7 @@ import {
 import { OtherBehaviors } from "./OtherBehaviors";
 import { EditorHeading, EditorPanel, EditorPrompt } from "./EditorPanel";
 import type { EditorTab, KeyTab } from "./editorTabs";
-import { lightView, useLightView } from "./lightView";
+import { lightView, useLightView } from "../lighting/lightView";
 import { useEditorTabs } from "../lighting/useEditorTabs";
 
 import { PickKey } from "./PickKey";

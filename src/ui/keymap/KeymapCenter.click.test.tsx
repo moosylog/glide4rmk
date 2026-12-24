@@ -11,7 +11,7 @@ import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Held, type Mounted } from "../../test/mount";
 import { draftGroups, draftSize } from "../../workbench/draft/changes";
 import { KeymapCenter } from "./KeymapCenter";
-import { lightView } from "./lightView";
+import { lightView } from "../lighting/lightView";
 import { keyAtElement } from "./useKeySelection";
 
 const COLS = 14; // the Glove80's matrix

@@ -60,4 +60,4 @@ Nothing says which source is showing. "RGB Lighting" names a Layout properties t
 
 ## Kept true by
 
-`src/ui/properties/LayerLightsSection.click.test.tsx`, `src/ui/lighting/LightsStatusTab.test.tsx`, `src/ui/lighting/LightsEffects.click.test.tsx`, `src/ui/keymap/WhyLit.click.test.tsx`, `src/ui/every-light-removed.click.test.tsx`, `src/operations/lighting.test.ts`
+`src/ui/properties/LayerLightsSection.click.test.tsx`, `src/ui/lighting/LightsStatusTab.test.tsx`, `src/ui/lighting/LightsEffects.click.test.tsx`, `src/ui/lighting/WhyLit.click.test.tsx`, `src/ui/every-light-removed.click.test.tsx`, `src/operations/lighting.test.ts`

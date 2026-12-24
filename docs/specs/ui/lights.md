@@ -29,7 +29,7 @@ Everything about light, in the panel under the board (ADR 0099, 0100): the one L
 | **Effects**: the effect cards; the second effect (closed until opened), RGB Studio, the background. The switch, palette, speed and settings at the left, or above the cards where the panel is stacked ([rgb-effects.md](rgb-effects.md)) | `LightsEffectsTab.tsx`, `EffectControls.tsx` |
 | **Colors**: the clicked key's colour, Paint and Select; under it the shared room and how layers light; a layer's own Copy and Clear are in its ⋮ menu ([rgb-layer-lights.md](rgb-layer-lights.md)) | `LightsKeyTab.tsx` |
 | **Status**: a card per status light for the layer shown; the light being edited in the left column; the rest under Advanced ([rgb-status-lights.md](rgb-status-lights.md)) | `LightsStatusTab.tsx`, `status/` |
-| Keys chosen on Colors and giving them a light | `src/ui/keymap/useLightChoice.ts` |
+| Keys chosen on Colors and giving them a light | `src/ui/lighting/useLightChoice.ts` |
 | Turning the effect and the background off ("Why is this key lit?") | `src/ui/lighting/useLightActions.ts` |
 
 ## Where you are, and the way back

@@ -19,8 +19,8 @@ import {
 import { cardKind, keyCards, matchRule, type CardId } from "../../../model/lighting/status-match";
 import { MAX_BAR_SEGMENTS, MIN_BAR_SEGMENTS, type BarStyle } from "../../../model/lighting/status-presets";
 import { layerMetadataOf } from "../../../workbench/wanted";
-import { lightView } from "../../keymap/lightView";
-import { useKeyLights } from "../../keymap/useKeyLights";
+import { lightView } from "../lightView";
+import { useKeyLights } from "../useKeyLights";
 import { layerName } from "../../layer-names";
 import { showToast } from "../../messages/store";
 import { useWorkbench } from "../../state";

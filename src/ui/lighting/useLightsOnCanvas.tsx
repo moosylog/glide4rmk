@@ -4,9 +4,9 @@
 
 import type { CanvasPart } from "../canvas/part";
 import { lockKeyOf } from "../../model/lighting/status-cards";
-import { KeyMenuLight } from "../keymap/KeyMenuLight";
-import { lightView, useLightView } from "../keymap/lightView";
-import { useKeyLights } from "../keymap/useKeyLights";
+import { KeyMenuLight } from "./KeyMenuLight";
+import { lightView, useLightView } from "./lightView";
+import { useKeyLights } from "./useKeyLights";
 import { useTerms } from "../terms";
 import { LightsBar } from "./LightsBar";
 import { LitCanvas } from "./LitCanvas";

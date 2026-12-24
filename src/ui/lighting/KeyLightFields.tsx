@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { SPEEDS, speedOf, speedTiming, type KeyLight, type Speed } from "../../model/lighting/key-light";
 import type { EffectKind } from "../../model/lighting/effect";
 import { ColorChoice } from "../color/ColorChoice";
-import { EffectTimingFields } from "../lighting/EffectEditor";
+import { EffectTimingFields } from "./EffectEditor";
 import { cx } from "../cx";
 import type { KeyLights } from "./useKeyLights";
 import { useTerms } from "../terms";

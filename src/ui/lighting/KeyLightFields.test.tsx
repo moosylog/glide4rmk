@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { LightingEffect } from "../../model/lighting-types";
 import { keyLightOf } from "../../model/lighting/key-light";
 import { renderInWorkbench } from "../../test/workbench";
-import { LightsKeyTab } from "../lighting/LightsKeyTab";
+import { LightsKeyTab } from "./LightsKeyTab";
 import { lightView } from "./lightView";
 
 const RED = { r: 255, g: 0, b: 0 };

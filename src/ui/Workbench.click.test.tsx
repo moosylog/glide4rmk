@@ -11,7 +11,7 @@ import { mount, mountWorkbench } from "../test/mount";
 import { openBundle } from "../workbench/open";
 import { hoveredBehavior } from "./behaviors/hoveredBehavior";
 import { openFlows } from "./flows/store";
-import { lightView } from "./keymap/lightView";
+import { lightView } from "./lighting/lightView";
 import { openProperties } from "./properties/store";
 import { Workbench } from "./Workbench";
 import { workbenchStores } from "./workbench-store";

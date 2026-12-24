@@ -15,7 +15,7 @@ import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
 import { termFor } from "../terms";
 import { KeymapCenter } from "./KeymapCenter";
-import { lightView } from "./lightView";
+import { lightView } from "../lighting/lightView";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };
 const BOARDS: Array<[string, BoardSpec]> = [

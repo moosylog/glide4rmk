@@ -5,7 +5,7 @@
 // from each layer's ⋮ menu, the status lights from Status, the try-out light from the
 // connection chip, the effect and the background from Effects. Then
 // "Why is this key lit?" lists only what the firmware has built in, and the
-// keyboard reads back none of them. (The key: keymap/WhyLit.click.test.tsx.)
+// keyboard reads back none of them. (The key: lighting/WhyLit.click.test.tsx.)
 
 import { describe, expect, it } from "vitest";
 import type { LightingEffect } from "../model/lighting-types";
@@ -16,7 +16,7 @@ import { glove80Board } from "../session/mock/glove80";
 import { offlineBoard } from "../session/offline/board";
 import { mountWorkbench, type Mounted } from "../test/mount";
 import { DraftKeeper } from "./draft/DraftKeeper";
-import { WhyLit } from "./keymap/WhyLit";
+import { WhyLit } from "./lighting/WhyLit";
 import { MessageHost } from "./messages/MessageHost";
 import { LightsEffects } from "../test/lights";
 import { termFor } from "./terms";

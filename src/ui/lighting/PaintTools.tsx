@@ -8,7 +8,7 @@ import { modifierLook } from "../keyface/modifiers";
 import { detectOs } from "../preferences";
 import type { KeyLight } from "../../model/lighting/key-light";
 import { lightView, useLightView } from "./lightView";
-import { onApple } from "./useKeySelection";
+import { onApple } from "../keymap/useKeySelection";
 
 const toolClass = (on: boolean) =>
   cx(

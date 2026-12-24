@@ -202,7 +202,7 @@ export const LIGHTING_TERMS = {
     technical: "{effect} waits in the draft: Send loads it and selects Custom",
     friendly: "{effect} waits in the draft: Send puts it on the keyboard",
   },
-  // A key's light (ui/lighting/LightsKeyTab.tsx, ui/keymap/KeyLightFields.tsx, EffectEditor.tsx).
+  // A key's light (ui/lighting/LightsKeyTab.tsx, ui/lighting/KeyLightFields.tsx, EffectEditor.tsx).
   "keyLight.off": { technical: "Off", friendly: "Off" },
   "keyLight.offTip": { technical: "Key stays unlit", friendly: "Key stays unlit" },
   "keyLight.belowTip": { technical: "The effect shows through", friendly: "The effect shows through" },

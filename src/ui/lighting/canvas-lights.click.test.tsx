@@ -11,7 +11,7 @@ import { cardsOnLayer } from "../../model/lighting/status-cards";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { KeymapCenter } from "../keymap/KeymapCenter";
-import { lightView } from "../keymap/lightView";
+import { lightView } from "./lightView";
 import { BoardEditor } from "./BoardEditor";
 import { statusStore } from "./status/statusStore";
 

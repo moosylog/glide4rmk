@@ -14,7 +14,7 @@ import { cx } from "../cx";
 import { EditorHeading, EditorPanel } from "../keymap/EditorPanel";
 import { Button, ErrorBanner } from "../kit";
 import type { EditorTab } from "../keymap/editorTabs";
-import { lightView, useLightView } from "../keymap/lightView";
+import { lightView, useLightView } from "./lightView";
 import type { LightsTab } from "../../workbench/properties-tabs";
 import { keyFace } from "../keyface/keyFace";
 import { useFaceContext } from "../keyface/useFaceContext";

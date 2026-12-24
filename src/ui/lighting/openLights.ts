@@ -2,7 +2,7 @@
 // one of its tabs. The Keymap is shown afresh, which drops the selection: it
 // would otherwise bring the Key colors tab up.
 
-import { lightView } from "../keymap/lightView";
+import { lightView } from "./lightView";
 import { closeProperties } from "../properties/store";
 import type { LightsTab } from "../../workbench/properties-tabs";
 import type { useWorkbench } from "../state";

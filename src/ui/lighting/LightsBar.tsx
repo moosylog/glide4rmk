@@ -3,7 +3,7 @@
 import { effectKind } from "../../model/lighting/effect-kinds";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 import type { LightsShown } from "../../workbench/lights-shown";
-import { useLightView } from "../keymap/lightView";
+import { useLightView } from "./lightView";
 import { useWorkbench } from "../state";
 import { useTerms, type TermId } from "../terms";
 import { useEffectEngine } from "./useEffectEngine";

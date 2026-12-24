@@ -1,7 +1,7 @@
 // Whether the keyboard has lighting, and whether a light tab is open, so the
 // board shows its lights.
 
-import { useLightView } from "../keymap/lightView";
+import { useLightView } from "./lightView";
 import { hasLighting } from "../../workbench/properties-tabs";
 import { useCapabilities } from "../use-capabilities";
 

@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { LightingRgb8 } from "../../../model/lighting-types";
 import { cssRgb, rgbToHex } from "../../../model/lighting/color";
 import { isDark } from "../../../model/lighting/status-cards";
-import type { KeyLights } from "../../keymap/useKeyLights";
+import type { KeyLights } from "../useKeyLights";
 import { Button } from "../../kit";
 import { useTerms } from "../../terms";
 import { ColorChoice } from "../../color/ColorChoice";

@@ -18,7 +18,7 @@ import { ThisKeyboardSection } from "./properties/ThisKeyboardSection";
 import { ReviewWindow } from "./draft/ReviewWindow";
 import { ActionEditor } from "./keymap/ActionEditor";
 import { KeymapCenter } from "./keymap/KeymapCenter";
-import { lightView } from "./keymap/lightView";
+import { lightView } from "./lighting/lightView";
 import { ConditionalRulesPanel } from "./lighting/ConditionalRulesPanel";
 import { termFor, type TermId, type TermValues, type Wording } from "./terms";
 

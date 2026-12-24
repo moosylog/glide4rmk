@@ -11,7 +11,7 @@ import { openBundle } from "../workbench/open";
 import { hoveredBehavior } from "./behaviors/hoveredBehavior";
 import { earlierDraft } from "./draft/earlier";
 import { flowsStartCategory, openFlows } from "./flows/store";
-import { lightView } from "./keymap/lightView";
+import { lightView } from "./lighting/lightView";
 import { openProperties } from "./properties/store";
 import { Workbench } from "./Workbench";
 import { endWorkbench, workbenchStores } from "./workbench-store";

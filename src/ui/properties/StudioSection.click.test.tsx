@@ -16,7 +16,7 @@ import { termFor } from "../terms";
 import { MessageHost } from "../messages/MessageHost";
 import { StudioSection } from "./StudioSection";
 import { effectProgramOf, extensionLayersOf, extensionOf } from "../../workbench/wanted";
-import { lightView } from "../keymap/lightView";
+import { lightView } from "../lighting/lightView";
 import { offlineBoard } from "../../session/offline/board";
 import { renderStudio } from "../../model/lighting/studio";
 import type { StudioJob } from "../lighting/studio.worker";
