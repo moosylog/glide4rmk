@@ -129,8 +129,10 @@ export function useKeyMoves() {
       setKeyboardMove({ ...keyboardMove, destination: onSource ? null : key });
     },
 
-    /** What the move under way will do, for the canvas pill. */
-    status(): string | null {
+    /** What the move under way will do, for the canvas pill; on a board only
+     *  for show (`inert`) a key picked up can only be let go. */
+    status(inert: boolean): string | null {
+      if (inert) return keyboardMove && `Picked up ${legend(keyboardMove.source)}: press Escape to cancel`;
       const target = drag?.destination ?? keyboardMove?.destination;
       const source = drag?.source ?? keyboardMove?.source;
       if (keyboardMove && !target) return `Picked up ${legend(keyboardMove.source)}: go to another key and press Space to swap, or Escape to cancel`;

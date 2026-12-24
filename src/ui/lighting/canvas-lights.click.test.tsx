@@ -113,6 +113,20 @@ describe("a press on Effects", () => {
     expect(page.shows("Picked up")).toBe(false);
   });
 
+  it("says of a key picked up on another tab only that Escape cancels, whichever key has the focus", async () => {
+    const page = await open("colors");
+    await page.key(" ", {}, page.canvasKey(0, 0));
+    expect(page.shows("press Space to swap")).toBe(true);
+    await page.click(page.button(TABS.effects));
+    const pill = () => page.page.querySelector('[aria-live="polite"].rounded-full')!.textContent;
+    expect(pill()).toMatch(/^Picked up .+: press Escape to cancel$/);
+    const said = pill();
+    await page.run(() => (page.canvasKey(0, 1) as SVGElement).focus());
+    expect(pill()).toBe(said);
+    await page.click(page.button(TABS.colors));
+    expect(pill()).toMatch(/^Press Space to swap/);
+  });
+
   it("still opens the key menu with the other button", async () => {
     const page = await open("effects");
     await rightClick(page, 0, 1);

@@ -51,7 +51,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 
 - **By keyboard:** the board is one Tab stop and the arrows move between keys (ADR 0107).
 - **One key selected:** the editor shows it. **Several selected:** the editor edits the last; only a light's choice reaches all.
-- **A move under way:** the pill says so (a key picked up with Space: what Space and Escape do next); changing the layer cancels it.
+- **A move under way:** the pill says so (a key picked up with Space: what Space and Escape do next, and on Effects, where no key moves, Escape only); changing the layer cancels it.
 - **Something on the clipboard:** the bar takes the hint's place.
 - **Lights:** the Keys view shows none and sets none (ADR 0102): the board's Lights switch is the way.
 - **A layer on paper or as a picture:** Save's menu, "This layer": Print… (the browser's print dialog, a PDF too) and Save as a picture (PNG); the sheet is the layer's name over the canvas drawn as the screen draws it, in a light theme (ADR 0096; `src/ui/print/`, `src/ui/keyface/keyLook.ts`).

@@ -258,7 +258,7 @@ export function KeymapCenter() {
                 onPreview={setPastePreview}
               />
             )}
-            <CanvasPill message={moves.status() ?? clipMessage} hint={!clipboard.held && !board} />
+            <CanvasPill message={moves.status(lighting.presses.inert) ?? clipMessage} hint={!clipboard.held && !board} />
             {board?.bar}
           </div>
         }
