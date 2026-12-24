@@ -11,7 +11,8 @@
 // Enter and Space go the same way without the brush: Enter selects, Space
 // moves. Escape cancels a move wherever the focus is (useKeyMoves.ts). On the
 // empty board: a feature, then the selection is cleared; a drag from there moves
-// the board (canvas/BoardWell.tsx).
+// the board (canvas/BoardWell.tsx). Only a press on a key starts painting or
+// selecting: a drag that began anywhere else does nothing to the keys it crosses.
 
 import type { KeyView } from "../../model/keyboard";
 import type { PartPresses } from "../canvas/part";
@@ -70,8 +71,7 @@ export function canvasPresses({
     },
     onKeyPointerEnter(key, event) {
       // A finger enters only the key it lands on, just before the press that paints it.
-      if (event.pointerType === "touch" || !(event.buttons & 1) || chosen.cross(key)) return;
-      brush?.(key);
+      if (event.pointerType !== "touch" && event.buttons & 1) chosen.cross(key);
     },
     onKeyKeyboardActivate(key, event) {
       if (part.inert) return;

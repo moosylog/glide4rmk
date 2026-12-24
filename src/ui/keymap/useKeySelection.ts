@@ -179,12 +179,10 @@ export function useKeySelection(choosing: "one" | "many" | null, brush: ((key: K
     },
     /** A press that paints `key`: a drag from here gives the brush to every other key it crosses. */
     paint: (key: KeyPlace, event: Pick<PointerEvent, "pointerId" | "currentTarget">) => drag.start("paint", startOf(key, event)),
-    /** The pointer came onto a key with the button down: whether a drag that selects or paints took it. */
-    cross(key: KeyPlace): boolean {
-      if (!drag.active()) return false;
+    /** The pointer came onto a key with the button down: a drag that selects or paints takes it. */
+    cross(key: KeyPlace) {
       const how = drag.visit(key);
       if (how) give(key, how);
-      return true;
     },
     /** Enter or Space on a key: whether it changed the selection. */
     activate: (key: KeyPlace, event: Held) => act(key, event) !== undefined,
