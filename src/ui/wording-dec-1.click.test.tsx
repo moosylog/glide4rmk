@@ -14,7 +14,7 @@ import { renderOnBoard } from "../test/workbench";
 import { speak, VOICES } from "../test/voices";
 import { NEW_LAYOUT_BOARDS } from "../config/document-board";
 import { ConnectScreen } from "./ConnectScreen";
-import { DeviceMode } from "./device/DeviceMode";
+import { ThisKeyboardSection } from "./properties/ThisKeyboardSection";
 import { ReviewWindow } from "./draft/ReviewWindow";
 import { ActionEditor } from "./keymap/ActionEditor";
 import { KeymapCenter } from "./keymap/KeymapCenter";
@@ -37,20 +37,12 @@ function speaks(text: string, voice: Wording, ...terms: Array<TermId | [TermId, 
 }
 
 describe.each(VOICES)("in the %s voice", (voice) => {
-  it("the Device screen names what the keyboard can do", async () => {
+  it("This keyboard's Bluetooth card and Follow the cable name what they do", async () => {
     speak(voice);
-    const html = await renderOnBoard(glove80Board, <DeviceMode />);
-    speaks(html, voice, "device.capabilities", "device.matrix", "device.encoders", "device.leds", "device.lighting", "device.bulk", "device.centralHalf", ["device.split", { count: 1, halves: 2 }], ["device.bluetooth", { count: 4 }]);
-  });
-
-  it("the Bluetooth card and Follow the cable name what they do", async () => {
-    speak(voice);
-    const page = await mountWorkbench(<DeviceMode />, { board: glove80Board, mode: "live" });
+    const page = await mountWorkbench(<ThisKeyboardSection />, { board: glove80Board, mode: "live" });
     await page.until(() => page.shows(termFor("device.followCable", voice)), "the cable row");
-    const text = page.page.textContent ?? "";
-    speaks(text, voice, "device.followCable", "device.followCableHint", "ble.forgetAll", "ble.switch", "ble.forget", "ble.active", "device.preferred");
-    await page.until(() => page.shows(termFor("ble.peripherals", voice)), "the peripherals");
-    speaks(page.page.textContent ?? "", voice, "ble.peripherals", ["ble.peripheral", { n: 1 }]);
+    await page.until(() => page.shows(termFor("battery.other", voice)), "the other part");
+    speaks(page.page.textContent ?? "", voice, "device.followCable", "device.followCableHint", "ble.switch", "ble.active", "ble.profiles", "battery.main", "battery.other");
   });
 
   it("the key picker names its tabs", async () => {

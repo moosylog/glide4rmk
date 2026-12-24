@@ -41,8 +41,25 @@ import { layerMetadataOf } from "../workbench/wanted";
 const AREA_ICON: Record<AreaId, typeof KeymapIcon> = {
   layout: KeymapIcon,
   behaviors: CombinatorIcon,
-  device: DeviceIcon,
 };
+
+/** The keyboard itself, in the Properties window: only with one attached. */
+function KeyboardButton() {
+  const term = useTerms();
+  const { bundle } = useWorkbench();
+  if (bundle.session.kind === "offline") return null;
+  return (
+    <button
+      type="button"
+      onClick={() => openProperties("keyboard")}
+      title={term("area.device")}
+      className="flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-body font-semibold text-ink transition-all duration-150 hover:bg-hover"
+    >
+      <DeviceIcon size={15} />
+      <span className="max-xl:hidden">{term("area.device")}</span>
+    </button>
+  );
+}
 
 /** The keymap and the screens that open over it. */
 function ScreenNav({ areas, current, onArea }: { areas: Area[]; current: AreaId; onArea: (area: Area) => void }) {
@@ -69,6 +86,7 @@ function ScreenNav({ areas, current, onArea }: { areas: Area[]; current: AreaId;
           </button>
         );
       })}
+      <KeyboardButton />
     </nav>
   );
 }

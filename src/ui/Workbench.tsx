@@ -36,9 +36,6 @@ const AdvancedSection = lazy(() =>
 const FlowsWindow = lazy(() =>
   import("./flows/FlowsWindow").then((m) => ({ default: m.FlowsWindow })),
 );
-const DeviceMode = lazy(() =>
-  import("./device/DeviceMode").then((m) => ({ default: m.DeviceMode })),
-);
 
 function SectionLoading() {
   return (
@@ -196,12 +193,6 @@ function SectionView({ section }: { section: SectionId }) {
           <AdvancedSection section={section} />
         </Suspense>
       );
-    case "device":
-      return (
-        <Suspense fallback={<SectionLoading />}>
-          <DeviceMode />
-        </Suspense>
-      );
   }
 }
 
@@ -258,7 +249,6 @@ export function Workbench({
   const areas = useMemo(() => {
     const capabilities = resolveCapabilities(firmwareFactsOf(bundle));
     return areasFor({
-      connected: bundle.session.kind !== "offline",
       morse: capabilities.has("behaviors.morse"),
       macros: capabilities.has("behaviors.macros"),
       forks: capabilities.has("behaviors.forks"),

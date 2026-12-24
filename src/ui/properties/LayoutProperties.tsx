@@ -1,6 +1,7 @@
 // The Properties window, as GLIDE's (ui/layoutProperties.jsx there): one large
 // window with its parts as tabs on the left, under Layout (Details, Room,
-// Timings, RGB Studio) and, with a keyboard attached, Keyboard (Insights). Each
+// Timings, RGB Studio) and, with a keyboard attached, Keyboard (This keyboard,
+// Test keys). Each
 // part saves the way it does elsewhere (the draft, or the keyboard); opened
 // from the sliders by the name.
 
@@ -22,8 +23,11 @@ import { propertiesTabsOffered, tabTerm } from "../../workbench/properties-tabs"
 const StudioSection = lazy(() =>
   import("./StudioSection").then((m) => ({ default: m.StudioSection })),
 );
-const LiveMode = lazy(() =>
-  import("../live/LiveMode").then((m) => ({ default: m.LiveMode })),
+const ThisKeyboardSection = lazy(() =>
+  import("./ThisKeyboardSection").then((m) => ({ default: m.ThisKeyboardSection })),
+);
+const TestKeysSection = lazy(() =>
+  import("./TestKeysSection").then((m) => ({ default: m.TestKeysSection })),
 );
 
 function TabLoading() {
@@ -92,11 +96,8 @@ export function LayoutProperties() {
             <Suspense fallback={<TabLoading />}>
               {current === "details" && <DetailsSection />}
               {current === "room" && <RoomSection />}
-              {current === "insights" && (
-                <div className="flex min-h-[480px] flex-1 gap-4 max-lg:flex-col">
-                  <LiveMode />
-                </div>
-              )}
+              {current === "keyboard" && <ThisKeyboardSection />}
+              {current === "testkeys" && <TestKeysSection />}
               {current === "options" && (
                 <div className="max-w-xl">
                   <FirmwareOptions />

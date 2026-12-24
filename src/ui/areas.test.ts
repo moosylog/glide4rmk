@@ -2,14 +2,12 @@ import { describe, expect, it } from "vitest";
 import { ALL_SECTIONS, areaOfSection, areasFor, type AreaFacts } from "./areas";
 
 const plainRmk: AreaFacts = {
-  connected: true,
   morse: false,
   macros: false,
   forks: false,
   tapProfiles: false,
 };
 const everything: AreaFacts = {
-  connected: true,
   morse: true,
   macros: true,
   forks: true,
@@ -20,7 +18,7 @@ const ids = (facts: AreaFacts) => areasFor(facts).map((area) => area.id);
 
 describe("areas", () => {
   it("shows a plain RMK board every area; lighting lives on the keys and in Properties (ADR 0016)", () => {
-    expect(ids(plainRmk)).toEqual(["layout", "behaviors", "device"]);
+    expect(ids(plainRmk)).toEqual(["layout", "behaviors"]);
     expect(areasFor(plainRmk).find((a) => a.id === "behaviors")?.sections).toEqual(["transforms"]);
   });
 
@@ -33,11 +31,6 @@ describe("areas", () => {
       "profiles",
       "transforms",
     ]);
-  });
-
-  it("drops Device and Insights (Live) for a file opened without a keyboard", () => {
-    const offline = { ...everything, connected: false };
-    expect(ids(offline)).toEqual(["layout", "behaviors"]);
   });
 
   it("lists All your behaviors only when the keyboard stores a kind of behavior", () => {

@@ -1,5 +1,6 @@
 // Session request trace, with a way to get it off the machine, and the
 // lighting report: one line for the firmware team (workbench/lighting-report.ts).
+// Both are in Properties → This keyboard → Advanced.
 
 import { useEffect, useState } from "react";
 import { isRequest, sessionLog } from "../../session/diagnostics";
@@ -25,13 +26,13 @@ function useCopy(): [copied: boolean, copy: (text: string) => Promise<void>] {
 }
 
 /** The lighting report, to paste to the firmware team. */
-function LightingReport() {
+export function LightingReport() {
   const { bundle, state } = useWorkbench();
   const term = useTerms();
   const [copied, copy] = useCopy();
   const line = lightingReport(bundle, state);
   return (
-    <div className="mt-4 border-t border-line-soft pt-3">
+    <div>
       <div className="text-body font-semibold text-ink">{term("device.lightingReport")}</div>
       <p className="mt-1 text-small leading-relaxed text-faint">
         {term("device.lightingReportHint")}
@@ -74,11 +75,7 @@ export function DiagnosticsCard() {
           {records.length} recorded{failures > 0 ? ` · ${failures} failed` : ""}
         </Chip>
       </div>
-      <p className="mt-2 text-body leading-relaxed text-mute">
-        Every request to the keyboard, with how long it took. Copy this if something misbehaves.
-        Set <code className="text-faint">localStorage["rynk:debug"] = "1"</code> to mirror it to the
-        console.
-      </p>
+      <p className="mt-2 text-body leading-relaxed text-mute">{term("device.traceHint")}</p>
       {recent.length === 0 && (
         <p className="mt-2 text-small text-faint">
           Nothing recorded yet. Simulated boards answer in-process and are not traced — this fills
@@ -121,7 +118,6 @@ export function DiagnosticsCard() {
           Clear
         </Button>
       </div>
-      <LightingReport />
     </Panel>
   );
 }

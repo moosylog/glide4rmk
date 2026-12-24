@@ -245,7 +245,7 @@ export function pickKeyGroups(
           ),
         ),
         ...cluster(
-          "This keyboard",
+          termFor("properties.keyboard", "technical"),
           (board.userActions ?? []).map((item) =>
             actionTile(`user:${item.id}`, item.label, { User: item.id } as Action, item.hint ?? ""),
           ),

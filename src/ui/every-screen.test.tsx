@@ -24,6 +24,9 @@ import { speak, VOICES } from "../test/voices";
 import { ALL_SECTIONS, areaOfSection, areasFor, sectionTerm, type SectionId } from "./areas";
 import { openBundle } from "../workbench/open";
 import { DetailsSection } from "./properties/DetailsSection";
+import { RoomSection } from "./properties/RoomSection";
+import { ThisKeyboardSection } from "./properties/ThisKeyboardSection";
+import { TestKeysSection } from "./properties/TestKeysSection";
 import { FirmwareOptions } from "./properties/FirmwareOptions";
 import { LayerLightsSection } from "./properties/LayerLightsSection";
 import { LightsStatusTab } from "./lighting/LightsStatusTab";
@@ -73,7 +76,6 @@ it("covers every simulated board", () => {
 /** The areas the workbench offers for this bundle (as `Workbench` asks for them). */
 function areasOf(bundle: ConnectedBundle) {
   return areasFor({
-    connected: bundle.session.kind !== "offline",
     morse: bundle.caps.max_morses > 0,
     macros: bundle.caps.macro_space_size > 0,
     forks: bundle.caps.max_forks > 0,
@@ -101,10 +103,9 @@ describe.each([...BOARDS, ...PROFILE_BOARDS])("%s", (_board, spec) => {
       session = memorySession(spec, kind);
       bundle = await openBundle(session);
       // Prime lazy section boundaries once so synchronous static rendering
-      // exercises AdvancedSection and DeviceMode instead of Suspense fallbacks.
+      // exercises AdvancedSection instead of Suspense fallbacks.
       drawWorkbench(bundle, "usage");
-      drawWorkbench(bundle, "device");
-      await Promise.all([import("./advanced/AdvancedMode"), import("./device/DeviceMode")]);
+      await Promise.all([import("./advanced/AdvancedMode")]);
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     afterAll(async () => {
@@ -144,6 +145,11 @@ describe.each([...BOARDS, ...PROFILE_BOARDS])("%s", (_board, spec) => {
 
         expect(draw(<DetailsSection />)).toContain('value="my-layout"');
         expect(draw(<FirmwareOptions />)).not.toBe("");
+        expect(draw(<RoomSection />)).toContain("data-room-row");
+        if (bundle.session.kind !== "offline") {
+          expect(draw(<ThisKeyboardSection />)).toContain('data-fold="about"');
+          expect(draw(<TestKeysSection />)).toContain('data-testid="key-tester"');
+        }
         const lit = capabilities.has("lighting.state");
         expect(lit).toBe(spec.capabilities.lighting_enabled);
         if (lit) expect(draw(<LightsEffects />)).toContain("Background");

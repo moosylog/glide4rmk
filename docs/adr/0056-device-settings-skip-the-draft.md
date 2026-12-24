@@ -26,4 +26,4 @@ ADR 0055 put every Live edit on the write path and made `src/architecture/live-w
 
 ## Kept true by
 
-`src/architecture/live-writes.test.ts`, `src/workbench/io-device.test.ts`, `src/ui/device/DeviceMode.test.tsx`, `src/ui/device/device-settings.click.test.tsx`
+`src/architecture/live-writes.test.ts`, `src/workbench/io-device.test.ts`, `src/ui/properties/ThisKeyboardSection.click.test.tsx`

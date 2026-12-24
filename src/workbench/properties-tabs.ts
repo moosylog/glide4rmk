@@ -4,7 +4,7 @@
 
 import type { CapabilityId } from "../capabilities";
 
-export type PropertiesTab = "details" | "room" | "options" | "studio" | "insights";
+export type PropertiesTab = "details" | "room" | "options" | "studio" | "keyboard" | "testkeys";
 
 /** A tab's words in ui/terms-properties.ts; the timings tab keeps its old id. */
 export const tabTerm = (tab: PropertiesTab) => `properties.${tab === "options" ? "timings" : tab}` as const;
@@ -19,7 +19,7 @@ export const hasLighting = (has: (capability: CapabilityId) => boolean): boolean
 /** The window's tabs in order, under their two headings. */
 export const PROPERTIES_GROUPS = [
   { id: "layout", tabs: ["details", "room", "options", "studio"] },
-  { id: "keyboard", tabs: ["insights"] },
+  { id: "keyboard", tabs: ["keyboard", "testkeys"] },
 ] as const satisfies readonly { id: string; tabs: readonly PropertiesTab[] }[];
 
 /** The tabs offered, in the window's order. `connected`: a keyboard, not a file. */
@@ -29,7 +29,8 @@ export function propertiesTabsOffered(has: (capability: CapabilityId) => boolean
     room: true,
     options: true,
     studio: has("lighting.scenes") || has("lighting.program"),
-    insights: connected,
+    keyboard: connected,
+    testkeys: connected,
   };
   return (Object.keys(offered) as PropertiesTab[]).filter((tab) => offered[tab]);
 }

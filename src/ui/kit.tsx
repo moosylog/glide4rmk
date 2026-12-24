@@ -7,12 +7,15 @@ import { cx } from "./cx";
 export function Panel({
   children,
   className,
+  "data-card": card,
 }: {
   children: ReactNode;
   className?: string;
+  /** Names the card for tests. */
+  "data-card"?: string;
 }) {
   return (
-    <div className={cx("rounded-xl border border-line-soft bg-panel", className)}>
+    <div data-card={card} className={cx("rounded-xl border border-line-soft bg-panel", className)}>
       {children}
     </div>
   );

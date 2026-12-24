@@ -1,5 +1,5 @@
-// Live mode (Properties → Insights): previews live maintenance-mode and
-// automatic split-link rules on the canvas and shows their state in the panel.
+// Live mode (Properties → Test keys): previews live maintenance-mode and
+// automatic split-link rules on the canvas.
 
 import { describe, expect, it } from "vitest";
 import { mockProvider } from "../../session/mock/board";
@@ -37,7 +37,7 @@ describe("LiveMode maintenance and split-link preview", () => {
     rule(1, splitColor, { split_transport: { link: "Wired", force: "Auto" } }),
   ];
 
-  it("lights matching maintenance and split-link rules and reports both in the device panel", async () => {
+  it("lights matching maintenance and split-link rules", async () => {
     const html = await renderOnBoard(
       {
         ...glove80Board,
@@ -53,8 +53,6 @@ describe("LiveMode maintenance and split-link preview", () => {
     );
     expect(html).toContain(effectColor(maintColor));
     expect(html).toContain(effectColor(splitColor));
-    expect(html).toContain("locked · default unlocked");
-    expect(html).toContain("wired · auto");
   });
 
   it("leaves maintenance and split-link rules dark when their live state is unknown", async () => {
@@ -78,8 +76,6 @@ describe("LiveMode maintenance and split-link preview", () => {
       });
       expect(html).not.toContain(effectColor(maintColor));
       expect(html).not.toContain(effectColor(splitColor));
-      expect(html).not.toContain(">Maintenance<");
-      expect(html).not.toContain(">Split link<");
     } finally {
       await session.close();
     }

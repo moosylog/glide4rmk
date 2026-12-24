@@ -10,7 +10,6 @@ export type Mode =
   | "forks"
   | "profiles"
   | "transforms"
-  | "device"
   | "usage";
 
 /** Which lights a preview shows: the keyboard as it is now (its active layers

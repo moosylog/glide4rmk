@@ -9,7 +9,7 @@ beforeAll(async () => {
   flows = (await shippedFlows()).flows;
 });
 
-const EVERY_SECTION: Mode[] = ["keymap", "usage", "morse", "macros", "forks", "profiles", "transforms", "device"];
+const EVERY_SECTION: Mode[] = ["keymap", "usage", "morse", "macros", "forks", "profiles", "transforms"];
 
 /** A keyboard with everything (lights, touchpads, Bluetooth, tap-hold profiles) unless told otherwise. */
 function facts(over: Partial<WantFacts> & { missing?: string[] } = {}): WantFacts {
@@ -51,8 +51,8 @@ describe("findWhatYouWant", () => {
     expect(ids(findWhatYouWant(facts({ missing: ["bluetooth"] }), "bluetooth"))).not.toContain("bluetooth");
     // A Flow it cannot run (home-row mods need tap-hold profiles) is not offered either.
     expect(ids(findWhatYouWant(facts({ missing: ["behaviors.profiles"] }), "home row mods"))).not.toContain("flow:hrm_create");
-    // A section it does not offer: a file has no Device screen.
-    const file = facts({ connected: false, sections: EVERY_SECTION.filter((section) => section !== "device") });
+    // A file has no keyboard to look at.
+    const file = facts({ connected: false });
     expect(ids(findWhatYouWant(file, "update firmware"))).not.toContain("device");
   });
 

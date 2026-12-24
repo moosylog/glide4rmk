@@ -19,7 +19,7 @@ What a connected keyboard (or a file) can do, decided once at connect, so screen
 
 ## Tests
 
-`src/capabilities/capabilities.test.ts`, `offer.test.ts`; `src/ui/device/DeviceMode.test.tsx`; `src/architecture/probing.test.ts` with `probing.baseline.json` (may only shrink); `src/architecture/board-facts.test.ts`; `src/workbench/io-features.test.ts`.
+`src/capabilities/capabilities.test.ts`, `offer.test.ts`; `src/ui/properties/ThisKeyboardSection.click.test.tsx`; `src/architecture/probing.test.ts` with `probing.baseline.json` (may only shrink); `src/architecture/board-facts.test.ts`; `src/workbench/io-features.test.ts`.
 
 ## Known limits
 

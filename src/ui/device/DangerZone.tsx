@@ -6,6 +6,7 @@ import { WarningIcon } from "../icons";
 import { askConfirm, type ConfirmRequest } from "../messages/store";
 import { useTerms, type TermLookup } from "../terms";
 import { useHoldOpen } from "../properties/store";
+import { useCapability } from "../use-capabilities";
 
 type DangerAction = "bootloader" | "wipe";
 
@@ -44,6 +45,8 @@ export function DangerZone() {
   const [error, setError] = useState<{ action: DangerAction; message: string } | null>(null);
   const [done, setDone] = useState<DangerAction | null>(null);
   const offline = bundle.session.kind === "offline";
+  // Only a keyboard that keeps changes has anything to wipe.
+  const storage = useCapability("storage");
   useHoldOpen(busy !== null);
 
   const fire = async (action: DangerAction) => {
@@ -100,7 +103,7 @@ export function DangerZone() {
         <div className="mt-2 text-body text-danger">Failed: {error.message}</div>
       )}
 
-      <div className="mt-4 border-t border-line-soft pt-4">
+      {storage && <div className="mt-4 border-t border-line-soft pt-4">
         <p className="text-body leading-relaxed text-mute">
           {term("device.wipeDesc")}
         </p>
@@ -108,7 +111,7 @@ export function DangerZone() {
         {error?.action === "wipe" && (
           <div className="mt-2 text-body text-danger">Failed: {error.message}</div>
         )}
-      </div>
+      </div>}
     </Panel>
   );
 }

@@ -1,29 +1,24 @@
-// Live mode: a read-only observatory. It never writes to the session — it
+// What the keyboard is doing now (folded in Properties → Test keys). Read-only: It never writes to the session — it
 // renders what the device should currently be showing (composited lighting +
 // effective key bindings) from the last-known state, and a layer-stack view
 // backed by the firmware's complete active-layer snapshot.
 
 import { useEffect, useMemo } from "react";
 import type { ModifierCombination } from "../../model/action-types";
-import { describeMaintenanceMode, describeSplitTransport } from "../../model/device-state";
 import type { KeyView } from "../../model/keyboard";
 import { BoardWell, KeyboardCanvas } from "../KeyboardCanvas";
 import type { KeyDecor } from "../KeyboardCanvas";
 import { useDevice, useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { cssEmissiveRgb, hsvToRgb } from "../../model/lighting/color";
-import { InspectorShell, Panel, Row, SectionLabel } from "../kit";
+import { Panel, Row, SectionLabel } from "../kit";
 import { cx } from "../cx";
-import { sessionKindLabel } from "../session-labels";
 import { compositeScenes, effectiveAction } from "../../model/lighting/compositor";
 import { keyActionHoldsShift, liveKeyActionGlyph, reportedShiftState } from "./characters";
 import { LockIndicators } from "./LockIndicators";
 import { useMatrixPoll } from "../matrix-poll";
-import { layersInMask } from "../../model/lighting/wake-layers";
 import { effectAnim, effectColor } from "../lighting/decor";
-import { effectLabel } from "../lighting/effectLabel";
 import { useTextContext } from "../useKeyText";
-import { layerRef } from "../labels";
 import { useTerms } from "../terms";
 import { extensionOf, lightingStateOf, outputModeOf, scenePolicyOf } from "../../workbench/wanted";
 
@@ -47,10 +42,11 @@ const MODIFIER_LABELS: Array<[keyof ModifierCombination, string]> = [
 
 function ModifierRow() {
   const device = useDevice();
+  const term = useTerms();
   if (!device.modifierState) return null;
   const active = MODIFIER_LABELS.filter(([key]) => device.modifierState?.[key]);
   return (
-    <Row label="Resolved modifiers">
+    <Row label={term("live.modifiers")}>
       <span className="flex flex-wrap justify-end gap-1">
         {active.length === 0
           ? "none"
@@ -69,6 +65,7 @@ function ModifierRow() {
 
 /** Every layer's authoritative active/default status, ordered by index. */
 function LayerStack() {
+  const term = useTerms();
   const { bundle, state } = useWorkbench();
   const device = useDevice();
   const numLayers = bundle.caps.num_layers;
@@ -85,7 +82,7 @@ function LayerStack() {
 
   return (
     <Panel className="p-4">
-      <SectionLabel>Layer stack</SectionLabel>
+      <SectionLabel>{term("live.layers")}</SectionLabel>
       <div className="mt-2.5 flex flex-col gap-1">
         {rows.map((i) => {
           const active = activeLayers.has(i);
@@ -136,10 +133,7 @@ function LayerStack() {
           );
         })}
       </div>
-      <p className="mt-2.5 text-caption leading-relaxed text-faint">
-        Precedence is by layer index — highest active layer wins; activation order never matters.
-        Transparent keys fall through the remaining active layers.
-      </p>
+      <p className="mt-2.5 text-caption leading-relaxed text-faint">{term("live.layersHint")}</p>
     </Panel>
   );
 }
@@ -149,7 +143,6 @@ export function LiveMode() {
   const term = useTerms();
   const device = useDevice();
   const text = useTextContext();
-  const layerNames = text.names;
   const capabilities = useCapabilities();
   const cols = bundle.caps.num_cols;
   useEffect(() => {
@@ -162,7 +155,6 @@ export function LiveMode() {
   const outputMode = outputModeOf(state);
   const extension = extensionOf(state);
   const outputOn = outputMode?.effective_enabled ?? lighting?.output_enabled ?? false;
-  const wakeLayers = outputMode ? layersInMask(outputMode.wake_layers, bundle.caps.num_layers) : [];
   const bg = lighting?.background;
   const bgOn = outputOn && (bg?.enabled ?? false);
   const extensionActive = capabilities.has("lighting.extension");
@@ -255,8 +247,8 @@ export function LiveMode() {
     .join(" | ");
 
   return (
-    <>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 max-lg:min-h-[380px]">
+    <div className="flex flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-2">
         <div className="flex items-center gap-3 px-1">
           <SectionLabel>{term("section.live")}</SectionLabel>
           <span
@@ -268,163 +260,41 @@ export function LiveMode() {
               {activeLabel}
             </span>
           </span>
-          <div className="flex-1" />
-          <span className="text-small text-faint">computed from last-known state</span>
         </div>
-        <BoardWell model={bundle.model}>
-          {bgColor && (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 rounded-2xl"
-              style={{ background: bgColor, opacity: 0.14 }}
+        <div className="relative h-72 shrink-0">
+          <BoardWell model={bundle.model} className="h-full">
+            {bgColor && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 rounded-2xl"
+                style={{ background: bgColor, opacity: 0.14 }}
+              />
+            )}
+            <KeyboardCanvas
+              model={bundle.model}
+              interactive={false}
+              className="relative h-full w-full"
+              decorFor={decorFor}
             />
-          )}
-          <KeyboardCanvas
-            model={bundle.model}
-            interactive={false}
-            className="relative h-full w-full"
-            decorFor={decorFor}
-          />
-        </BoardWell>
-        <div className="px-1 text-small leading-relaxed text-faint">
-          {outputOn ? (
-            <>
-              Composited preview: scene lighting and the overlay over each key's effective binding.
-              {bgOn && !extensionActive && " The firmware background fills keys without a higher-priority source."}
-              {extensionActive &&
-                " The animated extension runs on the device; its selected effect is reported below, while its moving frames are not available over the protocol."}
-            </>
-          ) : (
-            "Lighting output is off — the device is dark. Key labels show each key's effective binding."
-          )}
+          </BoardWell>
         </div>
+        <p className="px-1 text-small leading-relaxed text-faint">
+          {term(!outputOn ? "live.dark" : extensionActive ? "live.moving" : "live.preview")}
+        </p>
       </div>
 
-      <InspectorShell>
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-          <LayerStack />
-
+      <div className="flex flex-col gap-4">
+        <LayerStack />
+        {(device.ledIndicator || device.modifierState) && (
           <Panel className="p-4">
-            <div className="flex items-center justify-between">
-              <SectionLabel>Lighting output</SectionLabel>
-              <span
-                className={cx(
-                  "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-caption font-medium",
-                  outputOn ? "border-ok/50 text-ok" : "border-line text-faint",
-                )}
-              >
-                <span className={cx("size-1.5 rounded-full", outputOn ? "bg-ok" : "bg-line-strong")} />
-                {outputOn ? "on" : "off"}
-              </span>
+            <div className="flex items-center justify-between gap-2">
+              <SectionLabel>{term("live.computer")}</SectionLabel>
+              <LockIndicators />
             </div>
-            {lighting ? (
-              <div className="mt-2 flex flex-col divide-y divide-line-soft">
-                <Row label={term("rgb.brightness")}>{lighting.output_brightness}</Row>
-                <Row label={term("rgb.background")}>
-                  {bg?.enabled ? (
-                    <span className="flex items-center gap-2">
-                      <span
-                        className="size-3 rounded-full border border-line"
-                        style={{ background: wireHsvCss(bg.hue, bg.saturation, bg.value) }}
-                      />
-                      {bg.mode}
-                    </span>
-                  ) : (
-                    "off"
-                  )}
-                </Row>
-                <Row label="Compositing">
-                  <span className="text-right">
-                    {state.reports.lighting.compiledPolicy && (
-                      <span className="block">
-                        Firmware: {state.reports.lighting.compiledPolicy === "ActiveStack" ? "stack" : "effective"}
-                      </span>
-                    )}
-                    {scenePolicyOf(state) && (
-                      <span className="block">
-                        Overrides: {scenePolicyOf(state) === "ActiveStack" ? "stack" : "effective"}
-                      </span>
-                    )}
-                    {!state.reports.lighting.compiledPolicy && !scenePolicyOf(state) && "—"}
-                  </span>
-                </Row>
-                {state.reports.lighting.outputMode && (
-                  <>
-                    <Row label="Output policy">{state.reports.lighting.outputMode.mode}</Row>
-                    <Row label="Power scope">{state.reports.lighting.outputMode.powered_only_scope}</Row>
-                    <Row label="Power input">
-                      {state.reports.lighting.outputMode.powered ? "USB powered" : "battery"}
-                    </Row>
-                    <Row label="Wake layers">
-                      {wakeLayers.length === 0
-                        ? "—"
-                        : `${wakeLayers.map((layer) => layerRef(layerNames, layer, `L${layer}`)).join(", ")}${state.reports.lighting.outputMode.wake_active ? " · active" : ""}`}
-                    </Row>
-                  </>
-                )}
-                {state.reports.lighting.conditionalScenes.length > 0 && (
-                  <Row label="Conditional cells">{state.reports.lighting.conditionalScenes.length}</Row>
-                )}
-                {(state.reports.lighting.controls.output_toggle_user_action !== undefined ||
-                  state.reports.lighting.outputMode?.cycle_user_action !== undefined) && (
-                  <Row label="Board controls">
-                    <span className="text-right">
-                      {state.reports.lighting.controls.output_toggle_user_action !== undefined && (
-                        <span className="block">
-                          Toggle · U{state.reports.lighting.controls.output_toggle_user_action}
-                        </span>
-                      )}
-                      {state.reports.lighting.outputMode?.cycle_user_action !== undefined && (
-                        <span className="block">
-                          Policy · U{state.reports.lighting.outputMode.cycle_user_action}
-                        </span>
-                      )}
-                    </span>
-                  </Row>
-                )}
-                {extension && (
-                  <>
-                    <Row label="Extension effect">
-                      {effectLabel(term, bundle.extensionEffectNames[extension.state.effect] ?? `#${extension.state.effect}`)}
-                    </Row>
-                    <Row label="Extension palette">
-                      {bundle.extensionPaletteNames[extension.state.palette] ??
-                        `#${extension.state.palette}`}
-                    </Row>
-                    <Row label="Extension value / speed">
-                      {extension.state.value} / {extension.state.speed}
-                    </Row>
-                  </>
-                )}
-              </div>
-            ) : (
-              <div className="mt-2 text-body text-faint">Lighting state unavailable.</div>
-            )}
+            <ModifierRow />
           </Panel>
-
-          <Panel className="p-4">
-            <div className="flex items-center justify-between">
-              <SectionLabel>{term("area.device")}</SectionLabel>
-              <LockIndicators title="Host lock indicators, live from the device" />
-            </div>
-            <div className="mt-2 flex flex-col divide-y divide-line-soft">
-              <Row label={term("device.product")}>{bundle.info.product_name}</Row>
-              <Row label={term("device.serial")} mono>
-                {bundle.info.serial_number || "—"}
-              </Row>
-              <Row label={term("device.transport")}>{sessionKindLabel(bundle.session.kind, term)}</Row>
-              {device.connection && <Row label="Preferred">{device.connection.preferred}</Row>}
-              {device.maintenanceMode && (
-                <Row label="Maintenance">{describeMaintenanceMode(device.maintenanceMode)}</Row>
-              )}
-              {describeSplitTransport(device.splitTransport) && (
-                <Row label="Split link">{describeSplitTransport(device.splitTransport)}</Row>
-              )}
-              <ModifierRow />
-            </div>
-          </Panel>
-        </div>
-      </InspectorShell>
-    </>
+        )}
+      </div>
+    </div>
   );
 }

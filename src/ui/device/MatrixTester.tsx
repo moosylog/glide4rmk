@@ -1,13 +1,34 @@
-// Poll the live key matrix and light up whatever is physically pressed.
+// The key tester: poll the live key matrix and light up whatever is physically
+// pressed, on the layout the keyboard reports. While it runs the window stays
+// open and the keys pressed do nothing here, Esc included.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { KeyboardCanvas } from "../KeyboardCanvas";
 import { useWorkbench } from "../state";
 import { useMatrixPoll } from "../matrix-poll";
-import { Button, Panel, SectionLabel } from "../kit";
-import { SpinnerIcon } from "../icons";
+import { Button, Panel } from "../kit";
 import { useTerms } from "../terms";
 import { useHoldOpen } from "../properties/store";
+
+/** A key is drawn at least this wide, so a big board scrolls sideways on a phone. */
+const KEY_WIDTH = 48;
+
+/** The keys typed during a test belong to the test: they press no button, move no focus and undo nothing. */
+function useSwallowKeys(active: boolean): void {
+  useEffect(() => {
+    if (!active) return;
+    const swallow = (event: KeyboardEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    window.addEventListener("keydown", swallow, true);
+    window.addEventListener("keyup", swallow, true);
+    return () => {
+      window.removeEventListener("keydown", swallow, true);
+      window.removeEventListener("keyup", swallow, true);
+    };
+  }, [active]);
+}
 
 export function MatrixTester() {
   const { bundle } = useWorkbench();
@@ -15,39 +36,25 @@ export function MatrixTester() {
   const cols = bundle.caps.num_cols;
   const [active, setActive] = useState(false);
   useHoldOpen(active);
+  useSwallowKeys(active);
   const indices = useMatrixPoll(active);
   const pressed = useMemo(() => new Set(indices), [indices]);
 
   return (
     <Panel className="p-4">
-      <div className="flex items-center gap-3">
-        <SectionLabel>{term("device.matrixTester")}</SectionLabel>
-        {active && (
-          <span className="flex items-center gap-1.5 text-small text-accent">
-            <SpinnerIcon size={11} />
-            polling
-          </span>
-        )}
-        <div className="flex-1" />
-        {active && (
-          <span className="tnum text-body text-mute">
-            {pressed.size} key{pressed.size === 1 ? "" : "s"} down
-          </span>
-        )}
-        <Button
-          variant={active ? "outline" : "primary"}
-          className="py-1"
-          onClick={() => setActive((v) => !v)}
-        >
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant={active ? "outline" : "primary"} className="py-1" onClick={() => setActive((v) => !v)}>
           {active ? term("device.stopTest") : term("device.testMatrix")}
         </Button>
+        {active && <span className="tnum text-body text-mute">{term("tester.down", { count: pressed.size })}</span>}
       </div>
-      {active ? (
-        <div className="canvas-well mt-3 rounded-xl border border-line-soft px-6 py-4">
+      <p className="mt-2 text-body leading-relaxed text-mute">{term("device.matrixTesterHint")}</p>
+      <div data-testid="key-tester" className="canvas-well mt-3 overflow-x-auto rounded-xl border border-line-soft p-3">
+        <div style={{ minWidth: cols * KEY_WIDTH }}>
           <KeyboardCanvas
             model={bundle.model}
             interactive={false}
-            className="mx-auto max-h-48 w-full"
+            className="mx-auto max-h-72 w-full"
             decorFor={(key) => {
               const down = pressed.has(key.row * cols + key.col);
               return {
@@ -58,11 +65,7 @@ export function MatrixTester() {
             }}
           />
         </div>
-      ) : (
-        <p className="mt-2 text-body leading-relaxed text-mute">
-          {term("device.matrixTesterHint")}
-        </p>
-      )}
+      </div>
     </Panel>
   );
 }

@@ -31,7 +31,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0012](0012-sync.md) | One write path: plan the difference, write only that | Accepted; replaced in part by 0021; amended by 0055 |
 | [0013](0013-one-history-one-gate.md) | One document, one history, one gate: adopted module by module | Accepted; amended by 0018 |
 | [0014](0014-themes-preferences-key-faces.md) | GLIDE's themes, Settings and key faces | Accepted |
-| [0015](0015-layout-properties.md) | Layout properties, as in GLIDE | Accepted |
+| [0015](0015-layout-properties.md) | Layout properties, as in GLIDE | Accepted; amended by 0124 |
 | [0016](0016-rgb-lighting-the-glide-way.md) | RGB lighting the GLIDE way | Accepted; amended by 0024, 0068, 0100 |
 | [0017](0017-a-core-for-the-workbench.md) | A core for the workbench | Accepted |
 | [0018](0018-the-draft-is-a-wanted-image.md) | The draft is a wanted image beside its base; one history in Draft and Live | Accepted; amended by 0022; replaced in part by 0058 |
@@ -139,4 +139,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0121](0121-status-lights-are-cards.md) | A status light is a card, for the layer shown | Accepted |
 | [0122](0122-one-color-field.md) | One color field, and two color palettes | Accepted |
 | [0123](0123-offline-limits.md) | Offline limits are a keyboard's last report, or the profile's | Accepted |
+| [0124](0124-keyboard-in-properties.md) | The keyboard's own pages live in Properties | Accepted |
 <!-- /adr-index -->

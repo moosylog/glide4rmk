@@ -25,6 +25,7 @@ import { TIMING_TERMS } from "./terms-timing";
 import { WANT_TERMS } from "./terms-want";
 import { ROOM_TERMS } from "./terms-room";
 import { PROPERTIES_TERMS } from "./terms-properties";
+import { KEYBOARD_TERMS } from "./terms-keyboard";
 
 export type Wording = "technical" | "friendly";
 
@@ -54,6 +55,7 @@ export const TERMS = {
   ...WANT_TERMS,
   ...ROOM_TERMS,
   ...PROPERTIES_TERMS,
+  ...KEYBOARD_TERMS,
   // Windows the top bar opens, named the same wherever they are pointed to.
   "flows.title": { technical: "Flows Automations", friendly: "Flows Automations" },
   "properties.title": { technical: "Properties", friendly: "Properties" },
@@ -67,7 +69,6 @@ export const TERMS = {
   "section.forks": { technical: "Forks", friendly: "Modifier Swap" },
   "section.profiles": { technical: "Profiles", friendly: "Tap timing" },
   "section.transforms": { technical: "Transforms", friendly: "Quick changes" },
-  "section.device": { technical: "Device", friendly: "Keyboard" },
   "section.usage": { technical: "All your behaviors", friendly: "All your behaviors" },
   "section.live": { technical: "Live", friendly: "Live view" },
   // One of a library kind: "New tap pattern", "Fork 3".

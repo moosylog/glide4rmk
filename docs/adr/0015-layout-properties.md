@@ -1,6 +1,6 @@
 # 0015. Layout properties, as in GLIDE
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0124
 
 **History:** Accepted (asked by the project owner: GLIDE's Layout properties with what GLIDE4RMK has, GLIDE's icons for it and for Settings).
 

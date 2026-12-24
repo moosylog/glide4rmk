@@ -32,7 +32,7 @@ top bar:  … [File] [Screens]          [🔍 What do you want to do?] [↶][↷
 - **Before a search:** the intro and every place offered, in a fixed order; no Flows (the Flows window browses them).
 - **Searching:** Flows Automations, then How do I…; a group with nothing is not shown.
 - **Nothing found:** one line, with the Flows window as the other way.
-- **What the keyboard cannot do:** not offered at all. A Flow for another keyboard or one it cannot run, a section it lacks (a file has no Device screen), lights without their capability, a touchpad without `pointing`, Bluetooth without the `bluetooth` capability.
+- **What the keyboard cannot do:** not offered at all. A Flow for another keyboard or one it cannot run, a section it lacks (a file has no This keyboard tab), lights without their capability, a touchpad without `pointing`, Bluetooth without the `bluetooth` capability.
 
 ## What GLIDE has that is not here
 

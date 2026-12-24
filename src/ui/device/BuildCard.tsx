@@ -30,7 +30,7 @@ export function BuildCard({ build }: { build: BuildInfo | null }) {
     state === "different" ? <span className="ml-1.5 text-warn">≠</span> : null;
 
   return (
-    <Panel className="col-span-2 p-4">
+    <Panel className="p-4">
       <SectionLabel>{term("device.build")}</SectionLabel>
       <div className="mt-2 flex flex-col divide-y divide-line-soft">
         <Row label={term("device.firmware")} mono>

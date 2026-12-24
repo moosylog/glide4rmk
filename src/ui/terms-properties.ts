@@ -20,9 +20,11 @@ export const PROPERTIES_TERMS = {
     technical: "An effect from RGB Studio on the keyboard: run as it is where the firmware takes effect programs, or put on a layer.",
     friendly: "An effect from RGB Studio on your keyboard: run it as it is where your keyboard can, or put it on a layer.",
   },
-  "properties.insights": { technical: "Insights", friendly: "Insights" },
-  "properties.insights.help": {
-    technical: "What the keyboard is doing now: its active layers, lights and keys, as it reports them.",
-    friendly: "What your keyboard is doing now: its active layers, lights and keys.",
+  "properties.keyboard": { technical: "This keyboard", friendly: "This keyboard" },
+  "properties.keyboard.help": {
+    technical: "Device settings: each change is written at once, not drafted.",
+    friendly: "Changes here happen right away.",
   },
+  "properties.testkeys": { technical: "Test keys", friendly: "Test keys" },
+  "properties.testkeys.help": { technical: "Which switches the keyboard's matrix sees pressed.", friendly: "Check that every key works." },
 } satisfies Record<string, Term>;

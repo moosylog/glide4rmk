@@ -1,6 +1,7 @@
 // The app's areas, organized by what the person is doing rather than by
 // protocol surface: the keymap (the main screen, as in
-// GLIDE) and the screens the top bar opens over it. Files are the top bar's
+// GLIDE) and the Behaviors screens over it; the keyboard itself is in the
+// Properties window. Files are the top bar's
 // Open and Save. Each area holds sections; a section
 // is one screen. Which areas and sections exist comes from what the keyboard
 // and the session offer, never from a fixed list on screen.
@@ -8,7 +9,7 @@
 import type { Mode } from "../model/view-types";
 import type { TermId } from "./terms";
 
-export type AreaId = "layout" | "behaviors" | "device";
+export type AreaId = "layout" | "behaviors";
 
 /** A section is one screen; the workbench state names the one on show. */
 export type SectionId = Mode;
@@ -22,13 +23,10 @@ export const ALL_SECTIONS: readonly SectionId[] = [
   "forks",
   "profiles",
   "transforms",
-  "device",
 ];
 
 /** What decides which sections exist. Plain booleans, so this stays pure. */
 export interface AreaFacts {
-  /** A keyboard is attached (not a file opened offline). */
-  connected: boolean;
   morse: boolean;
   macros: boolean;
   forks: boolean;
@@ -68,7 +66,6 @@ export function areasFor(facts: AreaFacts): Area[] {
         ["transforms", true],
       ]),
     },
-    { id: "device", term: "area.device", sections: pick([["device", facts.connected]]) },
   ];
   return areas.filter((area) => area.sections.length > 0);
 }

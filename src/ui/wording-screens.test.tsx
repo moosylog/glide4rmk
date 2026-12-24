@@ -2,6 +2,7 @@
 // each shows the term in the voice it is in, and never the other voice's word
 // where the two differ.
 
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { newRule } from "../model/lighting/rules";
@@ -14,7 +15,11 @@ import { AllBehaviors } from "./behaviors/AllBehaviors";
 import { BehaviorLibrary } from "./behaviors/BehaviorLibrary";
 import { BleCard } from "./device/BleCard";
 import { CheckLayoutWindow } from "./check/CheckLayoutWindow";
-import { DeviceMode } from "./device/DeviceMode";
+import { BuildCard } from "./device/BuildCard";
+import { DangerZone } from "./device/DangerZone";
+import { DiagnosticsCard, LightingReport } from "./device/DiagnosticsCard";
+import { IdentityCard } from "./device/IdentityCard";
+import { MatrixTester } from "./device/MatrixTester";
 import { ConnectionChip } from "./draft/ConnectionChip";
 import { LightsKeyTab } from "./lighting/LightsKeyTab";
 import { LightsStatusTab } from "./lighting/LightsStatusTab";
@@ -109,29 +114,15 @@ describe.each(VOICES)("in the %s voice", (voice) => {
     speaks(transforms, voice, "transform.osSwap.title", "transform.osSwap.desc", "transform.osSwap.run");
   });
 
-  it("the Device screen's cards speak in both voices", async () => {
+  it("This keyboard's and Test keys' cards speak in both voices", async () => {
     speak(voice);
-    const html = await renderOnBoard(glove80Board, <DeviceMode />);
-    speaks(
-      html,
-      voice,
-      "device.identity",
-      "device.vidPid",
-      "device.rmkFirmware",
-      "device.rynkProtocol",
-      "device.build",
-      "device.battery",
-      "device.connection",
-      "device.transport",
-      "ble.name",
-      "device.matrixTester",
-      "device.testMatrix",
-      "device.diagnostics",
-      "device.lightingReport",
-      "device.dangerZone",
-      "device.bootloaderAction",
-      "device.wipeAction",
-    );
+    const draw = (node: ReactElement) => renderOnBoard(glove80Board, node);
+    speaks(await draw(<IdentityCard />), voice, "device.identity", "device.vidPid", "device.rmkFirmware", "device.rynkProtocol");
+    speaks(await draw(<BuildCard build={null} />), voice, "device.build");
+    speaks(await draw(<MatrixTester />), voice, "device.testMatrix");
+    speaks(await draw(<DiagnosticsCard />), voice, "device.diagnostics");
+    speaks(await draw(<LightingReport />), voice, "device.lightingReport");
+    speaks(await draw(<DangerZone />), voice, "device.dangerZone", "device.bootloaderAction", "device.wipeAction");
   });
 
   it("the Lights panel's Key tab and Custom timing fields speak in both voices", async () => {

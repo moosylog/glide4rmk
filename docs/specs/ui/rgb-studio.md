@@ -14,7 +14,7 @@ Custom RGB from RGB Studio does not work very well yet and is marked **Experimen
 | Top of the tab | "Experimental: an effect may look different from RGB Studio or be refused; without the Custom effect it can only breathe or stay still." (Friendly: "Experimental: your effect may look different here than in RGB Studio, or not work at all; on some keyboards it can only breathe or stay still.") |
 | "What do you want to do?" | the answer's title ends "(experimental)" and its tip says so |
 | The Lights panel's effects | the Custom card says "Experimental"; the line about what Run left running links "Show in RGB Studio (experimental)" |
-| The Custom effect's name elsewhere (the Effect switch, "why is this key lit?", Insights) | "Custom (experimental)" (`src/ui/lighting/effectLabel.ts`) |
+| The Custom effect's name elsewhere (the Effect switch, "why is this key lit?", This keyboard → Advanced) | "Custom (experimental)" (`src/ui/lighting/effectLabel.ts`) |
 
 ## Diagram
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The layout's name and keyboard, what it has beyond keys, and how much more fits. Lights are on the board ([lights.md](lights.md)).
+The layout's name and keyboard, what it has beyond keys, how much more fits, and the attached keyboard itself. Lights are on the board ([lights.md](lights.md)).
 
 ## Parts
 
@@ -15,7 +15,7 @@ The layout's name and keyboard, what it has beyond keys, and how much more fits.
 
 ## The window
 
-One window (`src/ui/properties/LayoutProperties.tsx`, `PropertiesNav.tsx`), opened by the sliders beside the layout's name. Tabs under two headings (`src/workbench/properties-tabs.ts`): Layout (Details, Room, Timings, RGB Studio) and, with a keyboard attached, Keyboard (Insights). On a phone the tabs wrap under their heading. Esc and a click outside close it, except during a key test, a firmware install or a reset (`useHoldOpen`, `store.ts`); Timings not yet saved are asked about first.
+One window (`src/ui/properties/LayoutProperties.tsx`, `PropertiesNav.tsx`), opened by the sliders beside the layout's name, or on This keyboard by the top bar's Keyboard button (ADR 0124). Tabs under two headings (`src/workbench/properties-tabs.ts`): Layout (Details, Room, Timings, RGB Studio) and, with a keyboard attached, Keyboard (This keyboard, Test keys). On a phone the tabs wrap under their heading. Esc and a click outside close it, except during a key test, a firmware install or a reset (`useHoldOpen`, `store.ts`); Timings not yet saved are asked about first.
 
 ## Room
 
@@ -30,6 +30,25 @@ One window (`src/ui/properties/LayoutProperties.tsx`, `PropertiesNav.tsx`), open
 - Combos, macros, tap patterns and Modifier Swap say "Almost full" or "Full" where they are made; Create is off when full. The hold-keys picker says when a hand does not fit.
 - A file, or a new layout, says whose limits it is held to: "These are the limits your keyboard last reported." or "These are the limits of the standard software for this keyboard." (ADR 0123).
 
+## This keyboard
+
+"Changes here happen right away." (ADR 0056). A card only for what the keyboard has; folds draw, and read the keyboard, once opened.
+
+| Part | Files |
+|---|---|
+| The tab | `src/ui/properties/ThisKeyboardSection.tsx`, `Fold.tsx` |
+| Battery of each part that reports one | `src/ui/device/BatteryCard.tsx` |
+| Firmware, where a firmware channel is offered: one button, "Download…" in the browser, install in the desktop app | `src/ui/device/FirmwareUpdateCard.tsx` |
+| Bluetooth profiles from 1; Forget and Forget all in the ⋮ menu, asked first; Follow the cable | `src/ui/device/BleCard.tsx` |
+| Folded: About (identity, versions); Advanced (split link speed, connection log, how the lights behave, lighting summary); Reset and flashing (wipe only where the keyboard has storage) | `src/ui/device/` |
+
+## Test keys
+
+| Part | Files |
+|---|---|
+| The key tester, drawn from the layout the keyboard reports. While testing, key presses do nothing in the app. On a phone only the picture scrolls sideways | `src/ui/properties/TestKeysSection.tsx`, `src/ui/device/MatrixTester.tsx` |
+| Folded "What the keyboard is doing now": keys and lights as they should be now, the layers that are on, what the computer reports | `src/ui/live/LiveMode.tsx` |
+
 ## Tests
 
-`src/ui/properties/AddOnsSection.test.tsx` `src/model/room.test.ts`, `src/ui/properties/RoomSection.click.test.tsx`
+`src/ui/properties/AddOnsSection.test.tsx` `src/model/room.test.ts`, `src/ui/properties/RoomSection.click.test.tsx` `src/ui/properties/PropertiesWindow.click.test.tsx` `src/ui/properties/ThisKeyboardSection.click.test.tsx` `src/ui/properties/TestKeysSection.click.test.tsx` `src/ui/live/LiveMode.test.tsx`

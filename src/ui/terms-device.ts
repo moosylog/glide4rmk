@@ -1,8 +1,7 @@
-// The Device / Keyboard screen's words, in both voices (ADR 0006, 0040):
-// identity, build, firmware update, capabilities, battery, connection,
-// Bluetooth profiles, split link latency, matrix tester, diagnostics and
-// danger zone. Part of the one table in ./terms.ts, kept apart so each file
-// stays short.
+// The keyboard's own cards, in both voices (ADR 0006, 0040): identity, build,
+// firmware update, battery, Bluetooth profiles, split link latency, key tester,
+// connection log and reset (Properties → This keyboard and Test keys). Part of
+// the one table in ./terms.ts, kept apart so each file stays short.
 
 import type { Term } from "./terms";
 
@@ -18,20 +17,9 @@ export const DEVICE_TERMS = {
     friendly: "Type to the computer paired on profile {slot}",
   },
   "ble.forget": { technical: "Clear bond", friendly: "Forget computer" },
-  "ble.forgetTitle": {
-    technical: "Clear the bond stored in profile {slot}",
-    friendly: "Forget the computer paired on profile {slot}",
-  },
   "ble.forgetAll": { technical: "Clear all", friendly: "Forget all" },
-  "ble.forgetAllTitle": {
-    technical: "Clear every host bond (split-half and dongle bonds stay)",
-    friendly: "Forget every paired computer",
-  },
-  "ble.confirmForgetAll": { technical: "Confirm clear all", friendly: "Forget every computer" },
-  "ble.peripherals": { technical: "Peripherals", friendly: "Other halves" },
-  "ble.peripheral": { technical: "Peripheral {n}", friendly: "Half {n}" },
 
-  // Identity, build & connection cards (ui/device/DeviceMode.tsx, BuildCard.tsx)
+  // Identity, build & connection cards (ui/device/IdentityCard.tsx, BuildCard.tsx)
   "device.identity": { technical: "Identity", friendly: "About this keyboard" },
   "device.product": { technical: "Product", friendly: "Product" },
   "device.manufacturer": { technical: "Manufacturer", friendly: "Manufacturer" },
@@ -44,23 +32,12 @@ export const DEVICE_TERMS = {
   "device.clientRev": { technical: "This client · {input}", friendly: "App · {input}" },
   "device.battery": { technical: "Battery", friendly: "Battery" },
   "device.connection": { technical: "Connection", friendly: "Connection" },
-  "device.session": { technical: "Session", friendly: "Connected device" },
   "device.transport": { technical: "Transport", friendly: "Connected over" },
 
-  // Capabilities & transport policy (ui/device/DeviceMode.tsx, AutoSwitchToggle.tsx). {count} is a number.
-  "device.capabilities": { technical: "Capabilities", friendly: "What it can do" },
-  "device.matrix": { technical: "Matrix", friendly: "Key grid" },
+  // Follow the cable (ui/device/AutoSwitchToggle.tsx)
   "device.encoders": { technical: "Encoders", friendly: "Knobs" },
   "device.macroSpace": { technical: "Macro space", friendly: "Room for macros" },
-  "device.leds": { technical: "LEDs", friendly: "Key lights" },
-  "device.storage": { technical: "persistent storage", friendly: "keeps changes" },
-  "device.lighting": { technical: "RGB lighting", friendly: "RGB lights" },
-  "device.split": { technical: "split · {count}p", friendly: "{halves} halves" },
   "device.bluetooth": { technical: "BLE · {count} profiles", friendly: "Bluetooth · {count} profiles" },
-  "device.bulk": { technical: "bulk transfer", friendly: "fast transfer" },
-  "device.centralHalf": { technical: "central half", friendly: "main half" },
-  "device.status": { technical: "Status", friendly: "Status" },
-  "device.preferred": { technical: "Preferred output", friendly: "Typing goes to" },
   "device.followCable": { technical: "Auto-switch transport", friendly: "Follow the cable" },
   "device.followCableHint": {
     technical: "Plugging USB in prefers USB; unplugging prefers BLE again. Output keys still override it until the cable next moves.",
@@ -69,7 +46,6 @@ export const DEVICE_TERMS = {
 
   // Firmware update card (ui/device/FirmwareUpdateCard.tsx)
   "device.firmwareUpdate": { technical: "Firmware update", friendly: "Firmware update" },
-  "device.channel": { technical: "Channel", friendly: "Release channel" },
   "device.installed": { technical: "Installed", friendly: "Installed" },
   "device.latest": { technical: "Latest", friendly: "Latest" },
   "device.installFirmware": { technical: "Install latest firmware…", friendly: "Install update…" },
@@ -88,7 +64,6 @@ export const DEVICE_TERMS = {
   "device.restoreAuto": { technical: "Restore automatic", friendly: "Follow power automatically" },
 
   // Matrix tester card (ui/device/MatrixTester.tsx)
-  "device.matrixTester": { technical: "Matrix tester", friendly: "Key tester" },
   "device.testMatrix": { technical: "Test matrix", friendly: "Test keys" },
   "device.stopTest": { technical: "Stop test", friendly: "Stop test" },
   "device.matrixTesterHint": {

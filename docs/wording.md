@@ -15,8 +15,8 @@ What the two voices of the app's words (`src/ui/terms.ts`, ADR 0006 and 0040) do
 | Behavior editors (macro, tap pattern, fork, profile) | macro step words (Tap, Press, Release, Text, Wait) | a Visual \| layout file switch in the header, as GLIDE's Visual \| DTS |
 | Transforms (Quick changes) | — | the operation's name (`swap_keys`) and its inputs, as Flows call it |
 | Profiles | "None created yet", "Create" | the profile's layout-file keys |
-| Device | — | the capability record's field names (`max_combos`, `num_ble_profiles`) next to each fact |
-| Live view | "Layer stack" | the active-layer bitmask and modifier byte as Rynk reports them |
+| Properties → This keyboard | — | the capability record's field names (`max_combos`, `num_ble_profiles`) next to each fact |
+| Properties → Test keys, doing now | "Layer stack" | the active-layer bitmask and modifier byte as Rynk reports them |
 | Properties → Details | — | the capability record's field names |
 | Properties → Timings, Add-ons | — | each option's key in the layout file |
 | Lights panel → Colors, each layer's lights | — | scene counts as the firmware gives them |

@@ -14,6 +14,7 @@ import { describeBuild, parseBuildLabel } from "../../session/build-identity";
 import { Button, Chip, Panel, Row, SectionLabel } from "../kit";
 import { errorMessage } from "../../session/errors";
 import { useWorkbench } from "../state";
+import { askConfirm } from "../messages/store";
 import { useTerms } from "../terms";
 import { useHoldOpen } from "../properties/store";
 
@@ -23,7 +24,6 @@ export function FirmwareUpdateCard() {
   const firmware = bundle.boardProfile?.firmware;
   const [release, setRelease] = useState<FirmwareRelease | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [armed, setArmed] = useState(false);
   const [activity, setActivity] = useState<string | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
   const automatic = nativeFirmwareInstallerAvailable();
@@ -51,7 +51,13 @@ export function FirmwareUpdateCard() {
 
   const install = async () => {
     if (!release) return;
-    setArmed(false);
+    const yes = await askConfirm({
+      title: term("firmware.askTitle", { version: release.tag }),
+      body: term("firmware.askBody"),
+      confirmLabel: term("firmware.askConfirm"),
+      danger: true,
+    });
+    if (!yes) return;
     setInstallError(null);
     setInstalling(true);
     try {
@@ -76,58 +82,30 @@ export function FirmwareUpdateCard() {
   };
 
   return (
-    <Panel className="col-span-2 p-4">
+    <Panel className="p-4" data-card="firmware">
       <div className="flex items-center justify-between gap-3">
-        <SectionLabel>{term("device.firmwareUpdate")}</SectionLabel>
+        <SectionLabel>{term("device.firmware")}</SectionLabel>
         {release && status !== "unidentified" && (
-          <Chip tone={current ? "ok" : "accent"}>{current ? "current" : "update available"}</Chip>
+          <Chip tone={current ? "ok" : "accent"}>{term(current ? "firmware.current" : "firmware.newer")}</Chip>
         )}
       </div>
       <div className="mt-2 flex flex-col divide-y divide-line-soft">
-        <Row label={term("device.channel")}>{firmware.source.label}</Row>
-        <Row label={term("device.installed")} mono>{(installed && describeBuild(installed)) ?? "unknown"}</Row>
-        <Row label={term("device.latest")} mono>{release?.tag ?? (loadError ? "unavailable" : "checking…")}</Row>
+        <Row label={term("device.installed")} mono>{(installed && describeBuild(installed)) ?? term("firmware.unknown")}</Row>
+        <Row label={term("device.latest")} mono>{release?.tag ?? term(loadError ? "firmware.unavailable" : "firmware.checking")}</Row>
       </div>
-
       {loadError && <div className="mt-2 text-body text-danger">{loadError}</div>}
-      {release && status === "unidentified" && (
-        <div className="mt-2 text-body leading-relaxed text-faint">
-          This firmware names no revision that identifies it in this channel, so whether it
-          is current cannot be decided here.
-        </div>
-      )}
-      {release && (
-        <div className="mt-3 text-body leading-relaxed text-mute">
-          {release.targets.length} verified UF2 {release.targets.length === 1 ? "image" : "images"} from{" "}
-          <a className="text-accent hover:underline" href={release.pageUrl} target="_blank" rel="noreferrer">
-            {release.name}
-          </a>
-          . Split peripherals are flashed first; the central is last because it carries the control connection.
-          Keep every processor being updated connected to this computer over USB.
-        </div>
-      )}
-
-      {!automatic && release && (
-        <div className="mt-3 text-body text-faint">
-          One-click flashing requires the GLIDE4RMK desktop app, which can wait for and write the UF2 volume.
-        </div>
-      )}
-
-      {automatic && release && !activity && !armed && (
-        <Button variant="primary" className="mt-3" onClick={() => setArmed(true)}>
-          {current ? term("device.reinstallFirmware") : term("device.installFirmware")}
+      {release && status === "unidentified" && <div className="mt-2 text-small leading-relaxed text-faint">{term("firmware.unidentified")}</div>}
+      {release && !activity && (
+        <Button
+          variant={current ? "outline" : "primary"}
+          className="mt-3"
+          onClick={() => (automatic ? void install() : void window.open(release.pageUrl, "_blank", "noopener,noreferrer"))}
+        >
+          {automatic ? (current ? term("device.reinstallFirmware") : term("device.installFirmware")) : term("firmware.download")}
         </Button>
       )}
-      {armed && (
-        <div className="mt-3 flex items-center gap-2">
-          <Button variant="danger" onClick={() => void install()}>
-            Flash {release?.targets.length ?? 0} {release?.targets.length === 1 ? "processor" : "processors"}
-          </Button>
-          <Button variant="ghost" onClick={() => setArmed(false)}>Cancel</Button>
-        </div>
-      )}
       {activity && <div className="mt-3 text-body text-accent">{activity}</div>}
-      {installError && <div className="mt-2 text-body text-danger">Failed: {installError}</div>}
+      {installError && <div className="mt-2 text-body text-danger">{term("firmware.failed", { message: installError })}</div>}
     </Panel>
   );
 }

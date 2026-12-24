@@ -43,6 +43,7 @@ export function PhoneTools({
     { id: "redo", label: "Redo", disabled: !history.canRedo, reason: "Nothing to redo" },
     "-",
     ...areas.map((area) => ({ id: `area:${area.id}`, label: term(area.term) })),
+    ...(offline ? [] : [{ id: "keyboard", label: term("area.device") }]),
     { id: "want", label: term("want.button") },
     { id: "check", label: found > 0 ? `${term("check.title")} (${found})` : term("check.title") },
     { id: "flows", label: "Flows" },
@@ -59,6 +60,7 @@ export function PhoneTools({
     else if (id === "check") openCheckLayout();
     else if (id === "flows") openFlows();
     else if (id === "properties") openProperties();
+    else if (id === "keyboard") openProperties("keyboard");
     else if (id === "settings") setSettingsOpen(true);
     else if (id === "close") void closeFile();
   };

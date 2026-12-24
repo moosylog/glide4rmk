@@ -26,4 +26,4 @@ ADR 0002 made each keyboard function a capability and deferred `offer()` until s
 
 ## Kept true by
 
-`src/capabilities/offer.test.ts`, `src/capabilities/capabilities.test.ts`, `src/architecture/probing.test.ts`, `src/ui/device/DeviceMode.test.tsx`
+`src/capabilities/offer.test.ts`, `src/capabilities/capabilities.test.ts`, `src/architecture/probing.test.ts`, `src/ui/properties/ThisKeyboardSection.click.test.tsx`

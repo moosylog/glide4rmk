@@ -33,7 +33,8 @@ let jq: JqRunner | null = null;
 const jqRunner = (): JqRunner => (jq ??= browserJq());
 
 function AdvancedBadge() {
-  return <span className="ml-2 rounded border border-line-strong px-1.5 py-0.5 align-middle text-caption font-semibold uppercase tracking-widest text-mute">Advanced</span>;
+  const term = useTerms();
+  return <span className="ml-2 rounded border border-line-strong px-1.5 py-0.5 align-middle text-caption font-semibold uppercase tracking-widest text-mute">{term("keyboard.advanced")}</span>;
 }
 
 function ChoiceField({ choice, value, onChange }: { choice: FlowChoice; value: unknown; onChange(value: unknown): void }) {

@@ -47,7 +47,7 @@ export function StatusAdvanced({ cards }: { cards: StatusCards }) {
   return (
     <details className="rounded-lg border border-line-soft bg-well px-3 py-2" data-advanced>
       <summary className="cursor-pointer text-small font-semibold text-mute">
-        Advanced
+        {term("keyboard.advanced")}
         {lit > 0 && <span className="ml-2 font-normal text-faint">{term("status.lit", { count: lit })}</span>}
       </summary>
       <div className="mt-2 flex flex-col gap-3">
