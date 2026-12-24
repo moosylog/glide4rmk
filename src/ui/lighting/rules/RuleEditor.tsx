@@ -7,6 +7,7 @@ import { buildEffect, effectKind, effectRgb, effectTiming } from "../../../model
 import { BLACK_EFFECT } from "../../../model/lighting/preview";
 import type { Rule } from "../../../model/lighting/rules";
 import { KeyLightFields } from "../../keymap/KeyLightFields";
+import { lightView } from "../../keymap/lightView";
 import { useKeyLights } from "../../keymap/useKeyLights";
 import { Button, SectionLabel } from "../../kit";
 import { showToast } from "../../messages/store";
@@ -103,6 +104,11 @@ export function RuleEditor({
             if (light.kind !== "color" && light.kind !== "off") return;
             const effect = light.kind === "off" ? BLACK_EFFECT : buildEffect(light.effect, light.color, light.timing);
             edit({ ...rule, cell: { ...rule.cell, effect } });
+          }}
+          onTyping={(light) => {
+            if (light.kind !== "color") return;
+            const effect = buildEffect(light.effect, light.color, light.timing);
+            lightView.setUnapplied({ typed: { base: state.want, leds: [rule.cell.led_id], effect, replaces: rule.cell.effect } });
           }}
         />
       </div>

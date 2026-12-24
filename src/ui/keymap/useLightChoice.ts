@@ -3,6 +3,7 @@
 // several keys selected a choice gives them all the same light, as one change
 // and one undo step.
 
+import { buildEffect } from "../../model/lighting/effect";
 import { sameLight, type KeyLight } from "../../model/lighting/key-light";
 import { ledsOf, selectedKeys } from "../../model/key-selection";
 import { showToast } from "../messages/store";
@@ -26,7 +27,15 @@ export function useLightChoice(ledId: number | undefined) {
     if (view.brush) return lightView.setBrush(light);
     if (!leds.some((led) => !sameLight(light, lights.lightOf(led)))) return;
     const result = await lights.set(light, leds);
-    if (!result.ok && !result.guarded) showToast(`The light was not changed: ${result.message}`, { tone: "danger" });
+    if (result.ok) return;
+    lightView.setUnapplied({ typed: undefined });
+    if (!result.guarded) showToast(`The light was not changed: ${result.message}`, { tone: "danger" });
+  };
+
+  /** A timing as it is typed: the board shows it before it settles. */
+  const preview = (light: KeyLight) => {
+    if (light.kind !== "color") return;
+    lightView.setUnapplied({ typed: { base: state.want, leds, effect: buildEffect(light.effect, light.color, light.timing) } });
   };
 
   return {
@@ -40,6 +49,6 @@ export function useLightChoice(ledId: number | undefined) {
     unusable,
     hint,
     choose,
-    onTyping: view.brush ? lightView.setBrush : undefined,
+    onTyping: view.brush ? lightView.setBrush : preview,
   };
 }

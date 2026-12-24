@@ -1,10 +1,10 @@
 // What the board under Lights shows with one layer on: what you want, a waiting
 // draft included, and only the open tab's kind of light, so they never overlap.
+// Each light keeps its own effect and timing.
 // The parts are those `lightColors` (model/lighting/compositor.ts) stacks. Pure.
 
-import type { LightingBackgroundState } from "../model/lighting-types";
+import type { LightingBackgroundState, LightingEffect } from "../model/lighting-types";
 import { compositeScenes, type LitCell } from "../model/lighting/compositor";
-import { effectRgb } from "../model/lighting/effect";
 import { shownEffect } from "../model/lighting/status-cards";
 import { statusLightLeds } from "../model/lighting/status-light";
 import { keyCards } from "../model/lighting/status-match";
@@ -39,6 +39,9 @@ export interface LightsShown {
 export interface Unapplied {
   effects?: Partial<EffectsShown>;
   lights?: { on: boolean; brightness: number };
+  /** A light whose timing is being typed. It counts until what you want changes
+   *  from `base`; with `replaces`, only on a key showing that effect. */
+  typed?: { base: WorkbenchState["want"]; leds: readonly number[]; effect: LightingEffect; replaces?: LightingEffect };
 }
 
 export interface LightsAsked {
@@ -78,6 +81,14 @@ export function lightsShown(state: WorkbenchState, { layer, tab, unapplied }: Li
       : tab === "status"
         ? statusLights(state, stack, { layer, waking, effectsEnabled: effects ? effects.value !== 0 : null })
         : new Map<number, LitCell>();
+  const typed = unapplied?.typed;
+  if (tab !== "all" && typed?.base === image) {
+    for (const led of typed.leds) {
+      const cell = cells.get(led);
+      if (typed.replaces && JSON.stringify(cell?.effect) !== JSON.stringify(typed.replaces)) continue;
+      cells.set(led, { source: cell?.source ?? "runtime-effective", effect: typed.effect });
+    }
+  }
   const on = !lighting || lighting.output_enabled || waking;
   return {
     cells,
@@ -92,11 +103,8 @@ interface LayerStack {
   under: number;
 }
 
-/** The layers' key colors, each steady: no effect, no animation. */
 function keyColors({ want, reports }: WorkbenchState, { activeLayers, under }: LayerStack): Map<number, LitCell> {
-  const cells = compositeScenes(reports.lighting.compiledScenes, want.scenes, activeLayers, under, reports.lighting.compiledPolicy, want.layerPolicy ?? null);
-  for (const [led, cell] of cells) cells.set(led, { ...cell, effect: { Solid: { color: effectRgb(cell.effect) } } });
-  return cells;
+  return compositeScenes(reports.lighting.compiledScenes, want.scenes, activeLayers, under, reports.lighting.compiledPolicy, want.layerPolicy ?? null);
 }
 
 /** The lights that follow the keyboard's state, and every status light set on
@@ -128,7 +136,7 @@ function statusLights(
   );
   for (const led of statusLightLeds(rules, layer)) {
     const [light] = keyCards(rules, layer, led);
-    if (light) cells.set(led, { effect: { Solid: { color: effectRgb(shownEffect(light)) } }, source: "rule" });
+    if (light) cells.set(led, { effect: shownEffect(light), source: "rule" });
   }
   return cells;
 }

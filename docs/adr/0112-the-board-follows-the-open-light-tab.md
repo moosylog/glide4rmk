@@ -9,7 +9,8 @@ ADR 0099 had the board show everything the keyboard would: effects, key colors a
 ## Decision
 
 - The board shows what you want, sent or not. There is no "On the keyboard now".
-- It shows one kind of light, the open tab's: the effects and background; the key colors, steady; or the status lights.
+- It shows one kind of light, the open tab's: the effects and background; the key colors; or the status lights.
+- Amended: each light shows with its own effect and timing (steady, blink, breathe), not steady as first decided, so the board looks as the keyboard will. Its phase need not match the keyboard's clock. A timing number shows as it is typed.
 - Status lights set on the layer are all lit, in their on color (a battery light: the color above its level). There is no "Show as if". The keyboard's built-in lights show as they match its state.
 - Brightness and lights off apply on every tab.
 
