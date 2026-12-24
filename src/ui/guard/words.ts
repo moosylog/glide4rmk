@@ -36,6 +36,13 @@ export function stopText(stops: readonly GuardFinding[], names: GuardNames): str
     ...new Set(stops.filter((finding) => finding.rule === rule).map((finding) => placeName(finding.subject, names))),
   ];
   const missing = named("broken-reference");
+  const twice = stops.filter((finding) => finding.rule === "duplicate-name");
+  if (missing.length === 0 && twice.length > 0) {
+    const what = twice[0].subject.kind === "layer" ? "layers" : twice[0].subject.kind === "combo" ? "combos" : "behaviors";
+    return twice.length === 1
+      ? `Nothing was changed: two ${what} would be called ${twice[0].name}`
+      : `Nothing was changed: ${twice.length} names would be used twice`;
+  }
   const tooBig = named("does-not-fit");
   if (missing.length === 0 && tooBig.length > 0) {
     return tooBig.length === 1

@@ -7,6 +7,9 @@ import { plain36Board } from "../session/mock/plain36";
 import { glove80Board } from "../session/mock/glove80";
 import type { ComboDefinition, MacroOp, Morse } from "../model/wire";
 import { emptyMorse } from "../model/slots";
+import { renderDocument, snapshotFromState } from "../config/document";
+import { layersInUse, readImport } from "../config/transfer";
+import { offlineGlove80Catalog } from "../session/offline/glove80";
 
 const BOARDS: Array<[string, TestBoard]> = [
   ["a Glove80", { fixture: "plain" }],
@@ -79,6 +82,33 @@ describe("Guard asks before removing something still in use", () => {
       expect(state().want.macroOps![slot]).toEqual(typeA);
       // The screen that has asked already says so, and Guard asks no second time.
       expect(await io.apply("delete_behavior", { kind: "macros", slot }, { removing: [{ kind: "macro", index: slot }] })).toMatchObject({ ok: true });
+    });
+  });
+});
+
+describe("Guard stops two things of one name", () => {
+  it.each(BOARDS)("on %s, combos named in one change", async (_, board) => {
+    await withTestWorkbench(board, { mode: "draft" }, async ({ io, state }) => {
+      const combos = (name: string) => [0, 1].map((slot) => ({ slot, combo: comboOf(2), name: slot === 0 ? "Esc" : name }));
+      expect(await io.apply("set_combos", { combos: combos("esc") })).toMatchObject({ ok: false, message: "Nothing was changed: two would be called Esc" });
+      expect(await io.apply("set_combos", { combos: combos("Tab") })).toMatchObject({ ok: true });
+      // The keys stay as they are: only the name changes.
+      expect(await io.apply("set_combos", { combos: [{ slot: 1, combo: state().want.combos[1], name: "Esc" }] })).toMatchObject({ ok: false, guarded: true });
+      expect(state().notes.labels.combos[1].name).toBe("Tab");
+    });
+  });
+
+  it("layers that came in with a file", async () => {
+    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, bundle }) => {
+      const catalog = offlineGlove80Catalog();
+      const file = structuredClone(layersInUse(snapshotFromState(state())));
+      file.layer_names![1].name = file.layer_names![0].name;
+      const text = renderDocument(file, catalog, "toml");
+      const before = state().want;
+      expect(await io.importLayout(readImport({ text, bundle, state: state(), catalog }))).toMatchObject({
+        written: { ok: false, guarded: true },
+      });
+      expect(state().want).toBe(before);
     });
   });
 });

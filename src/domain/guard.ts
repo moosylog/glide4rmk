@@ -5,6 +5,7 @@
 // screens show its findings and never decide them.
 
 import { buildGraph } from "./graph";
+import { newDuplicates, type Named } from "./duplicate-names";
 import { loopingMacros } from "./macro-loops";
 import type { Graph } from "./graph";
 import { activators, attributedEdges, dangling, reachableLayers } from "./queries";
@@ -19,7 +20,7 @@ import type { GraphSource } from "./sources";
 /** stop: the change is not made. ask: it is made only after a yes. */
 export type GuardTier = "stop" | "ask";
 
-export type GuardRuleId = "broken-reference" | "does-not-fit" | "emptied-in-use" | "macro-loop" | "unreachable-layer";
+export type GuardRuleId = "broken-reference" | "does-not-fit" | "duplicate-name" | "emptied-in-use" | "macro-loop" | "unreachable-layer";
 
 export interface GuardFinding {
   rule: GuardRuleId;
@@ -28,6 +29,8 @@ export interface GuardFinding {
   subject: Ref;
   /** The places whose change causes it, in layout order. */
   places: Ref[];
+  /** The name two things would share. */
+  name?: string;
 }
 
 /** One side of a change: the layout, and the layer the keyboard starts on. */
@@ -39,6 +42,8 @@ export interface GuardInput {
   metadata?: readonly LayerSlot[];
   /** How much one combo and one tap pattern hold on this keyboard; absent when not known. */
   limits?: GuardLimits;
+  /** What the layout's layers, behaviors and combos are called. */
+  names?: readonly Named[];
 }
 
 export interface GuardLimits {
@@ -53,6 +58,7 @@ interface Facts {
   reachable: Set<number>;
   metadata?: readonly LayerSlot[];
   limits?: GuardLimits;
+  names?: readonly Named[];
 }
 
 /** Where each layer of `before` sits in `after`: matched by name when both
@@ -108,6 +114,11 @@ const GUARD_RULES: Record<GuardRuleId, GuardRule> = {
           .map((edge) => ({ subject: edge.to, place: edge.from })),
       );
     },
+  },
+  // Two layers, or two behaviors or combos of a kind, under one name.
+  "duplicate-name": {
+    tier: "stop",
+    find: (before, after) => newDuplicates(before.names ?? [], after.names ?? []).map(({ ref, name }) => ({ subject: ref, places: [], name })),
   },
   // A macro that starts itself, directly or through others, types for ever.
   "macro-loop": {
@@ -185,10 +196,10 @@ const GUARD_RULES: Record<GuardRuleId, GuardRule> = {
   },
 };
 
-function factsOf({ source, defaultLayer, metadata, limits }: GuardInput): Facts {
+function factsOf({ source, defaultLayer, metadata, limits, names }: GuardInput): Facts {
   const graph = buildGraph(source);
   const attributed = attributedEdges(graph);
-  return { source, graph, attributed, reachable: reachableLayers(attributed, defaultLayer), metadata, limits };
+  return { source, graph, attributed, reachable: reachableLayers(attributed, defaultLayer), metadata, limits, names };
 }
 
 /** What a change breaks that was not broken before, stops first. */

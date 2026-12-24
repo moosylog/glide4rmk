@@ -14,6 +14,7 @@ import type { IoContext } from "./io";
 import { destinationOf, refused, SENDING, type IoResult, type IoWriteResult, type Refusal } from "./io-result";
 import { movedSince } from "./guard-io";
 import type { Ref } from "../domain";
+import type { BehaviorLabels } from "../model/behavior-labels";
 import { notesIn, type LayoutNotes } from "../config/layout-notes";
 import { notesChange, notesOf, notesPutBack } from "./notes";
 import { busyOf } from "../model/busy-state";
@@ -28,6 +29,8 @@ export interface JudgeOptions {
   ask?: boolean;
   /** Behaviors the person has just agreed to remove, though they are in use: not asked about twice. */
   removing?: readonly Ref[];
+  /** The behavior and combo names before and after, when the change gives them. */
+  labels?: readonly [BehaviorLabels, BehaviorLabels];
 }
 
 export const passEverything: Judge = async () => ({ ok: true });
@@ -83,12 +86,20 @@ export async function commitImage(context: IoContext, make: (state: WorkbenchSta
     if (!made.ok) return made;
     const { image, layerOrder, notes } = made;
     const change = patchBetween(state.want, image);
+    const labels = notes?.labels && ([state.notes.labels, notes.labels] as const);
     if (change.length === 0) {
-      // A change only to the layout's notes (names, descriptions, modules): nothing for Guard or the keyboard.
-      if (notesChange(state, notes)) dispatch({ type: "commit", image, notes });
+      // A change only to the layout's notes (names, descriptions, modules): nothing
+      // for the keyboard, and Guard looks at it only when it names something.
+      if (!notesChange(state, notes)) return went();
+      if (labels) {
+        const pass = await context.judge(state.want, image, { ...options, labels });
+        if (!pass.ok) return pass;
+        if (movedSince(state, getState())) continue;
+      }
+      dispatch({ type: "commit", image, notes });
       return went();
     }
-    const pass = await context.judge(state.want, image, options);
+    const pass = await context.judge(state.want, image, { ...options, labels });
     if (!pass.ok) return pass;
     if (busyOf(getState()).batchBusy) return SENDING;
     if (movedSince(state, getState())) continue;
