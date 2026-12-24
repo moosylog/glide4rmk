@@ -28,23 +28,23 @@ describe("a key's appearance", () => {
     const offset = 2 * 14 + 1;
     await page.click(page.button("Appearance"));
 
-    await page.click(page.button("Color #ffecb3"));
-    expect(page.state().notes.decorations).toEqual({ [`0.${offset}`]: { background: "#ffecb3" } });
-    expect(page.page.innerHTML).toContain('fill="#ffecb3"');
+    await page.click(page.button("background #e5484d"));
+    expect(page.state().notes.decorations).toEqual({ [`0.${offset}`]: { background: "#e5484d" } });
+    expect(page.page.innerHTML).toContain('fill="#e5484d"');
 
     const label = page.page.querySelector<HTMLInputElement>('input[placeholder="What the key does"]')!;
     typeInto(label, "Hello");
     label.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     await page.wait(0);
-    expect(page.state().notes.decorations[`0.${offset}`]).toEqual({ background: "#ffecb3", label: "Hello" });
+    expect(page.state().notes.decorations[`0.${offset}`]).toEqual({ background: "#e5484d", label: "Hello" });
     expect(page.page.textContent).toContain("Hello");
 
     await page.bench.io.travel("undo");
-    expect(page.state().notes.decorations[`0.${offset}`]).toEqual({ background: "#ffecb3" });
+    expect(page.state().notes.decorations[`0.${offset}`]).toEqual({ background: "#e5484d" });
 
     // Another layer's same key has none.
     await page.dispatch({ type: "show", layer: 1 });
-    expect(page.page.innerHTML).not.toContain('fill="#ffecb3"');
+    expect(page.page.innerHTML).not.toContain('fill="#e5484d"');
     await page.unmount();
   });
 
@@ -53,7 +53,7 @@ describe("a key's appearance", () => {
     await page.dispatch({ type: "show", layer: 0 });
     await page.click(page.canvasKey(2, 1));
     await page.click(page.button("Appearance"));
-    await page.click(page.button("Color #d6ecff"));
+    await page.click(page.button("background #0091ff"));
     await page.click(page.button("Remove all three"));
     expect(page.state().notes.decorations).toEqual({});
     await page.unmount();

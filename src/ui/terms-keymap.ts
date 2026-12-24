@@ -66,8 +66,9 @@ export const KEYMAP_TERMS = {
   "keyMenu.details": { technical: "Show details…", friendly: "Show details…" },
   "keyMenu.transparent": { technical: "Same as layer below", friendly: "Same as layer below" },
   // The Appearance tab (ui/keymap/KeyAppearance.tsx): takes a key cap's colour away, unlike keyLight.below.
-  "appearance.noColour": { technical: "No color", friendly: "No color" },
+  "appearance.noColour": { technical: "No background", friendly: "No background" },
   // A key's appearance, in GLIDE's two voices (its Friendly and ZMK words).
+  "appearance.apply": { technical: "Apply", friendly: "Apply" },
   "appearance.background": { technical: "background", friendly: "Background" },
   "appearance.color": { technical: "color", friendly: "Color" },
   "appearance.icon": { technical: "icon", friendly: "Icon" },

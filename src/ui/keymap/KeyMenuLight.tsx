@@ -5,16 +5,14 @@
 
 import type { ReactNode } from "react";
 import type { LightingRgb8 } from "../../model/lighting-types";
-import { LED_PRESETS, rgbToHex } from "../../model/lighting/color";
+import { hexToRgb, LED_PRESET_HEX, rgbToHex } from "../../model/lighting/color";
 import { shownColor, withColor } from "../../model/lighting/key-light";
 import { ledsOf, selectedKeys } from "../../model/key-selection";
-import { DarkSwatch, Swatch } from "../lighting/ColorChoice";
+import { NoneSwatch, Swatch } from "../color/ColorChoice";
 import { useTerms } from "../terms";
 import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import type { KeyLights } from "./useKeyLights";
-
-const hexOf = (color: LightingRgb8) => rgbToHex(color).toUpperCase();
 
 function Swatches({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -38,26 +36,26 @@ export function KeyMenuLight({ led, lights, onPicked }: { led: number; lights: K
     const result = await lights.set(withColor(light, color), keys.length > 1 ? ledsOf(bundle.model.keys, keys) : [led]);
     if (!result.ok && !result.guarded) showToast(`The light was not changed: ${result.message}`, { tone: "danger" });
   };
-  const presets = new Set(LED_PRESETS.map(hexOf));
-  const own = lights.yours.filter((color) => !presets.has(hexOf(color)));
-  const chosen = (color: LightingRgb8) => current !== null && hexOf(current) === hexOf(color);
+  const own = lights.ownColors();
+  const chosen = (hex: string) => current !== null && rgbToHex(current) === hex;
+  const pick = (hex: string) => void onPick(hexToRgb(hex));
   return (
     <div className="flex flex-col gap-2 px-4 pt-1 pb-2">
       {own.length > 0 && (
         <Swatches title={`Your colors · ${own.length}`}>
-          {own.map((color) => {
-            const keys = lights.usage(color).keys;
+          {own.map((hex) => {
+            const { keys } = lights.colors.usage(hex);
             return (
-              <Swatch small key={hexOf(color)} color={color} chosen={chosen(color)} title={`${hexOf(color)} · used on ${keys} key${keys === 1 ? "" : "s"}`} onPick={() => void onPick(color)} />
+              <Swatch small key={hex} color={hex} chosen={chosen(hex)} title={`${hex.toUpperCase()} · used on ${keys} key${keys === 1 ? "" : "s"}`} onPick={() => pick(hex)} />
             );
           })}
         </Swatches>
       )}
       <Swatches title="Presets">
-        {LED_PRESETS.map((color) => (
-          <Swatch small key={hexOf(color)} color={color} chosen={chosen(color)} title={hexOf(color)} onPick={() => void onPick(color)} />
+        {LED_PRESET_HEX.map((hex) => (
+          <Swatch small key={hex} color={hex} chosen={chosen(hex)} title={hex.toUpperCase()} onPick={() => pick(hex)} />
         ))}
-        <DarkSwatch small title={term("keyLight.off")} chosen={light.kind === "off"} onPick={() => void onPick(null)} />
+        <NoneSwatch small title={term("keyLight.off")} chosen={light.kind === "off"} onPick={() => void onPick(null)} />
       </Swatches>
     </div>
   );

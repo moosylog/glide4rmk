@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import type { LightingRgb8 } from "../../model/lighting-types";
-import { LED_PRESETS, rgbToHex } from "../../model/lighting/color";
+import { hexToRgb, LED_PRESET_HEX, LED_PRESETS, rgbToHex } from "../../model/lighting/color";
 import { DEFAULT_TIMING, type EffectKind } from "../../model/lighting/effect";
 import { SPEEDS, speedOf, speedTiming, type KeyLight } from "../../model/lighting/key-light";
 import { KeyLightFields } from "../keymap/KeyLightFields";
@@ -16,7 +16,7 @@ import { Button, Segmented } from "../kit";
 import { LayerLightsSection } from "../properties/LayerLightsSection";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
-import { ColorChoice, Swatch } from "./ColorChoice";
+import { ColorChoice, Swatch } from "../color/ColorChoice";
 
 const EFFECTS = [
   { value: "Solid", label: "Steady" },
@@ -60,16 +60,16 @@ export function LightsKeyTab({ ledId }: { ledId: number | undefined }) {
         {full ? (
           <KeyLightFields key={`${state.view.uiLayer}:${leds.join()}`} light={colour} lights={lights} onChange={choose} onTyping={onTyping} />
         ) : more ? (
-          <ColorChoice value={colour?.color ?? null} onPick={(color) => color && paint(color)} used={lights.yours} usage={lights.usage} onRecolor={lights.recolor} />
+          <ColorChoice {...lights.field(colour?.color ?? null, (color) => color && paint(color))} />
         ) : (
           <div className="flex flex-wrap items-center gap-2.5">
-            {LED_PRESETS.map((color) => (
+            {LED_PRESET_HEX.map((hex) => (
               <Swatch
-                key={rgbToHex(color)}
-                color={color}
-                title={rgbToHex(color).toUpperCase()}
-                chosen={colour !== null && rgbToHex(colour.color) === rgbToHex(color)}
-                onPick={() => paint(color)}
+                key={hex}
+                color={hex}
+                title={hex.toUpperCase()}
+                chosen={colour !== null && rgbToHex(colour.color) === hex}
+                onPick={() => paint(hexToRgb(hex)!)}
               />
             ))}
             <Button variant="outline" className="px-2 py-0 text-small" title={term("lights.moreColours")} aria-label={term("lights.moreColours")} onClick={() => setMore(true)}>

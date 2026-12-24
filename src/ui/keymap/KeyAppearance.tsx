@@ -4,13 +4,15 @@
 // each change is one Undo step.
 
 import { useEffect, useState } from "react";
-import { DECORATION_COLOURS, DECORATION_PICKER_START, decorationAt, withDecoration, type KeyDecoration } from "../../model/decorations";
+import { KEY_COLOR_PRESETS, decorationAt, withDecoration, type KeyDecoration } from "../../model/decorations";
 import { iconData } from "../keyface/keyIconData";
 import { searchPictures } from "../keyface/pictures";
+import { ColorChoice } from "../color/ColorChoice";
 import { Button, TextInput } from "../kit";
 import { cx } from "../cx";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
+import { useKeyColors } from "./useKeyColors";
 
 /** One picture, small, in the text colour. */
 function PictureThumb({ name }: { name: string }) {
@@ -34,6 +36,7 @@ function PictureThumb({ name }: { name: string }) {
 
 export function KeyAppearance() {
   const term = useTerms();
+  const colors = useKeyColors();
   const { bundle, state, io } = useWorkbench();
   const selection = state.view.selection?.type === "key" ? state.view.selection : null;
   const layer = state.view.uiLayer;
@@ -57,30 +60,15 @@ export function KeyAppearance() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Key color">
-        {DECORATION_COLOURS.map((colour) => (
-          <button
-            key={colour}
-            type="button"
-            title={colour}
-            aria-label={`Color ${colour}`}
-            aria-pressed={given?.background === colour}
-            onClick={() => change({ background: colour })}
-            style={{ background: colour }}
-            className={cx("size-5 shrink-0 cursor-pointer rounded-full border border-line-strong", given?.background === colour && "ring-2 ring-accent ring-offset-2 ring-offset-panel")}
-          />
-        ))}
-        <input
-          type="color"
-          aria-label="Pick a color"
-          value={given?.background && /^#[0-9a-f]{6}$/i.test(given.background) ? given.background : DECORATION_PICKER_START}
-          onBlur={(event) => change({ background: event.target.value })}
-          className="size-6 cursor-pointer rounded border border-line bg-well p-0"
-        />
-        <Button variant="ghost" disabled={!given?.background} onClick={() => change({ background: "" })}>
-          {term("appearance.noColour")}
-        </Button>
-      </div>
+      <ColorChoice
+        value={given?.background ?? null}
+        presets={KEY_COLOR_PRESETS}
+        palette={colors}
+        onPick={(background) => change({ background: background ?? "" })}
+        noneTitle={term("appearance.noColour")}
+        alpha
+        name={term("appearance.background")}
+      />
       <label className="flex flex-col gap-1 text-small text-mute">
         {term("appearance.label")}
         <TextInput

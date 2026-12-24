@@ -98,6 +98,7 @@ export const LED_PRESETS: readonly LightingRgb8[] = [
   { r: 236, g: 72, b: 153 },
   { r: 255, g: 255, b: 255 },
 ];
+export const LED_PRESET_HEX: readonly string[] = LED_PRESETS.map(rgbToHex);
 
 /** The faintest a lit LED is drawn. */
 const LED_FLOOR = 0.2;

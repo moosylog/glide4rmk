@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LightingEffect } from "../wire";
 import { DEFAULT_TIMING } from "./effect";
-import { barFits, colorsInUse, keyLightOf, planLight, recolorCells, recolorRules, SPEEDS, speedOf, speedTiming, withColor, type KeyLight } from "./key-light";
+import { barFits, keyLightOf, planLight, SPEEDS, speedOf, speedTiming, withColor, type KeyLight } from "./key-light";
 import { statusLightOf, withStatusLight } from "./status-light";
 import { batteryBarRules, bleStatusRules } from "./status-presets";
 import { BLACK_EFFECT } from "./preview";
@@ -141,28 +141,6 @@ describe("Bluetooth and USB lights", () => {
     expect(withStatusLight(edited, 2, 7, null)).toEqual(edited);
   });
 
-  it("keep their colours out of recolouring", () => {
-    const ble = withStatusLight([], 0, 1, { kind: "bluetooth", profile: 0 });
-    const green = { r: 0, g: 192, b: 32 };
-    expect(recolorRules(ble, green, RED)).toEqual(ble);
-  });
-});
-
-describe("colours", () => {
-  it("lists the colours in use, most used first, without black", () => {
-    expect(colorsInUse([solid(BLUE), solid(), BLACK_EFFECT, solid(BLUE)])).toEqual([BLUE, RED]);
-  });
-
-  it("recolours every cell of one colour and keeps its effect", () => {
-    const cells = [
-      { led_id: 1, effect: solid(), ttl_ms: undefined },
-      { led_id: 2, effect: { Breathe: { color: RED, period_ms: 900, phase_ms: 0, step_ms: 16 } }, ttl_ms: undefined },
-      { led_id: 3, effect: solid(BLUE), ttl_ms: undefined },
-    ];
-    const out = recolorCells(cells, RED, BLUE);
-    expect(out.map((cell) => cell.led_id)).toEqual([1, 2]);
-    expect(out[1].effect).toEqual({ Breathe: { color: BLUE, period_ms: 900, phase_ms: 0, step_ms: 16 } });
-  });
 });
 
 describe("withColor", () => {

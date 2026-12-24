@@ -21,11 +21,8 @@ export type Decorations = Readonly<Record<string, KeyDecoration>>;
 
 export const noDecorations: Decorations = {};
 
-/** The colours the key editor offers first, light enough for dark legends (GLIDE's pastels). */
-export const DECORATION_COLOURS: readonly string[] = ["#ffecb3", "#f8e6d7", "#ffd6d6", "#d9f2d9", "#d6ecff", "#e6dcff", "#ffe0f0", "#e0e0e0"];
-
-/** What the key editor's colour picker opens on while the key has no colour. */
-export const DECORATION_PICKER_START = "#e0e0e0";
+/** GLIDE's colour presets for a key's Background and Color. */
+export const KEY_COLOR_PRESETS: readonly string[] = ["#e5484d", "#f76b15", "#f5d90a", "#46a758", "#12a594", "#0091ff", "#8e4ec6", "#e93d82", "#000000"];
 
 const FIELDS = ["background", "color", "label", "icon", "description"] as const;
 

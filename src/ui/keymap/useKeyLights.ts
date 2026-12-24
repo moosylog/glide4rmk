@@ -3,20 +3,17 @@
 // colour, Layer below) or in the rule table (a status light); setting one is
 // the set_key_light operation (ADR 0019), one Undo step; clearing the layer of
 // them all is clear_layer_lights. Your
-// colours and changing one colour everywhere work over every layer's scene
-// and the rules you coloured.
+// colours are the light palette (model/color-palette.ts).
 
 import { useMemo } from "react";
 import type { LightingRgb8 } from "../../model/lighting-types";
-import { rgbToHex } from "../../model/lighting/color";
-import { effectRgb } from "../../model/lighting/effect";
+import { hexToRgb, LED_PRESET_HEX, rgbToHex } from "../../model/lighting/color";
+import { lightPalette } from "../../model/color-palette";
+import type { ColorPaletteView } from "../color/ColorChoice";
+import { useApplyLabel } from "../draft/useApplyLabel";
 import {
-  colorsInUse,
   keyLightOf,
-  pickedColor,
   planLight,
-  recolorCells,
-  recolorRules,
   type KeyLight,
 } from "../../model/lighting/key-light";
 import { statusLightLeds, statusLightOf } from "../../model/lighting/status-light";
@@ -36,12 +33,24 @@ export function useKeyLights() {
   const layers = Array.from({ length: bundle.caps.num_layers }, (_, index) => index);
   const draft = lightingDraftFor(state, layer);
   const rules = state.want.runtimeConditionalScenes;
-  const coloured = rules.filter(pickedColor);
   const preview = useMemo(() => targetPreviewEffects(layer, draft, state.reports.lighting.compiledScenes), [layer, draft, state.reports.lighting.compiledScenes]);
   const storedOf = (led: number): KeyLight => keyLightOf(preview.get(led), statusLightOf(rules, layer, led));
 
   const nodes = useMemo(() => ledNodesOf(bundle), [bundle]);
-  const everyCell = () => layers.flatMap((index) => Object.values(lightingDraftFor(state, index)));
+  const palette = lightPalette(layers.map((index) => Object.values(lightingDraftFor(state, index))), rules);
+  const applyLabel = useApplyLabel();
+  /** The light palette as the color field takes it: a change of color is written as every light change is. */
+  const colors: ColorPaletteView = {
+    yours: palette.used(),
+    usage: palette.usage,
+    applyLabel,
+    recolor(from, to) {
+      const { count, change } = palette.recolor(from, to);
+      for (const each of change.layers) void io.paintLights(each.layer, each.cells);
+      if (change.rules) void io.setRules(change.rules);
+      return count;
+    },
+  };
 
   /** A battery bar's keys, empty to full: up a column, or right along a row. */
   const fillOrder = (chosen: readonly number[]) => {
@@ -88,29 +97,17 @@ export function useKeyLights() {
       void io.paintLights(layer, plan.paint, plan.erase);
       if (plan.rules) void io.setRules(plan.rules);
     },
-    /** Your colours: those lit in the layout's scenes and rules, most used first. */
-    yours: colorsInUse([...everyCell().map((cell) => cell.effect), ...coloured.map((rule) => rule.cell.effect)]),
-    usage(color: LightingRgb8) {
-      const hex = rgbToHex(color);
-      const lit = layers.filter((index) =>
-        Object.values(lightingDraftFor(state, index)).some((cell) => rgbToHex(effectRgb(cell.effect)) === hex),
-      );
-      const keys = everyCell().filter((cell) => rgbToHex(effectRgb(cell.effect)) === hex).length;
-      const ruleKeys = coloured.filter((rule) => rgbToHex(effectRgb(rule.cell.effect)) === hex).length;
-      return { keys: keys + ruleKeys, layers: lit.length };
-    },
-    /** Changes one colour on every key of every layer, effects kept; returns how many changed. */
-    recolor(from: LightingRgb8, to: LightingRgb8): number {
-      let count = 0;
-      for (const index of layers) {
-        const cells = recolorCells(Object.values(lightingDraftFor(state, index)), from, to);
-        count += cells.length;
-        if (cells.length) void io.paintLights(index, cells);
-      }
-      const recolored = recolorRules(rules, from, to);
-      const ruleCount = recolored.filter((rule, i) => rule !== rules[i]).length;
-      if (ruleCount) void io.setRules(recolored);
-      return count + ruleCount;
+    colors,
+    /** Your colors the presets do not already offer. */
+    ownColors: () => palette.used(LED_PRESET_HEX),
+    /** The color field's props for a light color: hex strings in the field, RGB here. */
+    field(value: LightingRgb8 | null, onPick: (color: LightingRgb8 | null) => void) {
+      return {
+        value: value && rgbToHex(value),
+        presets: LED_PRESET_HEX,
+        palette: colors,
+        onPick: (hex: string | null) => onPick(hex === null ? null : hexToRgb(hex)),
+      };
     },
   };
 }

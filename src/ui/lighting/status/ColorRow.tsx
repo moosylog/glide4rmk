@@ -8,7 +8,7 @@ import { isDark } from "../../../model/lighting/status-cards";
 import type { KeyLights } from "../../keymap/useKeyLights";
 import { Button } from "../../kit";
 import { useTerms } from "../../terms";
-import { ColorChoice } from "../ColorChoice";
+import { ColorChoice } from "../../color/ColorChoice";
 
 export function ColorRow({ label, color, initial, lights, open: always, onPick, onReset }: {
   label: string;
@@ -51,7 +51,7 @@ export function ColorRow({ label, color, initial, lights, open: always, onPick, 
         </div>
       )}
       {(always || opened) && (
-        <ColorChoice value={dark ? null : color} onPick={onPick} darkTitle={term("keyLight.off")} used={lights.yours} usage={lights.usage} onRecolor={lights.recolor} />
+        <ColorChoice {...lights.field(dark ? null : color, onPick)} noneTitle={term("keyLight.off")} />
       )}
     </div>
   );

@@ -6,11 +6,9 @@
 // - Status light: rules in the firmware's rule table (status-light.ts);
 // - Battery bar: three to eight keys lighting one after the other as a half's
 //   battery fills, given in the order they fill (status-presets.ts).
-// And the colours a layout already uses, most used first, to pick again or
-// change everywhere. Pure.
+// The colours a layout already uses: model/color-palette.ts. Pure.
 
 import type { LightingEffect, LightingOverlayCell, LightingRgb8 } from "../lighting-types";
-import { rgbToHex } from "./color";
 import { buildEffect, DEFAULT_TIMING, effectKind, effectRgb, effectTiming, type EffectKind, type EffectTiming } from "./effect";
 import { BLACK_EFFECT } from "./preview";
 import type { Rules } from "./rules";
@@ -110,44 +108,4 @@ export function planLight(
   if (light.kind !== "off" && light.kind !== "color") return { paint: [], erase: [...leds], rules: changed ? nextRules : null };
   const effect = light.kind === "off" ? BLACK_EFFECT : buildEffect(light.effect, light.color, light.timing);
   return { paint: leds.map((led_id) => ({ led_id, effect, ttl_ms: undefined })), erase: [], rules: changed ? nextRules : null };
-}
-
-/* ---- colours ----------------------------------------------------------- */
-
-/** The lit colours in `effects`, most used first (black is Off, not a colour). */
-export function colorsInUse(effects: Iterable<LightingEffect>, limit = 12): LightingRgb8[] {
-  const counts = new Map<string, { color: LightingRgb8; count: number }>();
-  for (const effect of effects) {
-    const color = effectRgb(effect);
-    if (isBlack(color)) continue;
-    const key = rgbToHex(color);
-    const entry = counts.get(key) ?? { color, count: 0 };
-    entry.count += 1;
-    counts.set(key, entry);
-  }
-  return [...counts.values()]
-    .sort((a, b) => b.count - a.count)
-    .slice(0, limit)
-    .map((entry) => entry.color);
-}
-
-/** Cells of one layer with every use of `from` turned into `to`, keeping each effect. */
-export function recolorCells(cells: readonly LightingOverlayCell[], from: LightingRgb8, to: LightingRgb8): LightingOverlayCell[] {
-  const hex = rgbToHex(from);
-  return cells
-    .filter((cell) => rgbToHex(effectRgb(cell.effect)) === hex)
-    .map((cell) => ({ ...cell, effect: buildEffect(effectKind(cell.effect), to, effectTiming(cell.effect)) }));
-}
-
-/** Whether a rule's colour is one you picked: connection lights show the status preset's own. */
-export const pickedColor = (rule: Rules[number]) => !rule.connection;
-
-/** Rules with every use of `from` you picked turned into `to`. */
-export function recolorRules(rules: Rules, from: LightingRgb8, to: LightingRgb8): Rules {
-  const hex = rgbToHex(from);
-  return rules.map((rule) =>
-    pickedColor(rule) && rgbToHex(effectRgb(rule.cell.effect)) === hex
-      ? { ...rule, cell: { ...rule.cell, effect: buildEffect(effectKind(rule.cell.effect), to, effectTiming(rule.cell.effect)) } }
-      : rule,
-  );
 }

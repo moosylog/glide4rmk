@@ -3,10 +3,9 @@
 // Used by Light colors and by a status light rule.
 
 import { useState, type ReactNode } from "react";
-import type { LightingRgb8 } from "../../model/lighting-types";
 import { SPEEDS, speedOf, speedTiming, type KeyLight, type Speed } from "../../model/lighting/key-light";
 import type { EffectKind } from "../../model/lighting/effect";
-import { ColorChoice } from "../lighting/ColorChoice";
+import { ColorChoice } from "../color/ColorChoice";
 import { EffectTimingFields } from "../lighting/EffectEditor";
 import { cx } from "../cx";
 import type { KeyLights } from "./useKeyLights";
@@ -69,15 +68,12 @@ export function KeyLightFields({ light, lights, onChange, onTyping }: {
   // fields afresh for each): the numbers stay open even while they match a named speed.
   const [numbers, setNumbers] = useState(false);
   const term = useTerms();
-  const color = (value: LightingRgb8 | null, pick: (next: LightingRgb8 | null) => void) => (
-    <ColorChoice value={value} onPick={pick} used={lights.yours} usage={lights.usage} onRecolor={lights.recolor} />
-  );
   const animated = light.effect !== "Solid";
   const speed = speedOf(light.effect, light.timing);
   const custom = numbers || speed === null;
   return (
       <>
-        <Field label={term("keyLight.color")}>{color(light.color, (next) => next && onChange({ ...light, color: next }))}</Field>
+        <Field label={term("keyLight.color")}><ColorChoice {...lights.field(light.color, (next) => next && onChange({ ...light, color: next }))} /></Field>
         <Field label={term("rgb.effect")}>
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
