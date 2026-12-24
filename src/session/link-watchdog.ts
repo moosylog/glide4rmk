@@ -41,7 +41,8 @@ export class RequestTimeout extends SessionError {
   }
 }
 
-/** Requests that are parked by design and must never be timed out. */
+/** Calls that go to the client itself: a pull parked by design, which must never
+ *  be timed out, and freeing it, which happens after the session has closed. */
 const UNWATCHED_CALLS = new Set(["next_topic", "free"]);
 
 /** Polled many times a second by the matrix tester and live view; recording
@@ -83,7 +84,9 @@ export function watchdogClient<T extends object>(
   return new Proxy(client, {
     get(target, prop, receiver) {
       const value = Reflect.get(target, prop, receiver) as unknown;
-      if (typeof value !== "function" || UNWATCHED_CALLS.has(String(prop))) return value;
+      if (typeof value !== "function") return value;
+      // Bound, or what they call on `this` would come back through here and be refused once closed.
+      if (UNWATCHED_CALLS.has(String(prop))) return (value as (...args: unknown[]) => unknown).bind(target);
       const op = String(prop);
       const budgetMs = flashTimeoutMs !== undefined && waitsForFlash(op) ? flashTimeoutMs : timeoutMs;
       return (...args: unknown[]) => {

@@ -3,7 +3,7 @@
 // what a keyboard that speaks another version does. The frames are those of
 // RMK's snapshots (rmk-types/src/protocol/rynk/snapshots/wire_frames.snap).
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SessionLog } from "./diagnostics";
 import { classifyError, UnreadableKeyError, VersionMismatchError } from "./errors";
 import { openLinkSession } from "./open-link";
@@ -94,7 +94,7 @@ describe("standard RMK over a link", () => {
       // GetLayerState has a fallback: the default layer and the highest one that is on.
       expect(await session.keymap.layerState()).toEqual({ defaultLayer: 2, activeLayers: [2, 1], complete: false });
     } finally {
-      await session.close().catch(() => undefined);
+      await session.close();
     }
   });
 
@@ -105,6 +105,52 @@ describe("standard RMK over a link", () => {
     const failure = await openLinkSession(keyboard(minor), hooks).then(() => null, (error: unknown) => error);
     expect(failure).toBeInstanceOf(VersionMismatchError);
     expect(failure).toMatchObject({ code: "version", keyboard: `0.${minor}`, app: "0.3", keyboardIsOlder });
+  });
+});
+
+describe("closing a real connection", () => {
+  /** Counts how often sessions free their client: the client's own `free`, let through. */
+  const freed = (session: Awaited<ReturnType<typeof openLinkSession>>) =>
+    vi.spyOn(Object.getPrototypeOf((session as unknown as { client: object }).client) as { free(): void }, "free");
+  afterEach(() => vi.restoreAllMocks());
+
+  it("ends without an error, frees the client, and may be asked twice", async () => {
+    const session = await openLinkSession(keyboard(3), hooks);
+    const free = freed(session);
+    await session.device.capabilities();
+    await expect(Promise.all([session.close(), session.close()])).resolves.toBeDefined();
+    await expect(session.close()).resolves.toBeUndefined();
+    expect(free).toHaveBeenCalledTimes(1);
+    await expect(session.device.capabilities()).rejects.toThrow("Session is closed");
+  });
+
+  it("works after the link dropped", async () => {
+    let unplug = () => {};
+    const session = await openLinkSession(keyboard(3), { ...hooks, watchDisconnect: (handler) => ((unplug = handler), () => undefined) });
+    const free = freed(session);
+    unplug();
+    expect(session.disconnected).toBe(true);
+    await expect(session.close()).resolves.toBeUndefined();
+    await expect(session.close()).resolves.toBeUndefined();
+    expect(free).toHaveBeenCalledTimes(1);
+  });
+
+  it("works after the keyboard stopped answering in the middle of a request, or while one is under way", async () => {
+    const silent = () => {
+      const link = keyboard(3);
+      const send = link.send.bind(link);
+      return { ...link, send: async (frame: Uint8Array) => (cobsDecode(frame)[0] === 0x03 ? undefined : send(frame)) } as RynkByteLink;
+    };
+    const timedOut = await openLinkSession(silent(), { ...hooks, requestTimeoutMs: 30 });
+    const free = freed(timedOut);
+    await expect(timedOut.keymap.defaultLayer()).rejects.toThrow("did not answer");
+    await expect(timedOut.close()).resolves.toBeUndefined();
+    const waiting = await openLinkSession(silent(), hooks);
+    const asked = waiting.keymap.defaultLayer().then(() => "answered", () => "failed");
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await expect(waiting.close()).resolves.toBeUndefined();
+    expect(await asked).toBe("failed");
+    expect(free).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -131,7 +177,7 @@ describe("a locked keyboard over a link", () => {
   it("says so to the key test, a reset and forgetting a profile, and before a jump that it would ignore", async () => {
     // LockStatus{true,false,2,[(1,2),(3,4)]}
     const { link, asked } = withLock([0x00, 0x01, 0x00, 0x02, 0x02, 0x01, 0x02, 0x03, 0x04]);
-    const { device, close } = await openLinkSession(link, hooks).then((session) => ({ device: session.device, close: () => session.close().catch(() => undefined) }));
+    const { device, close } = await openLinkSession(link, hooks).then((session) => ({ device: session.device, close: () => session.close() }));
     for (const call of [device.matrixState, device.resetStorage, () => device.clearBleProfile(0), device.rebootToBootloader]) {
       const failure = await call().then(() => null, (error: unknown) => error);
       expect(classifyError(failure), String(failure)).toBe("locked");
@@ -148,7 +194,7 @@ describe("a locked keyboard over a link", () => {
     const session = await openLinkSession(link, hooks);
     await session.device.rebootToBootloader();
     expect(asked.jumps).toBe(1);
-    await session.close().catch(() => undefined);
+    await session.close();
   });
 });
 
@@ -183,7 +229,7 @@ describe("a sticky key of standard RMK's", () => {
     try {
       await check(session);
     } finally {
-      await session.close().catch(() => undefined);
+      await session.close();
     }
   };
 
