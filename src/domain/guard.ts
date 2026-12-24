@@ -5,11 +5,12 @@
 // screens show its findings and never decide them.
 
 import { buildGraph } from "./graph";
+import { loopingMacros } from "./macro-loops";
 import type { Graph } from "./graph";
 import { activators, attributedEdges, dangling, reachableLayers } from "./queries";
 import type { Attributed } from "./queries";
 import { layerSlotMapping, type LayerSlot } from "../model/layer-structure";
-import { layerRef, refKey } from "./refs";
+import { layerRef, refKey, slotRef } from "./refs";
 import type { Ref, RefKind } from "./refs";
 import { keyActionIsBound } from "./sources";
 import type { GraphSource } from "./sources";
@@ -17,12 +18,12 @@ import type { GraphSource } from "./sources";
 /** stop: the change is not made. ask: it is made only after a yes. */
 export type GuardTier = "stop" | "ask";
 
-export type GuardRuleId = "broken-reference" | "unreachable-layer";
+export type GuardRuleId = "broken-reference" | "macro-loop" | "unreachable-layer";
 
 export interface GuardFinding {
   rule: GuardRuleId;
   tier: GuardTier;
-  /** What the change breaks: the missing layer or slot, or the layer it cuts off. */
+  /** What the change breaks: the missing layer or slot, the macro that would never end, or the layer it cuts off. */
   subject: Ref;
   /** The places whose change causes it, in layout order. */
   places: Ref[];
@@ -97,6 +98,16 @@ const GUARD_RULES: Record<GuardRuleId, GuardRule> = {
           .filter((edge) => judged(after.source, edge.to) && !known.has(edgeKey(edge.from, edge.to)))
           .map((edge) => ({ subject: edge.to, place: edge.from })),
       );
+    },
+  },
+  // A macro that starts itself, directly or through others, types for ever.
+  "macro-loop": {
+    tier: "stop",
+    find(before, after) {
+      const known = new Set(loopingMacros(before.source.macroOps ?? []));
+      return loopingMacros(after.source.macroOps ?? [])
+        .filter((macro) => !known.has(macro))
+        .map((macro) => ({ subject: slotRef("macro", macro), places: [] }));
     },
   },
   // A layer with keys on it that the keyboard could reach and now cannot. A

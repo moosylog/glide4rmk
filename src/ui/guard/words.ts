@@ -32,7 +32,16 @@ function placeName(ref: Ref, names: GuardNames): string {
 
 /** The note for a change Guard stopped. */
 export function stopText(stops: readonly GuardFinding[], names: GuardNames): string {
-  const missing = [...new Set(stops.map((finding) => placeName(finding.subject, names)))];
+  const named = (rule: GuardFinding["rule"]) => [
+    ...new Set(stops.filter((finding) => finding.rule === rule).map((finding) => placeName(finding.subject, names))),
+  ];
+  const missing = named("broken-reference");
+  if (missing.length === 0) {
+    const loops = named("macro-loop");
+    return loops.length === 1
+      ? `Nothing was changed: ${loops[0]} would run itself and never stop`
+      : `Nothing was changed: ${loops.length} macros would run each other and never stop`;
+  }
   if (missing.length === 1) return `Nothing was changed: ${missing[0]} does not exist`;
   if (missing.length === 2) return `Nothing was changed: ${missing[0]} and ${missing[1]} do not exist`;
   return `Nothing was changed: ${missing.length} layers and slots it points at do not exist`;

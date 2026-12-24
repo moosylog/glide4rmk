@@ -143,4 +143,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0125](0125-screens-by-feature.md) | Screens are divided by feature | Accepted |
 | [0126](0126-guard-window-and-one-gate.md) | Guard is the window's name, and no layout change gets past it | Accepted |
 | [0127](0127-only-what-the-board-has.md) | A keyboard is offered only what it has | Accepted |
+| [0128](0128-guard-rules-beyond-layers.md) | Guard's rules beyond layers and references | Accepted |
 <!-- /adr-index -->

@@ -8,3 +8,4 @@ export type { EdgeSource, GraphSource, LayerPart, Owner, Reference, SlotChange, 
 export { keyActionIsBound, keyActionReferences, mapActionLayers, mapForkSlots, mapKeyActionLayers, mapKeyActionSlots, mapMacroSlots, mapMorseSlots } from "./sources";
 export type { GuardFinding, GuardInput, GuardRuleId, GuardTier } from "./guard";
 export { judgeChange } from "./guard";
+export { loopingMacros } from "./macro-loops";

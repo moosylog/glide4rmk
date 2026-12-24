@@ -16,8 +16,11 @@ export interface GuardVoice {
   ask?(asks: readonly GuardFinding[], after: KeyboardImage): Promise<boolean>;
 }
 
-const plainStop = (stops: readonly GuardFinding[]) =>
-  `Nothing was changed: ${stops.length === 1 ? "a layer or slot it points at does not exist" : `${stops.length} layers and slots it points at do not exist`}`;
+function plainStop(stops: readonly GuardFinding[]): string {
+  const missing = stops.filter((finding) => finding.rule === "broken-reference").length;
+  if (missing === 0) return "Nothing was changed: a macro would run itself and never stop";
+  return `Nothing was changed: ${missing === 1 ? "a layer or slot it points at does not exist" : `${missing} layers and slots it points at do not exist`}`;
+}
 
 /** Guard's judge for a board with `cols` columns. A refusal carries its
  *  reason and Guard's findings, so a caller without the screen can act on it. */

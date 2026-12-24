@@ -29,6 +29,8 @@ export interface GraphSource {
   /** The actions each macro's steps send (tap, press, release), by slot; a
    *  macro that runs another refers to it. Absent: macros refer to nothing. */
   macroActions?: readonly (readonly Action[])[];
+  /** The macros' steps themselves: what Guard reads to find macros that never end. */
+  macroOps?: readonly (readonly MacroOp[])[];
   /** Each layer's encoders, by encoder id. Absent: no encoders. */
   encoders?: readonly (readonly EncoderAction[])[];
   /** The tap-hold profile slots that hold a profile. */

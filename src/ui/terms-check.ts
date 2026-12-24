@@ -13,6 +13,11 @@ export const CHECK_TERMS = {
     friendly: "Checked your layers, keys, combos, and behaviors.",
   },
   "check.cat.broken": { technical: "Broken references", friendly: "Broken links" },
+  "check.macroLoopTitle": { technical: "{macro} never stops", friendly: "{macro} never stops" },
+  "check.macroLoopExplain": {
+    technical: "It runs itself again, so once started it types for ever. Take out the step that runs it.",
+    friendly: "It starts itself again, so once started it types forever. Take out the step that starts it.",
+  },
   "check.cat.layers": { technical: "Unreachable layers", friendly: "Layers you can't reach" },
   "check.cat.keys": { technical: "Keys that send nothing", friendly: "Keys that send nothing" },
   "check.cat.combos": { technical: "Combo issues", friendly: "Combo problems" },

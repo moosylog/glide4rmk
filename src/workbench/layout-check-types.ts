@@ -19,6 +19,7 @@ export const CHECK_CATEGORIES: readonly CheckCategory[] = [
 ];
 
 export type CheckRuleId =
+  | "macro-loop"
   | "broken-reference"
   | "unreachable-layer"
   | "transparent-on-default"
@@ -52,6 +53,7 @@ export type KeyOrEncoderPlace =
 
 export type FindingMeta =
   | { rule: "broken-reference"; owner: Ref; missing: Ref }
+  | { rule: "macro-loop"; macro: number }
   | {
       rule: "unreachable-layer";
       layer: number;

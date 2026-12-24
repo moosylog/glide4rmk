@@ -1,0 +1,18 @@
+# 0128. Guard's rules beyond layers and references
+
+**Status:** Accepted
+
+## Context
+
+Guard (ADR 0011) stopped a change that points at a missing layer or slot, and asked before one that cuts a layer off. Compared with GLIDE Guard and checked against the RMK source the keyboards run, changes could still go through that leave a layout that misbehaves.
+
+## Decision
+
+Each rule is one entry in `GUARD_RULES`, reports only what the change newly breaks, and rests on the code or RMK's source.
+
+- **A macro that never ends** (stop). RMK queues a macro that a step runs and plays it next (`keyboard/macros.rs`), so a macro that reaches itself types for ever. The two halves around `PauseForRelease` are followed apart (`domain/macro-loops.ts`). Only macros can loop: RMK fires each fork once per press, and a tap pattern's actions are not tap patterns.
+- **The Guard window lists what is already there** (`macro-loop`, an error), as a layout that was opened stays editable.
+
+## Consequences
+
+- A stop has no "Apply anyway".

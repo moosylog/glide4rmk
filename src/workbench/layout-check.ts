@@ -6,7 +6,7 @@
 
 import type { Fork } from "../model/wire";
 import type { SavedCheck } from "../config/saved-check";
-import { buildGraph, dangling, keyActionIsBound, refKey, type Ref } from "../domain";
+import { buildGraph, dangling, keyActionIsBound, loopingMacros, refKey, type Ref } from "../domain";
 import { noLabels, type BehaviorKind } from "../model/behavior-labels";
 import { layerName as nameOfLayer } from "../model/layer-names";
 import { decodeMacros, macroActions } from "../model/macros";
@@ -200,6 +200,20 @@ export function checkLayout(
   for (const edge of dangling(graph)) addBroken(edge.from, edge.to);
   for (const slot of graph.indirect) {
     for (const edge of graph.from(slot)) addBroken(slot, edge.to);
+  }
+
+  // Guard's macro-loop rule, for a layout that already has one.
+  for (const macro of loopingMacros(macroOps)) {
+    addFinding({
+      id: `macro-loop:${macro}`,
+      rule: "macro-loop",
+      category: "broken",
+      severity: "error",
+      target: { kind: "behavior", behavior: "macros", slot: macro },
+      title: `Macro ${macro} never stops`,
+      explanation: "It runs itself again, so once started it types for ever.",
+      meta: { rule: "macro-loop", macro },
+    });
   }
 
   // 2. Unreachable layers (from usage report / reference graph).

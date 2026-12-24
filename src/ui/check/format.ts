@@ -118,6 +118,10 @@ export function formatFinding(finding: LayoutFinding, ctx: FormatContext): Forma
         jumpLabel,
       };
     }
+    case "macro-loop": {
+      const macro = formatBehavior("macros", meta.macro, ctx);
+      return { title: t("check.macroLoopTitle", { macro }), explanation: t("check.macroLoopExplain"), jumpLabel };
+    }
     case "unreachable-layer": {
       const layer = layerName(ctx.metadata, meta.layer);
       const base = layerName(ctx.metadata, meta.defaultLayer);
