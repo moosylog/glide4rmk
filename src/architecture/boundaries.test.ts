@@ -170,6 +170,21 @@ describe("inside ui/ (ADR 0125)", () => {
     ]);
   });
 
+  it("keeps features and shell out of the shared parts", () => {
+    const violations = findViolations({
+      "src/ui/shared/canvas/devices.tsx": 'import { PadDemo } from "../../pointing/PadDemo";',
+      "src/ui/shared/save-download.ts": 'import { stopText } from "../guard/words";\nimport type { CrashScreen } from "../CrashScreen";',
+      "src/ui/shared/ok.tsx": 'import { cx } from "./cx";\nimport type { KeyView } from "../../model/keyboard";\nimport { openWorkbench } from "../../workbench";',
+      "src/ui/shared/canvas/ok.tsx": 'import { useTerms } from "../terms";',
+      "src/ui/shared/ok.test.tsx": 'import { KeymapCenter } from "../keymap/KeymapCenter";',
+    });
+    expect(violations.map(key)).toEqual([
+      "shared-parts-stand-alone src/ui/shared/canvas/devices.tsx -> src/ui/pointing/PadDemo",
+      "shared-parts-stand-alone src/ui/shared/save-download.ts -> src/ui/CrashScreen",
+      "shared-parts-stand-alone src/ui/shared/save-download.ts -> src/ui/guard/words",
+    ]);
+  });
+
   it("keeps the shell out of the features", () => {
     const violations = findViolations({
       "src/ui/keymap/up.tsx": 'import { TopBar } from "../TopBar";',

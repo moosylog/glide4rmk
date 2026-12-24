@@ -5,8 +5,8 @@
 import type { ConfigFormat } from "../../config/document";
 import { FORMAT_LABEL } from "../../config/formats";
 import type { SaveFile } from "../../workbench/save-file";
-import { savedFileWords } from "../guard/words";
 import { askConfirm, showToast } from "./messages/store";
+import { savedFileWords } from "./saved-file-words";
 
 /** Downloads `file` once Guard lets it; whether it was downloaded. */
 export async function downloadSaved(file: SaveFile, format: ConfigFormat): Promise<boolean> {

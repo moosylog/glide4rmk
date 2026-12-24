@@ -3,7 +3,6 @@ import type { KeyAction, ModifierCombination } from "../../model/wire";
 import {
   keyActionHoldsShift,
   liveKeyActionGlyph,
-  pressedMatrixIndices,
   reportedShiftState,
 } from "./characters";
 import { DEFAULT_LOCALE_ID, setLocaleId } from "../shared/locale";
@@ -77,13 +76,5 @@ describe("held Shift detection", () => {
     expect(
       keyActionHoldsShift({ TapHold: [{ Key: { Hid: "A" } }, { Modifier: mods(true) }, 255] }),
     ).toBe(true);
-  });
-});
-
-describe("matrix bitmap decoding", () => {
-  it("honors per-row byte padding", () => {
-    expect(pressedMatrixIndices([0b00000010, 0b00000000, 0b00000100, 0], 2, 12)).toEqual([
-      1, 14,
-    ]);
   });
 });

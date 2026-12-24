@@ -4,9 +4,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useWorkbench } from "./state";
-import { pressedMatrixIndices } from "../live/characters";
 
 const MATRIX_POLL_MS = 100;
+
+/** Decode RMK's row-padded matrix bitmap into row-major key indices. */
+export function pressedMatrixIndices(bitmap: number[], rows: number, cols: number): number[] {
+  const bytesPerRow = Math.ceil(cols / 8);
+  const pressed: number[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const byte = bitmap[row * bytesPerRow + (col >> 3)] ?? 0;
+      if ((byte & (1 << (col & 7))) !== 0) pressed.push(row * cols + col);
+    }
+  }
+  return pressed;
+}
 
 /**
  * Poll `get_matrix_state` while `enabled`, returning row-major indices of the

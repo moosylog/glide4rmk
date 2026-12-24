@@ -46,7 +46,7 @@ No other size, Tailwind's own (`text-xs`) or free (`text-[11px]`). Fonts: Inter 
 
 ## Guard's voice (`src/ui/guard/guardIo.test.ts`, `src/workbench/guard.test.ts`, `src/workbench/guard-io.test.ts`, `src/ui/shared/messages/MessageHost.test.tsx`)
 
-- Guard speaks with its label (`GuardLabel`): `askConfirm({ guard: true, … })`, `showToast(…, { guard: true })`. Its words are in `src/ui/guard/words.ts`.
+- Guard speaks with its label (`GuardLabel`): `askConfirm({ guard: true, … })`, `showToast(…, { guard: true })`. Its words are in `src/ui/guard/words.ts`, those about a saved file in `src/ui/shared/saved-file-words.ts`.
 - It **stops** (nothing changes, a toast says what would have broken) or **asks** (made only after a yes); it says nothing when nothing breaks. It names what breaks, then where: "This cuts off Nav, which has 12 keys", with the places as details and Show me where it helps.
 - It blames only what the change itself breaks, never a layout that was already odd (ADR 0011).
 

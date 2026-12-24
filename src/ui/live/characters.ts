@@ -73,16 +73,3 @@ export function keyActionHoldsShift(action: KeyAction): boolean {
   if ("TapHold" in action) return actionHoldsShift(action.TapHold[1]);
   return false;
 }
-
-/** Decode RMK's row-padded matrix bitmap into row-major key indices. */
-export function pressedMatrixIndices(bitmap: number[], rows: number, cols: number): number[] {
-  const bytesPerRow = Math.ceil(cols / 8);
-  const pressed: number[] = [];
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      const byte = bitmap[row * bytesPerRow + (col >> 3)] ?? 0;
-      if ((byte & (1 << (col & 7))) !== 0) pressed.push(row * cols + col);
-    }
-  }
-  return pressed;
-}

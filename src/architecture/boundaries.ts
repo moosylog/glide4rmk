@@ -151,6 +151,11 @@ export const BOUNDARY_RULES: BoundaryRule[] = [
     breaks: (from, to) => from.startsWith("src/ui/lighting/") && to.startsWith("src/ui/keymap/"),
   },
   {
+    id: "shared-parts-stand-alone",
+    why: "Shared parts (src/ui/shared: the kit, icons, words, the workbench context, the canvas) are what every feature builds on (ADR 0125): they import no feature and no shell. What one needs from a feature is either shared too, or handed to it by the feature.",
+    breaks: (from, to) => uiKind(from) === "shared" && ["feature", "shell"].includes(uiKind(to) ?? ""),
+  },
+  {
     id: "features-never-import-the-shell",
     why: "The shell (the files in src/ui itself: Workbench, TopBar, BoardEditor) puts the features together (ADR 0125): a feature never imports it, so it can be shown, tested and changed without the rest.",
     breaks: (from, to) => uiKind(from) === "feature" && uiKind(to) === "shell",
