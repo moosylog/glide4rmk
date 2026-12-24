@@ -6,6 +6,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  categoryLabel,
   categoryTiles,
   flowIsElsewhere,
   flowNotFor,
@@ -20,6 +21,7 @@ import { flowEnvironmentOf, type FlowRun } from "../../workbench/flows";
 import { shippedFlows } from "../../workbench/flow-catalog";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
+import { useLightsBoard } from "../lighting/useLightsBoard";
 import { Button, ErrorBanner, SectionLabel, TextInput } from "../kit";
 import { cx } from "../cx";
 import { CloseIcon, FlowsIcon, SearchIcon } from "../icons";
@@ -105,14 +107,14 @@ function FlowDetail({ flow, values, onChange }: { flow: Flow; values: Record<str
 }
 
 /** A Flow in a list; one this keyboard cannot run is greyed and says why. */
-function FlowRow({ flow, showCategory, notFor, onOpen }: { flow: Flow; showCategory: boolean; notFor: string | null; onOpen(): void }) {
+function FlowRow({ flow, category, notFor, onOpen }: { flow: Flow; category: string | null; notFor: string | null; onOpen(): void }) {
   return (
     <button type="button" onClick={onOpen} className={cx("flex w-full cursor-pointer items-center gap-3 rounded-xl border border-transparent p-2.5 text-left text-body transition-all hover:border-line-strong hover:bg-raised", notFor && "opacity-55")}>
       <span className="w-7 shrink-0 text-center text-heading">{flow.icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold text-ink">{flow.title}{flow.advanced && <AdvancedBadge />}</span>
         {flow.subtitle && <span className="block truncate text-mute">{flow.subtitle}</span>}
-        {showCategory && <span className="block truncate text-faint">{flow.category}</span>}
+        {category && <span className="block truncate text-faint">{category}</span>}
         {notFor && <span className="block truncate text-small text-mute">{notFor}</span>}
       </span>
     </button>
@@ -123,6 +125,8 @@ export function FlowsWindow() {
   const term = useTerms();
   const { bundle, state, io } = useWorkbench();
   const capabilities = useCapabilities();
+  const { hasLights } = useLightsBoard();
+  const named = (name: string) => categoryLabel(name, hasLights);
   const [flows, setFlows] = useState<Flow[] | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
   const [category, setCategory] = useState<string | null>(flowsStartCategory);
@@ -153,7 +157,7 @@ export function FlowsWindow() {
   }, []);
 
   // A Flow for another keyboard is not listed; one this keyboard cannot run is, greyed, with why.
-  const offered = (flows ?? []).filter((flow) => !flowIsElsewhere(flow, board.id));
+  const offered = (flows ?? []).filter((flow) => !flowIsElsewhere(flow, board));
   const notFor = (flow: Flow) => flowNotFor(flow, board, has);
   const selected = offered.find((flow) => flow.uid === uid) ?? null;
   const searching = search.trim().length > 0;
@@ -194,9 +198,9 @@ export function FlowsWindow() {
     const listed = searching ? searchFlows(offered, search) : flowsIn(offered, category ?? "");
     body = (
       <div className="flex flex-col gap-1.5">
-        {!searching && <div className="px-1"><SectionLabel>{category}</SectionLabel></div>}
+        {!searching && <div className="px-1"><SectionLabel>{named(category ?? "")}</SectionLabel></div>}
         {listed.length === 0 && <p className="py-4 text-center text-body italic text-mute">No Flows match your search.</p>}
-        {listed.map((flow) => <FlowRow key={flow.uid} flow={flow} showCategory={searching} notFor={notFor(flow)} onOpen={() => setUid(flow.uid)} />)}
+        {listed.map((flow) => <FlowRow key={flow.uid} flow={flow} category={searching ? named(flow.category) : null} notFor={notFor(flow)} onOpen={() => setUid(flow.uid)} />)}
       </div>
     );
   } else {
@@ -211,7 +215,7 @@ export function FlowsWindow() {
                 <span className="text-heading">{tile.icon}</span>
                 <span className="text-ui opacity-60">{tile.preview.join(" ")}</span>
               </span>
-              <span className="text-ui font-semibold leading-tight text-ink">{tile.category}</span>
+              <span className="text-ui font-semibold leading-tight text-ink">{named(tile.category)}</span>
               <span className="text-caption text-mute">{tile.count} {tile.count === 1 ? "automation" : "automations"}</span>
             </button>
           ))}
@@ -220,7 +224,7 @@ export function FlowsWindow() {
     );
   }
 
-  const backLabel = selected ? `← Back to ${selected.category}` : category || searching ? "← All categories" : null;
+  const backLabel = selected ? `← Back to ${named(selected.category)}` : category || searching ? "← All categories" : null;
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-well/80 backdrop-blur-md" onClick={closeFlows}>
       <div role="dialog" aria-label="Flows" onClick={(event) => event.stopPropagation()} className="mx-4 flex max-h-[85dvh] w-full max-w-lg flex-col rounded-2xl border border-line-strong bg-panel p-6 shadow-2xl max-sm:mx-0 max-sm:h-full max-sm:max-h-full max-sm:max-w-none max-sm:rounded-none max-sm:p-4">

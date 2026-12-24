@@ -57,6 +57,7 @@ end
 
 [manifest]
 author = "moosyresearch"
+needs_magic_layer = true
 icon = "✨"
 keywords = ["colour", "icon", "magic"]
 

@@ -21,10 +21,10 @@ import { useTerms } from "../terms";
  * every repin, so a mismatch is common and a banner would only teach you to
  * ignore it.
  */
-export function BuildCard({ build }: { build: BuildInfo | null }) {
+export function BuildCard({ build, appSource }: { build: BuildInfo | null; appSource?: string }) {
   const term = useTerms();
   const parsed = build ? parseBuildLabel(build.label) : null;
-  const agreement = parsed ? compareRevs(parsed) : null;
+  const agreement = parsed ? compareRevs(parsed, appSource) : null;
 
   const mark = (state: RevAgreement) =>
     state === "different" ? <span className="ml-1.5 text-warn">≠</span> : null;
@@ -36,14 +36,14 @@ export function BuildCard({ build }: { build: BuildInfo | null }) {
         <Row label={term("device.firmware")} mono>
           {build ? build.label : "not reported"}
         </Row>
-        {CLIENT_REVS.map((pin) => (
+        {CLIENT_REVS.filter(({ input }) => input === "rmk" || input === appSource).map((pin) => (
           <Row key={pin.input} label={term("device.clientRev", { input: pin.input })} mono>
             {pin.rev.slice(0, 8)}
             {agreement && mark(pin.input === "rmk" ? agreement.rmk : agreement.app)}
           </Row>
         ))}
       </div>
-      {parsed && revsDiverge(parsed) && (
+      {parsed && revsDiverge(parsed, appSource) && (
         <div className="mt-2 text-small leading-relaxed text-faint">
           Marked revisions differ from the firmware's. Usually harmless, but it is
           the first thing to check if a read fails to decode.

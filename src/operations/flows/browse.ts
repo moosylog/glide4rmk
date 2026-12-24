@@ -23,6 +23,11 @@ const rank = (category: string): number => {
   return index < 0 ? Number.MAX_SAFE_INTEGER : index;
 };
 
+/** A category's name on this keyboard: one without lights is offered looks only. */
+export function categoryLabel(category: string, hasLights: boolean): string {
+  return !hasLights && category === "Looks & lighting" ? "Looks" : category;
+}
+
 export interface CategoryTile {
   category: string;
   icon: string;

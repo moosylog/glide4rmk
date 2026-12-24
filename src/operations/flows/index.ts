@@ -12,4 +12,4 @@ export { readableJqError, timedOut, TIME_LIMIT_MS } from "./jq";
 export type { FlowLog, FlowOutcome } from "./log";
 export { endLog, formatFlowLog, logLine, newFlowLog } from "./log";
 export type { CategoryTile } from "./browse";
-export { categoryTiles, flowsIn, searchFlows, splitDescription } from "./browse";
+export { categoryLabel, categoryTiles, flowsIn, searchFlows, splitDescription } from "./browse";

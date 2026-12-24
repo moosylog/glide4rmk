@@ -101,7 +101,7 @@ export type RevAgreement = "same" | "different" | "unknown";
  * differently-branded firmware — which is not a mismatch and must not be
  * reported as one.
  */
-export function compareRevs(build: FirmwareBuild): {
+export function compareRevs(build: FirmwareBuild, appSource?: string): {
   app: RevAgreement;
   rmk: RevAgreement;
 } {
@@ -111,13 +111,13 @@ export function compareRevs(build: FirmwareBuild): {
     return namesSameCommit(firmware, pinned) ? "same" : "different";
   };
   return {
-    app: agree(build.appRev, pin("moergo-rmk")),
+    app: agree(build.appRev, appSource ? pin(appSource) : undefined),
     rmk: agree(build.rmk, pin("rmk")),
   };
 }
 
 /** True when the firmware and this client demonstrably disagree about a pin. */
-export function revsDiverge(build: FirmwareBuild): boolean {
-  const cmp = compareRevs(build);
+export function revsDiverge(build: FirmwareBuild, appSource?: string): boolean {
+  const cmp = compareRevs(build, appSource);
   return cmp.app === "different" || cmp.rmk === "different";
 }

@@ -85,9 +85,16 @@ describe("a .flows file", () => {
     const read = readFlowFile(flowText('[manifest]\nkeyboards = ["glove80", "go60"]\nrequires = ["behaviors.morse"]\n'), "shared/x.flows");
     if (!read.ok) throw new Error(read.message);
     expect(flowNotFor(read.flow, board("glove80"), () => true)).toBeNull();
-    expect(flowIsElsewhere(read.flow, null)).toBe(true);
+    expect(flowIsElsewhere(read.flow, board(null))).toBe(true);
     expect(flowNotFor(read.flow, board(null), () => true)).toBe("For the glove80 and go60 only.");
     expect(flowNotFor(read.flow, board("go60"), () => false)).toBe("Needs what this keyboard does not have: behaviors.morse.");
+  });
+
+  it("about the Magic layer is listed only on a board that has one", () => {
+    const read = readFlowFile(flowText("[manifest]\nneeds_magic_layer = true\n"), "shared/x.flows");
+    if (!read.ok) throw new Error(read.message);
+    expect(flowIsElsewhere(read.flow, board(null))).toBe(true);
+    expect(flowIsElsewhere(read.flow, { ...board("glove80"), magicLayer: true })).toBe(false);
   });
 
   it("in a board's own folder is for that board only", () => {

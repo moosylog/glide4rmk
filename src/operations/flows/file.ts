@@ -37,6 +37,8 @@ export interface Flow {
   needsKeys: KeyGroupName[];
   /** The fewest keys the board may have; 0 for any. */
   minKeys: number;
+  /** It is about MoErgo's Magic layer: listed only on a board that has one. */
+  needsMagicLayer: boolean;
   /** Where it came from, for messages and the run log: `shared/autoshift.flows`. */
   file: string;
 }
@@ -83,6 +85,8 @@ function readFlow(raw: Table, file: string): Flow | string {
   if (!needsKeys || unknown !== undefined) return `its needs_keys have to be key groups: ${KEY_GROUP_NAMES.join(", ")}`;
   const minKeys = manifest.min_keys ?? 0;
   if (!Number.isInteger(minKeys) || (minKeys as number) < 0) return "its min_keys has to be a whole number";
+  const needsMagicLayer = manifest.needs_magic_layer ?? false;
+  if (typeof needsMagicLayer !== "boolean") return "its needs_magic_layer has to be true or false";
   const params = raw.param === undefined ? [] : raw.param;
   if (!Array.isArray(params)) return "its choices have to be [[param]] tables";
   const choices: FlowChoice[] = [];
@@ -109,6 +113,7 @@ function readFlow(raw: Table, file: string): Flow | string {
     requires,
     needsKeys: needsKeys as KeyGroupName[],
     minKeys: minKeys as number,
+    needsMagicLayer,
     file,
   };
 }
@@ -138,16 +143,20 @@ export function readFlowFiles(files: Readonly<Record<string, string>>): { flows:
   return { flows, problems };
 }
 
-/** Whether a Flow is for another keyboard only: it is not listed at all. */
-export function flowIsElsewhere(flow: Flow, keyboard: string | null): boolean {
-  return flow.keyboards !== null && !(keyboard && flow.keyboards.includes(keyboard));
+/** Whether a Flow is for another kind of keyboard (its `keyboards`, or a Magic
+ *  layer this board lacks): it is not listed at all. */
+export function flowIsElsewhere(flow: Flow, board: Board): boolean {
+  if (flow.needsMagicLayer && !board.magicLayer) return true;
+  return flow.keyboards !== null && !(board.id && flow.keyboards.includes(board.id));
 }
 
 /** Why a Flow cannot run on this keyboard, or null when it can: its
  *  keyboards (if it names any) include this one, the board has the key
  *  groups and the keys it needs, and every capability it requires. */
 export function flowNotFor(flow: Flow, board: Board, has: (capability: string) => boolean): string | null {
-  if (flowIsElsewhere(flow, board.id)) return `For the ${flow.keyboards!.join(" and ")} only.`;
+  if (flowIsElsewhere(flow, board)) {
+    return flow.needsMagicLayer && !board.magicLayer ? "For a keyboard with a Magic layer." : `For the ${flow.keyboards!.join(" and ")} only.`;
+  }
   const groups = flow.needsKeys.filter((name) => !board.groups?.[name]?.length);
   // On a board the registry does not know, the person can mark them (ADR 0057).
   if (groups.length) return `Needs the ${groups.map((name) => name.replace("_", " ")).join(" and ")} marked: Properties → Details → Key groups.`;

@@ -24,6 +24,7 @@ icon = "🏠"
 keywords = ["hrm"]
 needs_keys = ["home_row"]           # key groups the board must have
 min_keys = 30                       # the fewest keys the board may have
+# needs_magic_layer = true          # listed only on a board with MoErgo's Magic layer
 requires = ["behaviors.profiles"]   # capabilities
 # keyboards = ["glove80"]           # only for these boards (a board's folder sets this)
 

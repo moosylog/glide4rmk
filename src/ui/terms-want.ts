@@ -12,6 +12,7 @@ export const WANT_TERMS = {
   "want.button": both("What do you want to do?"),
   "want.buttonTitle": both("What do you want to do? Search Flows and the app's screens"),
   "want.placeholder": both("What do you want to do? Try “home row mods”, “swap keys”, “change the lights”…"),
+  "want.placeholderNoLights": both("What do you want to do? Try “home row mods”, “swap keys”…"),
   "want.intro": {
     technical: "Search Flows Automations and the app's screens, in your own words, not RMK's.",
     friendly: "Search Flows Automations and the app's screens, in your own words.",

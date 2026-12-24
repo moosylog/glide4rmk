@@ -104,7 +104,7 @@ export function WhatYouWantWindow({ sections }: { sections: readonly SectionId[]
             data-testid="want-search"
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
-            placeholder={term("want.placeholder")}
+            placeholder={term(capabilities.has("lighting.state") ? "want.placeholder" : "want.placeholderNoLights")}
             aria-label={term("want.button")}
             className="w-full rounded-xl border border-line-strong bg-raised py-2.5 pr-3 pl-9 text-ui text-ink placeholder:text-mute focus:border-accent"
           />

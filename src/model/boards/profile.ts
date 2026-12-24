@@ -125,6 +125,8 @@ export interface BoardProfile {
   keyGroups?: KeyGroups;
   /** The places it has for add-ons, built in or a module a layout turns on (ADR 0028). */
   addOns?: readonly AddOnPlace[];
+  /** The source pin its firmware's application is built from (`CLIENT_REVS`); absent: plain RMK. */
+  appSource?: string;
   /** Optional, declarative route from this device identity to trusted firmware. */
   firmware?: FirmwareUpdateProfile;
 }

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Flow } from "./file";
-import { categoryTiles, flowsIn, searchFlows, splitDescription } from "./browse";
+import { categoryLabel, categoryTiles, flowsIn, searchFlows, splitDescription } from "./browse";
 
 const flow = (title: string, category: string, extra: Partial<Flow> = {}): Flow => ({
   uid: title.toLowerCase().replace(/\W/g, "_"), title, subtitle: "", description: "", category, script: ".", choices: [],
-  author: "", icon: title[0], keywords: [], advanced: false, keyboards: null, requires: [], needsKeys: [], minKeys: 0, file: `shared/${title}.flows`, ...extra,
+  author: "", icon: title[0], keywords: [], advanced: false, keyboards: null, requires: [], needsKeys: [], minKeys: 0, needsMagicLayer: false, file: `shared/${title}.flows`, ...extra,
 });
 
 const flows = [
@@ -17,6 +17,12 @@ const flows = [
 ];
 
 describe("browsing Flows", () => {
+  it("calls the looks category by its lights only where the keyboard has some", () => {
+    expect(categoryLabel("Looks & lighting", true)).toBe("Looks & lighting");
+    expect(categoryLabel("Looks & lighting", false)).toBe("Looks");
+    expect(categoryLabel("Symbols", false)).toBe("Symbols");
+  });
+
   it("shows a tile per category in GLIDE's order, with a preview and a count", () => {
     expect(categoryTiles(flows)).toEqual([
       { category: "Modifier keys", icon: "⌨️", preview: ["K"], count: 1 },

@@ -36,6 +36,7 @@ import { RedoButton, UndoButton } from "./HistoryButtons";
 import { PhoneTools } from "./PhoneTools";
 import { usePhone } from "./use-phone";
 import { layerMetadataOf } from "../workbench/wanted";
+import { useLightsBoard } from "./lighting/useLightsBoard";
 
 const AREA_ICON: Record<AreaId, typeof KeymapIcon> = {
   layout: KeymapIcon,
@@ -203,12 +204,13 @@ export function TopBar({
 /** The sliders that open Properties. */
 function PropertiesButton({ className }: { className: string }) {
   const term = useTerms();
+  const { hasLights } = useLightsBoard();
   return (
     <button
       type="button"
       onClick={() => openProperties()}
       aria-label={term("properties.title")}
-      title="Properties: name, keyboard, timings and lighting"
+      title={hasLights ? "Properties: name, keyboard, timings and lighting" : "Properties: name, keyboard and timings"}
       className={cx("-ml-1.5 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink hover:bg-hover max-sm:ml-0", className)}
     >
       <SlidersIcon size={16} />

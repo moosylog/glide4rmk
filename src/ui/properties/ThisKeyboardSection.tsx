@@ -42,7 +42,7 @@ export function ThisKeyboardSection() {
       {radio && <BleCard />}
       <Fold id="about" title={term("keyboard.about")}>
         <IdentityCard />
-        <BuildCard build={bundle.build} />
+        <BuildCard build={bundle.build} appSource={bundle.boardProfile?.appSource} />
       </Fold>
       <Fold id="advanced" title={term("keyboard.advanced")}>
         {link && (

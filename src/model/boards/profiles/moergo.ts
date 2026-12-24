@@ -70,6 +70,7 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
   {
     id: "glove80",
     name: "Glove80",
+    appSource: "moergo-rmk",
     identity: { vendorId: 0x16c0, productId: 0x27db, productName: "Glove80" },
     matrix: { rows: 6, cols: 14 },
     enrichment: glove80Enrichment,
@@ -106,6 +107,7 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
   {
     id: "go60",
     name: "Go60",
+    appSource: "moergo-rmk",
     identity: { vendorId: 0x16c0, productId: 0x27db, productName: "Go60" },
     matrix: { rows: 5, cols: 14 },
     enrichment: go60Enrichment,

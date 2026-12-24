@@ -142,4 +142,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0124](0124-keyboard-in-properties.md) | The keyboard's own pages live in Properties | Accepted |
 | [0125](0125-screens-by-feature.md) | Screens are divided by feature | Accepted |
 | [0126](0126-guard-window-and-one-gate.md) | Guard is the window's name, and no layout change gets past it | Accepted |
+| [0127](0127-only-what-the-board-has.md) | A keyboard is offered only what it has | Accepted |
 <!-- /adr-index -->

@@ -190,7 +190,7 @@ export function SettingsBody({ onCode }: { onCode: () => void }) {
         </Setting>
         <Setting
           label="Highlight special keys"
-          info="Layer, Bluetooth, lighting and other special keys get the theme's highlight colors."
+          info="Special keys, such as the ones that switch layers, get the theme's highlight colors."
         >
           <PreferenceChoices
             label="Highlight special keys"
