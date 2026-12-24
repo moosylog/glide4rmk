@@ -9,8 +9,7 @@
 //   5. a plain press: the key alone is selected, and a drag picks it up
 //
 // Enter and Space go the same way without the brush: Enter selects, Space
-// moves (not on a board only for show). Escape is only for the move, whatever
-// the board. On the empty board: a feature, then the selection is cleared; a
+// moves. Escape is only for the move, whatever the board. On the empty board: a feature, then the selection is cleared; a
 // drag from there moves the board (canvas/BoardWell.tsx), and paints nothing.
 
 import type { KeyView } from "../../model/keyboard";
@@ -65,11 +64,11 @@ export function canvasPresses({
     },
     onKeyKeyboardActivate(key, event) {
       if (event.key === "Escape") return moves.keyboardStep(key, event);
-      if (part.inert && event.key === "Enter") return;
+      if (part.inert) return;
       if (part.take(key)) return;
       if (chosen.activate(key, event)) return moves.cancelKeyboardMove();
       if (event.key === "Enter") select(key);
-      else if (!part.inert) moves.keyboardStep(key, event);
+      else moves.keyboardStep(key, event);
     },
     keyDraggable: () => !taken && !part.inert && !brush && !chosen.dragSelects() && !part.waiting(),
     onBackgroundPointerDown() {

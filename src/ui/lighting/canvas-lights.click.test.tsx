@@ -98,6 +98,18 @@ describe("a press on Effects", () => {
     expect(page.canvasKey(0, 0).getAttribute("aria-label")).toContain("Press Space to pick it up");
   });
 
+  it("selects nothing with Space: Ctrl, ⌘ or Shift held, or Select left on from Colors", async () => {
+    const page = await open("colors");
+    await page.click(page.button("Select"));
+    await page.click(page.button(TABS.effects));
+    expect(lightView.get().selecting).toBe(true);
+    await page.key(" ", {}, page.canvasKey(0, 1));
+    expect(chosen(page)).toEqual([]);
+    await page.run(() => lightView.setSelecting(false));
+    for (const held of [{ ctrl: true }, { meta: true }, { shift: true }]) await page.key(" ", held, page.canvasKey(0, 1));
+    expect(chosen(page)).toEqual([]);
+  });
+
   it("leaves a key picked up on another tab where it is: a click or Space does nothing to the move, Escape cancels it", async () => {
     const page = await open("colors");
     const before = page.state().want.layers;
