@@ -5,13 +5,11 @@ import {
   encode_lighting_rule,
 } from "../vendor/rynk-wasm/rynk_wasm";
 import type {
-  LightingAdvancedConditionalSceneCell,
-  LightingConditionalSceneCell,
   LightingExtendedConditionalSceneCell,
-  LightingPredicate,
   LightingRule,
   LightingRulePredicate,
 } from "../vendor/rynk-wasm/rynk_wasm";
+import type { LightingAdvancedConditionalSceneCell, LightingConditionalSceneCell, LightingPredicate } from "../model/wire";
 import type { RuntimeLightingRule } from "./types";
 
 const emptyBase = (rule: LightingRule): LightingConditionalSceneCell => ({

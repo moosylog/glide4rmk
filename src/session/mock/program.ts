@@ -2,7 +2,7 @@
 // program its extension's Custom effect runs, checked and loaded as the
 // firmware does, or refused whole.
 
-import type { LightingProgramStatus } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { LightingProgramStatus } from "../../model/wire";
 import { crc32, PROGRAM_MAX, validateStudioProgram } from "../../model/lighting/program-format";
 import type { LightingOps } from "../types";
 import { unsupported } from "../unsupported";

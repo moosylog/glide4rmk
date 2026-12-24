@@ -66,11 +66,16 @@ describe("the rules themselves", () => {
     ]);
   });
 
-  it("lets only the session and the seam import the wire package", () => {
+  it("lets only the session's protocol files import the wire package", () => {
     const wire = 'import type { K } from "../vendor/rynk-wasm/rynk_wasm";';
     const violations = findViolations({
-      "src/session/a.ts": wire,
-      "src/model/wire.ts": 'export type * from "../vendor/rynk-wasm/rynk_wasm";',
+      "src/session/link-keymap.ts": wire,
+      "src/session/link-session.session.test.ts": wire,
+      "src/session/types.ts": wire,
+      "src/session/mock/a.ts": 'import type { K } from "../../vendor/rynk-wasm/rynk_wasm";',
+      "src/model/wire.ts": 'export type * from "./wire/keys";',
+      "src/model/wire/lighting.ts": 'import type { K } from "./keys";',
+      "src/model/e.ts": 'import type { K } from "./wire/keys";',
       "src/model/b.ts": wire,
       "src/sync/c.ts": wire,
       "src/workbench/d.test.ts": wire,
@@ -79,15 +84,18 @@ describe("the rules themselves", () => {
     });
     expect(violations.filter((v) => v.rule === "wire-types-through-the-seam").map((v) => `${v.rule} ${v.from}`).sort()).toEqual([
       "wire-types-through-the-seam src/model/b.ts",
+      "wire-types-through-the-seam src/model/e.ts",
+      "wire-types-through-the-seam src/session/mock/a.ts",
+      "wire-types-through-the-seam src/session/types.ts",
       "wire-types-through-the-seam src/sync/c.ts",
       "wire-types-through-the-seam src/workbench/d.test.ts",
     ]);
   });
 
-  it("keeps the model at the bottom: itself and the wire seam only", () => {
+  it("keeps the model at the bottom: itself only", () => {
     const violations = findViolations({
       "src/model/a.ts": 'import type { S } from "../session/types";\nimport type { I } from "../sync";\nimport type { C } from "../capabilities";\nimport type { W } from "../workbench/state";',
-      "src/model/wire.ts": 'export type * from "../vendor/rynk-wasm/rynk_wasm";',
+      "src/model/wire.ts": 'export type * from "./wire/keys";',
       "src/model/ok.ts": 'import type { K } from "./wire";\nimport type { L } from "./lighting/rules";\nimport type { P } from "react";',
       "src/model/lighting/ok.ts": 'import type { K } from "../wire";',
       "src/sync/ok.ts": 'import type { K } from "../model/wire";',

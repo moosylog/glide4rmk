@@ -87,7 +87,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0068](0068-rgb-in-five-tabs.md) | RGB in five tabs, led by what is lit | Accepted |
 | [0069](0069-the-keyboards-reports-in-one-group.md) | The keyboard's reports in one group, changed by one action | Accepted |
 | [0070](0070-the-busy-flags-by-one-action.md) | The busy flags changed by one action | Accepted |
-| [0071](0071-one-seam-for-the-wire-types.md) | One seam for the wire types | Accepted |
+| [0071](0071-one-seam-for-the-wire-types.md) | One seam for the wire types | Accepted; amended by 0129 |
 | [0072](0072-the-workbench-keeps-through-the-callers-storage.md) | The workbench keeps the draft and the notes through the caller's storage | Accepted |
 | [0073](0073-what-the-io-answers.md) | What the io answers: why it refused, where a change went | Accepted |
 | [0074](0074-the-link-group.md) | The link: how a workbench reaches the keyboard | Accepted |
@@ -103,7 +103,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0085](0085-one-edit-action-and-one-read-action.md) | One action for an edit of stored items, one for a read | Accepted |
 | [0086](0086-production-deploys-by-hand.md) | A production deploy is started by hand | Accepted |
 | [0087](0087-the-view-group.md) | The view: what the screen shows, the only state a screen dispatches | Accepted |
-| [0088](0088-model-is-the-bottom-layer.md) | `model/` is the bottom layer | Accepted |
+| [0088](0088-model-is-the-bottom-layer.md) | `model/` is the bottom layer | Accepted; amended by 0129 |
 | [0089](0089-a-board-is-its-profile.md) | A board is its profile: the simulated and offline boards are built from it | Accepted |
 | [0090](0090-webmcp-offers-the-catalog-and-the-queries.md) | WebMCP offers the catalog and the queries | Accepted |
 | [0091](0091-a-contract-run-is-a-transcript.md) | A contract run is a transcript | Accepted |
@@ -144,4 +144,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0126](0126-guard-window-and-one-gate.md) | Guard is the window's name, and no layout change gets past it | Accepted |
 | [0127](0127-only-what-the-board-has.md) | A keyboard is offered only what it has | Accepted |
 | [0128](0128-guard-rules-beyond-layers.md) | Guard's rules beyond layers and references | Accepted |
+| [0129](0129-the-layouts-types-are-ours.md) | The layout's types are ours | Accepted |
 <!-- /adr-index -->

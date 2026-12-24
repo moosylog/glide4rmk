@@ -2,7 +2,7 @@
 // from the firmware's replication status (`GetLightingReplicaStatus`): the
 // half the host talks to stores the lights and passes them on to the other.
 
-import type { LightingReplicaStatus } from "../vendor/rynk-wasm/rynk_wasm";
+import type { LightingReplicaStatus } from "../model/wire";
 import type { OtherHalf } from "./types";
 import { isUnsupportedError } from "./unsupported";
 

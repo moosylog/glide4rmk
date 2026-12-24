@@ -21,7 +21,7 @@ import type {
   PointingCapabilities,
   PointingConfig,
   StateBits,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../../model/wire";
 import type {
   BehaviorOps,
   ComboOps,

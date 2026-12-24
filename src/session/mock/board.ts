@@ -15,7 +15,7 @@ import type {
   SplitCentralLatencyPolicy,
   SplitCentralLatencyState,
   TopicEvent,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../../model/wire";
 import type {
   BehaviorOps,
   ComboOps,

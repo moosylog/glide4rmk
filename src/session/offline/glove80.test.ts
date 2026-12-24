@@ -1,16 +1,10 @@
-import { readFileSync } from "node:fs";
-import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "../../vendor/rynk-wasm/rynk_wasm";
+import { describe, expect, it } from "vitest";
 import type { RuntimeSnapshot } from "../../config/document";
 import { offlineGlove80Board, openOfflineGlove80 } from "./glove80";
 import { ruleFromWire, ruleToWire } from "../lighting-rules";
 import { profileById } from "../../model/boards/profiles";
 
 const layer = () => Array.from({ length: 6 * 14 }, () => "No" as const);
-
-beforeAll(() => {
-  initSync({ module: readFileSync("src/vendor/rynk-wasm/rynk_wasm_bg.wasm") });
-});
 
 const snapshotBehaviors = (): NonNullable<RuntimeSnapshot["behaviors"]> => ({
   config: undefined,

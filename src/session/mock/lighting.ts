@@ -16,7 +16,7 @@ import type {
   LightingSceneCell,
   LightingState,
   TopicEvent,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../../model/wire";
 import type { LightingOps, RuntimeLightingRule } from "../types";
 
 import { unsupported } from "../unsupported";

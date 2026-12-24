@@ -4,7 +4,7 @@
 // bound and no behaviors or lights are stored: that is a board fresh from the
 // factory. A demo board, or an offline board, is this with something laid over.
 
-import type { DeviceCapabilities, Key, PointingConfig } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { DeviceCapabilities, Key, PointingConfig } from "../../model/wire";
 import type { BoardProfile } from "../../model/boards/profile";
 import { emptyMorseProfile } from "../../model/slots";
 import { addPointingDevice } from "../../model/pointing";

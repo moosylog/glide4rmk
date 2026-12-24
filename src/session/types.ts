@@ -1,4 +1,4 @@
-import type { MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
+import type { MacroOp } from "../model/wire";
 // The GLIDE4RMK session seam.
 //
 // Everything above this interface is backend-neutral UI; everything below it
@@ -71,7 +71,7 @@ import type {
   SplitCentralLatencyState,
   SplitTransportState,
   TopicEvent,
-} from "../vendor/rynk-wasm/rynk_wasm";
+} from "../model/wire";
 import type { BootloaderTarget } from "../model/boards/profile";
 import type { OtherHalf } from "../model/device-state";
 import type { LayerMetadata } from "../model/layer-metadata";

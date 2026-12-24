@@ -1,6 +1,6 @@
 # 0071. One seam for the wire types
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0129
 
 **History:** Accepted. Todo 72.
 

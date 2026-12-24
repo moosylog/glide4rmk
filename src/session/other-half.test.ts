@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LightingReplicaStatus, LightingReplicationMachine } from "../vendor/rynk-wasm/rynk_wasm";
+import type { LightingReplicaStatus, LightingReplicationMachine } from "../model/wire";
 import { otherHalfOf, readOtherHalf } from "./other-half";
 import { unsupported } from "./unsupported";
 

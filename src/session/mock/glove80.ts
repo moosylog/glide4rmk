@@ -14,7 +14,7 @@ import type {
   LightingAdvancedConditionalSceneCell,
   LightingSceneCell,
   Morse,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../../model/wire";
 import { GLOVE80_COLS, GLOVE80_ROWS } from "../../model/boards/glove80";
 import { emptyFork, emptyMorse, noModifiers, noStateBits } from "../../model/slots";
 import { profileById } from "../../model/boards/profiles";

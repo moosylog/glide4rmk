@@ -35,7 +35,7 @@ import type {
   ProtocolVersion,
   SplitCentralLatencyState,
   SplitTransportState,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../../model/wire";
 import type { LightingTopology, OtherHalf, RuntimeLightingRule } from "../types";
 
 export interface BoardSpec {

@@ -45,9 +45,13 @@ export function layerOf(path: string): string {
 const BELOW_WORKBENCH = ["session", "config", "model", "layers", "firmware", "capabilities", "domain", "sync", "operations"];
 /** The pure parts of the write path: what an image is and how two compare. */
 const PURE_SYNC = ["src/sync/image", "src/sync/items", "src/sync/patch", "src/sync/plan"];
-/** The one file outside src/session that takes the Rynk wire types from the
- *  generated package; everything else takes them from it. */
+/** The app's own layout and keyboard types (ADR 0129): `model/wire.ts` and its
+ *  parts in `model/wire/`, which only it and each other import. */
 const WIRE_SEAM = "src/model/wire";
+const isWire = (path: string) => path === WIRE_SEAM || path.startsWith(`${WIRE_SEAM}/`);
+/** The session's files that speak the protocol, with their tests: the only
+ *  ones that import the package generated from RMK. */
+const PROTOCOL_FILE = /^src\/session\/(link-[\w-]+|open-link|program-ops|lighting-rules|wasm|build-identity)(\.[\w.]+)?$/;
 /** The test loader that compiles the WASM for Node (src/test/setup.ts). */
 const WASM_LOADER = "src/test/wasm.ts";
 const CORE_LAYERS = new Set([...BELOW_WORKBENCH, "workbench"]);
@@ -62,9 +66,9 @@ export const BOUNDARY_RULES: BoundaryRule[] = [
   },
   {
     id: "model-is-the-bottom-layer",
-    why: "The model (ADR 0088) is plain data and pure functions: it imports only itself and the wire seam (model/wire.ts), never the session, the write path, the files, the capabilities or anything above them.",
+    why: "The model (ADR 0088) is plain data and pure functions: it imports only itself, never the session, the write path, the files, the capabilities or anything above them.",
     breaks: (from, to) =>
-      layerOf(from) === "model" && from.replace(/\.tsx?$/, "") !== WIRE_SEAM && layerOf(to) !== "model" && to !== WIRE_SEAM,
+      layerOf(from) === "model" && layerOf(to) !== "model",
   },
   {
     id: "capabilities-are-self-contained",
@@ -80,18 +84,19 @@ export const BOUNDARY_RULES: BoundaryRule[] = [
     id: "domain-wire-only-in-sources",
     why: "Only the edge table (src/domain/sources.ts) knows the protocol's action shapes; the rest of the domain is free of the wire package.",
     breaks: (from, to) =>
-      layerOf(from) === "domain" && from !== "src/domain/sources.ts" && (to.startsWith("src/vendor/") || to === WIRE_SEAM),
+      layerOf(from) === "domain" && from !== "src/domain/sources.ts" && (to.startsWith("src/vendor/") || isWire(to)),
   },
   {
     id: "ui-never-imports-wire-types",
-    why: "Screens speak domain types, not one protocol's wire types: nothing under src/ui imports the generated Rynk package or its seam (model/action-types.ts, model/lighting-types.ts and model/device-state.ts name what screens use).",
-    breaks: (from, to) => layerOf(from) === "ui" && (to.startsWith("src/vendor/rynk-wasm") || to === WIRE_SEAM),
+    why: "Screens speak domain types, not one protocol's wire types: nothing under src/ui imports the generated Rynk package or model/wire.ts (model/action-types.ts, model/lighting-types.ts and model/device-state.ts name what screens use).",
+    breaks: (from, to) => layerOf(from) === "ui" && (to.startsWith("src/vendor/rynk-wasm") || isWire(to)),
   },
   {
     id: "wire-types-through-the-seam",
-    why: "Rynk changes with RMK: only src/session (which speaks the protocol) and src/model/wire.ts import the generated package, so a renamed wire type is one edit; tests too, but for the WASM loader.",
+    why: "Rynk changes with RMK: only the session's protocol files import the generated package, so a type that takes another shape is translated there and nothing else changes (ADR 0129); everything else, the simulated boards and tests included, takes its types from model/wire.ts, never from a part of it.",
     breaks: (from, to) =>
-      to.startsWith("src/vendor/rynk-wasm") && layerOf(from) !== "session" && from.replace(/\.tsx?$/, "") !== WIRE_SEAM && from !== WASM_LOADER,
+      (to.startsWith("src/vendor/rynk-wasm") && !PROTOCOL_FILE.test(from) && from !== WASM_LOADER) ||
+      (to.startsWith(`${WIRE_SEAM}/`) && !isWire(from.replace(/\.tsx?$/, ""))),
     tests: true,
   },
   {

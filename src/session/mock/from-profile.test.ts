@@ -1,15 +1,9 @@
-import { readFileSync } from "node:fs";
-import { beforeAll, describe, expect, it } from "vitest";
-import { initSync } from "../../vendor/rynk-wasm/rynk_wasm";
+import { describe, expect, it } from "vitest";
 import { BOARD_PROFILES } from "../../model/boards/profiles";
 import type { MoErgoBoard } from "../../model/boards/transfer";
 import { offlineBoard } from "../offline/board";
 import { memorySession } from "./board";
 import { profileBoard } from "./from-profile";
-
-beforeAll(() => {
-  initSync({ module: readFileSync("src/vendor/rynk-wasm/rynk_wasm_bg.wasm") });
-});
 
 const simulable = BOARD_PROFILES.filter((profile) => profile.build && profile.leds && profile.keyCenters);
 

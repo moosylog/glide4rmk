@@ -1,6 +1,6 @@
 # 0088. `model/` is the bottom layer
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0129
 
 **History:** Accepted; refines 0071 and 0087. Todo 83.
 

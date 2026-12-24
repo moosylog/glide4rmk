@@ -1,7 +1,7 @@
 // The Bluetooth profiles of a simulated board, changed as the firmware changes
 // them when a host selects a profile or forgets its pairing.
 
-import type { BleStatus, ConnectionStatus } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { BleStatus, ConnectionStatus } from "../../model/wire";
 
 export type BleProfiles = Pick<ConnectionStatus, "ble" | "selected">;
 

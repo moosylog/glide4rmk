@@ -11,7 +11,7 @@ import type {
   Key,
   KeyAction,
   LightingZone,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../../model/wire";
 import { emptyMorseProfile } from "../../model/slots";
 import { hid, layerOn, type BoardSpec } from "./board";
 import { buildTopology, type SimLed } from "./topology";

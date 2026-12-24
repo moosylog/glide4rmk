@@ -7,7 +7,7 @@ import type {
   LightingAdvancedConditionalSceneCell,
   Morse,
   TopicEvent,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../../model/wire";
 import type { RynkSession } from "../types";
 import { buildKeyboardModel } from "../../model/keyboard";
 import { enrichmentFor } from "../../model/boards";

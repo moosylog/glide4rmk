@@ -15,7 +15,7 @@ import type {
   LightingSceneCell,
   LightingSceneStatus,
   LightingSceneStyleStatus,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../../model/wire";
 import type { RuntimeLightingRule } from "../types";
 import {
   COMPILED_CONDITIONAL_SCENES,

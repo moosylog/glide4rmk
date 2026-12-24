@@ -10,7 +10,7 @@
 // `rynkContract()` on the page (read-only) and `rynkContract({ writes: true })`
 // (writes, then puts back what it changed).
 
-import type { DeviceCapabilities } from "../vendor/rynk-wasm/rynk_wasm";
+import type { DeviceCapabilities } from "../model/wire";
 import type { KeyAction } from "../model/action-types";
 import { sameValue } from "../model/deep-equal";
 import { isUnsupportedError } from "./unsupported";

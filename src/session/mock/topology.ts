@@ -7,7 +7,7 @@ import type {
   LightingRoute,
   LightingZone,
   LightingZoneId,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../../model/wire";
 import type { LightingTopology } from "../types";
 
 /** One simulated light: identity, matrix key, geometry, wiring, zones. */

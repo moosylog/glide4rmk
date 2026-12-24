@@ -71,7 +71,7 @@ Below `sync/` the layers are a set, not a stack, but `model/` is the bottom of i
 
 | Test | Keeps |
 |---|---|
-| `src/architecture/boundaries.test.ts` | The import rules above, among them that only `session/` and `model/wire.ts` import the wire package (ADR 0071); `boundaries.baseline.json` (empty) |
+| `src/architecture/boundaries.test.ts` | The import rules above, among them that only the session's protocol files import the wire package (ADR 0071, 0129); `boundaries.baseline.json` (empty) |
 | `src/architecture/dispatching.test.ts` | Screens dispatch no edits; `dispatching.baseline.json` |
 | `src/architecture/probing.test.ts` | Screens read no raw firmware field; `probing.baseline.json` |
 | `src/architecture/live-writes.test.ts` | Nothing outside `session/` and `sync/` writes the keyboard but through the write path (device settings excepted, ADR 0056); no baseline |
