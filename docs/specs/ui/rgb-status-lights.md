@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lights that follow a condition (a lock, the battery, a connection, a layer), ADR 0068, 0101. Each status light is a card on the Lights panel's Status tab, for the layer shown (ADR 0121, [lights.md](lights.md)). The light being edited is in the panel's left column.
+Lights that follow a condition (a lock, the battery, a connection, a layer), ADR 0068, 0101. Each status light is a card on the Lights panel's Status tab, for the layer shown (ADR 0121, [lights.md](lights.md)). The light being edited is in the panel's left column. Where the panel is stacked (narrow window, editor beside), it is below the cards instead, and is scrolled into view when a set card is clicked and after a light is put on a key; never while a card waits for a key.
 
 ## Diagram
 

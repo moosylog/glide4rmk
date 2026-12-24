@@ -4,7 +4,7 @@
 // (status/StatusLightPanel.tsx). A keyboard without a rule table only says
 // what it has.
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { KeyView } from "../../model/keyboard";
 import { layerName } from "../layer-names";
 import { SectionLabel } from "../kit";
@@ -17,7 +17,7 @@ import { LOCK_CARDS } from "./status/cardNames";
 import { StatusAdvanced } from "./status/StatusAdvanced";
 import { CARD_GRID, StatusCard } from "./status/StatusCard";
 import { StatusLightPanel } from "./status/StatusLightPanel";
-import { statusStore } from "./status/statusStore";
+import { statusStore, useStatusStore } from "./status/statusStore";
 import { useStatusCards } from "./status/useStatusCards";
 import { StatusSetupsInFlows } from "./StatusSetupsInFlows";
 
@@ -40,6 +40,16 @@ function StatusCardsTab({ stacked }: { stacked: boolean }) {
     return () => stops.forEach((stop) => stop());
   });
 
+  // Stacked, the light's settings are below the cards: bring them into view,
+  // but not while a card waits for a key, which needs the board.
+  const panel = useRef<HTMLDivElement>(null);
+  const { reveal } = useStatusStore();
+  useEffect(() => {
+    if (!reveal) return;
+    statusStore.set({ reveal: false });
+    if (!statusStore.get().picking) panel.current?.scrollIntoView({ block: "nearest" });
+  }, [reveal]);
+
   // Another layer, or leaving the tab, ends a pick.
   const stop = cards.stopPicking;
   useEffect(() => () => stop(), [layer]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -53,7 +63,11 @@ function StatusCardsTab({ stacked }: { stacked: boolean }) {
       </div>
       {cards.picking && <p className="text-small text-accent">{term(cards.picking === "keys" ? "status.pickKeys" : "lights.pickKey")}</p>}
       <StatusAdvanced cards={cards} />
-      {stacked && <StatusLightPanel />}
+      {stacked && (
+        <div ref={panel} className="empty:hidden">
+          <StatusLightPanel />
+        </div>
+      )}
     </>
   );
 }

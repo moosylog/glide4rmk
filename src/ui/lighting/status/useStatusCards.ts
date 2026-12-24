@@ -99,7 +99,9 @@ export function useStatusCards() {
     const bar = cardKind(card) === "battery" && lit.length >= MIN_BAR_SEGMENTS && lit.length <= MAX_BAR_SEGMENTS;
     const leds = bar ? lights.fillOrder(lit) : lit;
     const next = bar ? withBatteryBar(rules, layer, card, leds, style ?? batteryBarOf(rules, layer, card)?.style ?? "bands") : withCardKeys(rules, layer, card, leds);
-    if (await apply(next, leds)) say(card, leds);
+    if (!(await apply(next, leds))) return;
+    say(card, leds);
+    statusStore.set({ reveal: true });
   };
 
   const stopPicking = () => {
@@ -123,18 +125,21 @@ export function useStatusCards() {
     const chosen = ledsOf(keys, selection);
     if (!batteryFits(chosen.length)) return;
     const had = set.get(card) ?? [];
+    let put: boolean | undefined;
     const bar = batteryBarOf(rules, layer, card);
     if (chosen.length >= MIN_BAR_SEGMENTS) {
       const leds = lights.fillOrder(chosen);
-      if (await apply(withBatteryBar(rules, layer, card, leds, bar?.style ?? "bands"), leds)) say(card, leds);
+      put = await apply(withBatteryBar(rules, layer, card, leds, bar?.style ?? "bands"), leds);
+      if (put) say(card, leds);
     } else {
       const kept = bar ? withoutCard(rules, layer, card) : withoutCard(rules, layer, card, had.filter((led) => led !== chosen[0]));
-      if (await apply(withCardKeys(kept, layer, card, chosen), chosen)) say(card, chosen);
+      put = await apply(withCardKeys(kept, layer, card, chosen), chosen);
+      if (put) say(card, chosen);
     }
     stopPicking();
     const first = keyOfLed(chosen[0]);
     if (first) selectKey(first);
-    statusStore.set({ byCard: true });
+    statusStore.set({ byCard: true, reveal: put === true });
   };
 
   /** A click on a card. A set card only chooses its key; an empty one goes on
@@ -142,11 +147,11 @@ export function useStatusCards() {
   const click = async (card: CardId) => {
     const { picking, card: waiting, byCard } = statusStore.get();
     stopPicking();
-    if (picking && waiting === card) return;
     const has = set.get(card);
+    if (picking && waiting === card) return void (has && statusStore.set({ reveal: true }));
     const first = has && keyOfLed(has[0]);
     if (has) {
-      statusStore.set({ card, layer, byCard: true });
+      statusStore.set({ card, layer, byCard: true, reveal: true });
       if (first) selectKey(first);
       return;
     }

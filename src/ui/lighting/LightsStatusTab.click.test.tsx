@@ -3,7 +3,7 @@
 // one puts its light on a key once, and a light is edited and deleted on the
 // layer shown only.
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { cardsOnLayer, slotColors, withCardKeys, withSlotColor } from "../../model/lighting/status-cards";
@@ -131,5 +131,51 @@ describe("status light cards", () => {
     const made = withCardKeys(withCardKeys([], 0, "bluetooth:1", [3]), 0, "usb", [4]);
     const changed = withSlotColor(withSlotColor(made, 0, "bluetooth:1", ["paired"], BLUE), 0, "usb", ["active"], null);
     expect([...cardsOnLayer(changed, 0).keys()].sort()).toEqual(["bluetooth:1", "usb"]);
+  });
+});
+
+describe("status light settings where the panel is stacked", () => {
+  const scrolled: string[] = [];
+  const original = Element.prototype.scrollIntoView;
+  /** Below Tailwind's `lg`, or not (ui/use-phone.ts). */
+  let narrow = true;
+  beforeEach(() => {
+    scrolled.length = 0;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.querySelector("[data-status-panel]")?.getAttribute("data-status-panel") ?? "");
+    };
+    narrow = true;
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query) => ({ matches: narrow && query.includes("max-width: 1023px"), addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList,
+    );
+  });
+  afterEach(() => {
+    Element.prototype.scrollIntoView = original;
+    vi.restoreAllMocks();
+  });
+
+  it("scrolls to them after a light is put on a key and when a set card is clicked, never while waiting", async () => {
+    const page = await open();
+    await page.click(card(page, "caps_lock"));
+    expect(scrolled).toEqual([]);
+    await page.click(page.canvasKey(1, 0));
+    expect(scrolled).toEqual(["caps_lock"]);
+    await page.click(card(page, "caps_lock"));
+    expect(scrolled).toEqual(["caps_lock", "caps_lock"]);
+    await page.click(page.button("+ Add key"));
+    expect(scrolled).toHaveLength(2);
+    await page.click(page.canvasKey(2, 0));
+    expect(scrolled).toHaveLength(3);
+    await page.click(card(page, "num_lock"));
+    expect(scrolled).toHaveLength(3);
+  });
+
+  it("does not scroll on the wide layout", async () => {
+    narrow = false;
+    const page = await open();
+    await page.click(page.canvasKey(1, 0));
+    await page.click(card(page, "caps_lock"));
+    await page.click(card(page, "caps_lock"));
+    expect(scrolled).toEqual([]);
   });
 });

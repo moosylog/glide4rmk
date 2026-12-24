@@ -17,9 +17,11 @@ export interface StatusCardsState {
   /** The selected key was chosen by a card, not on the board. */
   byCard: boolean;
   picking: PickMode | null;
+  /** The light's settings are to be scrolled into view, where they are below the cards. */
+  reveal: boolean;
 }
 
-const store = createWorkbenchStore<StatusCardsState>({ card: null, layer: 0, byCard: false, picking: null });
+const store = createWorkbenchStore<StatusCardsState>({ card: null, layer: 0, byCard: false, picking: null, reveal: false });
 const change = (part: Partial<StatusCardsState>) => store.set({ ...store.get(), ...part });
 const takers = new Map<PickMode, (key: KeyView) => void>();
 
