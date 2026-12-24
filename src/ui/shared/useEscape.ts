@@ -2,7 +2,7 @@
 // a menu or a field that is being typed in has Escape for itself.
 
 import { useEffect } from "react";
-import { isTextEditingTarget } from "../keymap/clipboardShortcut";
+import { isTextEditingTarget } from "./text-editing";
 
 const WINDOW_OR_MENU = "[role=dialog], dialog[open], [role=menu]";
 /** Fields that take no text, so Escape means nothing to them. */

@@ -135,6 +135,11 @@ export const BOUNDARY_RULES: BoundaryRule[] = [
     breaks: (from, to) =>
       layerOf(from) === "ui" && BACKENDS.some((b) => to === `src/session/${b}` || to.startsWith(`src/session/${b}/`)),
   },
+  {
+    id: "lighting-never-imports-keymap",
+    why: "Keymap and lighting import each other one way (ADR 0125): the keymap's canvas and editor show the lights, and lighting stands on its own. What both use is a shared part (src/ui/shared); what puts the two together is shell.",
+    breaks: (from, to) => from.startsWith("src/ui/lighting/") && to.startsWith("src/ui/keymap/"),
+  },
 ];
 
 const IMPORT_RE =

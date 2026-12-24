@@ -25,6 +25,9 @@ export function detectOs(): Os {
   return "linux";
 }
 
+/** The computer this page runs on is an Apple one: its modifiers decide what a press does. */
+export const onApple = (): boolean => detectOs() === "mac";
+
 const oneOf =
   <T extends string>(values: readonly T[], fallback: T) =>
   (raw: string | null): T =>

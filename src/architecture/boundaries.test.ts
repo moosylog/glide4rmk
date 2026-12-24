@@ -153,6 +153,18 @@ describe("operations (ADR 0019)", () => {
   });
 });
 
+describe("inside ui/ (ADR 0125)", () => {
+  it("lets the keymap import lighting, never the reverse", () => {
+    const violations = findViolations({
+      "src/ui/keymap/ok.tsx": 'import { lightView } from "../lighting/lightView";',
+      "src/ui/lighting/status/back.tsx": 'import { KeyEditor } from "../../keymap/KeyEditor";',
+      "src/ui/lighting/ok.tsx": 'import { EditorPanel } from "../shared/EditorPanel";',
+      "src/ui/lighting/ok.test.tsx": 'import { KeymapCenter } from "../keymap/KeymapCenter";',
+    });
+    expect(violations.map(key)).toEqual(["lighting-never-imports-keymap src/ui/lighting/status/back.tsx -> src/ui/keymap/KeyEditor"]);
+  });
+});
+
 describe("architecture boundaries (ratchet)", () => {
   it("has no violation beyond the baseline, and the baseline holds nothing fixed", () => {
     const violations = findViolations(readSources());

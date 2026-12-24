@@ -2,19 +2,7 @@
 // while a text field has the focus. In a list that copies its own rows (layers,
 // combos, behaviors: `data-clip-list`) they are the list's, not the canvas's.
 
-/** Clipboard shortcuts belong to the canvas, never to a text-editing control. */
-export function isTextEditingTarget(target: EventTarget | null): boolean {
-  if (!target || typeof target !== "object") return false;
-  const element = target as {
-    tagName?: string;
-    isContentEditable?: boolean;
-    closest?: (selector: string) => unknown;
-  };
-  const tag = element.tagName?.toLowerCase();
-  if (tag === "input" || tag === "textarea" || tag === "select") return true;
-  if (element.isContentEditable) return true;
-  return Boolean(element.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='textbox']"));
-}
+import { isTextEditingTarget } from "../shared/text-editing";
 
 export function keyClipboardShortcut(
   event: Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "altKey" | "shiftKey" | "key" | "target">,

@@ -16,11 +16,9 @@ import type { KeyPlace } from "../../model/key-moves";
 import type { KeyView } from "../../model/keyboard";
 import { secondaryPress, selectedKeys, selectGesture, selectionExtended, type Held, type SelectHow } from "../../model/key-selection";
 import { useLatestHandler } from "../canvas/use-latest-handler";
-import { detectOs } from "../preferences";
+import { onApple } from "../preferences";
 import { useWorkbench } from "../state";
 
-/** The computer this page runs on is an Apple one: its modifiers decide. */
-export const onApple = () => detectOs() === "mac";
 const idOf = (key: KeyPlace) => `${key.row},${key.col}`;
 
 /** The interactive key at `element` (within `scope`, when given), or null. */

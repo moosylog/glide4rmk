@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isTextEditingTarget, keyClipboardShortcut } from "./clipboardShortcut";
+import { isTextEditingTarget } from "../shared/text-editing";
+import { keyClipboardShortcut } from "./clipboardShortcut";
 
 describe("key clipboard shortcuts", () => {
   const event = (overrides: Record<string, unknown> = {}) =>
