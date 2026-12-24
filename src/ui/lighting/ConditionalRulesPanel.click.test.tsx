@@ -39,7 +39,8 @@ describe("the condition rules panel", () => {
     const rules = () => page.state().want.runtimeConditionalScenes;
     const last = (): Rule => rules()[rules().length - 1];
     expect(rules()).toHaveLength(before + 1);
-    expect(page.shows(`Rule ${before + 1}`)).toBe(true);
+    // The list holds what no card owns, so the number is the place in that list.
+    expect(page.shows(/Rule \d+/)).toBe(true);
 
     await toggle(page, "Layer condition");
     expect(last().cell.conditions.layer).toEqual({ layer: 0, active: true });
@@ -85,17 +86,19 @@ describe("the condition rules panel", () => {
     const page = await mountWorkbench(<ConditionalRulesPanel />, { board: glove80Board, mode: "draft" });
     const start = page.state().want.runtimeConditionalScenes;
     await page.click(page.button("Add rule"));
+    await page.click(page.button("Add rule"));
     await toggle(page, "Layer condition");
     const rules = () => page.state().want.runtimeConditionalScenes;
     const added = rules()[rules().length - 1];
-    await page.click(page.page.querySelectorAll('button[title="Move earlier — later rules win"]')[rules().length - 1]);
-    expect(rules()[rules().length - 2]).toBe(added);
+    const earlier = page.page.querySelectorAll('button[title="Move earlier — later rules win"]');
+    await page.click(earlier[earlier.length - 1]);
+    expect(rules().indexOf(added)).toBeLessThan(rules().length - 1);
     const to = [...page.page.querySelectorAll("label")].find((one) => one.textContent?.trim().startsWith("To"))!.querySelector("select")!;
     await choose(page, to, "2");
     await page.click(page.button(/^Move \d+ rules? to/));
     expect(rules().filter((rule) => rule.cell.conditions.layer?.layer === 2).length).toBeGreaterThan(0);
     await page.click(page.page.querySelectorAll('button[title="Remove this rule"]')[0]);
-    expect(rules()).toHaveLength(start.length);
+    expect(rules()).toHaveLength(start.length + 1);
     await page.click(page.button("Revert"));
     expect(rules()).toEqual(start);
     expect(page.shows("Revert")).toBe(false);

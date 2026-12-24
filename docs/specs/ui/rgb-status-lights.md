@@ -34,8 +34,10 @@ Lights that follow a condition (a lock, the battery, a connection, a layer), ADR
 - **The left column** has the light's name, its colours (reset to default, off), its keys with a delete each, "Add key" and "Delete all". A key without an LED says so.
 - **A key bound to a lock** with no light on the layer is outlined.
 - **On the board:** every status light set on the layer is lit, in its on color (a battery light: the color above its level).
+- **Advanced** (closed, with the number set on this layer): a card per battery (each half on a split board), per Bluetooth profile and USB, per layer in use (on while that layer is), and Effects on/off, When lights stay on and the maintenance lock. A card shows only what the keyboard can do, or what already has a light.
+- **A battery** on one key is a level light (level, below, above); on three to eight keys a bar (style, colors), its keys picked on the board and confirmed with Done, edited and deleted as one.
 - **Without the rule table** (`lighting.rules`) there are no cards: the tab says what the layer has.
-- **The rules**: add, reorder, edit, remove; "waits for Send" while they are in the draft. On a connected keyboard, matching rules preview as `active` from the keyboard's live reports.
+- **The rules**: what no card owns, on this layer or every layer: add, reorder, edit (key picked on the board), remove; "waits for Send" while they are in the draft. On a connected keyboard, matching rules preview as `active` from the keyboard's live reports.
 - **Built-in lights** where the firmware has compiled scenes or rules (`lighting.compiled`): counted, grouped, never editable.
 
 ## Messages
@@ -44,4 +46,4 @@ Lights that follow a condition (a lock, the battery, a connection, a layer), ADR
 
 ## Tests
 
-`src/ui/lighting/LightsStatusTab.test.tsx` (both voices), `src/ui/lighting/LightsStatusTab.click.test.tsx`, `src/ui/every-light-removed.click.test.tsx`, `src/ui/lighting/ConditionalRulesPanel.click.test.tsx`, `src/ui/lighting/StatusSetupsInFlows.click.test.tsx`, `src/ui/lighting/FirmwareRulesPanel.test.tsx`, `src/ui/live/LiveMode.test.tsx`.
+`src/ui/lighting/LightsStatusTab.test.tsx` (both voices), `src/ui/lighting/LightsStatusTab.click.test.tsx`, `src/ui/lighting/StatusAdvanced.click.test.tsx`, `src/ui/every-light-removed.click.test.tsx`, `src/ui/lighting/ConditionalRulesPanel.click.test.tsx`, `src/ui/lighting/StatusSetupsInFlows.click.test.tsx`, `src/ui/lighting/FirmwareRulesPanel.test.tsx`, `src/ui/live/LiveMode.test.tsx`.

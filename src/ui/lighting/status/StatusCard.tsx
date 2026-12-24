@@ -46,12 +46,19 @@ export function StatusCard({ card, cards, picture }: { card: CardId; cards: Stat
         chosen ? "border-accent bg-accent-dim text-ink" : "border-line-strong text-mute enabled:hover:border-mute enabled:hover:text-ink",
       )}
     >
-      <span className="flex w-full min-w-0 items-center gap-1.5">
-        <span className="shrink-0"><CardIcon card={card} /></span>
-        <span className="min-w-0 flex-1 truncate text-body font-semibold">{cards.nameOf(card)}</span>
-        {leds.length > 1 && <span className="shrink-0 text-caption text-faint">{term("lights.several", { count: leds.length })}</span>}
-        {dots.map((color) => <Dot key={cssRgb(color)} color={color} />)}
-        {!has && <span aria-hidden className="shrink-0 text-ui leading-4 text-faint">+</span>}
+      {/* A name that leaves no room for the count and dots sends them to the next line. */}
+      <span className="flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+        <span className="flex max-w-full flex-auto items-center gap-1.5">
+          <span className="shrink-0"><CardIcon card={card} /></span>
+          <span className="min-w-0 flex-1 truncate text-body font-semibold">{cards.nameOf(card)}</span>
+          {!has && <span aria-hidden className="shrink-0 text-ui leading-4 text-faint">+</span>}
+        </span>
+        {(leds.length > 1 || dots.length > 0) && (
+          <span className="flex shrink-0 items-center gap-1.5">
+            {leds.length > 1 && <span className="text-caption text-faint">{term("lights.several", { count: leds.length })}</span>}
+            {dots.slice(0, 3).map((color) => <Dot key={cssRgb(color)} color={color} />)}
+          </span>
+        )}
       </span>
       {has && picture && (
         <span className="block h-11 w-full">

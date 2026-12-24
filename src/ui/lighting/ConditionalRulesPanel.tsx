@@ -23,6 +23,7 @@ import { PlusIcon } from "../icons";
 import { previewFromDevice, runtimeConditionalRuleMatches, runtimeConditionalSupported } from "../../model/lighting/firmware-rules";
 import { keyAddressWithLegend } from "../../model/key-address";
 import { layerName } from "../layer-names";
+import { ownRules } from "../../model/lighting/status-match";
 import { appendRule, moveRule, newRule, removeRule, replaceRule, type Rule, type Rules } from "../../model/lighting/rules";
 import { useTextContext } from "../useKeyText";
 import { useTerms } from "../terms";
@@ -78,6 +79,10 @@ export function ConditionalRulesPanel() {
   if (!runtimeConditionalSupported(ruleTable) || ruleTable === undefined) return null;
 
   const rules = state.want.runtimeConditionalScenes;
+  // What no card above owns, on the layer shown or on every layer; and the open rule.
+  const layer = state.view.uiLayer;
+  const owned = new Set(rules.flatMap((each) => (each.cell.conditions.layer?.layer === layer ? [...ownRules(rules, layer, each.cell.led_id)] : [])));
+  const shown = rules.filter((each) => each === selectedRule || (!owned.has(each) && (each.cell.conditions.layer?.layer ?? layer) === layer));
   const selectedIndex = selectedRule === null ? -1 : rules.indexOf(selectedRule);
   const selected = selectedIndex === -1 ? null : selectedIndex;
   const dirty = !conditionalTablesEqual(rules, state.base.runtimeConditionalScenes);
@@ -92,8 +97,9 @@ export function ConditionalRulesPanel() {
     if (index === selected) setSelectedRule(cell);
   };
 
+  /** `index` and `to` are places in the list shown. */
   const move = (index: number, to: number) => {
-    const next = moveRule(rules, index, to);
+    const next = moveRule(rules, rules.indexOf(shown[index]), rules.indexOf(shown[to]));
     if (next !== rules) setRules(next);
   };
 
@@ -115,11 +121,11 @@ export function ConditionalRulesPanel() {
       <p className="mt-1 text-small leading-relaxed text-faint">{term("rgb.statusRulesLine", { rules: rules.length, capacity: ruleTable.slots })}</p>
 
       <RuleList
-        rules={rules}
-        selected={selected}
+        rules={shown}
+        selected={selected === null ? null : shown.indexOf(rules[selected])}
         onOpen={setSelectedRule}
         onMove={move}
-        onDrop={(index) => setRules(removeRule(rules, index))}
+        onDrop={(index) => setRules(removeRule(rules, rules.indexOf(shown[index])))}
         ledName={ledName}
         nameOf={nameOf}
         isRuleActive={preview ? (entry) => runtimeConditionalRuleMatches(entry, preview) : undefined}
@@ -141,10 +147,9 @@ export function ConditionalRulesPanel() {
       {rule && selected !== null && (
         <RuleEditor
           rule={rule}
-          number={selected + 1}
+          number={shown.indexOf(rule) + 1}
           edit={(next) => edit(selected, next)}
           onClose={() => setSelectedRule(null)}
-          leds={ledOptions}
           ledName={ledName}
           numLayers={numLayers}
           nameOf={nameOf}

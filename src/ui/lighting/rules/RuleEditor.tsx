@@ -2,11 +2,18 @@
 // the effect it shows. Conditions the firmware's rule table cannot store are
 // not offered (capabilities: lighting.rules.indicators, lighting.rules.device).
 
+import { useEffect } from "react";
+import { buildEffect, effectKind, effectRgb, effectTiming } from "../../../model/lighting/effect";
+import { BLACK_EFFECT } from "../../../model/lighting/preview";
 import type { Rule } from "../../../model/lighting/rules";
-import { SectionLabel } from "../../kit";
+import { KeyLightFields } from "../../keymap/KeyLightFields";
+import { useKeyLights } from "../../keymap/useKeyLights";
+import { Button, SectionLabel } from "../../kit";
+import { showToast } from "../../messages/store";
+import { useWorkbench } from "../../state";
+import { statusStore, useStatusStore } from "../status/statusStore";
 import { useCapabilities } from "../../use-capabilities";
 import { useTerms } from "../../terms";
-import { EffectEditor } from "../EffectEditor";
 import { CellConditions } from "./CellConditions";
 import { ConnectionCondition } from "./ConnectionCondition";
 import { StateConditions } from "./StateConditions";
@@ -16,7 +23,6 @@ export function RuleEditor({
   number,
   edit,
   onClose,
-  leds,
   ledName,
   numLayers,
   nameOf,
@@ -27,7 +33,6 @@ export function RuleEditor({
   number: number;
   edit: (next: Rule) => void;
   onClose: () => void;
-  leds: readonly number[];
   ledName: (id: number) => string;
   numLayers: number;
   nameOf: (layer: number) => string;
@@ -39,6 +44,23 @@ export function RuleEditor({
   // only the earlier predicate bits speaks a shorter cell that has no room for it.
   const deviceState = capabilities.has("lighting.rules.device");
   const predicates = capabilities.has("lighting.rules.indicators");
+  const { state } = useWorkbench();
+  const lights = useKeyLights();
+  const picking = useStatusStore().picking === "rule";
+  // The next key on the board is the open rule's.
+  useEffect(() =>
+    statusStore.onPick("rule", (key) => {
+      if (key.ledId === undefined) return void showToast(term("lights.noLed"));
+      statusStore.set({ picking: null });
+      edit({ ...rule, cell: { ...rule.cell, led_id: key.ledId } });
+    }),
+  );
+  useEffect(
+    () => () => {
+      if (statusStore.get().picking === "rule") statusStore.set({ picking: null });
+    },
+    [],
+  );
 
   return (
     <div className="mt-2.5 flex flex-col gap-2.5 rounded-lg border border-line bg-raised p-2.5">
@@ -49,20 +71,18 @@ export function RuleEditor({
         </button>
       </div>
 
-      <label className="flex items-center justify-between gap-3 text-body text-mute">
+      <div className="flex items-center justify-between gap-3 text-body text-mute">
         {term("lighting.ruleKey")}
-        <select
-          value={rule.cell.led_id}
-          onChange={(e) => edit({ ...rule, cell: { ...rule.cell, led_id: Number(e.target.value) } })}
-          className="min-w-0 max-w-[62%] rounded-lg border border-line bg-well px-2 py-1 text-body text-ink"
-        >
-          {leds.map((id) => (
-            <option key={id} value={id}>
-              {ledName(id)} · LED {id}
-            </option>
-          ))}
-        </select>
-      </label>
+        <span className="min-w-0 truncate text-ink">{ledName(rule.cell.led_id)}</span>
+      </div>
+      <Button
+        variant="outline"
+        className="self-end py-1"
+        aria-pressed={picking}
+        onClick={() => statusStore.set({ picking: picking ? null : "rule", layer: state.view.uiLayer })}
+      >
+        {term("status.chooseOnBoard")}
+      </Button>
 
       <CellConditions rule={rule} edit={edit} numLayers={numLayers} nameOf={nameOf} nodes={nodes} />
 
@@ -73,11 +93,18 @@ export function RuleEditor({
         </>
       )}
 
-      <div className="border-t border-line-soft pt-2">
+      <div className="flex flex-col gap-2 border-t border-line-soft pt-2">
         <SectionLabel>{term("rgb.effect")}</SectionLabel>
-        <div className="mt-1.5">
-          <EffectEditor value={rule.cell.effect} onChange={(effect) => edit({ ...rule, cell: { ...rule.cell, effect } })} />
-        </div>
+        <KeyLightFields
+          key={number}
+          light={{ kind: "color", color: effectRgb(rule.cell.effect), effect: effectKind(rule.cell.effect), timing: effectTiming(rule.cell.effect) }}
+          lights={lights}
+          onChange={(light) => {
+            if (light.kind !== "color" && light.kind !== "off") return;
+            const effect = light.kind === "off" ? BLACK_EFFECT : buildEffect(light.effect, light.color, light.timing);
+            edit({ ...rule, cell: { ...rule.cell, effect } });
+          }}
+        />
       </div>
     </div>
   );

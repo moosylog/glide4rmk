@@ -290,6 +290,8 @@ export const LIGHTING_TERMS = {
   "lights.paintHint": { technical: "Click or drag over keys to paint them.", friendly: "Click or drag over keys to paint them." },
   "lights.selectHint": { technical: "Click or drag over keys to select them.", friendly: "Click or drag over keys to select them." },
   // Status cards (ADR 0121).
+  "status.lit": { technical: "{count} set", friendly: "{count} set" },
+  "status.chooseOnBoard": { technical: "Choose on the board", friendly: "Choose on the board" },
   "status.leftHalf": { technical: "Left half", friendly: "Left half" },
   "status.rightHalf": { technical: "Right half", friendly: "Right half" },
   "status.maintenance": { technical: "Maintenance mode", friendly: "Maintenance lock" },

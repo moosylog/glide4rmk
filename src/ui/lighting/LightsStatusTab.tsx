@@ -52,8 +52,8 @@ function StatusCardsTab({ stacked }: { stacked: boolean }) {
         ))}
       </div>
       {cards.picking && <p className="text-small text-accent">{term(cards.picking === "keys" ? "status.pickKeys" : "lights.pickKey")}</p>}
-      {stacked && <StatusLightPanel />}
       <StatusAdvanced cards={cards} />
+      {stacked && <StatusLightPanel />}
     </>
   );
 }

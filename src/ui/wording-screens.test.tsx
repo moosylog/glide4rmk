@@ -159,7 +159,7 @@ describe.each(VOICES)("in the %s voice", (voice) => {
     };
     const editor = await renderOnBoard(
       glove80Board,
-      <RuleEditor rule={rule} number={1} edit={() => {}} onClose={() => {}} leds={[0]} ledName={() => "K0"} numLayers={2} nameOf={(n) => `L${n}`} nodes={[0, 1]} />,
+      <RuleEditor rule={rule} number={1} edit={() => {}} onClose={() => {}} ledName={() => "K0"} numLayers={2} nameOf={(n) => `L${n}`} nodes={[0, 1]} />,
     );
     speaks(editor, voice, "rules.condLayer", "rules.condOutputMode", "rules.condBattery", "device.connection", "device.transport", "rules.bleState", "rules.bondedSlot", "rules.condEffects", "rules.condLocks", "rgb.effect");
   });
