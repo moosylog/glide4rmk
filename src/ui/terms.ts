@@ -23,6 +23,7 @@ import { POINTING_TERMS } from "./terms-pointing";
 import { BEHAVIOR_TERMS } from "./terms-behaviors";
 import { TIMING_TERMS } from "./terms-timing";
 import { WANT_TERMS } from "./terms-want";
+import { ROOM_TERMS } from "./terms-room";
 
 export type Wording = "technical" | "friendly";
 
@@ -50,6 +51,7 @@ export const TERMS = {
   ...TIMING_TERMS,
   ...BEHAVIOR_TERMS,
   ...WANT_TERMS,
+  ...ROOM_TERMS,
   // Windows the top bar opens, named the same wherever they are pointed to.
   "flows.title": { technical: "Flows Automations", friendly: "Flows Automations" },
   "properties.title": { technical: "Layout properties", friendly: "Layout properties" },

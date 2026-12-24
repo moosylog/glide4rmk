@@ -102,6 +102,7 @@ describe("a profile's keys that can make it a hold", () => {
     const pick = page.page.querySelector<HTMLButtonElement>('[data-testid="hold-keys-right"]')!;
     expect(pick.disabled || pick.getAttribute("aria-disabled") === "true").toBe(true);
     expect(pick.outerHTML + pick.parentElement!.outerHTML).toMatch(/24 keys do not fit/);
+    expect(page.page.querySelector('[data-testid="hold-keys-no-room"]')?.textContent).toContain("24 keys do not fit");
   });
 
   it("leave a new name to the app and keep the description", async () => {

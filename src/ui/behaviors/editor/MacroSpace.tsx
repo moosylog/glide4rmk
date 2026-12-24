@@ -2,14 +2,16 @@
 // as it is now: a bar that turns red past the limit.
 
 import { SectionLabel } from "../../kit";
+import { NEARLY } from "../../../model/lighting/scene-budget";
 import { cx } from "../../cx";
+import { UsageBar } from "../../UsageBar";
 import { useTerms } from "../../terms";
 
 export function MacroSpace({ used, bytes, compact = false }: { used: number; bytes: number; compact?: boolean }) {
   const term = useTerms();
   const over = used > bytes;
   const count = (
-    <span className={cx("tnum", compact ? "text-small" : "text-body", over ? "text-danger" : "text-mute")}>
+    <span className={cx("tnum", compact ? "text-small" : "text-body", over ? "text-danger" : used >= bytes * NEARLY ? "text-warn" : "text-mute")}>
       {used} / {bytes} bytes
     </span>
   );
@@ -19,9 +21,7 @@ export function MacroSpace({ used, bytes, compact = false }: { used: number; byt
         {compact ? <span className="text-small text-faint">{term("device.macroSpace")}</span> : <SectionLabel>{term("device.macroSpace")}</SectionLabel>}
         {count}
       </div>
-      <div className={cx("overflow-hidden rounded-full bg-well", compact ? "h-1" : "h-1.5")}>
-        <div className={cx("h-full rounded-full", over ? "bg-danger" : "bg-accent-deep")} style={{ width: `${Math.min(100, (used / Math.max(1, bytes)) * 100)}%` }} />
-      </div>
+      <UsageBar used={used} capacity={bytes} thin={compact} tone={used >= bytes * NEARLY ? "warn" : "accent"} />
     </div>
   );
 }

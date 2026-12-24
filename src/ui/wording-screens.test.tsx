@@ -24,6 +24,7 @@ import { EffectTimingFields } from "./lighting/EffectEditor";
 import { BackgroundPanel } from "./lighting/BackgroundPanel";
 import { RuleEditor } from "./lighting/rules/RuleEditor";
 import { DetailsSection } from "./properties/DetailsSection";
+import { RoomSection } from "./properties/RoomSection";
 import { LayerLightsSection } from "./properties/LayerLightsSection";
 import { SidePanel } from "./sidepanel/SidePanel";
 import { ComboList } from "./sidepanel/ComboList";
@@ -49,10 +50,11 @@ function speaks(html: string, voice: Wording, ...ids: TermId[]) {
 }
 
 describe.each(VOICES)("in the %s voice", (voice) => {
-  it("Layout properties → Details names what the keyboard holds", () => {
+  it("Properties → Details and Room name the keyboard and what it holds", async () => {
     speak(voice);
     const html = renderInWorkbench(<DetailsSection />, { bundle: { caps, model: { name: "Glove80" } } }, { workspaceName: "x", migrationTarget: null });
-    speaks(html, voice, "layout.keyboard", "section.combos", "section.morse", "section.forks", "ble.profiles");
+    speaks(html, voice, "layout.keyboard");
+    speaks(await renderOnBoard(glove80Board, <RoomSection />), voice, "room.combos", "room.morse", "room.forks", "room.keyLights");
   });
 
   it("the Behavior Library and All your behaviors name their kinds", () => {

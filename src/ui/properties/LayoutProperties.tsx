@@ -1,6 +1,6 @@
 // Layout properties, as GLIDE's (ui/layoutProperties.jsx there): one large
 // window with its parts as tabs on the left. GLIDE4RMK's parts: Details (name,
-// keyboard, what it holds), Firmware options (keyboard-wide timings), RGB Studio (ADR 0050) and, with a keyboard attached,
+// keyboard), Room (how much more fits), Firmware options (keyboard-wide timings), RGB Studio (ADR 0050) and, with a keyboard attached,
 // Insights (what it does now). Each part saves the way it does elsewhere (the
 // draft, or the keyboard); opened from the sliders by the name.
 
@@ -12,6 +12,7 @@ import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { useSharedDocumentTransfer } from "../transfer-actions";
 import { DetailsSection } from "./DetailsSection";
+import { RoomSection } from "./RoomSection";
 import { TERMS, useTerms, type TermId } from "../terms";
 import { FirmwareOptions } from "./FirmwareOptions";
 import { leaveProperties, usePropertiesTab, useUnsavedTimings, type PropertiesTab } from "./store";
@@ -35,6 +36,7 @@ function TabLoading() {
 
 const TABS: { id: PropertiesTab; name: string | TermId; help: string | TermId }[] = [
   { id: "details", name: "Details", help: "The layout's name and the keyboard it is for." },
+  { id: "room", name: "Room", help: "room.help" },
   {
     id: "options",
     name: "Firmware options",
@@ -131,6 +133,7 @@ export function LayoutProperties() {
             </div>
             <Suspense fallback={<TabLoading />}>
               {current.id === "details" && <DetailsSection />}
+              {current.id === "room" && <RoomSection />}
               {current.id === "insights" && (
                 <div className="flex min-h-[480px] flex-1 gap-4 max-lg:flex-col">
                   <LiveMode />

@@ -93,7 +93,7 @@ export const stylesOverBy = (budget: SceneBudget): number =>
 export const isOverBudget = (budget: SceneBudget): boolean => overBy(budget) > 0 || stylesOverBy(budget) > 0;
 
 /** The share of a limit from which the screen says the room is running out. */
-const NEARLY = 0.8;
+export const NEARLY = 0.8;
 
 /** Which of the two limits is at least 80% used. */
 export const nearLimit = (budget: SceneBudget): { cells: boolean; styles: boolean } => ({

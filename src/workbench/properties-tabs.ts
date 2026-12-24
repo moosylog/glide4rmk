@@ -4,7 +4,7 @@
 
 import type { CapabilityId } from "../capabilities";
 
-export type PropertiesTab = "details" | "options" | "studio" | "insights";
+export type PropertiesTab = "details" | "room" | "options" | "studio" | "insights";
 
 /** The tabs of the Lights panel under the board (ui/lighting/LightsEditor.tsx): Effects, Key colors, Status. */
 export type LightsTab = "all" | "key" | "status";
@@ -17,6 +17,7 @@ export const hasLighting = (has: (capability: CapabilityId) => boolean): boolean
 export function propertiesTabsOffered(has: (capability: CapabilityId) => boolean, connected: boolean): PropertiesTab[] {
   const offered: Record<PropertiesTab, boolean> = {
     details: true,
+    room: true,
     options: true,
     studio: has("lighting.scenes") || has("lighting.program"),
     insights: connected,

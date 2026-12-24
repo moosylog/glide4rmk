@@ -67,6 +67,7 @@ export function HoldTriggerKeys({
   };
   const other = groups && profile !== null ? otherHandOf(state.want.layers, cols, groups, profile) : null;
   const hands: Hand[] = other ? [other] : ["left", "right"];
+  const handKeys = (hand: Hand) => (groups ? typingKeys(groups, hand).length : 0);
   const handButton = (hand: Hand) => {
     const wanted = groups ? typingKeys(groups, hand) : [];
     const label = other ? term("holdKeys.otherHand", { hand: HANDS[hand].toLowerCase() }) : term("holdKeys.hand", { hand: HANDS[hand] });
@@ -90,6 +91,11 @@ export function HoldTriggerKeys({
           </Button>
         </div>
       </div>
+      {groups && hands.some((hand) => others + handKeys(hand) > capacity) && (
+        <p data-testid="hold-keys-no-room" className="text-small text-warn">
+          {term("room.noHand", { count: Math.max(...hands.map(handKeys)), capacity })}
+        </p>
+      )}
       <div className={cx("flex", inline ? "h-64" : "min-h-[260px] flex-1")}>
         <BoardWell model={bundle.model}>
           <KeyboardCanvas model={bundle.model} className="h-full w-full" decorFor={decorFor} onKeyPointerDown={toggle} />

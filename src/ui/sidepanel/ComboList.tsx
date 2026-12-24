@@ -11,6 +11,7 @@ import { comboTitle, labelAt } from "../../model/behavior-labels";
 import { layerName } from "../layer-names";
 import { showToast } from "../messages/store";
 import { createSetting, SETTING_KEYS } from "../settings";
+import { RoomWarning } from "../RoomWarning";
 import { useWorkbench } from "../state";
 import { useCapability } from "../use-capabilities";
 import { useTerms } from "../terms";
@@ -133,6 +134,7 @@ export function ComboList({ onPicked }: { onPicked?: () => void }) {
       >
         <PlusIcon size={12} /> {term("combo.create")}
       </Button>
+      <RoomWarning id="combos" />
       {used > 0 && (
         <>
           <TextInput

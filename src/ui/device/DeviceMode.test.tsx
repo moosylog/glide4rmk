@@ -2,23 +2,23 @@ import { describe, expect, it } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { plain36Board } from "../../session/mock/plain36";
 import { renderOnBoard } from "../../test/workbench";
-import { DetailsSection } from "../properties/DetailsSection";
+import { RoomSection } from "../properties/RoomSection";
 import { DeviceMode } from "./DeviceMode";
 
-describe("the Device screen and Details offer what the capabilities say", () => {
+describe("the Device screen and Room offer what the capabilities say", () => {
   it("shows a Glove80's lights, halves and Bluetooth", async () => {
     const device = await renderOnBoard(glove80Board, <DeviceMode />);
     for (const shown of ["LEDs", ">RGB lighting<", "split · 1p", "BLE · ", "central half"]) expect(device).toContain(shown);
-    const details = await renderOnBoard(glove80Board, <DetailsSection />);
-    for (const shown of ["Halves", "BLE profiles"]) expect(details).toContain(shown);
+    const room = await renderOnBoard(glove80Board, <RoomSection />);
+    for (const shown of ["keyLights", "holdKeys"]) expect(room).toContain(`data-room-row="${shown}"`);
   });
 
   it("shows a board without RGB, Bluetooth or a split without them, and without an empty row", async () => {
     const device = await renderOnBoard(plain36Board, <DeviceMode />);
     for (const hidden of ["LEDs", ">RGB lighting<", "split · ", "BLE · ", "central half", "Split link latency", "—</"]) expect(device).not.toContain(hidden);
-    const details = await renderOnBoard(plain36Board, <DetailsSection />);
-    for (const hidden of ["Halves", "BLE profiles"]) expect(details).not.toContain(hidden);
-    expect(details).toContain("Layers");
+    const room = await renderOnBoard(plain36Board, <RoomSection />);
+    for (const hidden of ["keyLights", "differentLights", "holdKeys"]) expect(room).not.toContain(`data-room-row="${hidden}"`);
+    expect(room).toContain('data-room-row="layers"');
   });
 
   it("gives the lighting report for the firmware team, on every board", async () => {

@@ -55,6 +55,8 @@ export const WANT_TERMS = {
   "want.device.tip": { technical: "All on the Device screen.", friendly: "All on the Keyboard screen." },
   "want.layout-name": both("Change the layout's name or its keyboard"),
   "want.layout-name.tip": both("In Layout properties → Details: the sliders beside the layout's name."),
+  "want.room": both("See how much more fits"),
+  "want.room.tip": both("In Layout properties → Room."),
   "want.firmware-options": both("Change keyboard-wide timings"),
   "want.firmware-options.tip": both("In Layout properties → Firmware options. The defaults suit most people."),
   "want.lights": both("Change the lights"),

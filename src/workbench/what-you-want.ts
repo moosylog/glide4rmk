@@ -69,6 +69,7 @@ const PLACES = {
   bluetooth: { go: { section: "device" }, needs: "bluetooth", keywords: ["bluetooth", "ble", "pair", "pairing", "computer", "host", "second computer", "forget"] },
   device: { go: { section: "device" }, keywords: ["battery", "firmware", "update", "update firmware", "matrix", "test keys", "key tester", "diagnostics", "reset", "factory"] },
   "layout-name": { go: { tab: "details" }, keywords: ["name", "rename", "layout name", "title", "key groups", "properties", "layout properties"] },
+  room: { go: { tab: "room" }, keywords: ["room", "space", "how much fits", "full", "free space", "memory", "limits", "capacity"] },
   "firmware-options": { go: { tab: "options" }, keywords: ["firmware options", "options", "debounce", "combo timeout", "settings", "keyboard wide", "timings"] },
   lights: { go: { lights: "all" }, needs: "lighting.state", keywords: ["lights", "light", "lighting", "rgb", "led", "leds", "color", "colour", "colors", "colours", "change the lights", "turn on lights", "turn off lights", "brightness", "underglow", "backlight"] },
   "layer-lights": { go: { lights: "key" }, needs: "lighting.scenes", keywords: ["layer lights", "layer color", "layer colour", "light per layer", "layer lighting", "lights per layer"] },
