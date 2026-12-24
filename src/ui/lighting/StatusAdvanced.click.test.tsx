@@ -8,6 +8,7 @@ import { loadCatalog, parseDocument } from "../../config/document";
 import { exportChecked } from "../../config/transfer";
 import { cardsOnLayer, slotColors } from "../../model/lighting/status-cards";
 import { keyCards } from "../../model/lighting/status-match";
+import { ruleFromWire } from "../../session/lighting-rules";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { KeymapCenter } from "../keymap/KeymapCenter";
@@ -39,6 +40,16 @@ async function paintBlue(page: Mounted) {
   await page.click(page.button("#3B82F6"));
 }
 
+/** The card has the same keys and colours in the file the layout saves to, read again. */
+async function keptInFile(page: Mounted, id: string) {
+  const { bundle, session } = page.bench;
+  const catalog = await loadCatalog(session, page.state(), bundle.extensionEffectNames, bundle.extensionPaletteNames);
+  const saved = exportChecked(page.state(), catalog, "toml", undefined, [], bundle.topology);
+  const read = (parseDocument(saved.text, catalog).snapshot.lighting!.conditional_scenes ?? []).map(ruleFromWire);
+  expect([...cardsOnLayer(read, 0)]).toEqual([...cardsOnLayer(rules(page), 0)]);
+  expect([...slotColors(read, 0, id)]).toEqual([...slotColors(rules(page), 0, id)]);
+}
+
 const KINDS = ["battery:0", "bluetooth:0", "usb", "effects", "policy", "maintenance", "layer:2"];
 
 describe("the Advanced status cards", () => {
@@ -50,11 +61,7 @@ describe("the Advanced status cards", () => {
     await paintBlue(page);
     expect([...slotColors(rules(page), 0, id).values()]).toContainEqual(BLUE);
 
-    const { bundle, session } = page.bench;
-    const catalog = await loadCatalog(session, page.state(), bundle.extensionEffectNames, bundle.extensionPaletteNames);
-    const saved = exportChecked(page.state(), catalog, "toml", undefined, [], bundle.topology);
-    const read = parseDocument(saved.text, catalog).snapshot.lighting!.conditional_scenes ?? [];
-    expect(read.length).toBe(rules(page).length);
+    await keptInFile(page, id);
 
     await page.click(page.button(/Delete the /));
     expect(rules(page)).toEqual([]);
@@ -69,6 +76,7 @@ describe("the Advanced status cards", () => {
     expect(page.page.querySelector("[data-status-keys]")).toBeNull();
     await paintBlue(page);
     expect([...slotColors(rules(page), 0, "battery:0").values()]).toContainEqual(BLUE);
+    await keptInFile(page, "battery:0");
     await page.click(page.button(/Delete the /));
     expect(rules(page)).toEqual([]);
   });
