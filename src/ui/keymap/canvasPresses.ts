@@ -9,8 +9,9 @@
 //   5. a plain press: the key alone is selected, and a drag picks it up
 //
 // Enter and Space go the same way without the brush: Enter selects, Space
-// moves. Escape is only for the move, whatever the board. On the empty board: a feature, then the selection is cleared; a
-// drag from there moves the board (canvas/BoardWell.tsx), and paints nothing.
+// moves. Escape is only for the move, whatever the board. On the empty board: a
+// feature, then the selection is cleared; a drag from there moves the board
+// (canvas/BoardWell.tsx), and paints nothing.
 
 import type { KeyView } from "../../model/keyboard";
 import type { PartPresses } from "../canvas/part";

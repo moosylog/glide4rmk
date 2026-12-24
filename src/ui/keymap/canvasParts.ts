@@ -1,0 +1,22 @@
+// The features' parts of the keymap's canvas (ui/canvas/part.ts) as one. The
+// order of the list decides, and KeymapCenter.tsx writes it once: a later look
+// goes over an earlier one, menu entries follow each other, and the first board
+// is the one shown. Presses have an order of their own (canvasPresses.ts).
+
+import type { KeyAction } from "../../model/action-types";
+import type { KeyView } from "../../model/keyboard";
+import type { KeyDecor } from "../canvas/decor";
+import type { CanvasPart, PartBoard } from "../canvas/part";
+import type { MenuEntry } from "../RowMenu";
+
+export function combineParts(parts: readonly CanvasPart[]) {
+  return {
+    /** A key is marked as not sent when any part marks it. */
+    look(key: KeyView, action: KeyAction | undefined): Partial<KeyDecor> {
+      const looks = parts.map((part) => part.look?.(key, action) ?? {});
+      return Object.assign({}, ...looks, { staged: looks.some(({ staged }) => staged) });
+    },
+    menu: (key: KeyView, close: () => void): MenuEntry[] => parts.flatMap((part) => part.menu?.(key, close) ?? []),
+    board: parts.reduce<PartBoard | null>((first, { board }) => first ?? board ?? null, null),
+  };
+}

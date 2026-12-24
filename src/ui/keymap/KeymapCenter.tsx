@@ -28,6 +28,7 @@ import { KeyHoverCard } from "./KeyHoverCard";
 import { KeyDetails } from "./KeyDetails";
 import { CanvasPill } from "./CanvasPill";
 import { useCanvasHint } from "./canvasHint";
+import { combineParts } from "./canvasParts";
 import { canvasPresses } from "./canvasPresses";
 import { ClipboardBar } from "../clipboard/ClipboardBar";
 import { pasteBlocked, pasteLabel } from "../clipboard/clipBar";
@@ -47,7 +48,7 @@ import { TouchpadWindow } from "../pointing/TouchpadWindow";
 import { useCapabilities } from "../use-capabilities";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
-import { keysOnLayer, useHoveredBehavior } from "../behaviors/hoveredBehavior";
+import { useBehaviorsOnCanvas } from "../behaviors/useBehaviorsOnCanvas";
 import { drawnAddOns } from "../../model/boards/add-ons";
 
 export function KeymapCenter() {
@@ -83,7 +84,8 @@ export function KeymapCenter() {
   );
 
   const lighting = useLightsOnCanvas();
-  const { board } = lighting;
+  const parts = combineParts([useBehaviorsOnCanvas(), lighting]);
+  const { board } = parts;
   const looks = useAppearance();
   // The touchpad modules this layout fits, where the board's profile places them (ADR 0028).
   const pointing = capabilities.has("pointing");
@@ -94,10 +96,8 @@ export function KeymapCenter() {
   const chosen = useKeySelection(lighting.presses.choosing, brush);
   useArrowKeys();
 
-  const hoveredRow = useHoveredBehavior();
   const hinting = useCanvasHint();
   const unwritten = useUnwritten();
-  const usedKeys = useMemo(() => (hoveredRow ? keysOnLayer(hoveredRow.places, state.view.uiLayer) : null), [hoveredRow, state.view.uiLayer]);
 
   const decorFor = (key: KeyView): KeyDecor => {
     const action = layer?.[key.row * cols + key.col];
@@ -128,7 +128,7 @@ export function KeymapCenter() {
           : " Press Space to swap it with this key."
         : " Press Space to pick it up and swap it with another key.";
     const among = chosen.count > 1 && chosen.has(key);
-    const added = lighting.look(key, action);
+    const added = parts.look(key, action);
     return {
       glyph,
       ariaLabel: `${keyText.layer(state.view.uiLayer)}, ${keyPlaceName(key)}: ${
@@ -138,7 +138,6 @@ export function KeymapCenter() {
       selected,
       inSelection: among && !selected,
       highlight: dropTarget,
-      usedBy: usedKeys?.has(`${key.row},${key.col}`) ?? false,
       pasteTarget: pasteTargets.has(`${key.row},${key.col}`),
       lifted,
       special: highlightSpecial && action !== undefined ? specialKind(action, face) : undefined,
@@ -170,7 +169,7 @@ export function KeymapCenter() {
     const held = clipboard.held;
     return [
       { heading: `${keyPlaceName(key)} · ${keyText.describe(bound)}` },
-      ...lighting.menu(key, () => setKeyMenu(null)),
+      ...parts.menu(key, () => setKeyMenu(null)),
       { id: "copy", label: copying > 1 ? term("clip.copyMany", { count: copying }) : term("clip.copyOne"), hint: appShortcut("C", detectOs()) },
       held && held.kind !== "keys"
         ? { id: "paste", label: pasteLabel(held.kind, held.count, term), disabled: true, reason: pasteBlocked(held, "keys", term) ?? undefined }

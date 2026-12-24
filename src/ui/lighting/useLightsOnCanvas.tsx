@@ -15,7 +15,7 @@ import { statusStore } from "./status/statusStore";
 import { useCanvasLights } from "./useCanvasLights";
 import { useLightsBoard } from "./useLightsBoard";
 
-export function useLightsOnCanvas(): CanvasPart {
+export function useLightsOnCanvas() {
   const term = useTerms();
   const light = useLightView();
   const { lightsBoard } = useLightsBoard();
@@ -63,5 +63,5 @@ export function useLightsOnCanvas(): CanvasPart {
       bar: <LightsBar shown={shown} />,
       tools: <LitKeysSwitch />,
     },
-  };
+  } satisfies CanvasPart;
 }

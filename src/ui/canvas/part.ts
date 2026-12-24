@@ -1,7 +1,8 @@
 // What a feature adds to the keymap's canvas (ADR 0125). The feature makes its
-// part in a hook of its own; the canvas (ui/keymap/KeymapCenter.tsx) combines
-// it with the rest and knows only this. When each thing here is asked, and so
-// who takes a press first, is written once, in ui/keymap/canvasPresses.ts.
+// part in a hook of its own and gives only what it has; the canvas
+// (ui/keymap/KeymapCenter.tsx) combines the parts (canvasParts.ts there) and
+// knows only this. Who takes a press first is written once, in
+// ui/keymap/canvasPresses.ts.
 
 import type { ReactNode } from "react";
 import type { KeyAction } from "../../model/action-types";
@@ -37,10 +38,10 @@ export interface PartBoard {
 
 export interface CanvasPart {
   /** What it adds to a key's look. */
-  look: (key: KeyView, action: KeyAction | undefined) => Partial<KeyDecor>;
-  presses: PartPresses;
+  look?: (key: KeyView, action: KeyAction | undefined) => Partial<KeyDecor>;
+  presses?: PartPresses;
   /** Its entries in a key's menu, under the key's name; `close` closes the menu. */
-  menu: (key: KeyView, close: () => void) => MenuEntry[];
+  menu?: (key: KeyView, close: () => void) => MenuEntry[];
   /** Null while the keyboard is drawn plain. */
-  board: PartBoard | null;
+  board?: PartBoard | null;
 }
