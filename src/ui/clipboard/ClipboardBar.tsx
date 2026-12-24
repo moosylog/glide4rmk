@@ -24,7 +24,7 @@ import { useTerms } from "../terms";
 import { clipBarWords, pictureKeys } from "./clipBar";
 import { magicClipboard, useClipBarClosed, type HeldClip } from "./clipStore";
 
-const SHELL = "flex items-center rounded-full border border-line-strong bg-panel/90 shadow-lg backdrop-blur";
+const SHELL = "flex items-center border border-line-strong bg-panel/90 shadow-lg backdrop-blur";
 const ICON_BUTTON = "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-mute hover:bg-hover hover:text-ink";
 
 export interface ClipboardBarProps {
@@ -102,7 +102,7 @@ export function ClipboardBar({ held, selected, copied, onCopy, onPaste, onPrevie
 
   if (closed) {
     return (
-      <span className={cx(SHELL, "gap-1 py-0.5 pr-0.5 pl-3")}>
+      <span className={cx(SHELL, "gap-1 rounded-full py-0.5 pr-0.5 pl-3")}>
         <button
           type="button"
           data-testid="clip-chip"
@@ -122,46 +122,51 @@ export function ClipboardBar({ held, selected, copied, onCopy, onPaste, onPrevie
   }
 
   return (
-    <div data-testid="clip-bar" className={cx(SHELL, "relative max-w-full gap-2.5 py-1 pr-1 pl-3 text-body text-ink")}>
-      <ClipPicture held={held} model={bundle.model} height={30} />
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-semibold">{words.what}</span>
-          {held.kind !== "keys" && <NamesList names={held.names} />}
-          {from && (
-            <span data-testid="clip-board" className="shrink-0 rounded-full border border-line-strong px-1.5 text-caption font-semibold text-mute">
-              {from}
-            </span>
-          )}
+    // Where one row is too narrow, Copy and Paste go on a second, under the rest.
+    <div data-testid="clip-bar" className={cx(SHELL, "relative max-w-full flex-wrap gap-x-2.5 gap-y-1.5 rounded-3xl py-1 pr-1 pl-3 text-body text-ink")}>
+      <span className="flex min-w-0 max-w-full items-center gap-2.5 max-md:flex-1">
+        <ClipPicture held={held} model={bundle.model} height={30} />
+        <span className="flex min-w-0 flex-col leading-tight">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate font-semibold">{words.what}</span>
+            {held.kind !== "keys" && <NamesList names={held.names} />}
+            {from && (
+              <span data-testid="clip-board" className="shrink-0 rounded-full border border-line-strong px-1.5 text-caption font-semibold text-mute">
+                {from}
+              </span>
+            )}
+          </span>
+          {words.uses && <span className="truncate text-caption text-mute max-sm:hidden">{words.uses}</span>}
         </span>
-        {words.uses && <span className="truncate text-caption text-mute max-sm:hidden">{words.uses}</span>}
       </span>
-      <span className="h-6 w-px shrink-0 bg-line-strong" />
-      {copied && selected > 0 && held.kind === "keys" ? (
-        <span data-testid="clip-copied" className="flex h-7 shrink-0 items-center gap-1 px-1 text-small font-semibold text-accent">
-          {term("clip.barCopied")}
-        </span>
-      ) : (
-        words.copy && (
-          <Button data-testid="clip-copy" className="h-7 shrink-0 px-3 text-small font-semibold" onClick={onCopy}>
-            {words.copy}
-          </Button>
-        )
-      )}
-      <Button
-        data-testid="clip-paste"
-        variant="primary"
-        className="h-7 shrink-0 px-3 text-small"
-        disabled={words.pasteReason !== null}
-        reason={words.pasteReason ?? undefined}
-        onClick={onPaste}
-        onPointerEnter={() => onPreview(true)}
-        onPointerLeave={() => onPreview(false)}
-        onFocus={() => onPreview(true)}
-        onBlur={() => onPreview(false)}
-      >
-        {words.paste}
-      </Button>
+      <span className="h-6 w-px shrink-0 bg-line-strong max-lg:hidden" />
+      <span className="flex items-center gap-2.5 max-md:order-1 max-md:basis-full">
+        {copied && selected > 0 && held.kind === "keys" ? (
+          <span data-testid="clip-copied" className="flex h-7 shrink-0 items-center gap-1 px-1 text-small font-semibold text-accent">
+            {term("clip.barCopied")}
+          </span>
+        ) : (
+          words.copy && (
+            <Button data-testid="clip-copy" className="h-7 shrink-0 px-3 text-small font-semibold" onClick={onCopy}>
+              {words.copy}
+            </Button>
+          )
+        )}
+        <Button
+          data-testid="clip-paste"
+          variant="primary"
+          className="h-7 shrink-0 px-3 text-small"
+          disabled={words.pasteReason !== null}
+          reason={words.pasteReason ?? undefined}
+          onClick={onPaste}
+          onPointerEnter={() => onPreview(true)}
+          onPointerLeave={() => onPreview(false)}
+          onFocus={() => onPreview(true)}
+          onBlur={() => onPreview(false)}
+        >
+          {words.paste}
+        </Button>
+      </span>
       <button type="button" aria-label={term("clip.clear")} title={term("clip.clear")} onClick={magicClipboard.clear} className={cx(ICON_BUTTON, "hover:text-danger")}>
         <TrashIcon size={15} />
       </button>

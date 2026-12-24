@@ -189,6 +189,39 @@ test("Keys on a phone: the editor sits under the board, with the key's heading",
   await done.click({ trial: true });
 });
 
+// The clipboard bar on a phone: what is on it, the board it came from and every
+// button side by side or under each other, all inside the window and off the keys.
+test("Clipboard bar on a phone: nothing overlaps, and every button is in reach", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Demo: Glove80" }).click();
+  const key = page.locator("svg [data-key-row][role=button]");
+  await key.nth(20).click();
+  await page.keyboard.press("ControlOrMeta+c");
+  const bar = page.getByTestId("clip-bar");
+  await expect(bar).toBeVisible();
+  await key.nth(21).click();
+
+  const box = async (locator: typeof bar) => (await locator.boundingBox())!;
+  for (const width of [360, 390, 412]) {
+    await page.setViewportSize({ width, height: 844 });
+    const parts = [bar.getByText("1 key", { exact: true }), page.getByTestId("clip-board"), ...(await bar.getByRole("button").all())];
+    expect(parts).toHaveLength(6);
+    const boxes = await Promise.all(parts.map(box));
+    for (const [index, one] of boxes.entries()) {
+      expect(one.width, `${width} px`).toBeGreaterThan(8);
+      expect(one.x + one.width, `${width} px`).toBeLessThanOrEqual(width);
+      for (const other of boxes.slice(index + 1)) {
+        const apart = one.x + one.width <= other.x || other.x + other.width <= one.x || one.y + one.height <= other.y || other.y + other.height <= one.y;
+        expect(apart, `${width} px`).toBe(true);
+      }
+    }
+    for (const button of await bar.getByRole("button").all()) await button.click({ trial: true });
+    const under = await box(bar);
+    for (let index = 0; index < 80; index += 1) expect((await box(key.nth(index))).y, `${width} px`).toBeGreaterThanOrEqual(under.y + under.height);
+  }
+});
+
 // The side panel on a phone is a drawer over the board: Create combo closes it,
 // so the board is there to take the combo's keys.
 test("Side panel on a phone: Create combo closes the drawer", async ({ page }) => {

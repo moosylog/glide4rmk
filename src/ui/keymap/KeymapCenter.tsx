@@ -20,6 +20,7 @@ import { useFaceContext } from "../keyface/useFaceContext";
 import { keyPlaceName } from "../../model/key-address";
 
 import { useWorkbench } from "../state";
+import { usePhone } from "../use-phone";
 import { useUnwritten } from "../saved-file";
 
 import { keyLook } from "../keyface/keyLook";
@@ -69,6 +70,7 @@ export function KeymapCenter() {
   useArrowKeys();
 
   const hinting = useCanvasHint();
+  const phone = usePhone();
   const unwritten = useUnwritten();
 
   const decorFor = (key: KeyView): KeyDecor => {
@@ -181,8 +183,8 @@ export function KeymapCenter() {
       <BoardWell
         model={bundle.model}
         flush
-        // The touch hint takes a row of its own, so it covers no key.
-        topTakesRoom={board !== null || (hinting && parts.bars.length === 0)}
+        // The touch hint takes a row of its own, and so does a bar on a phone, so neither covers a key.
+        topTakesRoom={board !== null || (parts.bars.length === 0 ? hinting : phone)}
         top={
           <div className="flex flex-col items-center gap-2">
             {parts.bars}
