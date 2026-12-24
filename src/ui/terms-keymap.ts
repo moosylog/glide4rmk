@@ -18,6 +18,9 @@ export const KEYMAP_TERMS = {
   "layers.busy": { technical: "Wait for the layer change in progress", friendly: "Wait for the layer change in progress" },
   "layers.notAdded": { technical: "No layer was added: {why}", friendly: "No layer was added: {why}" },
   // Under a layer row that cannot be reached (workbench/usage.ts' layerReach).
+  // What a key does, where it is only told (ui/keymap/KeySummary.tsx).
+  "keys.doesNothing": { technical: "No action", friendly: "Does nothing" },
+  "keys.sameAsBelow": { technical: "Transparent: falls through to the layer below", friendly: "Same as the layer below" },
   "review.moreKeys": { technical: "and {count} more", friendly: "and {count} more" },
   // The key editor's tabs and the headings over their three groups (EditorPanel.tsx).
   "editor.group.pressed": { technical: "Keymap", friendly: "On press" },

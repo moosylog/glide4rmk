@@ -3,6 +3,7 @@
 // actions as slots (On Tap; On Hold, a tap-hold; On Double Tap, a morse entry
 // of its own, written by model/key-slots' plan, or the fork that makes it).
 // The gear on a slot opens the key's timing (TimingPanel).
+// On the Appearance tab the slots give way to one read-only line (KeySummary).
 // The tabs fill the active slot: Pick Key, Switch Layer, Other Behaviors (your
 // macros and tap patterns, one-shot modifiers); the light tabs beside them are the Lights panel's.
 // With several keys selected it edits the
@@ -47,6 +48,7 @@ import { SlotList } from "./SlotList";
 import { KeyBehavior } from "./KeyBehavior";
 import { TimingPanel } from "./TimingPanel";
 import { KeyAppearance } from "./KeyAppearance";
+import { KeySummary } from "./KeySummary";
 import { appearanceStore } from "./appearanceStore";
 import { forkDoubleTap, keyTiming, withForkDoubleTap } from "../../model/key-behavior";
 import { labelAt } from "../../model/behavior-labels";
@@ -82,7 +84,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   const follow = selectionId === null ? undefined : `${selectionId}:${slot}`;
   const followed = useRef(arrived ? follow : undefined);
   useEffect(() => {
-    // Appearance stays for the next key, as in GLIDE; a slot clicked leaves it (below).
+    // Appearance stays for the next key, as in GLIDE.
     if (follow !== undefined && follow !== followed.current && lightView.get().keyTab !== "appearance") lightView.setKeyTab(tabFor(value, slot) as KeyTab);
     followed.current = follow;
     // Only what is edited moves the tab, never the value changing under a pick.
@@ -161,17 +163,16 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
 
       <KeyBehavior action={action} doubleTapFork={viaFork?.fork ?? null} />
 
-      {shown.kind === "slots" ? (
+      {tab === "appearance" ? (
+        <KeySummary action={action} slots={shown} />
+      ) : shown.kind === "slots" ? (
         <SlotList
           slots={shown}
           active={slot}
           offerDoubleTap={capabilities.has("keys.doubleTap")}
           doubleTapVia={viaFork ? labelAt(state.notes.labels, "forks", viaFork.fork)?.name || `fork ${viaFork.fork}` : null}
           gear={gearSlot ? { slot: gearSlot, open: timingOpen, onToggle: () => setTimingOpen((open) => !open) } : null}
-          onSelect={(next) => {
-            setSlot(next);
-            if (tab === "appearance") lightView.setKeyTab(tabFor(slotValue(slots, next), next) as KeyTab);
-          }}
+          onSelect={setSlot}
           onSwap={(from, to) => {
             const next = swapSlots(slots, from, to);
             if (next === null) return;
@@ -193,7 +194,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
         </p>
       )}
 
-      {timingOpen && gearSlot && (
+      {timingOpen && gearSlot && tab !== "appearance" && (
         <TimingPanel
           key={JSON.stringify(action)}
           layer={layer}
