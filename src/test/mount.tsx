@@ -55,8 +55,10 @@ export interface Mounted {
   /** A key pressed on `target` (default: the focused element, else the page). */
   key: (key: string, held?: Held, target?: Element) => Promise<void>;
   /** A drag with the primary button from one element to another. With
-   *  `crossing` the pointer passes over those elements on its way. */
-  drag: (from: Element, to: Element, options?: Held & { crossing?: Element[] }) => Promise<void>;
+   *  `crossing` the pointer passes over those elements on its way. With `touch`
+   *  a finger does it: the first element is entered just before the press and
+   *  keeps the pointer, so every move and the end go to it and no other is entered. */
+  drag: (from: Element, to: Element, options?: Held & { crossing?: Element[]; touch?: boolean }) => Promise<void>;
   /** A screen-state action, as a screen would dispatch it (the layer shown, a selection). */
   dispatch: (action: WorkbenchAction) => Promise<void>;
   /** Runs `step` as the page would (opening a window from its store, say), waits
@@ -172,7 +174,7 @@ export async function mountWorkbench(node: ReactNode, options: MountOptions): Pr
       await settle();
     },
     async drag(from, to, options = {}) {
-      const held = modifiers(options);
+      const held = { ...modifiers(options), pointerType: options.touch ? "touch" : "mouse" };
       // No layout here: the canvas asks what is under the pointer, so the drag answers it.
       let under: Element = from;
       const original = document.elementFromPoint;
@@ -183,18 +185,22 @@ export async function mountWorkbench(node: ReactNode, options: MountOptions): Pr
           const leaving = under;
           under = onto;
           x += 20;
-          if (leaving !== onto) {
+          if (leaving !== onto && !options.touch) {
             leaving.dispatchEvent(pointer("pointerout", { clientX: x, clientY: 1, buttons: 1, relatedTarget: onto, ...held }));
             onto.dispatchEvent(pointer("pointerover", { clientX: x, clientY: 1, buttons: 1, relatedTarget: leaving, ...held }));
           }
-          onto.dispatchEvent(pointer("pointermove", { clientX: x, clientY: 1, buttons: 1, ...held }));
+          (options.touch ? from : onto).dispatchEvent(pointer("pointermove", { clientX: x, clientY: 1, buttons: 1, ...held }));
         };
+        if (options.touch) {
+          act(() => void from.dispatchEvent(pointer("pointerover", { clientX: x, clientY: 1, buttons: 1, ...held })));
+          await settle();
+        }
         act(() => {
           from.dispatchEvent(pointer("pointerdown", { clientX: x, clientY: 1, button: 0, buttons: 1, ...held }));
         });
         for (const onto of [...(options.crossing ?? []), to]) act(() => move(onto));
         act(() => {
-          to.dispatchEvent(pointer("pointerup", { clientX: x, clientY: 1, button: 0, buttons: 0, ...held }));
+          (options.touch ? from : to).dispatchEvent(pointer("pointerup", { clientX: x, clientY: 1, button: 0, buttons: 0, ...held }));
         });
         await settle();
       } finally {

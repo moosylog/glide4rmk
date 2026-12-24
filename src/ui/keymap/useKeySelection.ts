@@ -8,11 +8,14 @@
 // setup) a plain press does it. A drag that selects never moves a key, tracks
 // pointer moves under the finger on touch (where implicit pointer capture stops
 // pointerenter from firing on other keys), and ends when the pointer is let go
-// anywhere or the window loses it.
+// anywhere or the window loses it. A drag with Paint follows the pointer the
+// same way, and gives each key it crosses the brush in place of selecting it.
 
 import { useEffect, useMemo, useState } from "react";
 import type { KeyPlace } from "../../model/key-moves";
+import type { KeyView } from "../../model/keyboard";
 import { secondaryPress, selectedKeys, selectGesture, selectionExtended, type Held, type SelectHow } from "../../model/key-selection";
+import { useLatestHandler } from "../canvas/use-latest-handler";
 import { detectOs } from "../preferences";
 import { useWorkbench } from "../state";
 
@@ -46,13 +49,14 @@ export interface SelectDragStart {
   scope?: Element | null;
 }
 
-/** The selecting drag under way: from a press that selected until the pointer
+/** The drag under way that gives something to each key it crosses, once (`How`:
+ *  what it does to the selection, or Paint): from its press until the pointer
  *  is let go or cancelled anywhere on what it listens to, or that loses focus.
- *  Also follows `pointermove` via `keyAt` so touch drags select across keys
+ *  Also follows `pointermove` via `keyAt` so touch drags reach other keys
  *  despite implicit pointer capture on the starting element. */
-export function selectDrag(keyAt: (x: number, y: number, scope: Element | null) => KeyPlace | null = keyAtPoint) {
-  // What the drag does to each key it crosses (null: nothing, yet it selects); undefined between drags.
-  let how: SelectHow | null | undefined;
+export function selectDrag<How extends string = SelectHow>(keyAt: (x: number, y: number, scope: Element | null) => KeyPlace | null = keyAtPoint) {
+  // What the drag does to each key it crosses (null: nothing, yet it is one); undefined between drags.
+  let how: How | null | undefined;
   let pointerId: number | null = null;
   let scope: Element | null = null;
   const visited = new Set<string>();
@@ -74,7 +78,7 @@ export function selectDrag(keyAt: (x: number, y: number, scope: Element | null) 
     if (event.type === "blur" || samePointer(event)) end();
   };
 
-  const visit = (key: KeyPlace): SelectHow | null => {
+  const visit = (key: KeyPlace): How | null => {
     if (!how) return null;
     const id = idOf(key);
     if (visited.has(id)) return null;
@@ -84,7 +88,7 @@ export function selectDrag(keyAt: (x: number, y: number, scope: Element | null) 
 
   const ENDS = ["pointerup", "pointercancel", "blur"];
   return {
-    start: (next: SelectHow | null, from?: SelectDragStart) => {
+    start: (next: How | null, from?: SelectDragStart) => {
       how = next;
       pointerId = from?.pointerId ?? null;
       scope = from?.scope ?? null;
@@ -92,13 +96,13 @@ export function selectDrag(keyAt: (x: number, y: number, scope: Element | null) 
       if (from?.key) visited.add(idOf(from.key));
     },
     end,
-    /** Whether a drag that selects is under way. */
+    /** Whether such a drag is under way. */
     active: () => how !== undefined,
     /** What a key the drag crosses gets; null when it gets nothing. */
     crossing: () => how ?? null,
     /** Claims a key for this drag once; returns the action to apply, or null. */
     visit,
-    listen(target: EventTarget, onCross?: (key: KeyPlace, how: SelectHow) => void) {
+    listen(target: EventTarget, onCross?: (key: KeyPlace, how: How) => void) {
       const onMove = (event: Event) => {
         if (!how || !onCross || !samePointer(event)) return;
         const move = event as PointerEvent;
@@ -123,17 +127,25 @@ export function selectDrag(keyAt: (x: number, y: number, scope: Element | null) 
   };
 }
 
-export function useKeySelection(choosing: "one" | "many" | null) {
+/** Where a drag from this press begins. */
+const startOf = (key: KeyPlace, event: Pick<PointerEvent, "pointerId" | "currentTarget">): SelectDragStart => ({
+  key,
+  pointerId: event.pointerId,
+  scope: event.currentTarget instanceof Element ? event.currentTarget.closest("svg") : null,
+});
+
+/** `brush`: what a drag begun with `paint` gives each key it crosses. */
+export function useKeySelection(choosing: "one" | "many" | null, brush: ((key: KeyView) => void) | null) {
   const { bundle, state, dispatch } = useWorkbench();
   const chosen = useMemo(() => new Set(selectedKeys(state.view.selection).map(idOf)), [state.view.selection]);
-  const [drag] = useState(() => selectDrag());
-  useEffect(
-    () =>
-      drag.listen(window, (key, how) => {
-        dispatch({ type: "selectKeys", keys: [{ row: key.row, col: key.col }], how });
-      }),
-    [drag, dispatch],
-  );
+  const [drag] = useState(() => selectDrag<SelectHow | "paint">());
+  /** Gives a key the drag crosses what the drag gives. */
+  const give = useLatestHandler((place: KeyPlace, how: SelectHow | "paint") => {
+    if (how !== "paint") return dispatch({ type: "selectKeys", keys: [{ row: place.row, col: place.col }], how });
+    const key = bundle.model.keys.find((each) => each.row === place.row && each.col === place.col);
+    if (key) brush?.(key);
+  })!;
+  useEffect(() => drag.listen(window, give), [drag, give]);
 
   const apple = useMemo(onApple, []);
 
@@ -159,25 +171,24 @@ export function useKeySelection(choosing: "one" | "many" | null) {
     /** A secondary press opens the quick menu: no click, Paint, move or selection. */
     secondary: (event: Held & { button: number }) => secondaryPress(event, apple),
     /** A press on a key: whether it changed the selection, and so is no click, Paint or move. */
-    press(key: KeyPlace, event: Held & { button: number; pointerId?: number; currentTarget?: EventTarget | null }): boolean {
+    press(key: KeyPlace, event: Held & Pick<PointerEvent, "button" | "pointerId" | "currentTarget">): boolean {
       const how = secondaryPress(event, apple) ? undefined : act(key, event);
       if (how === undefined) drag.end();
-      else {
-        const scope = event.currentTarget instanceof Element ? event.currentTarget.closest("svg") : null;
-        drag.start(how, { key, pointerId: event.pointerId, scope });
-      }
+      else drag.start(how, startOf(key, event));
       return how !== undefined;
     },
-    /** The pointer came onto a key with the button down: whether a selecting drag took it. */
+    /** A press that paints `key`: a drag from here gives the brush to every other key it crosses. */
+    paint: (key: KeyPlace, event: Pick<PointerEvent, "pointerId" | "currentTarget">) => drag.start("paint", startOf(key, event)),
+    /** The pointer came onto a key with the button down: whether a drag that selects or paints took it. */
     cross(key: KeyPlace): boolean {
       if (!drag.active()) return false;
       const how = drag.visit(key);
-      if (how) dispatch({ type: "selectKeys", keys: [{ row: key.row, col: key.col }], how });
+      if (how) give(key, how);
       return true;
     },
     /** Enter or Space on a key: whether it changed the selection. */
     activate: (key: KeyPlace, event: Held) => act(key, event) !== undefined,
-    /** Whether the press under way selects: such a drag does not pick the key up. */
+    /** Whether the press under way selects or paints: such a drag does not pick the key up. */
     dragSelects: drag.active,
   };
 }

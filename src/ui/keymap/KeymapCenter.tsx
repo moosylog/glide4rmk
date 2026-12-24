@@ -88,7 +88,10 @@ export function KeymapCenter() {
   // The touchpad modules this layout fits, where the board's profile places them (ADR 0028).
   const pointing = capabilities.has("pointing");
   const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.notes.modules, pointing), [bundle.boardProfile, state.notes.modules, pointing]);
-  const chosen = useKeySelection(lighting.presses.choosing);
+  /** Appearance's Paint gives a key its colors, on the layer shown. */
+  const paintLooks = (key: KeyView) => void io.decorate(state.view.uiLayer, [key.row * cols + key.col], looks.brush);
+  const brush = lighting.presses.brush ?? (looks.painting ? paintLooks : null);
+  const chosen = useKeySelection(lighting.presses.choosing, brush);
   useArrowKeys();
 
   const hoveredRow = useHoveredBehavior();
@@ -145,11 +148,9 @@ export function KeymapCenter() {
     };
   };
 
-  /** Appearance's Paint gives a key its colors, on the layer shown. */
-  const paintLooks = (key: KeyView) => void io.decorate(state.view.uiLayer, [key.row * cols + key.col], looks.brush);
   const presses = canvasPresses({
     part: lighting.presses,
-    brush: lighting.presses.brush ?? (looks.painting ? paintLooks : null),
+    brush,
     chosen,
     moves,
     dispatch,

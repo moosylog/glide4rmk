@@ -55,10 +55,12 @@ export function canvasPresses({
       if (!brush) return select(key);
       // A stroke is one Undo step.
       beginStroke(io);
+      chosen.paint(key, event);
       brush(key);
     },
     onKeyPointerEnter(key, event) {
-      if (!(event.buttons & 1) || chosen.cross(key)) return;
+      // A finger enters only the key it lands on, just before the press that paints it.
+      if (event.pointerType === "touch" || !(event.buttons & 1) || chosen.cross(key)) return;
       brush?.(key);
     },
     onKeyKeyboardActivate(key, event) {

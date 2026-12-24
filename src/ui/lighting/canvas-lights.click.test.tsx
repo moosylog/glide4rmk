@@ -244,6 +244,23 @@ describe("Paint", () => {
     expect(chosen(page)).toEqual([]);
   });
 
+  it("follows a finger as it does the mouse: every key crossed, in one Undo step", async () => {
+    const page = await painting();
+    const [layers, before] = [page.state().want.layers, steps(page)];
+    await page.drag(page.canvasKey(0, 1), page.canvasKey(0, 3), { touch: true, crossing: [page.canvasKey(0, 2), board(page), page.canvasKey(0, 2)] });
+    await page.wait(5);
+    expect(painted(page)).toEqual(leds(page, [0, 0], [0, 1], [0, 2], [0, 3]));
+    expect(steps(page)).toBe(before + 1);
+    expect(page.state().want.layers).toBe(layers);
+    // Off the keys a finger moves the board (canvas/BoardWell.tsx): it paints nothing.
+    await page.drag(board(page), page.canvasKey(1, 1), { touch: true, crossing: [page.canvasKey(1, 0)] });
+    await page.wait(5);
+    expect(painted(page)).toEqual(leds(page, [0, 0], [0, 1], [0, 2], [0, 3]));
+    expect(steps(page)).toBe(before + 1);
+    await page.run(() => page.bench.io.travel("undo"));
+    expect(painted(page)).toEqual(leds(page, [0, 0]));
+  });
+
   it("left on, paints nothing on Effects, from a key or off the keys, and is still on back on Colors", async () => {
     const page = await painting();
     const [before, brush] = [steps(page), lightView.get().brush];
@@ -251,6 +268,7 @@ describe("Paint", () => {
     await page.click(page.canvasKey(0, 1));
     await page.drag(page.canvasKey(0, 1), page.canvasKey(0, 3), { crossing: [page.canvasKey(0, 2)] });
     await page.drag(board(page), page.canvasKey(0, 2), { crossing: [page.canvasKey(0, 1)] });
+    await page.drag(page.canvasKey(0, 1), page.canvasKey(0, 2), { touch: true });
     await page.wait(5);
     expect(painted(page)).toEqual(leds(page, [0, 0]));
     expect(steps(page)).toBe(before);

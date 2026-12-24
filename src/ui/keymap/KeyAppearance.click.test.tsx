@@ -124,6 +124,21 @@ describe("a key's appearance", () => {
     await page.unmount();
   });
 
+  it("paints every key a finger is dragged over, in one Undo step", async () => {
+    const page = await open({ chosen: false });
+    await page.click(swatch(page, "#f76b15", "Background"));
+    await page.click(page.button("Paint"));
+    const before = page.state().history.past.length;
+    await page.drag(page.canvasKey(2, 1), page.canvasKey(2, 3), { touch: true, crossing: [page.canvasKey(2, 2)] });
+    await page.wait(1);
+    const background = "#f76b15";
+    expect(decorations(page)).toEqual({ [at(2, 1)]: { background }, [at(2, 2)]: { background }, [at(2, 3)]: { background } });
+    expect(page.state().history.past.length).toBe(before + 1);
+    await undo(page);
+    expect(decorations(page)).toEqual({});
+    await page.unmount();
+  });
+
   it("can hide colors, icons and labels on the keyboard", async () => {
     const page = await open();
     await page.click(swatch(page, "#8e4ec6", "Background"));
