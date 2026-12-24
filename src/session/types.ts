@@ -366,7 +366,11 @@ export interface SessionProvider {
   /** True after a `reconnect()` that could not settle on one device: the user
    * has to choose, so the next click calls `connect()` instead (ADR 0110). */
   needsChoice?(): boolean;
-  /** Calls `onReturn` each time the last connected device appears again;
-   * returns how to stop listening. */
+  /** Notes which device `reconnect()` looks for now. The returned function puts
+   * that back after a session that was not taken: opening one remembers it
+   * (ADR 0110). `turnedDown` says the user refused it, as another keyboard. */
+  holdDevice?(): (turnedDown?: boolean) => void;
+  /** Calls `onReturn` each time the last connected device, or another Rynk
+   * keyboard the app may open, appears; returns how to stop listening. */
   awaitReturn?(onReturn: () => void): () => void;
 }

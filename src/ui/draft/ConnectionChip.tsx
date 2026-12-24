@@ -145,6 +145,8 @@ export function ConnectionChip() {
           className={cx(
             "rounded-full px-2 py-0.5 text-small font-semibold",
             draft.live ? "bg-accent-fill text-on-accent" : "bg-hover text-ink",
+            // Without the keyboard it is always Draft; a phone's bar needs the room.
+            link.lost && "max-sm:hidden",
           )}
         >
           {term(draft.live ? "send.live" : "send.draft")}
@@ -153,8 +155,11 @@ export function ConnectionChip() {
       </button>
 
       {link.lost ? (
-        <span className="flex h-8 items-center gap-1 rounded-full border border-line-strong pr-1 pl-3 text-body text-mute">
-          {draft.size > 0 ? `${plural(draft.size, "change")} kept for when it is back` : "Your changes are kept"}
+        <span className="flex h-8 items-center gap-1 rounded-full border border-line-strong pr-1 pl-3 text-body text-mute max-sm:pl-1">
+          {/* A phone's bar has room for Reconnect only. */}
+          <span className="max-sm:hidden">
+            {draft.size > 0 ? `${plural(draft.size, "change")} kept for when it is back` : "Your changes are kept"}
+          </span>
           {link.reconnect && (
             <button type="button" onClick={link.reconnect} className="cursor-pointer rounded-full bg-accent-fill px-2.5 py-0.5 font-semibold text-on-accent">
               Reconnect

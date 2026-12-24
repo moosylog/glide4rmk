@@ -26,6 +26,12 @@ export const webSerialProvider: SessionProvider = {
     // avoids opening a chooser while the workbench is recovering.
     return rememberedSession(lastPort);
   },
+  holdDevice() {
+    const held = lastPort;
+    return () => {
+      lastPort = held;
+    };
+  },
 };
 
 async function rememberedSession(port: SerialPort) {

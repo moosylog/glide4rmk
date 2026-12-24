@@ -123,8 +123,7 @@ describe("WebHID provider device selection", () => {
     const onReturn = vi.fn();
     const stop = webHidProvider.awaitReturn!(onReturn);
     const after = device("Glove80");
-    present = [device("Go60"), after];
-    for (const listener of arrivals) listener({ device: present[0] });
+    present = [after];
     for (const listener of arrivals) listener({ device: after });
     stop();
     expect(onReturn).toHaveBeenCalledOnce();
@@ -134,6 +133,55 @@ describe("WebHID provider device selection", () => {
     expect(after.opened).toBe(true);
     expect(webHidProvider.needsChoice?.()).toBe(false);
     expect(requestDevice).toHaveBeenCalledOnce();
+  });
+
+  it("notices another keyboard, and never takes one the user refused", async () => {
+    handshakes.add("Glove80");
+    handshakes.add("Go60");
+    const first = device("Glove80");
+    install(first);
+    await (await webHidProvider.connect()).close();
+
+    const putBack = webHidProvider.holdDevice!();
+    const onReturn = vi.fn();
+    const stop = webHidProvider.awaitReturn!(onReturn);
+    const go60 = device("Go60");
+    present = [go60];
+    for (const listener of arrivals) listener({ device: go60 });
+    expect(onReturn).toHaveBeenCalledOnce();
+
+    const other = (await webHidProvider.reconnect()) as unknown as { client: { label: string }; close(): Promise<void> };
+    expect(other.client.label).toBe("Go60");
+    await other.close();
+    putBack(true);
+    expect(webHidProvider.needsChoice?.()).toBe(true);
+    await expect(webHidProvider.reconnect()).rejects.toThrow("not available");
+
+    // The first one is still the one looked for, the refused one still there.
+    const back = device("Glove80");
+    present = [go60, back];
+    await (await webHidProvider.reconnect()).close();
+    expect(back.opened).toBe(true);
+    stop();
+  });
+
+  it("refuses a second keyboard of the same model too", async () => {
+    handshakes.add("Glove80");
+    const first = device("Glove80");
+    install(first);
+    await (await webHidProvider.connect()).close();
+
+    const putBack = webHidProvider.holdDevice!();
+    const second = device("Glove80");
+    present = [second];
+    await (await webHidProvider.reconnect()).close();
+    putBack(true);
+    await expect(webHidProvider.reconnect()).rejects.toThrow("not available");
+
+    const back = device("Glove80");
+    present = [second, back];
+    await (await webHidProvider.reconnect()).close();
+    expect(back.opened).toBe(true);
   });
 
   it("does not guess between two matching keyboards", async () => {

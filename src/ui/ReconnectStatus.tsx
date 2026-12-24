@@ -3,9 +3,15 @@
 
 import { SpinnerIcon } from "./icons";
 
-export function ReconnectStatus({ attempt, error, onCancel, onDismiss }: {
-  attempt: { attempt: number; total: number } | null;
+/** Why the keyboard is not back, and whether Reconnect opens the chooser. */
+export interface NotReconnected {
   error: string | null;
+  choose: boolean;
+}
+
+export function ReconnectStatus({ attempt, failure, onCancel, onDismiss }: {
+  attempt: { attempt: number; total: number } | null;
+  failure: NotReconnected | null;
   onCancel: () => void;
   onDismiss: () => void;
 }) {
@@ -29,10 +35,13 @@ export function ReconnectStatus({ attempt, error, onCancel, onDismiss }: {
       </div>
     );
   }
-  if (!error) return null;
+  if (!failure) return null;
   return (
     <div role="alert" className="absolute bottom-4 left-1/2 z-40 flex w-max max-w-[min(92vw,36rem)] -translate-x-1/2 items-start gap-3 rounded-xl border border-line-strong bg-panel px-4 py-3 text-body text-ink shadow-lg">
-      <span><span className="font-semibold text-danger">Not reconnected.</span> {error}</span>
+      <span>
+        <span className="font-semibold text-danger">Not reconnected.</span> {failure.error}
+        {failure.choose && <span className="block text-mute">Plugged in another keyboard? Press Reconnect and choose it.</span>}
+      </span>
       <button type="button" onClick={onDismiss} className="cursor-pointer text-mute hover:text-ink">
         Dismiss
       </button>

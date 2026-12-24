@@ -53,6 +53,12 @@ export const webBluetoothProvider: SessionProvider = {
     // Reconnecting a granted device needs no user gesture and no chooser.
     return rememberedSession(lastDevice);
   },
+  holdDevice() {
+    const held = lastDevice;
+    return () => {
+      lastDevice = held;
+    };
+  },
 };
 
 async function rememberedSession(device: BluetoothDevice) {

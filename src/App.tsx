@@ -10,7 +10,9 @@ import { keepLimits, keptLimits } from "./ui/kept-limits";
 import type { ConnectAttempt } from "./ui/ConnectScreen";
 import { ConnectScreen } from "./ui/ConnectScreen";
 import { SpinnerIcon } from "./ui/icons";
-import { ReconnectStatus } from "./ui/ReconnectStatus";
+import { ReconnectStatus, type NotReconnected } from "./ui/ReconnectStatus";
+import { askOtherKeyboard } from "./ui/other-keyboard";
+import { useTerms } from "./ui/terms";
 import type { LayoutSource } from "./ui/transfer-actions";
 import { setLink } from "./ui/draft/link";
 import type { ConnectedBundle } from "./session/bundle";
@@ -44,6 +46,7 @@ async function loadProviders(): Promise<SessionProvider[]> {
 }
 
 export default function App() {
+  const term = useTerms();
   const [providers, setProviders] = useState<SessionProvider[] | null>(null);
   const [attempt, setAttempt] = useState<ConnectAttempt | null>(null);
   const [bundle, setBundle] = useState<ConnectedBundle | null>(null);
@@ -53,7 +56,7 @@ export default function App() {
   const [reconnectAttempt, setReconnectAttempt] = useState<{ attempt: number; total: number } | null>(
     null,
   );
-  const [reconnectError, setReconnectError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<NotReconnected | null>(null);
   const bundleRef = useRef<ConnectedBundle | null>(null);
   const providerIndexRef = useRef<number | null>(null);
   const recoveryRef = useRef<Recovery | null>(null);
@@ -63,7 +66,7 @@ export default function App() {
     recoveryRef.current?.stop();
     recoveryRef.current = null;
     setReconnectAttempt(null);
-    setReconnectError(null);
+    setFailure(null);
   }, []);
 
   useEffect(() => {
@@ -201,30 +204,44 @@ export default function App() {
 
       // The chip's Reconnect. Nothing is awaited: the chooser needs the click.
       const reconnect = () => {
-        setReconnectError(null);
+        setFailure(null);
         recovery.reconnect();
+      };
+      // Keep working without the keyboard: the workbench stays in Draft and
+      // offers Reconnect (ADR 0012).
+      const stayLost = () => {
+        setReconnectAttempt(null);
+        setLink({ lost: true, reconnect });
+      };
+      const notReconnected = (error: string | null) => {
+        stayLost();
+        setFailure({ error, choose: provider.needsChoice?.() ?? false });
       };
       const recovery = createRecovery(provider, droppedSession, {
         load: async (session) => (await loadOpenBundle())(session),
         onAttempt: (attempt, total) => setReconnectAttempt({ attempt, total }),
-        onRecovered: (loaded) => adopt(loaded, providerIndex),
-        onFailed: (error) => {
-          // Keep working without the keyboard: the workbench stays in Draft and
-          // offers Reconnect (ADR 0012).
-          setReconnectAttempt(null);
-          setLink({ lost: true, reconnect });
-          setReconnectError(errorMessage(error));
+        same: (loaded) => loaded.info.serial_number === current.info.serial_number,
+        askOther: async (loaded) => {
+          stayLost();
+          const wanted = await askOtherKeyboard(loaded.info.product_name, term("button.keepEditing"));
+          if (wanted) setReconnectAttempt({ attempt: 0, total: RECONNECT_DELAYS_MS.length });
+          return wanted;
         },
+        onDeclined: () => notReconnected(null),
+        onRecovered: (loaded) => {
+          keepLimits(loaded);
+          adopt(loaded, providerIndex);
+        },
+        onFailed: (error) => notReconnected(errorMessage(error)),
       });
       recoveryRef.current = recovery;
       cancelRef.current = () => {
         recovery.cancel();
-        setReconnectAttempt(null);
-        setLink({ lost: true, reconnect });
+        stayLost();
       };
       recovery.start();
     },
-    [adopt, providers],
+    [adopt, providers, term],
   );
 
   if (bundle) {
@@ -241,9 +258,9 @@ export default function App() {
         </Suspense>
         <ReconnectStatus
           attempt={reconnectAttempt}
-          error={reconnectError}
+          failure={failure}
           onCancel={() => cancelRef.current()}
-          onDismiss={() => setReconnectError(null)}
+          onDismiss={() => setFailure(null)}
         />
       </div>
     );

@@ -53,6 +53,12 @@ export const nativeBleProvider: SessionProvider = {
     if (!hasConnected) throw new Error("No Bluetooth keyboard has been connected yet");
     return connectBle(lastId);
   },
+  holdDevice() {
+    const held = lastId;
+    return () => {
+      lastId = held;
+    };
+  },
 };
 
 /** On reconnect the previous device goes first, but a keyboard that re-bonded

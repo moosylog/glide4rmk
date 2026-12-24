@@ -16,6 +16,10 @@ interface Remembered {
 
 let remembered: Remembered | null = null;
 let choose = false;
+/** Rynk keyboards that appeared since the drop. */
+const arrived = new Set<HIDDevice>();
+/** Those the user refused: never taken again without the chooser. */
+const declined = new WeakSet<HIDDevice>();
 
 function sameKeyboard(a: HIDDevice, b: HIDDevice) {
   return (
@@ -43,30 +47,48 @@ export const webHidProvider: SessionProvider = {
     const known = remembered;
     if (!known) throw new Error("No WebHID keyboard has been connected yet");
     // Never prompt here: the retries run without a click.
-    const granted = await navigator.hid.getDevices();
+    const granted = (await navigator.hid.getDevices()).filter((device) => !declined.has(device));
     const matches = granted.filter((device) => sameKeyboard(device, known.device));
     sessionLog.event(`webhid reconnect: ${granted.length} granted, ${matches.length} matching`);
     // The very same object is the same keyboard; a new one only if it cannot be another.
-    const device = matches.includes(known.device)
+    let device = matches.includes(known.device)
       ? known.device
       : matches.length === 1 && !known.twin
         ? matches[0]
         : null;
+    // None like it: one plugged in meanwhile is another keyboard, and the app asks.
+    if (!matches.length) {
+      const others = granted.filter((other) => arrived.has(other));
+      if (others.length === 1) device = others[0];
+    }
     choose = device === null;
     if (!device) {
       throw new Error(
         matches.length
-          ? "Cannot tell which keyboard is yours. Press Reconnect and choose it."
-          : "The keyboard is not available. Plug it in, then press Reconnect and choose it.",
+          ? "Cannot tell which keyboard is yours."
+          : "The keyboard is not available. Plug it in.",
       );
     }
     return rememberedSession(device);
   },
   needsChoice: () => choose,
+  holdDevice() {
+    const held = remembered;
+    arrived.clear();
+    return (turnedDown) => {
+      if (turnedDown) {
+        if (remembered && remembered.device !== held?.device) declined.add(remembered.device);
+        arrived.clear();
+        choose = true;
+      }
+      remembered = held;
+    };
+  },
   awaitReturn(onReturn) {
     const handler = (ev: { device: HIDDevice }) => {
-      if (!remembered || !sameKeyboard(ev.device, remembered.device)) return;
-      sessionLog.event("webhid: the keyboard appeared again");
+      if (!remembered || !isRynkInterface(ev.device)) return;
+      sessionLog.event("webhid: a keyboard appeared");
+      arrived.add(ev.device);
       onReturn();
     };
     navigator.hid.addEventListener("connect", handler);
@@ -76,6 +98,7 @@ export const webHidProvider: SessionProvider = {
 
 async function rememberedSession(device: HIDDevice) {
   const connected = await session(device);
+  declined.delete(device);
   const granted = await navigator.hid.getDevices().catch(() => []);
   remembered = {
     device,

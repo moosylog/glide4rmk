@@ -50,6 +50,12 @@ export const nativeProvider: SessionProvider = {
     if (!hasConnected) throw new Error("No native keyboard has been connected yet");
     return connectNative(lastCandidate);
   },
+  holdDevice() {
+    const held = lastCandidate;
+    return () => {
+      lastCandidate = held;
+    };
+  },
 };
 
 async function listCandidates(): Promise<NativeCandidate[]> {
