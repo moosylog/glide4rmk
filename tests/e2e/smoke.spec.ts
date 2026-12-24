@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
-const BOARDS = ["Demo: Glove80", "Demo: Ortho 60", "Dev stub 4×12", "Demo: Plain 36"];
+const BOARDS = ["Demo: Glove80", "Demo: Ortho 60", "Dev stub 4×12", "Demo: Plain 36", "Demo: Standard RMK 42"];
 
 /** Every error the page reports: console errors and uncaught exceptions. */
 function collectErrors(page: Page): string[] {

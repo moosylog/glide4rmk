@@ -13,7 +13,7 @@ import { occupiedLayers } from "../../model/layer-names";
 import { pointingDraftDirty } from "../../workbench";
 import { unsafeToRewrite } from "../../workbench/io-layers";
 import { useBusy, useDevice, useWorkbench } from "../shared/state";
-import { useCapabilities } from "../shared/use-capabilities";
+import { useCapabilities, useCapability } from "../shared/use-capabilities";
 import { askConfirm, showToast } from "../shared/messages/store";
 import { deletionBlockedMessage, layerDeletionBlockers } from "../../workbench/layer-impact";
 import { useTerms } from "../shared/terms";
@@ -46,9 +46,10 @@ const DROP_LINE =
 
 type List = "layers" | "combos";
 
-/** `value` null: neither list is on show (the Behavior Library is). */
+/** `value` null: neither list is on show (the Behavior Library is). A keyboard without combos has the layers alone. */
 function ListSwitch({ value, onChange }: { value: List | null; onChange: (list: List) => void }) {
   const term = useTerms();
+  const hasCombos = useCapability("combos") !== undefined;
   return (
     <div className="flex gap-1 rounded-lg border border-line bg-raised p-1 shadow-inner">
       {(
@@ -56,7 +57,7 @@ function ListSwitch({ value, onChange }: { value: List | null; onChange: (list: 
           ["layers", term("layers.heading")],
           ["combos", term("section.combos")],
         ] as const
-      ).map(([id, label]) => (
+      ).filter(([id]) => id !== "combos" || hasCombos).map(([id, label]) => (
         <button
           key={id}
           type="button"

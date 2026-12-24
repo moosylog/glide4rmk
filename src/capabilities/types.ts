@@ -26,6 +26,8 @@ export type CapabilityId =
   | "pointing"
   /** On Double Tap in the key editor; its slots are the morse table's. */
   | "keys.doubleTap"
+  /** The keys and tap-hold timings standard RMK does not know (model/standard-rmk.ts). */
+  | "keys.extended"
   /** The Behavior Library's kinds (ADR 0020), each a table of numbered slots. */
   | "behaviors.macros"
   | "behaviors.morse"

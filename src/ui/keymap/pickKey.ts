@@ -26,6 +26,7 @@ import { modifierLook } from "../shared/keyface/modifiers";
 import { noModifiers } from "../../model/slots";
 import { pickedHidAction } from "./actions";
 import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "../../model/action-catalog";
+import { knownToStandardRmk } from "../../model/standard-rmk";
 import { moreGroups } from "./pickKeyMore";
 import { DEFAULT_WORDING, termFor, type Wording } from "../shared/terms";
 
@@ -108,10 +109,12 @@ export function pickKeyGroups(
     os?: Os;
     wording?: Wording;
     /** What the keyboard has (its capabilities); a key for something it lacks is not offered. */
-    has?: { lighting: boolean; bluetooth: boolean; combos: boolean };
+    has?: { lighting: boolean; bluetooth: boolean; combos: boolean; extendedKeys: boolean };
   } = {},
 ): { main: TileGroup[]; more: TileGroup[] } {
-  const has = board.has ?? { lighting: true, bluetooth: true, combos: true };
+  const has = board.has ?? { lighting: true, bluetooth: true, combos: true, extendedKeys: true };
+  const known = (groups: TileGroup[]) =>
+    has.extendedKeys ? groups : groups.map((group) => ({ ...group, tiles: group.tiles.filter(({ action }) => knownToStandardRmk(action)) }));
   const chars = characterGroups(locale);
   const os = board.os ?? "win";
   const word = (modifier: "ctrl" | "alt" | "gui") => modifierLook(modifier, os).word;
@@ -120,7 +123,7 @@ export function pickKeyGroups(
     const code = `MouseAccel${index}` as const;
     return keyTile(code, `Speed ${capLabel(code)}`, `mouse acceleration pointer cursor touchpad trackpad trackball kc_acl${index} kc_ms_accel${index} ${speed}`);
   };
-  const main: TileGroup[] = [
+  const main: TileGroup[] = known([
     { id: "letters", name: "Letters", chip: "Letters", tiles: chars.letters },
     { id: "numbers", name: "Numbers", chip: "Numbers", tiles: chars.numbers },
     { id: "symbols", name: "Symbols", chip: "Symbols", tiles: chars.symbols },
@@ -286,9 +289,9 @@ export function pickKeyGroups(
         keyTile("KpEqual", "Num =", "keypad"),
       ],
     },
-  ].filter((group) => group.tiles.length > 0);
+  ]).filter((group) => group.tiles.length > 0);
 
-  return { main, more: moreGroups(main) };
+  return { main, more: known(moreGroups(main)).filter((group) => group.tiles.length > 0) };
 }
 
 /** What a picker is filling: a whole key (the key editor, a combo's output), one

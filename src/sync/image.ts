@@ -36,13 +36,14 @@ export interface KeyboardImage {
   /** The macro region, one entry per macro; absent when it was not read. */
   macroOps?: MacroOp[][];
   behaviorOptions: BehaviorOptions | null;
-  autoMouseLayers: AutoMouseLayerConfig[];
   scenes: LightingSceneCell[];
   runtimeConditionalScenes: RuntimeLightingRule[];
   wakeLayers: number;
   pointing: PointingConfig | null;
   // The parts below are absent when the keyboard has none (or they were not
   // read); an absent part is not compared and not written (ADR 0018).
+  /** The layers a pointing device turns on while it moves. */
+  autoMouseLayers?: AutoMouseLayerConfig[];
   /** The keyboard-wide timings. */
   behavior?: BehaviorConfig;
   /** Morse (tap-hold) profiles by slot; null for an empty slot. */

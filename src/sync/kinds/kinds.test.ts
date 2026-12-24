@@ -22,8 +22,8 @@ describe("the item records", () => {
     const moved = remapWholeItems(image, new Map([[0, 0], [1, 1], [2, 1]]));
     // Only the parts the image holds: it has no behavior timing or hold-trigger keys.
     expect(Object.keys(moved)).toEqual(WHOLE_ITEMS.map(partOf).filter((part) => image[part] !== undefined));
-    expect(moved.autoMouseLayers[0].target_layer).toBe(1);
-    expect(image.autoMouseLayers[0].target_layer).toBe(2);
+    expect(moved.autoMouseLayers?.[0].target_layer).toBe(1);
+    expect(image.autoMouseLayers?.[0].target_layer).toBe(2);
     expect(() => remapWholeItems(image, new Map([[0, 0]]))).toThrow("auto-mouse layer refers to deleted layer 2");
   });
 });

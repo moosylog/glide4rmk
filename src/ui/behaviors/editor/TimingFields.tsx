@@ -12,9 +12,11 @@ import {
   type TimingMillis,
   type TimingSwitch,
 } from "../../../model/morse-timing";
+import { EXTENDED_MODE, EXTENDED_TIMING } from "../../../model/standard-rmk";
 import { Segmented, TextInput } from "../../shared/kit";
 import { MORSE_MODES, TIMING_RANGE_TEXT, timingLine } from "../../shared/morse-profile";
 import { useTerms, useWording, type TermId } from "../../shared/terms";
+import { useCapability } from "../../shared/use-capabilities";
 import { FieldBox, Wide } from "./parts";
 import { ChevronRightIcon } from "../../shared/icons";
 
@@ -84,6 +86,8 @@ export function TimingFields({
 }) {
   const term = useTerms();
   const wording = useWording();
+  // Standard RMK keeps the fork's own timings and does nothing with them.
+  const extended = useCapability("keys.extended") !== undefined;
   const issues = timingIssues(value);
   const millis = ({ term: label, help }: Words, key: TimingMillis) => {
     const issue = issues.find((one) => one.key === key);
@@ -132,13 +136,13 @@ export function TimingFields({
     </div>
   );
   const main = patterns ? [HOLD, GAP] : [HOLD];
-  const rest = MORE.filter((one) => !main.includes(one));
+  const rest = MORE.filter((one) => !main.includes(one) && (extended || !EXTENDED_TIMING.has("millis" in one ? one.millis : one.switch)));
   const isSet = (field: Field) => value["millis" in field ? field.millis : field.switch] !== undefined;
   const anySet = childrenSet || rest.some(isSet);
   const [shown, setShown] = useState(anySet);
   if (anySet && !shown) setShown(true);
   const field = (one: Field) => ("millis" in one ? millis(one, one.millis) : choice(one, one.switch));
-  const modes: ReadonlyArray<{ value: MorseMode | "default"; label: string }> = [{ value: "default", label: "Default" }, ...MORSE_MODES.map(({ id, label }) => ({ value: id, label }))];
+  const modes: ReadonlyArray<{ value: MorseMode | "default"; label: string }> = [{ value: "default", label: "Default" }, ...MORSE_MODES.filter(({ id }) => extended || id !== EXTENDED_MODE).map(({ id, label }) => ({ value: id, label }))];
   const mode = value.mode ?? "default";
   const modeHelp = (id: MorseMode | "default") => term(id === "default" ? "timing.mode.default" : (`timing.mode.${id}` as TermId));
   return (

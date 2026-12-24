@@ -29,7 +29,7 @@ export const autoMouseLayers = {
       const { capacity, configs } = await session.behavior.autoMouseLayers();
       return { value: configs, size: capacity };
     },
-    empty: [],
+    empty: undefined,
   },
   write: (session, value) => session.behavior.setAutoMouseLayers(value),
   phase: "change",

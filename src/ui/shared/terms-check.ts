@@ -12,6 +12,11 @@ export const CHECK_TERMS = {
     technical: "Checked layers, keys, combos, and behaviors.",
     friendly: "Checked your layers, keys, combos, and behaviors.",
   },
+  // Combos this keyboard does not tell were not checked.
+  "check.allGoodDetailNoCombos": {
+    technical: "Checked layers, keys, and behaviors.",
+    friendly: "Checked your layers, keys, and behaviors.",
+  },
   "check.cat.broken": { technical: "Broken references", friendly: "Broken links" },
   "check.duplicateNameTitle": { technical: "Two are called {name}", friendly: "Two are called {name}" },
   "check.duplicateNameExplain": { technical: "You can't tell them apart by name.", friendly: "You can't tell them apart by name." },

@@ -18,6 +18,7 @@ import { PickKey } from "./PickKey";
 import { ProfileSelect } from "./ProfileSelect";
 import { isTapPattern } from "./pickKey";
 import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "../../model/action-catalog";
+import { knownToStandardRmk } from "../../model/standard-rmk";
 import { useKeyText } from "../shared/useKeyText";
 import { termFor, useWording, type TermId, type Wording } from "../shared/terms";
 import { useCapabilities } from "../shared/use-capabilities";
@@ -285,7 +286,7 @@ export function ActionEditor({
       id: `user:${item.id}`,
       action: { Single: { User: item.id } } as KeyAction,
     })),
-    ...SYSTEM_ACTIONS.map((item) => ({
+    ...SYSTEM_ACTIONS.filter((item) => capabilities.has("keys.extended") || knownToStandardRmk(item.id)).map((item) => ({
       ...item,
       id: `system:${item.id}`,
       action: { Single: { KeyboardControl: item.id } } as KeyAction,

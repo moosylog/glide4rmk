@@ -14,6 +14,8 @@ const none: FactSource = {
   caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 0, macro_space_size: 0, macros_writable: false, max_forks: 0, ble_enabled: false, num_ble_profiles: 0, max_combos: 0, max_combo_keys: 0, is_split: false, num_split_peripherals: 0, storage_enabled: false, bulk_transfer_supported: false },
   morseProfileCapacity: 0,
   sizes: {},
+  // Standard RMK's: neither the fork's layer names nor its keys.
+  lacks: ["metadata"],
 };
 
 describe("firmwareFactsOf", () => {
@@ -45,6 +47,7 @@ describe("firmwareFactsOf", () => {
       splitPeripherals: null,
       storage: false,
       bulkTransfer: false,
+      extendedKeys: false,
     });
   });
 
@@ -91,6 +94,16 @@ describe("resolveCapabilities", () => {
     expect(resolveCapabilities(firmwareFactsOf({ ...none, caps: { ...caps, is_split: false } })).has("split")).toBe(false);
   });
 
+  it("offers no combos where the firmware counts them and has no command for them, and the fork's keys only where it is the fork", () => {
+    const caps = { ...none.caps, max_combos: 16, max_combo_keys: 4 };
+    const standard = resolveCapabilities(firmwareFactsOf({ ...none, caps, lacks: ["combos", "metadata"] }));
+    expect(standard.has("combos")).toBe(false);
+    expect(standard.has("keys.extended")).toBe(false);
+    const fork = resolveCapabilities(firmwareFactsOf({ ...none, caps, lacks: [] }));
+    expect(fork.get("combos")?.slots).toBe(16);
+    expect(fork.has("keys.extended")).toBe(true);
+  });
+
   it("offers nothing for a board with none of the optional surfaces", () => {
     const set = resolveCapabilities(firmwareFactsOf(none));
     expect(set.list()).toEqual([]);
@@ -126,6 +139,7 @@ describe("resolveCapabilities", () => {
       splitPeripherals: null,
       storage: false,
       bulkTransfer: false,
+      extendedKeys: false,
     });
     expect(set.get("lighting.scenes")).toEqual({ id: "lighting.scenes", slots: 16, styles: 64, reach: "device", readOnly: false });
     expect(set.get("lighting.rules")).toEqual({ id: "lighting.rules", slots: 24, reach: "device", readOnly: false });

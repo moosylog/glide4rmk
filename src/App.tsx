@@ -17,6 +17,7 @@ import type { LayoutSource } from "./ui/shared/transfer-actions";
 import { setLink } from "./ui/draft/link";
 import type { ConnectedBundle } from "./session/bundle";
 import { errorMessage } from "./session/errors";
+import { connectErrorWords } from "./ui/shared/connect-error";
 import type { MoErgoBoard } from "./model/boards/transfer";
 
 const loadWorkbench = () => import("./ui/Workbench").then((m) => ({ default: m.Workbench }));
@@ -122,10 +123,10 @@ export default function App() {
         adopt(connected, index);
       } catch (err) {
         await session?.close().catch(() => {});
-        setAttempt({ providerIndex: index, status: "error", message: errorMessage(err) });
+        setAttempt({ providerIndex: index, status: "error", message: connectErrorWords(err, term) });
       }
     },
-    [adopt, providers],
+    [adopt, providers, term],
   );
 
   const close = useCallback(() => {
@@ -232,7 +233,7 @@ export default function App() {
           keepLimits(loaded);
           adopt(loaded, providerIndex);
         },
-        onFailed: (error) => notReconnected(errorMessage(error)),
+        onFailed: (error) => notReconnected(connectErrorWords(error, term)),
       });
       recoveryRef.current = recovery;
       cancelRef.current = () => {

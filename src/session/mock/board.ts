@@ -45,6 +45,7 @@ import {
 } from "./ble";
 import { MockLighting } from "./lighting";
 import { MockTables } from "./tables";
+import { answerStandardOnly } from "./standard-rmk";
 import type { BoardSpec } from "./spec";
 
 /** The spec a board builds, and the key helpers it builds it with. */
@@ -140,6 +141,7 @@ class MockSession implements RynkSession {
     this.matrixBitmap = new Uint8Array(spec.capabilities.num_rows * Math.ceil(spec.capabilities.num_cols / 8));
     this.splitLatency = splitLatencyDefaults(spec);
     this.batteryTimer = setInterval(() => this.pushBattery(), BATTERY_PUSH_MS);
+    if (spec.standardRmk) answerStandardOnly(this);
   }
 
   readonly device: DeviceOps = {

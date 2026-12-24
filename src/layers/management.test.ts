@@ -121,7 +121,7 @@ describe("layer rewrite planning", () => {
     expect(plan.morse[0].actions[0][1]).toEqual({ LayerOn: 1 });
     expect(plan.forks[0].positive_output).toEqual({ Single: { PersistentDefaultLayer: 1 } });
     expect(plan.behaviorOptions?.tri_layer).toEqual([0, 2, 1]);
-    expect(plan.autoMouseLayers[0].target_layer).toBe(1);
+    expect(plan.autoMouseLayers?.[0].target_layer).toBe(1);
     expect(plan.scenes.map((cell) => cell.layer)).toEqual([2, 1]);
     expect(plan.runtimeConditionalScenes[0].cell.conditions.layer?.layer).toBe(1);
     expect(plan.wakeLayers).toBe((1 << 1) | (1 << 2));

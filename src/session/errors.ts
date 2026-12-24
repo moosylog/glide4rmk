@@ -1,4 +1,4 @@
-// What failed, as a value. The session layer reports three kinds of failure
+// What failed, as a value. The session layer reports four kinds of failure
 // the rest of the app must tell apart, because each calls for a different
 // reaction:
 //
@@ -7,6 +7,8 @@
 //   busy         the firmware's flash queue is full: nothing was applied, and
 //                the same request is welcome again shortly
 //   timeout      the keyboard did not answer: the link is closed
+//   version      the keyboard speaks another version of Rynk: nothing works
+//                until its firmware or this app is updated
 //
 // New codes arrive with their first real user, not ahead of it.
 //
@@ -14,7 +16,7 @@
 // a rejected request. `classifyError` is the one place that reads that text and
 // turns it into a code; everything else asks for the code.
 
-export type SessionErrorCode = "unsupported" | "busy" | "timeout";
+export type SessionErrorCode = "unsupported" | "busy" | "timeout" | "version";
 
 export class SessionError extends Error {
   readonly code: SessionErrorCode;
@@ -33,6 +35,35 @@ export class UnsupportedError extends SessionError {
     super("unsupported", `this firmware does not support ${what}`, options);
     this.name = "UnsupportedError";
   }
+}
+
+/** The keyboard speaks another version of Rynk than this app, so no session
+ *  opens. The screen says which of the two to update (ui/shared/connect-error.ts). */
+export class VersionMismatchError extends SessionError {
+  /** The versions each side speaks, as "0.3". */
+  readonly keyboard: string;
+  readonly app: string;
+  /** Whether the keyboard's is the older of the two. */
+  readonly keyboardIsOlder: boolean;
+
+  constructor(keyboard: readonly [number, number], app: readonly [number, number], options?: ErrorOptions) {
+    super("version", `the keyboard speaks Rynk ${keyboard.join(".")} and this app Rynk ${app.join(".")}`, options);
+    this.name = "VersionMismatchError";
+    this.keyboard = keyboard.join(".");
+    this.app = app.join(".");
+    this.keyboardIsOlder = keyboard[0] < app[0] || (keyboard[0] === app[0] && keyboard[1] < app[1]);
+  }
+}
+
+const VERSION_WIRE = /firmware speaks v(\d+)\.(\d+), this tool speaks v(\d+)\.(\d+)/;
+
+/** A failed handshake as a typed error where the two sides speak different
+ *  versions (the client's `VersionMismatch`); any other failure as it is. */
+export function handshakeError(error: unknown): unknown {
+  const versions = error instanceof Error && error.name === "VersionMismatch" ? VERSION_WIRE.exec(error.message) : null;
+  if (!versions) return error;
+  const [keyMajor, keyMinor, appMajor, appMinor] = versions.slice(1).map(Number);
+  return new VersionMismatchError([keyMajor, keyMinor], [appMajor, appMinor], { cause: error });
 }
 
 const UNSUPPORTED_WIRE = /UnknownCmd|Unimplemented|Unsupported|does not support/i;

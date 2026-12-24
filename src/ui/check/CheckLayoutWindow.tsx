@@ -16,6 +16,7 @@ import { ChevronRightIcon, CloseIcon, ShieldIcon, SpinnerIcon, WarningIcon } fro
 import { Button, Chip, SectionLabel, Segmented } from "../shared/kit";
 import { cx } from "../shared/cx";
 import { useWorkbench } from "../shared/state";
+import { useCapability } from "../shared/use-capabilities";
 import { useTerms, useWording } from "../shared/terms";
 import { useSharedDocumentTransfer } from "../shared/transfer-actions";
 import { WordingPill } from "../shared/WordingPill";
@@ -97,6 +98,7 @@ function FindingRow({
 }
 
 export function CheckLayoutWindow() {
+  const hasCombos = useCapability("combos") !== undefined;
   const { bundle, state, dispatch, io } = useWorkbench();
   const [fixed, setFixed] = useState<readonly string[]>([]);
   const { workspaceName } = useSharedDocumentTransfer();
@@ -291,7 +293,7 @@ export function CheckLayoutWindow() {
             <div className="flex flex-col items-center justify-center rounded-xl border border-line-soft bg-well/50 px-6 py-10 text-center">
               <ShieldIcon size={28} className="text-ok" />
               <div className="mt-3 text-ui font-semibold text-ink">{term("check.allGood")}</div>
-              <p className="mt-1 text-body text-mute">{term("check.allGoodDetail")}</p>
+              <p className="mt-1 text-body text-mute">{term(hasCombos ? "check.allGoodDetail" : "check.allGoodDetailNoCombos")}</p>
             </div>
           ) : groups.length === 0 ? (
             <p className="py-8 text-center text-body text-mute">{term("check.noMatchFilter")}</p>

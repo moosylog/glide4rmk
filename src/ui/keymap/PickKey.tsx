@@ -19,6 +19,7 @@ import { noModifiers } from "../../model/slots";
 import { useWorkbench } from "../shared/state";
 import { useCapabilities } from "../shared/use-capabilities";
 import { layerName } from "../shared/layer-names";
+import { occupiedLayers } from "../../model/layer-names";
 import { LOCALES, activeLocale, getLocaleId, subscribeLocale } from "../shared/locale";
 import { useOs } from "../shared/preferences";
 import { termFor, useWording } from "../shared/terms";
@@ -130,7 +131,12 @@ export function PickKey({
       userActions: bundle.boardProfile?.userActions,
       os,
       wording,
-      has: { lighting: capabilities.has("lighting.state"), bluetooth: capabilities.has("bluetooth"), combos: capabilities.has("combos") },
+      has: {
+        lighting: capabilities.has("lighting.state"),
+        bluetooth: capabilities.has("bluetooth"),
+        combos: capabilities.has("combos"),
+        extendedKeys: capabilities.has("keys.extended"),
+      },
     });
     if (offer.keys === false) return { main: [], more: [] };
     return { main: narrowTo(all.main, scope), more: narrowTo(all.more, scope) };
@@ -155,9 +161,7 @@ export function PickKey({
     setInView(top?.dataset.group ?? null);
   };
 
-  const layers = (layerMetadataOf(state) ?? [])
-    .map((metadata, index) => ({ index, occupied: metadata.occupied, name: layerName(layerMetadataOf(state), index) }))
-    .filter((layer) => layer.occupied);
+  const layers = occupiedLayers(layerMetadataOf(state), bundle.caps.num_layers).map((index) => ({ index, name: layerName(layerMetadataOf(state), index) }));
   const searching = query.trim() !== "";
   // What the scope and the caller take: a tile neither takes is not shown.
   const scoped = offeredIn(scope);

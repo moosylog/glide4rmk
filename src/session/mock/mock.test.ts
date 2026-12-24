@@ -1278,7 +1278,7 @@ describe("firmware built without lighting or Bluetooth", () => {
 
 describe("providers", () => {
   it("surfaces every demo board as an available mock provider", async () => {
-    expect(mockProviders).toHaveLength(4);
+    expect(mockProviders).toHaveLength(5);
     for (const provider of mockProviders) {
       expect(provider.kind).toBe("mock");
       expect(provider.available()).toBe(true);

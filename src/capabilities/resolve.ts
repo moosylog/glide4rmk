@@ -44,7 +44,7 @@ export interface FirmwareFacts {
   holdTriggerSlots: number | null;
   /** Bluetooth host profiles; null without Bluetooth. */
   bleProfiles: number | null;
-  /** Combo slots and the keys one combo holds; 0 when the firmware has none. */
+  /** Combo slots and the keys one combo holds; 0 when the firmware has none, or does not tell them. */
   comboSlots: number;
   comboKeys: number;
   /** Peripheral halves beside the central one; null when the board is not split. */
@@ -53,6 +53,8 @@ export interface FirmwareFacts {
   storage: boolean;
   /** Many keys go in one transfer. */
   bulkTransfer: boolean;
+  /** The firmware is the fork's, with its own keys and tap-hold timings; false on standard RMK. */
+  extendedKeys: boolean;
 }
 
 /** Anything that carries the connect-time reads: a connect bundle or the
@@ -88,6 +90,8 @@ export interface FactSource {
     bulk_transfer_supported: boolean;
   };
   morseProfileCapacity: number;
+  /** The parts the firmware has no command for (`ReadPart`). */
+  lacks?: readonly string[];
   /** The slot counts the read found: the hold-trigger keys all profiles share
    *  (absent when the firmware has no such table). */
   sizes: { holdTriggerPositions?: number };
@@ -117,11 +121,14 @@ export function firmwareFactsOf(source: FactSource): FirmwareFacts {
     profileSlots: source.morseProfileCapacity,
     holdTriggerSlots: source.sizes.holdTriggerPositions ?? null,
     bleProfiles: source.caps.ble_enabled ? source.caps.num_ble_profiles : null,
-    comboSlots: source.caps.max_combos,
+    // Standard RMK counts its combos and has no command this app reads them with.
+    comboSlots: source.lacks?.includes("combos") ? 0 : source.caps.max_combos,
     comboKeys: source.caps.max_combo_keys,
     splitPeripherals: source.caps.is_split ? source.caps.num_split_peripherals : null,
     storage: source.caps.storage_enabled,
     bulkTransfer: source.caps.bulk_transfer_supported,
+    // Nothing reports the fork's keys; every fork build that has them keeps layer names, and standard RMK keeps none.
+    extendedKeys: !source.lacks?.includes("metadata"),
   };
 }
 
@@ -163,6 +170,7 @@ export function resolveCapabilities(facts: FirmwareFacts): CapabilitySet {
   if (facts.morseSlots > 0 && facts.morsePatterns >= 3) {
     add({ id: "keys.doubleTap", slots: facts.morseSlots, reach: "device", readOnly: false });
   }
+  if (facts.extendedKeys) add({ id: "keys.extended", reach: "device", readOnly: false });
   if (facts.macroSlots > 0) {
     add({ id: "behaviors.macros", slots: facts.macroSlots, bytes: facts.macroBytes, reach: "device", readOnly: !facts.macrosWritable });
   }

@@ -29,7 +29,7 @@ import { isUnsupportedError } from "../session/unsupported";
 import type { ConnectedBundle } from "../session/bundle";
 import { errorMessage } from "../session/errors";
 import { initWasm as initRynkWasm } from "../session/wasm";
-import { readImage, type KeyboardImage, type ReadPart } from "../sync";
+import { isAbsent, readImage, type KeyboardImage, type ReadPart } from "../sync";
 import { ASKED_AT_CONNECT } from "../sync/kinds";
 import { reportedParts } from "./initial-state";
 
@@ -197,6 +197,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
   // fails is kept as a diagnostic, so the workbench opens but export cannot
   // mistake the empty value for an intentionally empty table.
   const failed: Partial<Record<ReadPart, string>> = {};
+  const lacks: ReadPart[] = [];
   const read = await readImage(session, {
     layerMetadata: true,
     macros: true,
@@ -213,7 +214,10 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
   }, {
     caps,
     onFailedRead({ part, label, optional, error }) {
-      if (optional && isUnsupportedError(error)) return;
+      if (isAbsent({ optional, error })) {
+        lacks.push(part);
+        return;
+      }
       failed[part] = errorMessage(error);
       incompleteReads.push(`${label}: ${errorMessage(error)}`);
     },
@@ -272,6 +276,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     session,
     image,
     incompleteReads,
+    lacks,
     boardProfile,
     model,
     topology,

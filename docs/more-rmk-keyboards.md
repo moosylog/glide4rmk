@@ -1,6 +1,6 @@
 # More RMK keyboards (parked)
 
-**Status:** Parked, 2026-11-23. What it would take for GLIDE4RMK to work with RMK keyboards beyond the Glove80 and Go60. Nothing here is decided; the first step is a conversation, not code.
+**Status:** Partly parked, 2026-12-24. What it takes for GLIDE4RMK to work with RMK keyboards beyond the Glove80 and Go60. A keyboard on standard RMK opens, without what standard RMK does not have (ADR 0130); the rest starts with a conversation, not code.
 
 ## 1. The protocol decides it
 
@@ -8,14 +8,30 @@ GLIDE4RMK speaks Rynk as `colonelpanic8/rmk` (branch `assembled`, pinned in `fla
 
 - **Versions:** both are Rynk 0.3 now. While the major version is 0, hosts require an exact match (`rmk-types/src/protocol/rynk/mod.rs`).
 - **The handshake matches:** the fork's `DeviceCapabilities` is upstream's (`max_morses`, `max_connections`, `dongle_profile`), and so are the connection report (a status per BLE profile and the selected one) and combo layer masks.
-- **The fork has about three times upstream's commands:** lighting, pointing, layer names and layer state, modifier state, tap-hold profiles, behavior options, the split link and maintenance mode are fork-only. The fork moved its split latency commands off `0x0706`, which is `DisconnectBleProfile` in both.
-- **Opening a keyboard needs `GetLayerState`** (`workbench/open.ts`), which upstream does not have.
+- **The fork has about three times upstream's commands** (162 to 50): lighting, pointing, layer names and layer state, modifier state, tap-hold profiles, behavior options, the split link and maintenance mode are fork-only. The fork moved its split latency commands off `0x0706`, which is `DisconnectBleProfile` in both.
+- **Combos differ under one name:** both have `GetCombo`, but standard RMK keeps one layer where the fork keeps a mask, and the app uses the fork's `GetComboDefinition`.
+- **One key differs under one number:** the seventh kind of `KeyAction` is `Sticky` in standard RMK (since 2026-12-21) and `LayerModTap` in the fork. A sticky key on a standard keyboard therefore reads as another key, or stops the keymap from being read.
 - **Most RMK keyboards run Vial,** RMK's default; Rynk is experimental there and mutually exclusive with Vial. Upstream's docs also say browser USB is not available yet for Rynk (WebHID over Bluetooth only); whether GLIDE4RMK's USB connection depends on the fork is not checked.
+
+### What the app asks that standard RMK does not have
+
+| When | Commands | Without them |
+|---|---|---|
+| Opening | `GetLayerState` | The default layer and the highest one that is on (`link-keymap.ts`) |
+| Opening | `GetLayerMetadata` | Layers are numbered; none can be named, added, moved or deleted |
+| Opening, every read | `GetComboDefinition(Bulk)` | No combos on any screen; those on the keyboard stay as they are |
+| Opening, every read | `GetBehaviorOptions`, `GetAutoMouseLayerConfigs` | Not offered; a file leaves them out |
+| Opening | `GetMorseProfileState`, `GetMorseHoldTriggerPositions` | No tap-hold profiles |
+| Opening | `GetPointingConfig`, `GetBuildInfo`, `GetModifierState`, `GetMaintenanceMode`, `GetSplitTransport` | Not offered, or "not reported" |
+| Opening | the lighting commands | Not asked: the keyboard says it has no lighting over Rynk |
+| Send | the `Set` of each of the above | Never sent: a part that was not read is not written |
+
+Standard RMK also keeps some commands locked until the keyboard's unlock keys are held (key test, flashing mode, reset, forgetting a Bluetooth profile). The app cannot unlock it yet.
 
 The choices:
 
 - **Upstream the fork's protocol additions** into `rmk-rs/rmk`: every RMK keyboard built with Rynk then works. Needs colonelpanic8 and RMK's maintainers; not work in this repo.
-- **A second client for upstream Rynk**, chosen at the handshake, with what it lacks shown as missing capabilities and a connect that does without layer state. Medium to large, and it follows an unstable protocol.
+- **A second client for upstream Rynk**, chosen at the handshake, so that its combos and sticky keys can be read too. Medium to large, and it follows an unstable protocol.
 - **Vial**: a second protocol and its own project; left out.
 
 ## 2. What already works once a board speaks GLIDE4RMK's protocol
@@ -34,4 +50,4 @@ Candidates: the RMK ports RMK's README lists (ZSA Moonlander, Planck EZ and Voya
 
 ## Order
 
-Settle the protocol with colonelpanic8 first; without it nothing reaches a real keyboard. Then profiles one board at a time, pointing positions as boards need them; displays wait for the firmware. Nothing here was tried on a keyboard other than the MoErgo boards.
+Try a real keyboard on standard RMK over Bluetooth, and settle the protocol with colonelpanic8. Then profiles one board at a time, pointing positions as boards need them; displays wait for the firmware. Nothing here was tried on a keyboard other than the MoErgo boards.

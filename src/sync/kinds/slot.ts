@@ -49,8 +49,9 @@ export const slot = {
   valueAt: (image, { table, index }) => image[table][index],
   withValue: (image, { table, index }, value) => ({ ...image, [table]: replaced(image[table] as unknown[], index, value) }),
   // A slot that gets a value is created before the keys that use it; one emptied goes last.
+  // A table that was not read is not compared, so never written.
   plan: (from, to) =>
-    TABLES.flatMap((table) =>
+    TABLES.filter((table) => from[table].length > 0).flatMap((table) =>
       (to[table] as unknown[]).flatMap((value, index) =>
         sameValue(from[table][index], value)
           ? []
@@ -75,7 +76,8 @@ export const slot = {
     keys: FILE.map(({ key }) => key),
     at: 2,
     name: "the combos, tap patterns and forks",
-    out: (image) => ({ morses: image.morse, combos: image.combos, forks: image.forks }),
+    // A combo table that was not read says nothing, not that there are no combos.
+    out: (image) => ({ morses: image.morse, combos: image.combos.length > 0 ? image.combos : undefined, forks: image.forks }),
     // A table too large for the firmware is skipped whole: a truncated morse
     // table is a keymap full of cells resolving to the wrong behavior.
     into(image, section, { limits: { caps } }) {
@@ -85,6 +87,10 @@ export const slot = {
       for (const { table, key, noun, limit } of FILE) {
         const wanted = section[key] as unknown[] | undefined;
         if (wanted === undefined) continue;
+        if (next[table].length === 0 && wanted.length > 0) {
+          skipped.push(`${noun}s (unsupported by this keyboard)`);
+          continue;
+        }
         if (wanted.length > caps[limit]) {
           skipped.push(`${noun} (${wanted.length}; this keyboard holds ${caps[limit]})`);
           continue;

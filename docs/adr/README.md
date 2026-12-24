@@ -145,4 +145,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0127](0127-only-what-the-board-has.md) | A keyboard is offered only what it has | Accepted |
 | [0128](0128-guard-rules-beyond-layers.md) | Guard's rules beyond layers and references | Accepted |
 | [0129](0129-the-layouts-types-are-ours.md) | The layout's types are ours | Accepted |
+| [0130](0130-a-part-the-firmware-does-not-tell.md) | A part the firmware does not tell is absent | Accepted |
 <!-- /adr-index -->

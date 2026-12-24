@@ -4,6 +4,7 @@ import { mockProvider, type BoardSpec } from "./mock/board";
 import { glove80Board } from "./mock/glove80";
 import { ortho60Board } from "./mock/ortho60";
 import { plain36Board } from "./mock/plain36";
+import { standard42Board } from "./mock/standard42";
 import { stub48Board } from "./mock/stub48";
 import { runContract, SESSION_CONTRACT } from "./contract";
 import type { RynkSession } from "./types";
@@ -14,6 +15,7 @@ const BOARDS: Array<[string, BoardSpec]> = [
   ["ortho 60", ortho60Board],
   ["stub 48", stub48Board],
   ["plain 36 (no RGB)", plain36Board],
+  ["standard RMK 42", standard42Board],
 ];
 
 async function withSession(board: BoardSpec, check: (session: RynkSession) => Promise<void>) {

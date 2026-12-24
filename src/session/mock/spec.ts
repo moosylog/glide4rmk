@@ -133,6 +133,8 @@ export interface BoardSpec {
   splitCentralLatency?: SplitCentralLatencyState;
   maintenanceMode?: MaintenanceMode;
   splitTransport?: SplitTransportState;
+  /** Answers only standard RMK's commands and refuses the rest (standard-rmk.ts). */
+  standardRmk?: true;
 }
 
 /** A firmware parameter and the value, if any, supplied by a layout file. */

@@ -30,7 +30,7 @@ import type {
 import type { LightingTopology, RynkSession } from "./types";
 import type { BoardProfile } from "../model/boards";
 import type { KeyboardModel } from "../model/keyboard";
-import type { KeyboardImage, ReadSizes } from "../sync";
+import type { KeyboardImage, ReadPart, ReadSizes } from "../sync";
 
 /** Everything loaded during the connect flow, before the workbench mounts. */
 export interface ConnectedBundle {
@@ -44,6 +44,9 @@ export interface ConnectedBundle {
   /** Configuration-bearing reads that failed while opening this snapshot.
    *  Export must refuse to turn their fallback values into a lossy file. */
   incompleteReads?: string[];
+  /** The parts this firmware has no command for: empty in the image without
+   *  being empty on the keyboard (the combos of standard RMK). */
+  lacks?: readonly ReadPart[];
   /** Present only for a local file workspace, never for a connected keyboard. */
   workspace?: {
     name: string;

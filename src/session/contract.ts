@@ -94,16 +94,17 @@ export const SESSION_CONTRACT: readonly ContractPromise[] = [
   },
   {
     id: "layer-state",
-    says: "The default and active layers are layers the keyboard has, and every layer has metadata.",
+    says: "The default and active layers are layers the keyboard has, and every layer has metadata, or none has and the keyboard says so (unsupported).",
     async check(session, caps) {
       const state = await session.keymap.layerState();
       expect(state.defaultLayer >= 0 && state.defaultLayer < caps.num_layers, `default layer ${state.defaultLayer} is out of range`);
-      for (let layer = 0; layer < caps.num_layers; layer++) await session.keymap.getLayerMetadata(layer);
+      if (!(await answers("keymap.getLayerMetadata(0)", () => session.keymap.getLayerMetadata(0)))) return;
+      for (let layer = 1; layer < caps.num_layers; layer++) await session.keymap.getLayerMetadata(layer);
     },
   },
   {
     id: "tables-sized",
-    says: "The combo, morse and fork tables have exactly as many slots as the capabilities say.",
+    says: "The combo, morse and fork tables have exactly as many slots as the capabilities say; standard RMK, whose combos have other commands, says so (unsupported).",
     async check(session, caps) {
       const sizes: Array<[string, number, () => Promise<unknown[]>]> = [
         ["combos", caps.max_combos, () => session.combos.readAll()],
@@ -112,7 +113,9 @@ export const SESSION_CONTRACT: readonly ContractPromise[] = [
       ];
       for (const [name, slots, read] of sizes) {
         if (slots === 0) continue;
-        const table = await read();
+        const found = name === "combos" ? await answers("combos.readAll()", read) : { value: await read() };
+        if (!found) continue;
+        const table = found.value;
         expect(table.length === slots, `${name}: ${table.length} slots read; the capabilities say ${slots}`);
       }
     },
@@ -237,7 +240,12 @@ export const SESSION_CONTRACT: readonly ContractPromise[] = [
       ] as const;
       for (const { name, slots, ops } of tables) {
         if (slots < 2) continue;
-        const before: unknown[] = await ops.readAll();
+        const read: { value: unknown[] } | null = name === "combos" ? await answers("combos.readAll()", () => ops.readAll()) : { value: await ops.readAll() };
+        if (!read) {
+          await rejectsUnsupported("combos.set()", () => session.combos.set(0, { Actions: { actions: [], output: "No", layers: 0 } }));
+          continue;
+        }
+        const before = read.value;
         const last = slots - 1;
         try {
           await (ops.set as (index: number, value: unknown) => Promise<void>)(last, before[0]);
@@ -252,9 +260,12 @@ export const SESSION_CONTRACT: readonly ContractPromise[] = [
   },
   {
     id: "prior-idle-once",
-    says: "The prior-idle time is one setting: the behavior timing and the behavior options report the same value.",
+    says: "The prior-idle time is one setting: the behavior timing and the behavior options, where the keyboard has them, report the same value.",
     async check(session) {
-      const [timing, options] = await Promise.all([session.behavior.get(), session.behavior.options()]);
+      const timing = await session.behavior.get();
+      const read = await answers("behavior.options()", () => session.behavior.options());
+      if (!read) return;
+      const options = read.value;
       expect(
         timing.morse_prior_idle_time_ms === options.morse_prior_idle_ms,
         `the timing says ${timing.morse_prior_idle_time_ms} ms and the options ${options.morse_prior_idle_ms} ms`,

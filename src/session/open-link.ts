@@ -5,6 +5,7 @@
 // (wrong interface, unencrypted BLE link) hung the others forever.
 
 import { connect } from "../vendor/rynk-wasm/rynk_wasm";
+import { handshakeError } from "./errors";
 import { LinkSession, type LinkSessionHooks } from "./link-session";
 import { REQUEST_TIMEOUT_MS } from "./link-watchdog";
 import type { RynkByteLink } from "./rynk-link";
@@ -39,7 +40,9 @@ async function handshake(link: RynkByteLink, options: OpenLinkOptions) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      connect(link),
+      connect(link).catch((error: unknown) => {
+        throw handshakeError(error);
+      }),
       new Promise<never>((_resolve, reject) => {
         timer = setTimeout(() => {
           link.end();

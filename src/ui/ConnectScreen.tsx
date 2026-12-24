@@ -138,10 +138,8 @@ function ProviderCard({
       )}
       {error && (
         <div className="mt-1.5 flex items-center gap-2 px-1 text-body text-danger">
-          <WarningIcon size={14} />
-          <span className="min-w-0 flex-1 truncate" title={error}>
-            {error}
-          </span>
+          <WarningIcon size={14} className="shrink-0" />
+          <span className="min-w-0 flex-1">{error}</span>
           <button
             type="button"
             onClick={() => onConnect()}

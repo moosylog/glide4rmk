@@ -5,6 +5,7 @@ import type { CapabilityId } from "../capabilities/types";
 import type { DeviceCapabilities } from "../model/wire";
 import { profileSlots } from "./kinds/morse-profile";
 import type { RynkSession } from "../session/types";
+import { isUnsupportedError } from "../session/unsupported";
 import type { KeyboardImage } from "./image";
 import { EVERY_ASKED, partOf, WHOLE_ITEMS, type AskedKind, type ReadCaps, type WholeKind, type WholePart } from "./kinds";
 
@@ -122,7 +123,7 @@ export type ReadSizes = Partial<Record<"morseProfiles" | WholeKind, number>>;
 const NAMED_PARTS = {
   metadata: { label: "layer metadata", optional: true },
   encoders: { label: "encoders", optional: false },
-  combos: { label: "combos", optional: false },
+  combos: { label: "combos", optional: true },
   morse: { label: "morse table", optional: false },
   forks: { label: "fork table", optional: false },
   scenes: { label: "lighting scenes", optional: false },
@@ -150,7 +151,9 @@ export interface ReadOptions {
   caps?: DeviceCapabilities;
   /** Keep reading when a part fails: the part takes its empty value and this
    *  hears why (the connect read). Without it a failed part fails the read, as
-   *  Send and its read-back need. The keys and the layer state always do. */
+   *  Send and its read-back need, but for a part the firmware may lack and says
+   *  it does: that is empty in every read. The keys and the layer state always
+   *  fail it. */
   onFailedRead?: (failure: FailedRead) => void;
 }
 
@@ -165,7 +168,19 @@ function once<T>(run: () => Promise<T>): () => Promise<T> {
   return () => (made ??= run());
 }
 
-const strict: PartReader = (_part, run) => run();
+/** Whether a part's read failed because this firmware does not have the part, which is no fault. */
+export function isAbsent({ optional, error }: Pick<FailedRead, "optional" | "error">): boolean {
+  return optional && isUnsupportedError(error);
+}
+
+const strict: PartReader = async (part, run, empty) => {
+  try {
+    return await run();
+  } catch (error) {
+    if (isAbsent({ ...READ_PARTS[part], error })) return empty;
+    throw error;
+  }
+};
 
 function tolerant(onFailedRead: (failure: FailedRead) => void): PartReader {
   return async (part, run, empty) => {

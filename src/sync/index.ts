@@ -10,7 +10,7 @@ export type { Patch, PatchEntry } from "./patch";
 export { applyPatch, invertPatch, joinPatches, patchBetween, rebase } from "./patch";
 export { conflicts } from "./conflicts";
 export type { FailedRead, ImageFeatures, ReadImage, ReadOptions, ReadPart, ReadSizes } from "./read";
-export { partsOf, readImage, readSettings } from "./read";
+export { isAbsent, partsOf, readImage, readSettings } from "./read";
 export { mutableLighting } from "./lighting-state";
 export type { SyncResult } from "./write";
 export type { WriteProgress } from "../model/busy-state";

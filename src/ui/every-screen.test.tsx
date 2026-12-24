@@ -17,6 +17,7 @@ import { profileBoard } from "../session/mock/from-profile";
 import { BOARD_PROFILES } from "../model/boards/profiles";
 import { ortho60Board } from "../session/mock/ortho60";
 import { plain36Board } from "../session/mock/plain36";
+import { standard42Board } from "../session/mock/standard42";
 import { stub48Board } from "../session/mock/stub48";
 import type { RynkSession, SessionKind } from "../session/types";
 import { renderInWorkbench } from "../test/workbench";
@@ -56,6 +57,7 @@ const BOARDS: Array<[string, BoardSpec]> = [
   ["Ortho 60", ortho60Board],
   ["Dev stub 48", stub48Board],
   ["Plain 36", plain36Board],
+  ["Standard RMK 42", standard42Board],
 ];
 
 // Each profile alone, as the simulated board it describes (ADR 0089): the

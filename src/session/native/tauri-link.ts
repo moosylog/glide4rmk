@@ -3,6 +3,7 @@
 // for link loss, and drives the device through three invoke commands. HID
 // and BLE differ only in the command and event names.
 
+import { VersionMismatchError } from "../errors";
 import type { LinkSession, LinkSessionHooks } from "../link-session";
 import { RynkFrameBuffer, type RynkByteLink } from "../rynk-link";
 
@@ -112,6 +113,8 @@ export async function firstHandshake<T>(
     try {
       return { session: await open(candidate), candidate };
     } catch (error) {
+      // Another version says what to update, which matters more than which interfaces were tried.
+      if (error instanceof VersionMismatchError) throw error;
       failure ??= error;
     }
   }

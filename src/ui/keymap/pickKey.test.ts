@@ -161,3 +161,17 @@ describe("pick key", () => {
   });
 });
 
+
+describe("on standard RMK", () => {
+  it("offers no key only the fork knows, and every other one", () => {
+    const has = { lighting: true, bluetooth: true, combos: true };
+    const labels = (extendedKeys: boolean) => {
+      const { main, more } = pickKeyGroups(us, { has: { ...has, extendedKeys } });
+      return [...main, ...more].flatMap((group) => group.tiles.map((tile) => tile.id));
+    };
+    const standard = new Set(labels(false));
+    expect(labels(true).filter((id) => !standard.has(id)).sort()).toEqual([
+      "control:OutputBluetooth", "control:OutputUsb", "key:BrightnessAuto", "key:BrightnessMaximum", "key:BrightnessMinimum", "light:OutputModeCycle",
+    ]);
+  });
+});

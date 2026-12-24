@@ -42,7 +42,10 @@ export function checkSaved(
   } catch (error) {
     return { ok: false, opens: false, reason: error instanceof Error ? error.message : String(error) };
   }
-  const differences = differencesBetween(comparable(meant, format), comparable(back, format), meant);
+  // Firmware that keeps no layer names gives the file none to hold; the reader numbers them.
+  const names = layerMetadata.file.keys[0];
+  const read = (meant as unknown as Record<string, unknown>)[names] === undefined ? { ...back, [names]: undefined } : back;
+  const differences = differencesBetween(comparable(meant, format), comparable(read, format), meant);
   if (differences.length === 0) return { ok: true };
   const named = differences.slice(0, NAMED);
   if (differences.length > NAMED) named.push(`and ${differences.length - NAMED} more`);
@@ -170,6 +173,11 @@ function differencesBetween(meant: RuntimeSnapshot, back: RuntimeSnapshot, named
     const words = PARTS[key] ?? key;
     if (reported.has(words)) continue;
     reported.add(words);
+    // MoErgo's TOML holds the timings and the behavior options together, or neither (standard RMK has no options).
+    if (got[key] === undefined) {
+      found.push(`${words[0].toUpperCase()}${words.slice(1)} ${words.endsWith("s") ? "are" : "is"} not in the file`);
+      continue;
+    }
     found.push(`${words[0].toUpperCase()}${words.slice(1)} read${words.endsWith("s") && !words.endsWith("'s size") ? "" : "s"} back differently`);
   }
   return found;

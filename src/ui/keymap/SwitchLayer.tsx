@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useWorkbench } from "../shared/state";
 
 import { layerName } from "../shared/layer-names";
+import { occupiedLayers } from "../../model/layer-names";
 
 import { cx } from "../shared/cx";
 import { LAYER_KINDS, type LayerKind } from "./layer-kinds";
@@ -30,12 +31,10 @@ export function SwitchLayer({
   /** How the slot being edited switches a layer now: it opens on that way, with the layer bordered. */
   current?: { kind: LayerKind; layer: number } | null;
 }) {
-  const { state } = useWorkbench();
+  const { bundle, state } = useWorkbench();
   const term = useTerms();
   const [kind, setKind] = useState<LayerKind>(current?.kind ?? "LayerOn");
-  const layers = (layerMetadataOf(state) ?? [])
-    .map((metadata, index) => ({ index, occupied: metadata.occupied }))
-    .filter((layer) => layer.occupied);
+  const layers = occupiedLayers(layerMetadataOf(state), bundle.caps.num_layers).map((index) => ({ index }));
   return (
     <div inert={disabled} className={cx("flex flex-col gap-3", disabled && "pointer-events-none opacity-40")}>
       <div className="flex flex-wrap gap-1.5">
