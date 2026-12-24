@@ -25,7 +25,7 @@ type Presses = Pick<KeyboardCanvasProps, "onKeyPointerDown" | "onKeyPointerEnter
 
 export function canvasPresses({
   part,
-  brush,
+  brush: inHand,
   chosen,
   moves,
   dispatch,
@@ -38,6 +38,8 @@ export function canvasPresses({
   moves: ReturnType<typeof useKeyMoves>;
 }): Presses {
   const select = (key: KeyView) => dispatch({ type: "select", selection: { type: "key", row: key.row, col: key.col } });
+  // On a board only for show the brush rests, for a drag over its keys too.
+  const brush = part.inert ? null : inHand;
   // Whether a feature took the press under way. The canvas asks keyDraggable just
   // after the press, when what the feature waited for is already over.
   let taken = false;

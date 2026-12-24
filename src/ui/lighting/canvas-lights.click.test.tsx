@@ -244,6 +244,22 @@ describe("Paint", () => {
     expect(chosen(page)).toEqual([]);
   });
 
+  it("left on, paints nothing on Effects, from a key or off the keys, and is still on back on Colors", async () => {
+    const page = await painting();
+    const [before, brush] = [steps(page), lightView.get().brush];
+    await page.click(page.button(TABS.effects));
+    await page.click(page.canvasKey(0, 1));
+    await page.drag(page.canvasKey(0, 1), page.canvasKey(0, 3), { crossing: [page.canvasKey(0, 2)] });
+    await page.drag(board(page), page.canvasKey(0, 2), { crossing: [page.canvasKey(0, 1)] });
+    await page.wait(5);
+    expect(painted(page)).toEqual(leds(page, [0, 0]));
+    expect(steps(page)).toBe(before);
+    await page.click(page.button(TABS.colors));
+    expect(lightView.get().brush).toEqual(brush);
+    await page.click(page.canvasKey(0, 1));
+    expect(painted(page)).toEqual(leds(page, [0, 0], [0, 1]));
+  });
+
   it("leaves a right-click to the menu, and Enter to selecting", async () => {
     const page = await painting();
     await rightClick(page, 0, 1);
