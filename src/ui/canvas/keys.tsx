@@ -349,7 +349,7 @@ function KeyLabelImpl({ view, decor }: { view: KeyView; decor: KeyDecor }) {
   const mainY = above
     ? cy + shape.rect.h * 0.14
     : cy - block / 2 - (glyph.sub ? legend.subSize * 0.7 : 0);
-  const own = decor.appearance && !decor.fill && !decor.backgroundFill ? `var(--color-ink-on-${decor.appearance.ink === "dark" ? "light" : "dark"})` : undefined;
+  const own = !decor.fill && !decor.backgroundFill ? decor.appearance?.ink : undefined;
   const specialInk = decor.special && !decor.fill && !decor.appearance ? `var(--color-special-${decor.special}-ink)` : undefined;
   const plainInk = glyph.layer ? "var(--color-accent)" : glyph.dim ? "var(--color-cap-ink-dim)" : "var(--color-cap-ink)";
   const litInk = `var(--color-pom${decor.lit?.pale ? "" : "-dark"}-ink)`;
@@ -379,7 +379,7 @@ function KeyLabelImpl({ view, decor }: { view: KeyView; decor: KeyDecor }) {
             children: glyph.top,
           })}
         {glyph.chord && (
-          <FaceRow parts={glyph.chord} x={cx} y={cy - shape.rect.h * 0.2} capWidth={shape.rect.w} tier="small" fill={decor.lit || specialInk ? ink : "var(--color-accent)"} />
+          <FaceRow parts={glyph.chord} x={cx} y={cy - shape.rect.h * 0.2} capWidth={shape.rect.w} tier="small" fill={decor.lit || own || specialInk ? ink : "var(--color-accent)"} />
         )}
         {glyph.face ? (
           <FaceRow parts={glyph.face} x={cx} y={mainY} capWidth={shape.rect.w} tier="main" fill={ink} />

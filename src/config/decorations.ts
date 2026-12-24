@@ -1,6 +1,6 @@
-// A layout file's key decorations (ADR 0094): the colour, label and picture
-// GLIDE gives a key. MoErgo JSON keeps each in its binding, as
-// `"decoration": { "background", "label", "icon" }`, where GLIDE and MoErgo's
+// A layout file's key decorations (ADR 0094): the colours, label, picture and
+// note GLIDE gives a key. MoErgo JSON keeps each in its binding, as
+// `"decoration": { "background", "color", "label", "icon", "description" }`, where GLIDE and MoErgo's
 // editor write it; the converter does not carry them, so they are read from and
 // put back into the file's text here. TOML has no such field: a TOML file keeps
 // them as one comment line (config/file-notes.ts), `# decorations = "<json>"`.

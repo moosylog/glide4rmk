@@ -1,15 +1,19 @@
-// Key decorations (ADR 0094): the colour, label and picture GLIDE gives a key,
+// Key decorations (ADR 0094): the colours, label, picture and note GLIDE gives a key,
 // kept in the layout beside the keys (a layout note, ADR 0028) and never sent to
 // the keyboard. A key is named by its layer and matrix offset (`row * cols + col`),
 // the way the image names it. Pure.
 
 export interface KeyDecoration {
-  /** The cap's colour, as CSS (GLIDE writes `#rrggbb`). */
+  /** The cap's colour, as CSS (GLIDE writes `#rrggbb` or `#rrggbbaa`). */
   background?: string;
+  /** The colour of the text and picture on the cap; absent, the one that reads on it. */
+  color?: string;
   /** Text drawn on the cap in place of what the key does. */
   label?: string;
   /** A picture's name, as GLIDE writes it (`fa-angle-double-up`); kept whether or not this app has it. */
   icon?: string;
+  /** A note about the key; not drawn on it. */
+  description?: string;
 }
 
 /** The decorated keys, by `"<layer>.<offset>"`. */
@@ -23,7 +27,7 @@ export const DECORATION_COLOURS: readonly string[] = ["#ffecb3", "#f8e6d7", "#ff
 /** What the key editor's colour picker opens on while the key has no colour. */
 export const DECORATION_PICKER_START = "#e0e0e0";
 
-const FIELDS = ["background", "label", "icon"] as const;
+const FIELDS = ["background", "color", "label", "icon", "description"] as const;
 
 const place = (layer: number, offset: number) => `${layer}.${offset}`;
 
@@ -158,9 +162,9 @@ export function readDecorations(text: string | null | undefined): Decorations {
   }
 }
 
-/** Which ink reads on a colour: `dark` ink on a light colour, `light` on a dark one. Anything but `#rgb` or `#rrggbb` gets dark ink. */
+/** Which ink reads on a colour: `dark` ink on a light colour, `light` on a dark one (its alpha aside). Anything but `#rgb`, `#rrggbb` or `#rrggbbaa` gets dark ink. */
 export function inkOn(background: string): "dark" | "light" {
-  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(background.trim())?.[1];
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})(?:(?<=#[0-9a-f]{6})[0-9a-f]{2})?$/i.exec(background.trim())?.[1];
   if (!hex) return "dark";
   const full = hex.length === 3 ? [...hex].map((digit) => digit + digit).join("") : hex;
   const [red, green, blue] = [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));

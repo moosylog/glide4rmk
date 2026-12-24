@@ -4,6 +4,7 @@
 // each only when it has something, and a footer. Markdown: the window shows it
 // formatted and Copy gives it. Pure.
 
+import type { KeyDecoration } from "../../model/decorations";
 import { comboTitle } from "../../model/behavior-labels";
 import { comboLayers } from "../../model/combos";
 import { keyLightOf } from "../../model/lighting/key-light";
@@ -26,7 +27,7 @@ export interface FriendlyContext extends PartsContext {
 
 const MAX_LISTED = 6;
 const friendly = (id: TermId) => termFor(id, "friendly");
-const DECORATION = [["label", "Label"], ["icon", "Icon"], ["background", "rgb.background"]] as const;
+const DECORATION = ["appearance.label", "appearance.icon", "appearance.background", "appearance.color", "appearance.description"] as const;
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const code = (text: string) => `\`${text.replace(/`/g, "'")}\``;
@@ -56,7 +57,10 @@ export function keyFriendly(report: KeyReport, context: FriendlyContext): string
     if (lines.length) out.push("", `## ${title}`, ...lines);
   };
   section("On the key", [
-    ...DECORATION.flatMap(([field, label]) => (report.decoration?.[field] ? [`- **${label === "rgb.background" ? friendly(label) : label}:** ${report.decoration[field]}`] : [])),
+    ...DECORATION.flatMap((id) => {
+      const value = report.decoration?.[id.slice("appearance.".length) as keyof KeyDecoration];
+      return value ? [`- **${friendly(id)}:** ${value}`] : [];
+    }),
     ...lightLine(report),
   ]);
   section(

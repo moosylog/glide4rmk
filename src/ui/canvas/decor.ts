@@ -2,6 +2,7 @@
 // that draws it, passed in, never worked out here.
 
 import type { PointingModeKind } from "../../model/pointing";
+import type { KeyAppearanceLook } from "../keyface/keyLook";
 import type { MouseButton } from "../../model/pointing-settings";
 import type { KeyGlyph } from "../labels";
 import type { SpecialKey } from "../theme/themes";
@@ -13,8 +14,8 @@ export interface KeyDecor {
   ariaKeyShortcuts?: string;
   /** Per-key lighting color (CSS), rendered as a flat cap fill. */
   fill?: string;
-  /** The colour GLIDE gave the key (ADR 0094), and the ink that reads on it. */
-  appearance?: { background: string; ink: "dark" | "light" };
+  /** The colours GLIDE gave the key (ADR 0094). */
+  appearance?: KeyAppearanceLook;
   /** "Highlight special keys": the cap takes that theme colour (keyface/keyFace.ts specialKind). */
   special?: SpecialKey;
   /** Device-wide base lighting, rendered across the full cap below labels. */

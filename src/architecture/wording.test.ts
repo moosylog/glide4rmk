@@ -36,6 +36,8 @@ describe("the wording rule itself", () => {
   it("leaves literals that are never shown, and terms inside longer text", () => {
     const code = [
       'if (kind === "Morse") {}',
+      'const d = { kind: "Morse" };',
+      'const f = { kind: ok ? "Positive output" : "Morse" };',
       'switch (kind) { case "Morse": break; }',
       'type K = "Morse";',
       'const m = { "Morse": 1 };',

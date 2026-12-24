@@ -21,8 +21,20 @@ export interface KeyLookInput {
 
 export interface KeyLook {
   glyph: KeyGlyph;
-  /** The colour given to the key and the ink that reads on it. */
-  appearance?: { background: string; ink: "dark" | "light" };
+  /** The colours given to the key: its cap's, and the ink its legend is drawn in. */
+  appearance?: KeyAppearanceLook;
+}
+
+export interface KeyAppearanceLook {
+  background?: string;
+  ink: string;
+}
+
+/** A decorated key's colours: its own text colour, or else the ink that reads on its background. */
+export function appearanceOf({ background, color }: KeyDecoration = {}): KeyAppearanceLook | undefined {
+  if (color) return { background, ink: color };
+  if (!background) return undefined;
+  return { background, ink: `var(--color-ink-on-${inkOn(background) === "dark" ? "light" : "dark"})` };
 }
 
 export function keyLook({ action, boardLabel, decoration, morse, face, shifted }: KeyLookInput): KeyLook {
@@ -33,8 +45,8 @@ export function keyLook({ action, boardLabel, decoration, morse, face, shifted }
     glyph.text = boardLabel;
     glyph.dim = true;
   }
-  // Its own words and picture over what the key does; its colour on the cap.
+  // Its own words and picture over what the key does; its colours on the cap.
   if (decoration?.label) glyph.text = decoration.label;
   if (decoration?.icon && hasPicture(decoration.icon)) glyph.face = [{ icon: decoration.icon }];
-  return { glyph, appearance: decoration?.background ? { background: decoration.background, ink: inkOn(decoration.background) } : undefined };
+  return { glyph, appearance: appearanceOf(decoration) };
 }

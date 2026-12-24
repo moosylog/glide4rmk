@@ -67,6 +67,12 @@ export const KEYMAP_TERMS = {
   "keyMenu.transparent": { technical: "Same as layer below", friendly: "Same as layer below" },
   // The Appearance tab (ui/keymap/KeyAppearance.tsx): takes a key cap's colour away, unlike keyLight.below.
   "appearance.noColour": { technical: "No color", friendly: "No color" },
+  // A key's appearance, in GLIDE's two voices (its Friendly and ZMK words).
+  "appearance.background": { technical: "background", friendly: "Background" },
+  "appearance.color": { technical: "color", friendly: "Color" },
+  "appearance.icon": { technical: "icon", friendly: "Icon" },
+  "appearance.label": { technical: "label", friendly: "Label" },
+  "appearance.description": { technical: "description", friendly: "Description" },
   "keyMenu.clear": { technical: "Clear key", friendly: "Clear key" },
   "keyHover.comboOne": { technical: "In 1 combo", friendly: "In 1 combo" },
   "keyHover.comboMany": { technical: "In {count} combos", friendly: "In {count} combos" },

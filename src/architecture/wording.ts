@@ -7,7 +7,7 @@
 // It reads the code, not the screen: a string literal or JSX text whose whole
 // text is a term's (trimmed, case kept). A literal that cannot be shown is left
 // alone: compared (`kind === "Morse"`), a `case`, a type, an import, a property
-// name or an index, and the props that are never text (`key`, `id`,
+// name or an index, and the props that are never text (`key`, `id`, `kind`,
 // `className`, `data-…`). A term inside a longer sentence is not found; such a
 // sentence becomes a term of its own when its screen is worked on.
 //
@@ -30,7 +30,7 @@ export function isWordingChecked(path: string): boolean {
   return path.startsWith("src/ui/") && /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path) && !TABLE.test(path);
 }
 
-const NEVER_TEXT = /^(key|id|className|class|style|type|role|href|src|name|htmlFor|tone|variant|size|testId|data-.*)$/;
+const NEVER_TEXT = /^(key|id|className|class|style|type|kind|role|href|src|name|htmlFor|tone|variant|size|testId|data-.*)$/;
 
 const COMPARISONS = new Set([
   ts.SyntaxKind.EqualsEqualsEqualsToken,
@@ -44,6 +44,8 @@ const COMPARISONS = new Set([
 function neverShown(node: ts.Node): boolean {
   const parent = node.parent;
   if (!parent) return false;
+  // A branch of `a ? "x" : "y"` is shown where the whole expression is.
+  if (ts.isConditionalExpression(parent) && parent.condition !== node) return neverShown(parent);
   if (ts.isBinaryExpression(parent) && COMPARISONS.has(parent.operatorToken.kind)) return true;
   if (ts.isCaseClause(parent)) return true;
   if (ts.isLiteralTypeNode(parent) || ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent)) return true;

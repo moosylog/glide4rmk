@@ -82,7 +82,7 @@ export function KeyAppearance() {
         </Button>
       </div>
       <label className="flex flex-col gap-1 text-small text-mute">
-        Label
+        {term("appearance.label")}
         <TextInput
           value={label}
           placeholder="What the key does"

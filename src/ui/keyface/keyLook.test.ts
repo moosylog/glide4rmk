@@ -20,8 +20,9 @@ describe("a key's look", () => {
     const look = keyLook({ ...base, action: A, decoration: { label: "Go", icon: "fa-angle-double-up", background: "#ffecb3" } });
     expect(look.glyph.text).toBe("Go");
     expect(look.glyph.face).toEqual([{ icon: "fa-angle-double-up" }]);
-    expect(look.appearance).toEqual({ background: "#ffecb3", ink: "dark" });
-    expect(keyLook({ ...base, action: A, decoration: { background: "#102030" } }).appearance?.ink).toBe("light");
+    expect(look.appearance).toEqual({ background: "#ffecb3", ink: "var(--color-ink-on-light)" });
+    expect(keyLook({ ...base, action: A, decoration: { background: "#102030" } }).appearance?.ink).toBe("var(--color-ink-on-dark)");
+    expect(keyLook({ ...base, action: A, decoration: { color: "#f5d90a" } }).appearance).toEqual({ ink: "#f5d90a" });
   });
 
   it("keeps a picture nobody has out of the face, and shows the board's label for an unbound place", () => {

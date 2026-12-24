@@ -52,6 +52,17 @@ describe("a file's decorations", () => {
     expect(decorationsFromFile(withDecorations(text, "moergo-json", {}), "moergo-json")).toEqual({});
   });
 
+  it.each(["moergo-json", "toml"] as const)("keep all five of GLIDE's fields through %s", (format) => {
+    const all = { background: "#e5484d80", color: "#f5d90a", label: "Go", icon: "fa-home", description: "Goes\nhome" };
+    const layer = Array.from({ length: 80 }, (_, key) => kp("A", key === 0 ? all : undefined));
+    const source = format === "toml" ? withDecorations('[[layer]]\nkeys = ["A"]\n', "toml", { "0.0": all }) : layout(layer);
+    const read = decorationsFromFile(source, format);
+    expect(Object.values(read)).toEqual([all]);
+    const written = withDecorations(source, format, read);
+    if (format === "toml") expect(written).toBe(source);
+    else expect(JSON.parse(written)).toEqual(JSON.parse(source));
+  });
+
   it("travel in a comment line of TOML", () => {
     const text = withDecorations('[[layer]]\nkeys = ["A"]\n', "toml", { "0.3": { label: "a \"quoted\" one" } });
     expect(text.split("\n")[0]).toMatch(/^# decorations = "/);

@@ -22,7 +22,9 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 function stepLabel(step: HistoryStep, state: WorkbenchState, os: Os): string {
   // A step that changed only what the layout keeps beside the keys.
   if (step.changes.length === 0 && step.notes) {
-    return sameValue(step.notes.before.modules, step.notes.after.modules) ? "behavior names" : "the add-ons";
+    const { before, after } = step.notes;
+    if (!sameValue(before.decorations, after.decorations)) return "key appearance";
+    return sameValue(before.modules, after.modules) ? "behavior names" : "the add-ons";
   }
   const kinds = new Set(step.changes.map(({ item }) => item.kind));
   const [first] = step.changes;
