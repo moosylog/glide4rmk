@@ -39,6 +39,14 @@ export const DEVICE_TERMS = {
   "device.vidPid": { technical: "Vendor / product id", friendly: "Hardware ID" },
   "device.rmkFirmware": { technical: "RMK firmware", friendly: "Firmware version" },
   "device.rynkProtocol": { technical: "Rynk protocol", friendly: "Connection protocol" },
+  "limits.keyboard": {
+    technical: "Limits last reported by a keyboard of this board.",
+    friendly: "These are the limits your keyboard last reported.",
+  },
+  "limits.standard": {
+    technical: "Standard firmware limits for this board.",
+    friendly: "These are the limits of the standard software for this keyboard.",
+  },
   "device.build": { technical: "Build", friendly: "Software version" },
   "device.firmware": { technical: "Firmware", friendly: "Firmware" },
   "device.clientRev": { technical: "This client · {input}", friendly: "App · {input}" },

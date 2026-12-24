@@ -138,4 +138,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0120](0120-effect-settings-at-the-left.md) | The effects' settings are at the left of the Lights panel | Accepted |
 | [0121](0121-status-lights-are-cards.md) | A status light is a card, for the layer shown | Accepted |
 | [0122](0122-one-color-field.md) | One color field, and two color palettes | Accepted |
+| [0123](0123-offline-limits.md) | Offline limits are a keyboard's last report, or the profile's | Accepted |
 <!-- /adr-index -->

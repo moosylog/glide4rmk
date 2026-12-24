@@ -6,6 +6,7 @@ import { sessionProviders } from "./session";
 import { RECONNECT_DELAYS_MS } from "./session/reconnect";
 import { createRecovery, type Recovery } from "./session/recovery";
 import type { RynkSession, SessionProvider, SessionTarget } from "./session/types";
+import { keepLimits, keptLimits } from "./ui/kept-limits";
 import type { ConnectAttempt } from "./ui/ConnectScreen";
 import { ConnectScreen } from "./ui/ConnectScreen";
 import { SpinnerIcon } from "./ui/icons";
@@ -113,7 +114,9 @@ export default function App() {
         void loadWorkbench();
         session = await provider.connect(targetId);
         const openBundle = await loadOpenBundle();
-        adopt(await openBundle(session), index);
+        const connected = await openBundle(session);
+        keepLimits(connected);
+        adopt(connected, index);
       } catch (err) {
         await session?.close().catch(() => {});
         setAttempt({ providerIndex: index, status: "error", message: errorMessage(err) });
@@ -145,6 +148,7 @@ export default function App() {
       typeof source === "string"
         ? source
         : { name: source.name, text: typeof source.text === "function" ? await source.text() : source.text },
+      keptLimits,
     );
     try {
       const loaded = await openBundle(opened.session);

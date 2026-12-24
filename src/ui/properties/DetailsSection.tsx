@@ -97,6 +97,9 @@ export function DetailsSection() {
         {bluetooth && <Fact label={term("ble.profiles")}>{bluetooth.slots}</Fact>}
         {split && <Fact label="Halves">{split.slots + 1}</Fact>}
       </div>
+      {bundle.workspace?.limits && (
+        <p className="mt-1 text-small leading-relaxed text-faint">{term(`limits.${bundle.workspace.limits}`)}</p>
+      )}
     </div>
   );
 }

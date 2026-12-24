@@ -6,6 +6,7 @@
 
 import { parseDocument, type ExtensionCatalog, type RuntimeSnapshot } from "../../config/document";
 import { profileById } from "../../model/boards/profiles";
+import { withLimits, type BoardLimits } from "../../model/boards/limits";
 import type { MoErgoBoard } from "../../model/boards/transfer";
 import type { LightingTopology, RynkSession } from "../types";
 import { memorySession, type BoardSpec } from "../mock/board";
@@ -20,13 +21,14 @@ interface OfflineTemplate {
 
 const templates = new Map<MoErgoBoard, OfflineTemplate>();
 
-function templateOf(board: MoErgoBoard): OfflineTemplate {
-  let template = templates.get(board);
+/** The board's template: with its standard limits, or with those a keyboard of this board reported. */
+function templateOf(board: MoErgoBoard, limits?: Partial<BoardLimits>): OfflineTemplate {
+  let template = limits ? undefined : templates.get(board);
   if (!template) {
     const profile = profileById(board);
     if (!profile) throw new Error(`no profile for ${board}`);
-    template = { name: profile.name, spec: profileBoard(profile) };
-    templates.set(board, template);
+    template = { name: profile.name, spec: profileBoard(withLimits(profile, limits)) };
+    if (!limits) templates.set(board, template);
   }
   return template;
 }
@@ -71,6 +73,8 @@ export function offlineTopology(board: MoErgoBoard): LightingTopology {
 export interface OfflineBoardOptions {
   pointing?: boolean;
   lighting?: boolean;
+  /** The limits a keyboard of this board last reported; absent: its profile's. */
+  limits?: Partial<BoardLimits>;
 }
 
 /** Build a board's editing surface from a parsed configuration snapshot, or
@@ -80,7 +84,7 @@ export function offlineBoard(
   snapshot: RuntimeSnapshot = newLayout(board),
   options: OfflineBoardOptions = {},
 ): BoardSpec {
-  const spec = surface(board, snapshot);
+  const spec = surface(board, snapshot, options.limits);
   const { pointing = true, lighting = true } = options;
   if (!pointing) delete spec.pointingConfig;
   if (!lighting) spec.capabilities = { ...spec.capabilities, lighting_enabled: false };
@@ -97,8 +101,9 @@ export function openOfflineBoard(
 
 const layerMask = (layers: number[]): number => layers.reduce((mask, layer) => mask + 2 ** layer, 0);
 
-function surface(board: MoErgoBoard, snapshot: RuntimeSnapshot): BoardSpec {
-  const { name, spec: template } = templateOf(board);
+function surface(board: MoErgoBoard, snapshot: RuntimeSnapshot, limits?: Partial<BoardLimits>): BoardSpec {
+  const { name, spec: template } = templateOf(board, limits);
+  const build = withLimits(profileById(board)!, limits).build!;
   const { num_rows: rows, num_cols: cols } = template.capabilities;
   const size = snapshot.layers[0]?.length;
   if (size !== undefined && size !== rows * cols) {
@@ -107,7 +112,7 @@ function surface(board: MoErgoBoard, snapshot: RuntimeSnapshot): BoardSpec {
   // The file lists the layers in use; the keyboard it is for has more slots,
   // free to add a layer to (ADR 0084). Saving leaves the unused ones out again.
   const used = structuredClone(snapshot.layers);
-  const free = Math.max(0, profileById(board)!.build!.layers - used.length);
+  const free = Math.max(0, build.layers - used.length);
   const layers = [...used, ...Array.from({ length: free }, () => Array.from({ length: rows * cols }, () => "Transparent" as const))];
   const behaviors = snapshot.behaviors;
   const lighting = snapshot.lighting;
@@ -169,29 +174,25 @@ function surface(board: MoErgoBoard, snapshot: RuntimeSnapshot): BoardSpec {
       },
     behavior: structuredClone(behaviors?.config ?? template.behavior),
     behaviorOptions: structuredClone(behaviors?.options ?? template.behaviorOptions),
-    morseProfileCount: Math.max(
-      16,
-      ...(behaviors?.morse_profiles ?? []).map((entry) => entry.index + 1),
-    ),
+    // Profiles are addressed by index: a file naming one past the board's
+    // count keeps its slot rather than losing it.
+    morseProfileCount: Math.max(build.morseProfiles, ...(behaviors?.morse_profiles ?? []).map((entry) => entry.index + 1)),
     seedMorseProfiles: structuredClone(behaviors?.morse_profiles ?? []),
-    holdTriggerPositionCapacity: Math.max(64, behaviors?.hold_trigger_positions?.length ?? 0),
     seedHoldTriggerPositions: structuredClone(behaviors?.hold_trigger_positions ?? []),
-    autoMouseLayerCapacity: Math.max(16, behaviors?.auto_mouse_layers?.length ?? 0),
+    autoMouseLayerCapacity: build.autoMouseLayers,
     seedAutoMouseLayers: structuredClone(behaviors?.auto_mouse_layers ?? []),
     seedCombos: structuredClone(behaviors?.combos ?? []),
     seedMorse: structuredClone(behaviors?.morses ?? []),
     seedForks: structuredClone(behaviors?.forks ?? []),
     seedMacros: structuredClone(behaviors?.macros ?? []),
     seedScenes: structuredClone(lighting?.scenes ?? []),
-    // What the board's build holds (its profile), never grown to fit the file:
-    // a file with more cells opens over the limit and says so.
-    sceneCapacity: template.sceneCapacity,
+    // Every limit is the template's, never grown to fit the file: a file that
+    // holds more opens over the limit and says so.
     compiledScenes: [],
     compiledScenePolicy: "EffectiveOnly",
     initialLayerPolicy: lighting?.scene_policy ?? "EffectiveOnly",
     conditionalScenes: [],
     lightingControls: { output_toggle_user_action: undefined, wake_layers: wakeLayers },
-    runtimeConditionalCapacity: Math.max(64, lighting?.conditional_scenes?.length ?? 0),
     runtimeConditionalPredicates: true,
     seedRuntimeConditionalScenes: structuredClone(
       lighting?.conditional_scenes?.map(ruleFromWire) ?? [],

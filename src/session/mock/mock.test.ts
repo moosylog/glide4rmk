@@ -946,14 +946,14 @@ describe("behavior", () => {
 
   it("reads and writes runtime morse profiles and behavior options", async () => {
     await withSession(glove80Board, async (session) => {
-      expect(await session.behavior.profiles()).toEqual({ capacity: 8, total: 0, entries: [] });
+      expect(await session.behavior.profiles()).toEqual({ capacity: 16, total: 0, entries: [] });
       const entry = {
         index: 2,
         name: "home-row",
         profile: { ...emptyMorseProfile(), hold_timeout_ms: 172, mode: "PermissiveHold" as const },
       };
       await session.behavior.setProfile(entry);
-      expect(await session.behavior.profiles()).toEqual({ capacity: 8, total: 1, entries: [entry] });
+      expect(await session.behavior.profiles()).toEqual({ capacity: 16, total: 1, entries: [entry] });
       await session.behavior.deleteProfile(2);
       expect((await session.behavior.profiles()).entries).toEqual([]);
 
@@ -967,7 +967,7 @@ describe("behavior", () => {
   it("reads and atomically replaces positional hold triggers", async () => {
     await withSession(glove80Board, async (session) => {
       expect(await session.behavior.holdTriggerPositions()).toEqual({
-        capacity: 32,
+        capacity: 16,
         positions: [
           { profile: 255, row: 3, col: 8 },
           { profile: 255, row: 3, col: 9 },

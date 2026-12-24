@@ -21,9 +21,21 @@ const PLAIN = ["Equal", "Kc1", "Kc2", "Kc3", "Kc4", "Kc5", "Kc6", "Kc7", "Kc8", 
 const plain = (hid: string) => ({ Single: { Key: { Hid: hid } } });
 const usedForks = (want: { forks: { trigger: unknown }[] }) => want.forks.filter((fork) => fork.trigger !== "No");
 
+/** A build with room for a fork per number key; the standard MoErgo firmware holds 8. */
+const ROOMY = { limits: { forks: 16 } };
+
 describe("Symbols on the number row", () => {
-  it("Shift for numbers: a fork per key, the keys stay plain, a second run changes nothing, Restore takes them away", async () => {
+  it("Shift for numbers does not fit the standard firmware's forks, and changes nothing", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, flows }) => {
+      const before = state().want;
+      const result = await io.runFlow(flow, { behavior_type: "mod-morph", add_labels: "yes" }, flows);
+      expect(result).toMatchObject({ ok: false, message: expect.stringContaining("Every fork slot is in use") });
+      expect(state().want).toEqual(before);
+    });
+  });
+
+  it("Shift for numbers: a fork per key, the keys stay plain, a second run changes nothing, Restore takes them away", async () => {
+    await withTestWorkbench({ fixture: "plain", board: ROOMY }, { mode: "draft" }, async ({ io, state, flows }) => {
       expect(await io.runFlow(flow, { behavior_type: "mod-morph", add_labels: "yes" }, flows)).toMatchObject({ ok: true });
       expect(ROW.map((col) => keyAt(state().want.layers, col))).toEqual(PLAIN.map(plain));
       const forks = usedForks(state().want);
@@ -46,7 +58,7 @@ describe("Symbols on the number row", () => {
   });
 
   it("Hold: a tap-hold per key on one timing profile, the symbol on tap and the number on hold", async () => {
-    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, flows }) => {
+    await withTestWorkbench({ fixture: "plain", board: ROOMY }, { mode: "draft" }, async ({ io, state, flows }) => {
       expect(await io.runFlow(flow, { behavior_type: "hold-tap", add_labels: "no" }, flows)).toMatchObject({ ok: true });
       const profile = morseProfilesOf(state()).find((entry) => entry.name === "numrow_primeagen_v1")!;
       expect(profile).toBeDefined();
@@ -57,7 +69,7 @@ describe("Symbols on the number row", () => {
   });
 
   it("Double-tap: a tap pattern per key; changing to Shift takes the patterns away", async () => {
-    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, flows }) => {
+    await withTestWorkbench({ fixture: "plain", board: ROOMY }, { mode: "draft" }, async ({ io, state, flows }) => {
       expect(await io.runFlow(flow, { behavior_type: "tap-dance", add_labels: "yes" }, flows)).toMatchObject({ ok: true });
       const slots = ROW.map((col) => (keyAt(state().want.layers, col) as { Morse: number }).Morse);
       expect(new Set(slots).size).toBe(12);
@@ -73,7 +85,7 @@ describe("Symbols on the number row", () => {
   });
 
   it("runs on the Go60 too: its number row is the first row", async () => {
-    await withTestWorkbench({ fixture: "go60-magic" }, { mode: "draft" }, async ({ io, state, flows }) => {
+    await withTestWorkbench({ fixture: "go60-magic", board: ROOMY }, { mode: "draft" }, async ({ io, state, flows }) => {
       expect(await io.runFlow(flow, { behavior_type: "mod-morph", add_labels: "no" }, flows)).toMatchObject({ ok: true });
       expect(ROW.map((col) => state().want.layers[0][col])).toEqual(PLAIN.map(plain));
       expect(usedForks(state().want).length).toBeGreaterThanOrEqual(12);

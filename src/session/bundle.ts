@@ -49,6 +49,9 @@ export interface ConnectedBundle {
     name: string;
     sourceText: string | null;
     format: "toml" | "moergo-json";
+    /** Whose limits it is held to: those a keyboard of this board last
+     *  reported, or the profile's standard firmware. */
+    limits?: "keyboard" | "standard";
   };
   model: KeyboardModel;
   /** The advertised emitter topology, kept alongside the derived model: it is

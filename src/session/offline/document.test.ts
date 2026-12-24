@@ -117,7 +117,7 @@ mode = "cursor"
   it.each(["glove80", "go60"] as const)("opens a new %s layout as its new-layout file, named untitled", async (board) => {
     const opened = openOfflineLayout(board);
     expect(opened.board).toBe(board);
-    expect(opened.workspace).toEqual({ name: `untitled-${board}.toml`, sourceText: newLayoutText(board), format: "toml" });
+    expect(opened.workspace).toEqual({ name: `untitled-${board}.toml`, sourceText: newLayoutText(board), format: "toml", limits: "standard" });
     expect(opened.parsed.snapshot).toEqual(openOfflineDocument(newLayoutText(board)).parsed.snapshot);
     const caps = await opened.session.device.capabilities();
     expect((await opened.session.keymap.readAll())[0].actions).toHaveLength(caps.num_rows * caps.num_cols);
@@ -127,7 +127,7 @@ mode = "cursor"
   it("opens a chosen file under its own name", () => {
     const opened = openOfflineLayout({ name: "mine.toml", text: GO60_KEY_RULE });
     expect(opened.board).toBe("go60");
-    expect(opened.workspace).toEqual({ name: "mine.toml", sourceText: GO60_KEY_RULE, format: "toml" });
+    expect(opened.workspace).toEqual({ name: "mine.toml", sourceText: GO60_KEY_RULE, format: "toml", limits: "standard" });
   });
 
   it("opens nothing for a file for another board", () => {

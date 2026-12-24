@@ -6,6 +6,7 @@
 import { parseDocument, type ParsedConfig } from "../../config/document";
 import { documentBoard } from "../../config/document-board";
 import type { MoErgoBoard } from "../../model/boards/transfer";
+import type { BoardLimits } from "../../model/boards/limits";
 import type { ConnectedBundle } from "../bundle";
 import type { RynkSession } from "../types";
 import { newLayoutText, offlineCatalog, offlineTopology, openOfflineBoard, type OfflineBoardOptions } from "./board";
@@ -18,11 +19,15 @@ export interface OfflineDocument {
 }
 
 /** Opens `text` on its own board. The config wasm must be initialised. */
-export function openOfflineDocument(text: string, options?: OfflineBoardOptions): OfflineDocument {
+export function openOfflineDocument(text: string, options?: OfflineBoardOptions, limitsFor?: LimitsFor): OfflineDocument {
   const board = documentBoard(text);
+  const limits = options?.limits ?? limitsFor?.(board);
   const parsed = parseDocument(text, offlineCatalog(board), offlineTopology(board));
-  return { board, session: openOfflineBoard(board, parsed.snapshot, options), parsed };
+  return { board, session: openOfflineBoard(board, parsed.snapshot, { ...options, limits }), parsed };
 }
+
+/** The limits a keyboard of a board last reported, if the caller kept them. */
+export type LimitsFor = (board: MoErgoBoard) => Partial<BoardLimits> | undefined;
 
 /** What the workbench shows as the file it edits: its name, its text and format. */
 export type OfflineWorkspace = NonNullable<ConnectedBundle["workspace"]>;
@@ -33,8 +38,10 @@ export type OfflineWorkspace = NonNullable<ConnectedBundle["workspace"]>;
  *  the start screen's Open and New run (App.tsx). The config wasm must be initialised. */
 export function openOfflineLayout(
   source: { name: string; text: string } | MoErgoBoard,
+  limitsFor?: LimitsFor,
 ): OfflineDocument & { workspace: OfflineWorkspace } {
   const file = typeof source === "string" ? { name: `untitled-${source}.toml`, text: newLayoutText(source) } : source;
-  const opened = openOfflineDocument(file.text);
-  return { ...opened, workspace: { name: file.name, sourceText: file.text, format: opened.parsed.format } };
+  const opened = openOfflineDocument(file.text, undefined, limitsFor);
+  const limits = limitsFor?.(opened.board) ? "keyboard" : "standard";
+  return { ...opened, workspace: { name: file.name, sourceText: file.text, format: opened.parsed.format, limits } };
 }

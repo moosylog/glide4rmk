@@ -20,6 +20,29 @@ const documentTools = (
   newLayout,
 });
 
+// moergo-rmk (flake.lock's pin): crates/*-rmk/keyboard.toml, and rmk's
+// defaults for what it does not set (rmk-config src/lib.rs
+// `RmkConstantsConfig::default`, src/resolved/behavior.rs). Scene cells and
+// rules: crates/*-rmk/src/central.rs; the different lights the cells share:
+// rmk SCENE_STYLE_CAP (rmk/src/lighting/standard/scenes.rs).
+const standardBuild = {
+  layers: 16,
+  combos: 32,
+  comboKeys: 4,
+  macros: 32,
+  macroBytes: 256,
+  morses: 64,
+  patternsPerMorse: 8,
+  forks: 8,
+  morseProfiles: 16,
+  holdTriggerKeys: 16,
+  autoMouseLayers: 2,
+  lightRules: 200,
+  sceneCells: 160,
+  sceneEffects: 64,
+  tryOutLights: 64,
+} as const;
+
 const releaseSource = {
   kind: "github-latest-release" as const,
   repository: "colonelpanic8/moergo-config",
@@ -55,10 +78,7 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     documents: documentTools("go60", "Go60", [80], GLOVE80_NEW_LAYOUT),
     userActions: bleUserActions,
     magicLayer: GLOVE80_MAGIC_LAYER,
-    // moergo-rmk crates/glove80-rmk/keyboard.toml: layers = 16, ble_profiles_num = 4. Scene cells:
-    // BOARD_SCENE_CAPACITY (crates/glove80-rmk/src/central.rs); the different
-    // lights they share: rmk SCENE_STYLE_CAP (rmk/src/lighting/standard/scenes.rs).
-    build: { layers: 16, bleProfiles: 4, sceneCells: 160, sceneEffects: 64, morses: 16, tryOutLights: 64 },
+    build: { ...standardBuild, bleProfiles: 4 },
     keyGroups: GLOVE80_KEY_GROUPS,
     addOns: GLOVE80_ADD_ONS,
     firmware: {
@@ -96,9 +116,7 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     // 62: some exports add the trackpads' two slots to each layer.
     documents: documentTools("glove80", "Glove80", [60, 62], GO60_NEW_LAYOUT),
     magicLayer: GO60_MAGIC_LAYER,
-    // moergo-rmk crates/go60-rmk/keyboard.toml: ble_profiles_num = 3; scene cells and
-    // lights as the Glove80 (crates/go60-rmk/src/central.rs, rmk SCENE_STYLE_CAP).
-    build: { layers: 16, bleProfiles: 3, sceneCells: 160, sceneEffects: 64, morses: 64, tryOutLights: 64 },
+    build: { ...standardBuild, bleProfiles: 3 },
     userActions: bleUserActions,
     firmware: {
       source: releaseSource,

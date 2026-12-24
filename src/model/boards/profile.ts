@@ -63,6 +63,37 @@ export interface BoardLeds {
   zones: readonly { id: number; name: string; covers: "left" | "right" | "thumbs" | "all" }[];
 }
 
+/** What an RMK build holds. Every number is required, so a new profile cannot
+ *  forget one. */
+export interface BoardBuild {
+  /** Layer slots, used or not. */
+  layers: number;
+  bleProfiles: number;
+  combos: number;
+  /** Keys that form one combo. */
+  comboKeys: number;
+  macros: number;
+  /** Bytes all macros share. */
+  macroBytes: number;
+  /** Tap-hold (tap pattern) slots, and the patterns each holds. */
+  morses: number;
+  patternsPerMorse: number;
+  forks: number;
+  /** Named tap-hold timing profiles. */
+  morseProfiles: number;
+  /** The "other hand" keys all timings share. */
+  holdTriggerKeys: number;
+  autoMouseLayers: number;
+  /** Conditional light rules (status lights). */
+  lightRules: number;
+  /** Per-key lights stored, all layers together. */
+  sceneCells: number;
+  /** The different lights (colour and effect) those cells may use at once. */
+  sceneEffects: number;
+  /** Try-out (overlay) lights held at once; absent: one per LED. */
+  tryOutLights?: number;
+}
+
 /** Optional product knowledge; protocol capabilities remain authoritative. */
 export interface BoardProfile {
   id: string;
@@ -87,15 +118,9 @@ export interface BoardProfile {
   leds?: BoardLeds;
   /** MoErgo's Magic layer: its keys and status lights (ADR 0035). */
   magicLayer?: MagicLayerTable;
-  /** What GLIDE4RMK's RMK build for this board keeps, for the simulated and
-   *  offline boards. A connected keyboard says for itself (capabilities).
-   *  `layers`: the layer slots it has, used or not.
-   *  `sceneCells`: the per-key lights it stores, all layers together.
-   *  `sceneEffects`: the different lights (colour and effect) those cells may
-   *  use at once, which the firmware does not report.
-   *  `morses`: the tap-hold slots.
-   *  `tryOutLights`: the try-out (overlay) lights it holds at once. */
-  build?: { layers: number; bleProfiles: number; sceneCells: number; sceneEffects: number; morses: number; tryOutLights?: number };
+  /** The limits of GLIDE4RMK's standard firmware for this board, for the
+   *  simulated and offline boards. A connected keyboard says for itself. */
+  build?: BoardBuild;
   /** Where its letter block, home row, thumbs and number row sit (ADR 0027). */
   keyGroups?: KeyGroups;
   /** The places it has for add-ons, built in or a module a layout turns on (ADR 0028). */

@@ -85,12 +85,23 @@ describe("a profile's keys that can make it a hold", () => {
     const home = { TapHold: [{ Key: { Hid: "A" } }, { Modifier: { left_shift: true } }, 2] } as unknown as KeyAction;
     const layers = structuredClone(glove80Board.defaultLayers);
     layers[0][3 * 14 + 1] = home;
-    const page = await open("draft", { ...board, defaultLayers: layers });
+    const page = await open("draft", { ...board, defaultLayers: layers, holdTriggerPositionCapacity: 32 });
     await openMore(page);
     expect(page.page.querySelector('[data-testid="hold-keys-left"]')).toBeNull();
     await page.click(page.page.querySelector<HTMLElement>('[data-testid="hold-keys-right"]')!);
     expect(summary(page)).toMatch(/24 keys/);
     expect(page.page.querySelector('[data-testid="hold-keys-right"]')?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("do not fit the other hand on the standard firmware, and say so on the button", async () => {
+    const home = { TapHold: [{ Key: { Hid: "A" } }, { Modifier: { left_shift: true } }, 2] } as unknown as KeyAction;
+    const layers = structuredClone(glove80Board.defaultLayers);
+    layers[0][3 * 14 + 1] = home;
+    const page = await open("draft", { ...board, defaultLayers: layers });
+    await openMore(page);
+    const pick = page.page.querySelector<HTMLButtonElement>('[data-testid="hold-keys-right"]')!;
+    expect(pick.disabled || pick.getAttribute("aria-disabled") === "true").toBe(true);
+    expect(pick.outerHTML + pick.parentElement!.outerHTML).toMatch(/24 keys do not fit/);
   });
 
   it("leave a new name to the app and keep the description", async () => {

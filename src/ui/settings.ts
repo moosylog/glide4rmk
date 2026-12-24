@@ -37,6 +37,8 @@ export const SETTING_KEYS = {
   draft: (serial: string) => `rynk:draft:${serial || "unknown"}`,
   /** Layer lighting presets on boards without scene storage, per device. */
   layerLighting: (serial: string) => `rynkbench:layer-lighting:${serial || "unknown"}`,
+  /** The limits a keyboard of a board last reported, for its files (ADR 0123). */
+  boardLimits: (board: string) => `rynk:limits:${board}`,
   /** The key mapping the person made for Convert, per pair of boards. */
   boardMapping: (from: string, to: string) => `rynk:board-mapping:${from}-${to}`,
   /** The effects' brightness to turn them back on at, per device: off is brightness 0 on the keyboard. */
