@@ -443,9 +443,9 @@ export function BatteryGlyph({
   );
 }
 
-/** The GLIDE4RMK mark: GLIDE's icon, the browser tab's file. */
-export function Wordmark({ size = 28 }: { size?: number }) {
-  return <img src="/favicon.svg" width={size} height={size} alt="" draggable={false} />;
+/** The GLIDE4RMK logo, without the tab icon's tile: on a page the tile looks like a selected button. */
+export function Logo({ size = 28 }: { size?: number }) {
+  return <img src="/logo.svg" width={size} height={size} alt="" draggable={false} />;
 }
 
 /** An (i): a setting with a word that needs explaining. */

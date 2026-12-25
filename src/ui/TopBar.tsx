@@ -20,7 +20,6 @@ import {
   KeymapIcon,
   MenuIcon,
   PowerIcon,
-  Wordmark,
 } from "./shared/icons";
 import { GuardButton } from "./check/GuardButton";
 import { openFlows, useFlowsOpen } from "./flows/store";
@@ -111,11 +110,11 @@ export function TopBar({
           title="Back to the keymap"
           className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1.5 -mx-1.5 py-1 transition-colors hover:bg-hover max-sm:hidden"
         >
-          {/* The app's name where there is room for it, else its icon: never both. */}
-          <span className="xl:hidden">
-            <Wordmark size={22} />
+          {/* The name alone, never the logo: beside the bar's buttons a logo reads as one of them.
+              Short where the whole name would push the bar onto a second row. */}
+          <span className="text-title font-bold uppercase tracking-widest text-ink">
+            GLIDE<span className="lg:max-[1100px]:hidden">4RMK</span>
           </span>
-          <span className="text-title font-bold uppercase tracking-widest text-ink max-xl:hidden">GLIDE4RMK</span>
         </button>
         {onDrawer && (
           <button

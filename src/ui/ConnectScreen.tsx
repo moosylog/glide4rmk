@@ -8,7 +8,7 @@ import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import type { SessionProvider, SessionTarget } from "../session/types";
 import {
-  Wordmark,
+  Logo,
   UsbIcon,
   BluetoothIcon,
   FlaskIcon,
@@ -254,7 +254,7 @@ export function ConnectScreen({
       <div className="relative w-full max-w-md animate-fade-up">
         <div className="mb-10 flex flex-col items-center text-center">
           <div className="mb-5">
-            <Wordmark size={64} />
+            <Logo size={64} />
           </div>
           <h1 className="text-display font-semibold leading-none tracking-[-0.02em] text-ink">
             GLIDE4RMK
