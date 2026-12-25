@@ -1,6 +1,7 @@
 // Review & send: what the draft changes, grouped (keys and lighting per layer,
 // encoders, slots, layers, settings, lock and battery lights), each group with its own Discard, then
 // Send, which writes it all to the keyboard in one go and says how it went.
+// When Guard finds something broken it says so, with the way to Guard; Send stays.
 // Discard all drops the whole draft, after the same question as a group of it
 // would get nowhere else. The window is the confirm box's kind, a modal
 // <dialog>: focus stays inside and Escape closes it.
@@ -10,7 +11,9 @@ import { createPortal } from "react-dom";
 import { layerName } from "../shared/layer-names";
 import { useWorkbench } from "../shared/state";
 import { Button } from "../shared/kit";
-import { CloseIcon, SpinnerIcon } from "../shared/icons";
+import { CloseIcon, ShieldAlertIcon, SpinnerIcon } from "../shared/icons";
+import { openCheckLayout } from "../check/store";
+import { useGuardLevel } from "../check/useGuardLevel";
 import { keyChanges, type DraftGroup } from "../../workbench/draft/changes";
 import type { KeyAction } from "../../model/action-types";
 import { keyAtPosition, keyPlaceName } from "../../model/key-address";
@@ -109,6 +112,27 @@ function groupText(group: DraftGroup, name: (layer: number) => string, term: Ter
   }
 }
 
+/** What is broken in the layout, before it is sent: a word and the way to Guard, never a stop. */
+function GuardNotice({ onOpen }: { onOpen: () => void }) {
+  const term = useTerms();
+  const { level, count } = useGuardLevel();
+  if (level !== "broken") return null;
+  return (
+    <div data-testid="review-guard" className="flex items-center gap-3 rounded-xl border border-danger px-3 py-2">
+      <ShieldAlertIcon size={16} className="shrink-0 text-danger" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-ui font-semibold text-ink">
+          {count === 1 ? term("review.guardOne") : term("review.guardMany", { count })}
+        </span>
+        <span className="block text-small text-mute">{term("review.guardWhy")}</span>
+      </span>
+      <Button className="shrink-0" onClick={onOpen}>
+        {term("review.guardOpen")}
+      </Button>
+    </div>
+  );
+}
+
 export function ReviewWindow({ onClose }: { onClose: () => void }) {
   const { bundle, state } = useWorkbench();
   const draft = useDraft();
@@ -176,6 +200,15 @@ export function ReviewWindow({ onClose }: { onClose: () => void }) {
               );
             })}
           </ul>
+        )}
+
+        {draft.size > 0 && (
+          <GuardNotice
+            onOpen={() => {
+              onClose();
+              openCheckLayout();
+            }}
+          />
         )}
 
         <p className="text-small text-faint">{term("review.atOnce")}</p>

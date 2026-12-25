@@ -16,6 +16,7 @@ Review & send window
 | 3 changes not on the keyboard yet.         |
 | • Keys on Base        2 keys      Discard  |
 | • Combos              1 combo     Discard  |
+| [!] Guard found 1 problem    [Open Guard]  |
 | (what writes at once, in one line)         |
 | [Discard all]   [Keep editing] [Send 3]    |
 +--------------------------------------------+
@@ -43,6 +44,7 @@ Review & send window
 
 - Draft: "Changes stay here until you send them. Best for several changes at once." Live: "Each change goes to the keyboard as you make it."
 - Window: "Send to {keyboard}", "{N} changes not on the keyboard yet." or "Nothing to send: the keyboard has every change."; buttons "Discard all" (only with changes), "Keep editing", "Send {N} changes" (disabled: "Nothing to send", "Sending").
+- When Guard finds something broken (its red level, [check-layout.md](check-layout.md)): "Guard found {N} problems", "Something here will not work. You can still send." and **Open Guard**, which closes this window and opens Guard's. It never blocks Send; warnings and cleanup tips are not named here.
 - Group titles: "Keys on {layer}", "Encoders on {layer}", the kinds' terms, "Layer scenes on {layer}" (Friendly "Layer colours on {layer}"), "Lighting rules" ("Status lights"), "Layer names and order", "Tap-hold profiles", "Pointing", "Keyboard settings", "RGB settings" ("Lights and effects"). Undo's label and Guard's overwrite question name lights the same way (ADR 0068).
 - A layer move, delete or add is one line, "Layers: “Games” deleted, 1 layer moved" with "{N} changes, the moved layers' keys and lights and what names them": the keys, combos, tap patterns, forks, settings and lights it only rewrote have no line of their own. Its Discard takes all of that back; an edit made since stays and keeps naming its layer. Another line's Discard, while the layer change stays, puts the keyboard's value where the layers are now (ADR 0062).
 - After Send: "{N} changes sent: the keyboard has them all", or "{N} changes could not be sent and stay in the draft…: try Send again". When the keyboard stopped answering, its own message alone: "Nothing was saved: the keyboard did not answer in 120 s while storing …, so the link was closed. Your changes stay in the draft: connect again and Send, which sends only what the keyboard does not have."
@@ -57,6 +59,6 @@ Groups appear only for what the keyboard has (encoders, lighting, pointing); a f
 
 ## Tests
 
-`src/ui/draft/ConnectionChip.test.tsx` (the sending words), `Send.click.test.tsx` (and the message when the keyboard stops answering), `ReviewWindow.click.test.tsx` (discarding a layer move), `DraftKeeper.click.test.tsx`; `src/workbench/keeping.test.ts`, `later.test.ts`, `draft/send.test.ts`, `changes.test.ts`, `layer-change.test.ts`.
+`src/ui/draft/ConnectionChip.test.tsx` (the sending words), `Send.click.test.tsx` (and the message when the keyboard stops answering), `ReviewWindow.click.test.tsx` (discarding a layer move, what Guard finds broken), `DraftKeeper.click.test.tsx`; `src/workbench/keeping.test.ts`, `later.test.ts`, `draft/send.test.ts`, `changes.test.ts`, `layer-change.test.ts`.
 
 A keys group spells out its first four keys as "place: old → new" (the legends, or the key in a sentence where the legends read the same) and counts the rest.

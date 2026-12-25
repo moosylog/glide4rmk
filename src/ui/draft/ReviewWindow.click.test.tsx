@@ -8,10 +8,11 @@
 import { describe, expect, it } from "vitest";
 import type { ComboDefinition, Fork, KeyAction, Morse } from "../../model/action-types";
 import { glove80Board } from "../../session/mock/glove80";
-import { mountWorkbench } from "../../test/mount";
+import { mountWorkbench, type Mounted } from "../../test/mount";
 import { draftOf } from "../../workbench/draft/base";
 import { key } from "../../test/image";
 import { layerMetadataOf } from "../../workbench/wanted";
+import { useCheckLayoutOpen } from "../check/store";
 import { ConnectionChip } from "./ConnectionChip";
 import { MessageHost } from "../shared/messages/MessageHost";
 
@@ -128,5 +129,34 @@ describe("Review & send: the keys", () => {
     await page.click(page.button("Review & send"));
     const [line] = [...page.page.ownerDocument.querySelectorAll('[data-testid="review-change"]')];
     expect(line.textContent).toMatch(/^Left hand · row \d, column \d: .+ → Z$/);
+  });
+});
+
+describe("Review & send: what Guard finds broken", () => {
+  const GuardOpen = () => (useCheckLayoutOpen() ? <p>Guard is open</p> : null);
+  const open = async (key: KeyAction) => {
+    const defaultLayers = glove80Board.defaultLayers.map((layer) => [...layer]);
+    defaultLayers[0][1] = key;
+    const page = await mountWorkbench(<><ConnectionChip /><GuardOpen /></>, { board: { ...glove80Board, defaultLayers }, mode: "draft" });
+    await page.run(() => page.bench.io.setKey(0, 0, 0, "No"));
+    await page.click(page.button("Review & send"));
+    return page;
+  };
+  const notice = (page: Mounted) => page.page.querySelector('[data-testid="review-guard"]');
+
+  it("says so and leads to Guard, and Send still sends", async () => {
+    const page = await open(layerOn(9));
+    expect(notice(page)?.textContent).toContain("Guard found 1 problem");
+    await page.click(page.button("Open Guard"));
+    expect(page.page.querySelector('[aria-label="Review and send"]')).toBeNull();
+    expect(page.shows("Guard is open")).toBe(true);
+
+    await page.click(page.button("Review & send"));
+    await page.click(page.button("Send 1 change"));
+    await page.until(() => !page.shows("Review & send"), "the send");
+  });
+
+  it("says nothing when nothing is broken", async () => {
+    expect(notice(await open("No"))).toBeNull();
   });
 });
