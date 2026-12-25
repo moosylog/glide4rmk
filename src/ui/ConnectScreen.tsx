@@ -253,8 +253,8 @@ export function ConnectScreen({
 
       <div className="relative w-full max-w-md animate-fade-up">
         <div className="mb-10 flex flex-col items-center text-center">
-          <div className="mb-5 flex size-16 items-center justify-center rounded-2xl border border-line bg-panel shadow-2xl">
-            <Wordmark size={38} />
+          <div className="mb-5">
+            <Wordmark size={64} />
           </div>
           <h1 className="text-display font-semibold leading-none tracking-[-0.02em] text-ink">
             GLIDE4RMK

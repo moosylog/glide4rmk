@@ -433,24 +433,9 @@ export function BatteryGlyph({
   );
 }
 
-/** The GLIDE4RMK mark: a keycap with a signal dot. */
+/** The GLIDE4RMK mark: GLIDE's icon, the browser tab's file. */
 export function Wordmark({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden>
-      <rect
-        x="2"
-        y="5"
-        width="24"
-        height="19"
-        rx="5"
-        fill="var(--color-raised)"
-        stroke="var(--color-line-strong)"
-        strokeWidth="1.2"
-      />
-      <rect x="6" y="9" width="16" height="11" rx="2.6" fill="var(--color-cap)" />
-      <circle cx="14" cy="14.5" r="2.6" fill="var(--color-accent)" />
-    </svg>
-  );
+  return <img src="/favicon.svg" width={size} height={size} alt="" draggable={false} />;
 }
 
 /** An (i): a setting with a word that needs explaining. */
