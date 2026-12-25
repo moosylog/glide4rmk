@@ -314,6 +314,9 @@ a:focus-visible,
 .mouse-on .mouse-outline { stroke: var(--color-on-accent); }
 .pad-mouse .mouse-body, .pad-mouse .mouse-part, .pad-mouse .mouse-outline { fill: none; stroke: currentColor; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
 .pad-mouse .mouse-part.is-selected { fill: var(--color-accent); stroke: currentColor; }
+/* Inside a pad on the canvas the line is part of the drawing (in its own units): a
+   line of a fixed width runs together where the board is small, as on a phone. */
+[data-pad-legend] .pad-mouse path { vector-effect: none; stroke-width: 8px; }
 
 /* The pictures of what a pointing mode does (ui/pointing/PadDemo.tsx): each
    part moves from where it starts to where it rests, waits, and starts again.
