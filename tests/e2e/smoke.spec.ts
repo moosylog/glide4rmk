@@ -20,20 +20,15 @@ function collectErrors(page: Page): string[] {
 for (const board of BOARDS) {
   test(`${board}: opens, a key is changed and sent, no console error`, async ({ page, isMobile }) => {
     const errors = collectErrors(page);
-    // A phone's bar says "Send" for short and drops "Up to date", so there the
-    // Send button being gone says the keyboard holds everything.
+    // A phone's bar says "Send" for short. No Send button: the keyboard holds everything.
     const send = page.getByRole("button", { name: isMobile ? /^Send \d/ : /Review & send/ });
-    const upToDate = async () => {
-      await expect(send).toHaveCount(0);
-      await expect(page.getByText("Up to date"))[isMobile ? "toBeHidden" : "toBeVisible"]();
-    };
     await page.goto("/");
     await page.getByRole("button", { name: board }).click();
 
     // A key on the canvas, clicked, then changed from its quick menu.
     const key = page.locator("svg [data-key-row][data-key-col][role=button]").first();
     await expect(key).toBeVisible();
-    await upToDate();
+    await expect(send).toHaveCount(0);
     await key.click();
     await key.click({ button: "right" });
     const menu = page.getByRole("menu");
@@ -44,7 +39,8 @@ for (const board of BOARDS) {
     await send.click();
     const review = page.getByRole("dialog", { name: "Review and send" });
     await review.getByRole("button", { name: "Send 1 change" }).click();
-    await upToDate();
+    await expect(page.getByText("1 change sent")).toBeVisible();
+    await expect(send).toHaveCount(0);
 
     expect(errors).toEqual([]);
   });
@@ -260,3 +256,24 @@ for (const [name, open] of [
     }
   });
 }
+
+// One row at 1280 px, also with a long name and Review & send, and what is
+// left of the open space stays where it was when Review & send appears.
+test("Top bar at 1280 px: one row with a long name and changes to send, and Undo stays put", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Demo: Glove80" }).click();
+  const header = page.locator("header");
+  const undo = header.getByRole("button", { name: "Undo" });
+  await header.getByRole("button", { name: "Properties" }).click();
+  await page.locator("#layout-name").fill("a-long-layout-name-for-the-keyboard-at-work");
+  await page.locator("#layout-name").press("Enter");
+  await page.keyboard.press("Escape");
+  const before = (await undo.boundingBox())!;
+
+  await page.locator("svg [data-key-row][role=button]").first().click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Clear key" }).click();
+  await expect(header.getByRole("button", { name: /Review & send/ })).toBeVisible();
+  expect((await undo.boundingBox())!.x).toBe(before.x);
+  expect((await header.boundingBox())!.height).toBeLessThanOrEqual(56);
+});

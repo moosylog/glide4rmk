@@ -108,7 +108,7 @@ describe("a reconnect", { timeout: 60_000 }, () => {
     await swapTo(other);
     await until(asked, "the question");
     await answer(/Open it/);
-    await until(() => !asked() && !/not connected|Reconnecting/.test(text()) && /Up to date/.test(text()), "the other keyboard");
+    await until(() => !asked() && !/not connected|Reconnecting/.test(text()) && usb.opened.length === 2, "the other keyboard");
     expect(unsent()).toBe(false);
     expect(text()).not.toContain("from before");
 

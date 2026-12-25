@@ -17,7 +17,7 @@ import { ConnectionChip } from "./ConnectionChip";
 const hid = (key: string): KeyAction => ({ Single: { Key: { Hid: key } } }) as KeyAction;
 
 describe("Review & send", () => {
-  it("sends what the keymap changed in Draft, then says the keyboard is up to date", async () => {
+  it("sends what the keymap changed in Draft, then says the keyboard has it all", async () => {
     const page = await mountWorkbench(
       <>
         <ConnectionChip />
@@ -27,18 +27,18 @@ describe("Review & send", () => {
       { board: glove80Board, mode: "draft" },
     );
     await page.dispatch({ type: "show", layer: 0 });
-    expect(page.shows("Up to date")).toBe(true);
+    expect(page.shows("Review & send")).toBe(false);
 
     await page.drag(page.canvasKey(0, 0), page.canvasKey(0, 1));
     await page.until(() => draftSize(draftGroups(page.state())) === 2, "the swap in the draft");
-    expect(page.shows("Up to date")).toBe(false);
+    expect(page.shows("Review & send")).toBe(true);
 
     await page.click(page.button("Review & send"));
     expect(page.page.querySelector('dialog[aria-label="Review and send"]')).not.toBeNull();
     expect(page.shows("2 changes not on the keyboard yet.")).toBe(true);
 
     await page.click(page.button("Send 2 changes"));
-    await page.until(() => page.shows("Up to date"), "the send");
+    await page.until(() => page.shows("2 changes sent"), "the send");
     const [base] = await page.bench.session.keymap.readAll(); // row 0 starts the layer
     expect(base.actions[0]).toEqual(hid("F2"));
     expect(base.actions[1]).toEqual(hid("F1"));

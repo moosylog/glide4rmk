@@ -28,7 +28,7 @@ describe("the workbench", () => {
     const bundle = await openBundle(session);
     const html = renderToStaticMarkup(<Workbench bundle={bundle} onClose={() => {}} onUnexpectedDisconnect={() => {}} />);
     expect(html).toContain("Draft");
-    expect(html).toContain("Up to date");
+    expect(html).not.toContain("Review &amp; send");
   });
 
   it("opens a second workbench with every store it registers back at its start", async () => {

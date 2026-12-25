@@ -35,10 +35,10 @@ export function PhoneTools({
   const found = useGuardReport().counts.total;
 
   const items: MenuEntry[] = [
+    { id: "want", label: term("want.button") },
     { id: "redo", label: "Redo", disabled: !history.canRedo, reason: "Nothing to redo" },
     "-",
     ...areas.map((area) => ({ id: `area:${area.id}`, label: term(area.term) })),
-    { id: "want", label: term("want.button") },
     { id: "check", label: found > 0 ? `${term("check.buttonLabel")} (${found})` : term("check.buttonLabel") },
     { id: "flows", label: "Flows" },
     "-",

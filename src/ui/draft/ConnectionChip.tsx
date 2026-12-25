@@ -2,8 +2,8 @@
 // - which keyboard is connected and how (a green dot), or that this is a file;
 // - Draft or Live, switched from the chip's menu;
 // - in Draft, how many changes are not on the keyboard yet, with Review & send
-//   (where Discard all is), or "Up to date"; while sending, how many are left; in Live the
-//   same once a send left changes behind;
+//   (where Discard all is), and nothing when there are none; while sending, how many are
+//   left; in Live the same once a send left changes behind;
 // - a draft kept from an earlier visit, to restore or forget;
 
 import { useState } from "react";
@@ -126,20 +126,21 @@ export function ConnectionChip() {
     );
   }
 
+  const keyboard = bundle.info.product_name || term("area.device");
   return (
     <div className="flex items-center gap-1.5">
       <button
         type="button"
         aria-haspopup="dialog"
         onClick={(event) => setMenu(event.currentTarget.getBoundingClientRect())}
-        title="Connection, and when changes go to the keyboard"
+        title={`${keyboard}: connection, and when changes go to the keyboard`}
         className="flex h-8 cursor-pointer items-center gap-2 rounded-full border border-line-strong pr-2 pl-3 text-body font-semibold text-ink transition-colors hover:border-mute"
       >
         <span
           className={cx("size-2 rounded-full", link.lost ? "bg-danger" : "bg-ok shadow-[0_0_6px_var(--color-ok)]")}
           aria-hidden
         />
-        <span className="max-w-32 truncate max-lg:hidden">{bundle.info.product_name || term("area.device")}</span>
+        <span className="max-w-20 truncate max-[90rem]:hidden 2xl:max-w-32">{keyboard}</span>
         {link.lost && <span className="text-danger">not connected</span>}
         <span
           className={cx(
@@ -180,9 +181,7 @@ export function ConnectionChip() {
         <span role="status" className="flex items-center gap-1.5 text-body text-accent">
           <SpinnerIcon size={13} /> {draft.sendingText}
         </span>
-      ) : draft.live && !draft.waiting ? null : draft.size === 0 ? (
-        <span className="text-body text-mute max-md:hidden">Up to date</span>
-      ) : (
+      ) : draft.size === 0 || (draft.live && !draft.waiting) ? null : (
         <>
           <button
             type="button"

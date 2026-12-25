@@ -26,6 +26,7 @@ describe("the top bar on a phone", () => {
     expect(page.page.querySelector('[title="More ways to save"]')).toBeNull();
     await page.run(() => page.bench.io.setKey(0, 0, 0, key("Z")));
     await page.click(page.button("More"));
+    expect(items()[0]).toBe("What do you want to do?");
     expect(items()).toEqual(
       expect.arrayContaining(["Redo", "What do you want to do?", "Flows", "Settings", "Close file", "From a file…", "TOML (.toml)", "Print…"]),
     );

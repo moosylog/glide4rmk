@@ -7,7 +7,7 @@ A person who does not know where a feature lives says what they want ("swap two 
 ## Diagram
 
 ```
-top bar:  … [File] [Screens]          [🔍 What do you want to do?] [↶][↷] …
+top bar:  … [Open▾] [Save▾] [↶][↷] [What do you want to do?]          …
 
 +--------------------------------------------------------------+
 | 🔍 make the touchpad scroll                                ×  |
@@ -21,7 +21,7 @@ top bar:  … [File] [Screens]          [🔍 What do you want to do?] [↶][↷
 
 | Part | Files |
 |---|---|
-| The button, left of Undo as in GLIDE; the question beside the icon on wide screens | `src/ui/want/WhatYouWantButton.tsx`, `src/ui/TopBar.tsx` |
+| The button, after Undo and Redo: always the question in words, with no icon, because it is not a search but the way to a feature for who does not know its name. On a phone, the first item of the ⋮ menu | `src/ui/want/WhatYouWantButton.tsx`, `src/ui/TopBar.tsx`, `src/ui/PhoneTools.tsx` |
 | The window: the search box, before a search the intro and every place this keyboard offers, while searching the Flows and the places that match, best first; a row opens a Flow in the Flows window, a screen, a Properties tab or a touchpad's window | `src/ui/want/WhatYouWantWindow.tsx`, `store.ts`, `openFlow` in `src/ui/flows/store.ts` |
 | What is found and where it goes: the Flows offered for this keyboard that it can run, and the places (a screen of `src/ui/shared/areas.ts`, a Properties tab, a touchpad) with GLIDE-style intent words, only where offered | `src/workbench/what-you-want.ts`, `src/workbench/properties-tabs.ts` |
 | The search: whole words, plurals as singular, filler left out, the word being typed as a prefix, keywords over titles, phrases over words, far-behind answers dropped | `src/model/intent-search.ts` |

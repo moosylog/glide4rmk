@@ -16,11 +16,11 @@ describe("the connection chip", () => {
     expect(renderInWorkbench(<ConnectionChip />)).toContain("File");
   });
 
-  it("names the keyboard and starts in Draft, up to date", () => {
+  it("names the keyboard and starts in Draft, with nothing to send", () => {
     const html = renderInWorkbench(<ConnectionChip />, { bundle: keyboard, state: { link: { mode: "draft" } } });
     expect(html).toContain("Glove80");
     expect(html).toContain("Draft");
-    expect(html).toContain("Up to date");
+    expect(html).not.toContain("Review &amp; send");
   });
 
   it("counts the changes not on the keyboard and offers Review & send", () => {

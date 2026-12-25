@@ -1,6 +1,7 @@
-// The top bar, as in GLIDE: the wordmark (back to the keymap) and the layout's
-// name, Open and Save, the screens that open over the keymap, then history,
-// batch, live status, display settings and Close.
+// The top bar. On the left what you work with, which never moves: the wordmark
+// (back to the keymap), the layout's name and Properties, Open and Save, Undo
+// and Redo, "What do you want to do?". On the right, after the open space, the
+// connection with Review & send, Settings, Guard, Flows and Close.
 
 import { lazy, Suspense } from "react";
 import { useGuardReport } from "./check/useGuardReport";
@@ -72,6 +73,12 @@ function ScreenNav({ areas, current, onArea }: { areas: Area[]; current: AreaId;
   );
 }
 
+/** How wide the layout's name may be, cut off with … past it: what the fullest bar leaves at that width. */
+const NAME_WIDTH = {
+  file: "max-w-[220px] xl:max-w-[clamp(0px,calc(100vw-1080px),220px)]",
+  keyboard: "max-w-[220px] xl:max-w-[clamp(0px,calc(100vw-1150px),220px)] min-[90rem]:max-w-[clamp(0px,calc(100vw-1310px),220px)]",
+};
+
 export function TopBar({
   areas,
   current,
@@ -96,16 +103,21 @@ export function TopBar({
 
   return (
     // From sm up the bar wraps onto a second row when it does not fit, so no button is cut off.
-    <header className="relative z-40 flex min-h-14 shrink-0 items-center gap-3 border-b border-line bg-bg px-4 max-sm:gap-2 max-sm:px-2 sm:flex-wrap sm:gap-y-2 sm:py-2">
-      <div className="flex min-w-0 shrink-0 items-center gap-3">
+    // From xl up it is one row, Review & send and Guard's count included: the layout's name takes a fixed
+    // share of the window (NAME_WIDTH), not what happens to be left, so nothing before the open space moves.
+    <header className="relative z-40 flex min-h-14 shrink-0 items-center gap-3 xl:max-2xl:gap-2 border-b border-line bg-bg px-4 max-sm:gap-2 max-sm:px-2 sm:flex-wrap sm:gap-y-2 sm:py-2">
+      <div className="flex min-w-0 shrink-0 items-center gap-3 xl:max-2xl:gap-2">
         <button
           type="button"
           onClick={onKeymap}
           title="Back to the keymap"
           className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1.5 -mx-1.5 py-1 transition-colors hover:bg-hover max-sm:hidden"
         >
-          <Wordmark size={22} />
-          <span className="text-title font-bold uppercase tracking-widest text-ink max-[1679px]:hidden">GLIDE4RMK</span>
+          {/* The app's name where there is room for it, else its icon: never both. */}
+          <span className="xl:hidden">
+            <Wordmark size={22} />
+          </span>
+          <span className="text-title font-bold uppercase tracking-widest text-ink max-xl:hidden">GLIDE4RMK</span>
         </button>
         {onDrawer && (
           <button
@@ -119,7 +131,10 @@ export function TopBar({
           </button>
         )}
         <div className="h-5 w-px shrink-0 bg-line max-sm:hidden" />
-        <span className="max-w-[220px] truncate text-body font-semibold text-mute max-sm:hidden" title={workspaceName}>
+        <span
+          className={cx("truncate text-body font-semibold text-mute max-sm:hidden", offline ? NAME_WIDTH.file : NAME_WIDTH.keyboard)}
+          title={workspaceName}
+        >
           {workspaceName}
         </span>
         {/* As in GLIDE: the sliders beside the layout's name open Properties. */}
@@ -137,43 +152,21 @@ export function TopBar({
       ) : (
         <div className="contents">
           <FileMenus />
+          <div className="flex items-center gap-0.5" title={term("history.covers")}>
+            <UndoButton />
+            <RedoButton />
+          </div>
+          <WhatYouWantButton sections={areas.flatMap((area) => area.sections)} />
           {areas.length > 0 && (
             <>
               <div className="h-5 w-px shrink-0 bg-line" />
               <ScreenNav areas={areas} current={current} onArea={onArea} />
             </>
           )}
-
-          <div className="flex-1" />
-
-          {/* As in GLIDE: "What do you want to do?" left of Undo. */}
-          <WhatYouWantButton sections={areas.flatMap((area) => area.sections)} />
-
-          <div
-            className="flex items-center gap-0.5"
-            title={term("history.covers")}
-          >
-            <UndoButton />
-            <RedoButton />
-          </div>
-
-          <div className="flex shrink-0 items-center gap-3 order-1 ml-auto">
-            <div className="h-6 w-px bg-line-soft" />
-            <SettingsPanel onKeymap={onKeymap} />
-            <GuardButton />
-            <FlowsButton />
-            {offline && (
-              <Button variant="ghost" onClick={() => void closeFile()} title="Close file">
-                <PowerIcon size={15} />
-                Close
-              </Button>
-            )}
-          </div>
         </div>
       )}
 
-      <div className="flex shrink-0 items-center gap-3 max-sm:gap-2">
-        <div className="h-6 w-px bg-line-soft max-sm:hidden" />
+      <div className="flex shrink-0 items-center gap-3 max-sm:gap-2 sm:ml-auto xl:max-2xl:gap-2">
         <ConnectionChip />
 
         {history.phase !== "idle" && (
@@ -193,6 +186,21 @@ export function TopBar({
           >
             {history.error}
           </span>
+        )}
+
+        {!phone && (
+          <>
+            <div className="h-6 w-px bg-line-soft xl:max-2xl:hidden" />
+            <SettingsPanel onKeymap={onKeymap} />
+            <GuardButton />
+            <FlowsButton />
+            {offline && (
+              <Button variant="ghost" onClick={() => void closeFile()} title="Close file">
+                <PowerIcon size={15} />
+                Close
+              </Button>
+            )}
+          </>
         )}
       </div>
       {/* Outside the row that scrolls on a phone, which would cut it off. */}

@@ -8,7 +8,7 @@ The main screen: the keyboard drawn as it is, one layer at a time, where a key i
 
 ```
 +------------------------------------------------------------------------------+
-| TOP BAR  name [props]  Open  Save▾  … Undo Redo   [chip: Draft · 3 changes]  |
+| TOP BAR  name [props]  Open▾ Save▾  Undo Redo  …  [Draft▾] [Review & send 3] |
 +----------------+-------------------------------------------------------------+
 | SIDE PANEL     |  Layer heading                        [ pill / clip bar ]   |
 | Layers|Combos  |     +-----------------+     +-----------------+             |
@@ -45,7 +45,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 
 - Below the `lg` width the editor (keys, lights or a combo) goes under the board and the page scrolls (`src/ui/Workbench.tsx`), so it never covers the board or squeezes the selected key's heading away. The canvas then has a set height (`KeymapCenter.tsx`, `ComboFocusCanvas.tsx`): the drawing needs one.
 - The Focus Mode bar of a combo takes its own row of the canvas (`topTakesRoom`, `src/ui/shared/canvas/BoardWell.tsx`), so it covers no key.
-- The top bar (`src/ui/TopBar.tsx`) wraps onto a second row from the `sm` width up when it does not fit, so no button is cut off; on a phone (`usePhone`) it keeps Undo and Save beside the connection chip, and one ⋮ menu holds the rest: Redo, the screens, "What do you want to do?", Guard, Flows, Properties, Settings, Close, Open and the ways to save (`PhoneTools.tsx`). Where the editor is under the board and the window is at least 700 px tall, the board stays put while the page scrolls. The wordmark's text shows from 1680 px and the word "Guard" from 1280 px, their icons always. The active layer is marked in the layer list only; the battery is in the connection chip's menu.
+- The top bar (`src/ui/TopBar.tsx`) wraps onto a second row from the `sm` width up when it does not fit, so no button is cut off; on a phone (`usePhone`) it keeps Undo and Save beside the connection chip, and one ⋮ menu holds the rest: "What do you want to do?" first, then Redo, the screens, Guard, Flows, Properties, Settings, Close, Open and the ways to save (`PhoneTools.tsx`). Where the editor is under the board and the window is at least 700 px tall, the board stays put while the page scrolls. In order: the app, the layout's name and Properties, Open, Save, Undo and Redo, "What do you want to do?", then the open space, the connection, Review & send, Settings, Guard, Flows and, for a file, Close. From 1280 px it is one row and the app is its name, GLIDE4RMK; below, its icon: never both. What is before the open space does not move when Review & send appears, so the layout's name is cut off at a set width. The word "Guard" shows from 1280 px, its icon always. The active layer is marked in the layer list only; the battery is in the connection chip's menu.
 
 ## States
 

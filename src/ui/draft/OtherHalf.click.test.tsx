@@ -21,7 +21,7 @@ async function sendALight(page: Mounted, led: number) {
   await page.dispatch(paintAction(page.state(), 0, [{ led_id: led, effect: red, ttl_ms: undefined }]));
   await page.click(page.button("Review & send"));
   await page.click(page.button("Send 1 change"));
-  await page.until(() => page.shows("Up to date"), "the send");
+  await page.until(() => !page.page.querySelector('[aria-label="Review and send"]') && !page.shows("Review & send"), "the send");
 }
 
 // The other half is asked a few times while it settles, on a fake clock.
