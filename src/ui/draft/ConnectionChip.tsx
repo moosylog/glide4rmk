@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { useDevice, useWorkbench } from "../shared/state";
 import { useCapability } from "../shared/use-capabilities";
 import { sessionKindLabel } from "../shared/session-labels";
+import { Button } from "../shared/kit";
 import { cx } from "../shared/cx";
 import { BatteryGlyph, ChevronDownIcon, SpinnerIcon } from "../shared/icons";
 import { useEarlierDraft, useRestoreEarlier } from "./earlier";
@@ -92,13 +93,9 @@ function ModeMenu({ at, onClose }: { at: DOMRect; onClose: () => void }) {
             );
           })}
         </div>
-        <button
-          type="button"
-          onClick={io.disconnect}
-          className="self-start cursor-pointer text-small text-mute underline-offset-2 hover:text-ink hover:underline"
-        >
+        <Button className="self-start" onClick={io.disconnect}>
           Disconnect
-        </button>
+        </Button>
       </div>
     </>,
     document.body,
@@ -117,11 +114,9 @@ export function ConnectionChip() {
 
   if (draft.offline) {
     return (
-      <span
-        title="Working on a file: changes are kept when you save it"
-        className="flex h-8 items-center gap-1.5 rounded-full border border-line-strong px-3 text-body font-semibold text-mute"
-      >
-        <span className="size-2 rounded-full bg-mute" aria-hidden /> File
+      // Plain text: there is nothing to open here.
+      <span title="Working on a file: changes are kept when you save it" className="text-body font-semibold text-mute">
+        File
       </span>
     );
   }

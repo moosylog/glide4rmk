@@ -35,7 +35,7 @@ Review & send window
 
 ## States
 
-- **Nothing to send** (the bar says nothing: the message after Send has confirmed it), **N changes** (Review & send with the number), **sending** ("Sending N changes…"; while the layer lights go, "Sending scene cells… N of M left", then "The keyboard is storing M scene cells…" until it answers), **link lost** (the changes are kept for when it is back), **a file** (changes are kept when you save it).
+- **Nothing to send** (the bar says nothing: the message after Send has confirmed it), **N changes** (Review & send with the number), **sending** ("Sending N changes…"; while the layer lights go, "Sending scene cells… N of M left", then "The keyboard is storing M scene cells…" until it answers), **link lost** (the changes are kept for when it is back), **a file** (the word "File", plain text since it opens nothing; changes are kept when you save it).
 - **Narrow:** below 1440 px the chip leaves the keyboard's name to its tooltip and its menu.
 - **Live:** no count; waiting lights and rules go after a pause.
 - **The other half:** after a send that changed lights, on a split keyboard that says, the chip shows "Other half: old lights" (Friendly: "Other half has old lights") while the keyboard reports its other half has not taken them, or "Other half not linked" (Friendly: "Other half not connected"), its title saying why, with **Check again**. Nothing while it is current.
