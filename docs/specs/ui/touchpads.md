@@ -24,7 +24,7 @@ canvas                        window
 
 | Part | Files |
 |---|---|
-| The pad on the canvas: a round keycap with its mode's icon and word, the mouse with the button a tap ends up as (or arrow keys), its name and summary as its tooltip and accessible name; drawn only with the `pointing` capability and a place from the board's profile | `src/ui/pointing/usePadsOnCanvas.tsx`, `src/ui/shared/canvas/devices.tsx`, `PadLegend.tsx`, `ModeIcon.tsx`, `src/model/boards/go60.ts` |
+| The pad on the canvas: a round keycap with its mode's icon and word, the mouse with the button a tap ends up as (or arrow keys), its name and summary as its tooltip and accessible name; with a light tab open it is faint, says "no lights" and does nothing (`src/ui/lighting/LitCanvas.tsx`); drawn only with the `pointing` capability and a place from the board's profile | `src/ui/pointing/usePadsOnCanvas.tsx`, `src/ui/shared/canvas/devices.tsx`, `PadLegend.tsx`, `ModeIcon.tsx`, `src/model/boards/go60.ts` |
 | The window (a modal that holds the focus; Escape closes a key picker first), its title and the states without settings | `src/ui/pointing/TouchpadWindow.tsx`, `useDialogFocus.ts`, `touchpadWindow.ts` |
 | The rail: the default ("Every layer", or "Other layers"), each layer of its own with its mode's icon and remove, "+ For one layer…", what a layer is on an (i); on a phone it scrolls with the settings | `src/ui/pointing/LayerRail.tsx` |
 | The mode choice (icon tiles with the pads' words), the chosen mode's moving picture with one short line beside it (the pad's words, "For fine aiming" for Precise; steps for Drag and Hold-drag), Reset, what is not shown | `src/ui/pointing/ModeEditor.tsx`, `PadDemo.tsx`, `Info.tsx`, `src/ui/shared/canvas/ModeIcon.tsx` |

@@ -7,6 +7,8 @@ import type { Term } from "./terms";
 export const POINTING_TERMS = {
   // The pad on the canvas: its name, then what it does on the open layer, then this.
   "pad.configure": { technical: "click to configure", friendly: "click to configure" },
+  // With a light tab open, in place of what it does.
+  "pad.noLights": { technical: "no lights", friendly: "no lights" },
   "pad.unread": { technical: "settings not read", friendly: "settings not read" },
   "pad.onLayer": { technical: "{summary} on {layer}", friendly: "{summary} on {layer}" },
   // The window's rail.

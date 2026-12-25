@@ -113,14 +113,17 @@ export function PointingDeviceShape({
     if (typeof device.id === "number") onActivate?.({ ...device, id: device.id });
     else onAddOn?.();
   };
+  const { aside, legend } = decor;
+  const says = aside ?? legend?.summary;
   return (
     <g
       data-pointing-device-id={typeof device.id === "number" ? device.id : undefined}
       data-add-on={typeof device.id === "string" ? device.id : undefined}
       className={`key-group${interactive ? "" : " key-static"}`}
-      role={interactive ? "button" : undefined}
+      role={interactive ? "button" : aside ? "img" : undefined}
       tabIndex={interactive ? 0 : undefined}
-      aria-label={interactive ? `Edit ${device.label}${decor.legend ? `: ${decor.legend.summary}` : ""}` : device.label}
+      opacity={aside ? 0.45 : undefined}
+      aria-label={`${interactive ? "Edit " : ""}${device.label}${says && (interactive || aside) ? `: ${says}` : ""}`}
       onClick={interactive ? activate : undefined}
       onKeyDown={
         interactive
@@ -132,7 +135,7 @@ export function PointingDeviceShape({
           : undefined
       }
     >
-      <title>{decor.legend ? `${device.label}: ${decor.legend.summary}${interactive ? ` · ${decor.legend.hint}` : ""}` : device.label}</title>
+      <title>{says ? `${device.label}: ${says}${interactive && legend ? ` · ${legend.hint}` : ""}` : device.label}</title>
       {/* A round keycap, as GLIDE draws the Go60's pads: the keys' gradient, relief and shadow. */}
       <circle cx={device.x} cy={device.y + CAP_DROP} r={device.radius} fill="var(--color-cap-side)" />
       <g className="key-lift">

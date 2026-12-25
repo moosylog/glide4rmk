@@ -65,6 +65,8 @@ export interface PointingDeviceDecor {
   staged?: boolean;
   /** What the pad does on the open layer, drawn inside it as GLIDE does (ui/shared/canvas/PadLegend.tsx). */
   legend?: PadLegendView;
+  /** It has no part in what the board shows now, and why ("no lights"): drawn faint, and nothing to click. */
+  aside?: string;
 }
 
 /** A touchpad's legend: its mode's icon and word, the button it uses or the
