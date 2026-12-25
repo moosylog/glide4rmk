@@ -4,6 +4,11 @@
 export const CHECK_TERMS = {
   "check.title": { technical: "GLIDE4RMK Guard", friendly: "GLIDE4RMK Guard" },
   "check.buttonLabel": { technical: "Guard", friendly: "Guard" },
+  // How the layout is, beside the button's label, in the phone's menu and in Review & send.
+  "check.problemOne": { technical: "1 problem", friendly: "1 problem" },
+  "check.problemMany": { technical: "{count} problems", friendly: "{count} problems" },
+  "check.warningOne": { technical: "1 warning", friendly: "1 warning" },
+  "check.warningMany": { technical: "{count} warnings", friendly: "{count} warnings" },
   "check.allGood": {
     technical: "Everything looks good: no problems found.",
     friendly: "Everything looks good: no problems found.",

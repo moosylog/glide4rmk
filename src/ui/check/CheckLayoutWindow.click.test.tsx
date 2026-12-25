@@ -74,8 +74,10 @@ describe("the Guard window", () => {
       expect(await page.bench.io.setSlot("morse", 0, unusedMorse)).toMatchObject({ ok: true });
     });
 
-    // Top bar badge shows total count (4).
-    expect(page.page.querySelector('[data-testid="check-layout-count"]')?.textContent).toBe("4");
+    // The top bar names the worst level only: nothing is broken, and the unused morse is a cleanup tip.
+    const button = page.page.querySelector('[data-testid="check-layout-open"]')!;
+    expect(button.getAttribute("data-level")).toBe("warning");
+    expect(button.getAttribute("aria-label")).toBe("GLIDE4RMK Guard: 3 warnings");
 
     // 1. Jump to key
     await page.click(page.page.querySelector('[data-testid="check-layout-open"]')!);

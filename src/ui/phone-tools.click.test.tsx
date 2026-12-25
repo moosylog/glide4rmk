@@ -39,4 +39,15 @@ describe("the top bar on a phone", () => {
     await page.click([...document.querySelectorAll<HTMLElement>("[role=menuitem]")].find((item) => item.textContent === "Settings")!);
     expect(document.querySelector('aside[aria-label="Settings"]')).not.toBeNull();
   });
+
+  it("puts a dot on ⋮ when Guard has a warning, and says it in the menu", async () => {
+    onAPhone();
+    const page = await mountWorkbench(<Shell />, { fixture: "plain", mode: "draft" });
+    const dot = () => page.page.querySelector('[data-testid="phone-menu-dot"]');
+    expect(dot()).toBeNull();
+    await page.run(() => page.bench.io.setKey(0, 0, 0, "Transparent"));
+    expect(dot()?.className).toContain("bg-warn");
+    await page.click(page.button("More (Guard: 1 warning)"));
+    expect(items()).toContain("Guard: 1 warning");
+  });
 });

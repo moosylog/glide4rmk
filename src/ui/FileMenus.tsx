@@ -57,6 +57,8 @@ function BarButton({
 export interface PhoneMenu {
   items: MenuEntry[];
   onAction: (id: string) => void;
+  /** Something in the menu needs a look: a dot on ⋮, and what it is in its name. */
+  alert?: { tone: "danger" | "warn"; text: string };
 }
 
 export function FileMenus({ phone }: { phone?: PhoneMenu }) {
@@ -177,7 +179,7 @@ export function FileMenus({ phone }: { phone?: PhoneMenu }) {
       )}
       {phone && (
         <BarButton
-          title={term("topbar.more")}
+          title={phone.alert ? `${term("topbar.more")} (${phone.alert.text})` : term("topbar.more")}
           expanded={moreMenu !== null}
           rounded="rounded-xl px-2"
           onClick={(event) => {
@@ -185,7 +187,16 @@ export function FileMenus({ phone }: { phone?: PhoneMenu }) {
             setMoreMenu(moreMenu ? null : { x: box.left - 120, y: box.bottom + 8 });
           }}
         >
-          <MoreIcon size={15} />
+          <span className="relative">
+            <MoreIcon size={15} />
+            {phone.alert && (
+              <span
+                data-testid="phone-menu-dot"
+                className={cx("absolute -top-0.5 -right-0.5 size-2 rounded-full", phone.alert.tone === "danger" ? "bg-danger" : "bg-warn")}
+                aria-hidden
+              />
+            )}
+          </span>
         </BarButton>
       )}
       {moreMenu && phone && (

@@ -15,7 +15,7 @@ import { useWorkbench } from "./shared/state";
 import { useTerms } from "./shared/terms";
 import { useSharedDocumentTransfer } from "./shared/transfer-actions";
 import { UndoButton } from "./HistoryButtons";
-import { useGuardReport } from "./check/useGuardReport";
+import { useGuardLevel } from "./check/useGuardLevel";
 import { openWhatYouWant } from "./want/store";
 import { WhatYouWantButton } from "./want/WhatYouWantButton";
 
@@ -32,14 +32,15 @@ export function PhoneTools({
   const { bundle, history } = useWorkbench();
   const { closeFile } = useSharedDocumentTransfer();
   const offline = bundle.session.kind === "offline";
-  const found = useGuardReport().counts.total;
+  const guard = useGuardLevel();
+  const guardText = guard.text ? `${term("check.buttonLabel")}: ${guard.text}` : term("check.buttonLabel");
 
   const items: MenuEntry[] = [
     { id: "want", label: term("want.button") },
     { id: "redo", label: "Redo", disabled: !history.canRedo, reason: "Nothing to redo" },
     "-",
     ...areas.map((area) => ({ id: `area:${area.id}`, label: term(area.term) })),
-    { id: "check", label: found > 0 ? `${term("check.buttonLabel")} (${found})` : term("check.buttonLabel") },
+    { id: "check", label: guardText },
     { id: "flows", label: "Flows" },
     "-",
     { id: "properties", label: term("properties.title") },
@@ -61,7 +62,13 @@ export function PhoneTools({
   return (
     <div className="flex min-w-0 flex-1 items-center justify-end gap-1">
       <UndoButton />
-      <FileMenus phone={{ items, onAction }} />
+      <FileMenus
+        phone={{
+          items,
+          onAction,
+          alert: guard.level === "fine" ? undefined : { tone: guard.level === "broken" ? "danger" : "warn", text: guardText },
+        }}
+      />
       <div hidden>
         <SettingsPanel onKeymap={onKeymap} />
         <WhatYouWantButton sections={areas.flatMap((area) => area.sections)} />

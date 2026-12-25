@@ -4,7 +4,6 @@
 // connection with Review & send, Settings, Guard, Flows and Close.
 
 import { lazy, Suspense } from "react";
-import { useGuardReport } from "./check/useGuardReport";
 import { useWorkbench } from "./shared/state";
 import { useSharedDocumentTransfer } from "./shared/transfer-actions";
 import { openProperties, usePropertiesTab } from "./properties/store";
@@ -21,10 +20,9 @@ import {
   KeymapIcon,
   MenuIcon,
   PowerIcon,
-  ShieldIcon,
   Wordmark,
 } from "./shared/icons";
-import { openCheckLayout, useCheckLayoutOpen } from "./check/store";
+import { GuardButton } from "./check/GuardButton";
 import { openFlows, useFlowsOpen } from "./flows/store";
 import { WhatYouWantButton } from "./want/WhatYouWantButton";
 import { FileMenus, FileReport } from "./FileMenus";
@@ -222,46 +220,6 @@ function PropertiesButton({ className }: { className: string }) {
       className={cx("-ml-1.5 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink hover:bg-hover max-sm:ml-0", className)}
     >
       <SlidersIcon size={16} />
-    </button>
-  );
-}
-
-/** GLIDE4RMK Guard: opens one list of what looks wrong, with a count badge. */
-function GuardButton() {
-  const open = useCheckLayoutOpen();
-  const term = useTerms();
-  const { counts } = useGuardReport();
-  const iconTone = counts.error > 0 ? "text-danger" : counts.warning > 0 ? "text-warn" : "text-ok";
-  return (
-    <button
-      type="button"
-      data-testid="check-layout-open"
-      onClick={() => openCheckLayout()}
-      aria-pressed={open}
-      aria-label={term("check.title")}
-      title={term("check.title")}
-      className={cx(
-        "flex shrink-0 cursor-pointer items-center gap-x-1.5 rounded-xl border px-2.5 py-1.5 text-body font-semibold text-ink transition-all max-sm:px-2",
-        open ? "border-accent bg-raised" : "border-line-strong hover:border-mute hover:bg-hover",
-      )}
-    >
-      <ShieldIcon size={15} className={cx("shrink-0", iconTone)} />
-      <span className="max-xl:hidden">{term("check.buttonLabel")}</span>
-      {counts.total > 0 && (
-        <span
-          data-testid="check-layout-count"
-          className={cx(
-            "tnum rounded-full px-1.5 py-0.5 text-caption font-semibold leading-none",
-            counts.error > 0
-              ? "bg-danger-dim text-danger"
-              : counts.warning > 0
-                ? "bg-accent-dim text-warn"
-                : "bg-raised text-mute",
-          )}
-        >
-          {counts.total}
-        </span>
-      )}
     </button>
   );
 }

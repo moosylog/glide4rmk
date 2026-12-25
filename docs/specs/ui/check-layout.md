@@ -9,7 +9,7 @@ One list of everything that looks wrong in what you want (`state.want`) — brok
 ## Diagram
 
 ```
-Top bar, right:  [⚙]  [🛡 Guard (4)]  [📦 Flows]
+Top bar, right:  [⚙]  [🛡 Guard 1 problem]  [📦 Flows]
 
 Guard window
 +---------------------------------------------------------------+
@@ -51,15 +51,20 @@ Guard window
 | Fixes, duplicate names and a note's signature | `src/workbench/layout-check-fixes.ts`, `src/operations/fixes.ts` |
 | Hidden notes | `src/ui/check/useGuardReport.ts` |
 | Modal window, severity filter, list by urgency then mechanism, one-click navigation | `src/ui/check/CheckLayoutWindow.tsx` |
-| Top bar button with live severity icon and finding count | `src/ui/TopBar.tsx` |
+| Top bar button, and the level it shows (also the dot on a phone's ⋮) | `src/ui/check/GuardButton.tsx`, `useGuardLevel.ts` |
 
 ## States
 
-- **Clean layout:** top bar button shows a green shield with no badge; the window shows "Everything looks good: no problems found."
+- **The top bar button, three levels** (`guardLevel`), always an outline, never filled:
+  - nothing found, or only cleanup tips: a green shield and "Guard", no number;
+  - warnings: an amber border, a shield with "!", and "2 warnings";
+  - something broken: a red border, a shield with "!", and "1 problem": how many are broken, the warnings left out.
+  Below 1440 px the number stands alone beside "Guard". On a phone the ⋮ has a red or amber dot for the last two, and its Guard item says the same words.
+- **Clean layout:** the window shows "Everything looks good: no problems found."
 - **Urgency:** findings sit under "Fix these first" (errors), "Worth a look" (warnings) and "Tidy up" (cleanup), each with a one-line lead; the mechanism groups (broken references, layers, keys, combos, behaviors, file) sit inside each. One line at the top says nothing changes unless Fix is pressed.
-- **Findings present:** top bar button shows a count badge coloured by highest severity (danger for errors, warn for warnings, mute for cleanup). When findings span more than one severity, a filter strip switches between All, Errors (Friendly: Broken), Warnings, and Cleanup.
+- **Findings present:** when findings span more than one severity, a filter strip switches between All, Errors (Friendly: Broken), Warnings, and Cleanup.
 - **Fix automatically:** shown when some findings can be put right without guessing, so no fix changes what a key does: a key or knob direction that only points at nothing is emptied, a combo that repeats another exactly is taken out, and the second thing of a name gets a number. All of them are one change (`fix_layout`), judged by Guard and one Undo step. A log on top says what was fixed until OK or the window closes.
-- **Don't warn me about this:** on warnings and cleanup notes, never on errors. The note is hidden for this layout in this browser (`rynk:guard-dismissed`) and comes back when what it is about changes; a line says how many are hidden and shows them again. The badge, the phone menu and Key details leave hidden notes out.
+- **Don't warn me about this:** on warnings and cleanup notes, never on errors. The note is hidden for this layout in this browser (`rynk:guard-dismissed`) and comes back when what it is about changes; a line says how many are hidden and shows them again. The button, the phone menu and Key details leave hidden notes out.
 - **File check:** on boards with layout file formats and complete reads, "Check file save" (Friendly: "Check saved file") renders the layout in the board's main format and runs `checkSaved` (`src/config/saved-check.ts`), reporting either a clean read-back line or a `file` finding with the differences.
 - **Navigation:** clicking a finding's action switches to `keymap` and selects the affected layer, key, encoder, or combo (Focus Mode), or opens the behavior editor on the affected slot, and closes the window.
 

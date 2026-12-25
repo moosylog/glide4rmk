@@ -334,6 +334,16 @@ export function ShieldIcon(props: IconProps) {
   );
 }
 
+/** The shield when Guard found something: the check mark is a "!". */
+export function ShieldAlertIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M8 1.6l5.4 2v4.1c0 3.2-2.3 5.6-5.4 6.7-3.1-1.1-5.4-3.5-5.4-6.7V3.6z" />
+      <path d="M8 5v3.4M8 10.9v.01" />
+    </svg>
+  );
+}
+
 export function SpinnerIcon(props: IconProps) {
   return (
     <svg {...base(props)} className={`animate-spin ${props.className ?? ""}`}>
