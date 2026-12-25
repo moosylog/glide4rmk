@@ -8,7 +8,6 @@ import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import type { SessionProvider, SessionTarget } from "../session/types";
 import {
-  Logo,
   UsbIcon,
   BluetoothIcon,
   FlaskIcon,
@@ -253,11 +252,8 @@ export function ConnectScreen({
 
       <div className="relative w-full max-w-md animate-fade-up">
         <div className="mb-10 flex flex-col items-center text-center">
-          <div className="mb-5">
-            <Logo size={64} />
-          </div>
           <h1 className="text-display font-semibold leading-none tracking-[-0.02em] text-ink">
-            GLIDE4RMK
+            GLIDE
           </h1>
           <p className="mt-2.5 text-ui text-mute">{term("connect.subtitle")}</p>
         </div>
@@ -361,7 +357,7 @@ export function ConnectScreen({
         </p>
 
         <p className="mt-8 text-center text-small text-faint">
-          Files and connections stay local — nothing leaves this machine.
+          {term("connect.credit")}
         </p>
       </div>
     </div>

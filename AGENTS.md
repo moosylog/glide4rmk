@@ -3,6 +3,7 @@
 A browser workbench for RMK/Rynk keyboards (Glove80, Go60 and plain RMK boards): edit the keymap, lighting and device settings live or in a file. The look and organization follow GLIDE: its colours, key drawing, top bar, side panel and key editor.
 
 ## Rules
+- The app is called GLIDE on screen and GLIDE4RMK internally (repo, code, docs, saved files, Flows). Words on screen that still say GLIDE4RMK change when you edit that screen.
 - A change to a screen is looked at in a real browser, desktop and phone, before it is pushed.
 - Leave every file you touch at least as clean as you found it.
 - Every change keeps the guards green. Do not add to a baseline or an allow-list to make a test pass; fix the code.

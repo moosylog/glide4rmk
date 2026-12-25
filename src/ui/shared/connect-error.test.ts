@@ -17,23 +17,23 @@ const friendly: TermLookup = (id, values) => termFor(id, "friendly", values);
 describe("why a keyboard did not open", () => {
   it("says to update the keyboard when its firmware is the older, in both voices", () => {
     expect(connectErrorWords(mismatch("0.2"), technical)).toBe(
-      "This keyboard's firmware speaks Rynk 0.2, older than the 0.3 GLIDE4RMK speaks. Update the keyboard's firmware to one with Rynk 0.3, then connect again.",
+      "This keyboard's firmware speaks Rynk 0.2, older than the 0.3 GLIDE speaks. Update the keyboard's firmware to one with Rynk 0.3, then connect again.",
     );
     expect(connectErrorWords(mismatch("0.2"), friendly)).toBe(
-      "This keyboard's firmware is older than GLIDE4RMK works with. Update the keyboard's firmware, then connect again.",
+      "This keyboard's firmware is older than GLIDE works with. Update the keyboard's firmware, then connect again.",
     );
   });
 
-  it("says to update GLIDE4RMK when the keyboard is the newer", () => {
+  it("says to update GLIDE when the keyboard is the newer", () => {
     for (const newer of ["0.4", "1.0", "0.10"]) {
-      expect(connectErrorWords(mismatch(newer), technical)).toContain(`Rynk ${newer}, newer than the 0.3 GLIDE4RMK speaks. Update GLIDE4RMK`);
-      expect(connectErrorWords(mismatch(newer), friendly)).toMatch(/newer than this GLIDE4RMK\. Update GLIDE4RMK/);
+      expect(connectErrorWords(mismatch(newer), technical)).toContain(`Rynk ${newer}, newer than the 0.3 GLIDE speaks. Update GLIDE`);
+      expect(connectErrorWords(mismatch(newer), friendly)).toMatch(/newer than this GLIDE\. Update GLIDE/);
     }
   });
 
   it("says a key could not be read, that nothing changed and what to do, in both voices", () => {
     for (const voice of [technical, friendly]) {
-      expect(connectErrorWords(new UnreadableKeyError(), voice)).toMatch(/GLIDE4RMK (does not know|cannot read), most likely a sticky key.*Nothing on (the|your) keyboard was changed\. Take the sticky keys/);
+      expect(connectErrorWords(new UnreadableKeyError(), voice)).toMatch(/GLIDE (does not know|cannot read), most likely a sticky key.*Nothing on (the|your) keyboard was changed\. Take the sticky keys/);
     }
   });
 

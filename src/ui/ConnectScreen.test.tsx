@@ -26,8 +26,9 @@ describe("connect screen", () => {
     expect(html).toContain("Connect keyboard");
     expect(html).toContain("More ways to connect");
     expect(html.indexOf("Connect keyboard")).toBeLessThan(html.indexOf("Or work on a file"));
-    // The browser's own names are not what a first visit reads, and the rest waits under More.
-    expect(html).not.toMatch(/WebHID|Web Serial|Rynk|desktop app/);
+    // Only the subtitle names Rynk. The browser's own names are not what a first visit reads, and the rest waits under More.
+    expect(html).toContain("RMK Rynk Editor");
+    expect(html.replace("RMK Rynk Editor", "")).not.toMatch(/WebHID|Web Serial|Rynk|desktop app/);
   });
 
   it("says, when nothing connects first, what each way needs", () => {

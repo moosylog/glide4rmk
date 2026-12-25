@@ -110,11 +110,8 @@ export function TopBar({
           title="Back to the keymap"
           className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1.5 -mx-1.5 py-1 transition-colors hover:bg-hover max-sm:hidden"
         >
-          {/* The name alone, never the logo: beside the bar's buttons a logo reads as one of them.
-              Short where the whole name would push the bar onto a second row. */}
-          <span className="text-title font-bold uppercase tracking-widest text-ink">
-            GLIDE<span className="lg:max-[1100px]:hidden">4RMK</span>
-          </span>
+          {/* The name alone, never the logo: beside the bar's buttons a logo reads as one of them. */}
+          <span className="text-title font-bold uppercase tracking-widest text-ink">GLIDE</span>
         </button>
         {onDrawer && (
           <button
