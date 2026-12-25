@@ -1,8 +1,7 @@
 // What a touchpad does, drawn inside the pad on the canvas as GLIDE draws it
 // (its TouchpadLegend): the mode's icon, its word, and under it the mouse with
-// the button the pad uses lit, or arrow keys for a pad that presses keys. A
-// pencil at the bottom says it can be changed, always, so a touch screen shows
-// it too. The whole sentence, and "click to configure", are its tooltip.
+// the button the pad uses lit, or arrow keys for a pad that presses keys. The
+// whole sentence, and "click to configure", are its tooltip.
 // In SVG units around the pad's centre (shared/canvas/devices.tsx).
 
 import type { PadLegendView } from "./decor";
@@ -40,9 +39,6 @@ export function PadLegend({ x, y, radius, legend, selected }: { x: number; y: nu
         </svg>
       )}
       {tap && legend.keys && <ArrowKeys x={x} y={y + radius * 0.38} size={radius * 0.42} />}
-      <svg className="pad-edit" x={x - radius * 0.1} y={y + radius * 0.68} width={radius * 0.2} height={radius * 0.2} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4" />
-      </svg>
     </g>
   );
 }
