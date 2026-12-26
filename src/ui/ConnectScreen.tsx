@@ -288,7 +288,7 @@ export function ConnectScreen({
           )}
         </div>
 
-        <Divider>Or work on a file</Divider>
+        <Divider>Or work on a file or link</Divider>
         <div className="grid grid-cols-2 gap-2.5">
           {example !== undefined && (
             <button
