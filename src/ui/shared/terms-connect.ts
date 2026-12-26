@@ -3,9 +3,11 @@
 // it uses, not for the browser's own name for it.
 
 export const CONNECT_TERMS = {
-  "connect.subtitle": { technical: "RMK Rynk Editor", friendly: "RMK Rynk Editor" },
-  "connect.try": { technical: "Try without a keyboard", friendly: "Try without a keyboard" },
-  "connect.exampleName": { technical: "Example layout", friendly: "Example layout" },
+  "connect.badge": { technical: "for RMK keyboards", friendly: "for RMK keyboards" },
+  "connect.videos": { technical: "How-to videos (opens in a new tab)", friendly: "How-to videos (opens in a new tab)" },
+  "connect.new": { technical: "New layout", friendly: "New layout" },
+  "connect.newHint": { technical: "Pick a sample. Nothing to plug in.", friendly: "Pick a sample. Nothing to plug in." },
+  "connect.unreachable": { technical: "This browser cannot reach a keyboard. Open it in Chrome or Edge on a computer.", friendly: "This browser cannot reach a keyboard. Open it in Chrome or Edge on a computer." },
   "connect.keyboard": { technical: "Connect keyboard", friendly: "Connect keyboard" },
   "connect.usbHint": { technical: "USB cable. Needs RMK Rynk firmware.", friendly: "USB cable. Needs RMK Rynk firmware." },
   "connect.bluetoothHint": { technical: "Turn your keyboard on, then pick it over Bluetooth.", friendly: "Turn your keyboard on, then pick it over Bluetooth." },

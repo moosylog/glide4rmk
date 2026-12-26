@@ -105,8 +105,6 @@ export const TERMS = {
   "rules.notSent": { technical: "not sent", friendly: "waits for Send" },
   "lighting.revert": { technical: "Revert", friendly: "Undo these changes" },
   // The start screen: a new layout file for a board, and the files it opens. {boards}: their names.
-  "connect.newLayout": { technical: "New {board} layout", friendly: "New {board} layout" },
-  "connect.files": { technical: "{boards} TOML or MoErgo JSON, as a file or a URL.", friendly: "Layout files for {boards}: TOML or MoErgo JSON. A link (URL) to one works too." },
   // A conditional lighting rule's cell: the LED in RMK's words, the key in plain ones.
   "lighting.ruleKey": { technical: "LED", friendly: "Key" },
   // Tap timing (a tap pattern's own, a profile's): RMK's words, and plain ones.

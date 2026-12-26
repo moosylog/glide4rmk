@@ -47,11 +47,7 @@ export const OPEN_TERMS = {
   "open.titleImport": same("Import a layout"),
   "open.choose": same("Choose a file, or drop it here"),
   "open.linkLabel": same("Or paste a link"),
-  "open.submitOpen": same("Open layout"),
-  "open.submitImport": same("Import layout"),
   "open.barOpen": same("Open…"),
   "open.barImport": same("Import…"),
-  "open.downloading": same("Downloading…"),
   "open.opening": same("Opening…"),
-  "open.cancelDownload": same("Cancel download"),
 } satisfies Record<string, Words>;

@@ -149,4 +149,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0131](0131-type-check-only-what-changed.md) | The type check redoes only what changed | Accepted |
 | [0132](0132-a-key-the-keyboard-does-not-know.md) | A key the keyboard would take for another is left out | Accepted |
 | [0133](0133-one-open-for-a-file-or-a-link.md) | One Open takes a file or a link | Accepted |
+| [0134](0134-one-start-screen-for-both-apps.md) | One start screen for GLIDE for RMK and ZMK | Accepted |
 <!-- /adr-index -->

@@ -4,7 +4,6 @@
 // edited, and the start screen's new layouts. Each shows the term in the voice
 // it is in, and never the other voice's text where the two differ.
 
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { KeyAction } from "../model/action-types";
 import { emptyFork } from "../model/slots";
@@ -12,8 +11,6 @@ import { glove80Board } from "../session/mock/glove80";
 import { mountWorkbench } from "../test/mount";
 import { renderOnBoard } from "../test/workbench";
 import { speak, VOICES } from "../test/voices";
-import { NEW_LAYOUT_BOARDS } from "../config/document-board";
-import { ConnectScreen } from "./ConnectScreen";
 import { ThisKeyboardSection } from "./properties/ThisKeyboardSection";
 import { ReviewWindow } from "./draft/ReviewWindow";
 import { ActionEditor } from "./keymap/ActionEditor";
@@ -58,15 +55,6 @@ describe.each(VOICES)("in the %s voice", (voice) => {
     expect(rules.length).toBeGreaterThan(0);
     await page.run(() => void page.bench.io.setRules(rules.slice(1)));
     speaks(page.page.textContent ?? "", voice, "rules.notSent", "lighting.revert");
-  });
-
-  it("the start screen offers a new layout for each board whose files open here", () => {
-    speak(voice);
-    const html = renderToStaticMarkup(
-      <ConnectScreen providers={[]} attempt={null} notice={null} offlineBusy={false} onConnect={() => {}} onOpenFile={async () => null} onNewFile={() => {}} />,
-    );
-    const boards = NEW_LAYOUT_BOARDS.map((board) => board.name);
-    speaks(html, voice, ...boards.map((board): [TermId, TermValues] => ["connect.newLayout", { board }]), ["connect.files", { boards: boards.join(" and ") }]);
   });
 
   it("Review & send and the key quick menu speak in both voices", async () => {

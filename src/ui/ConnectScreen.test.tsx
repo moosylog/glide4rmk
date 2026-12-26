@@ -1,13 +1,17 @@
+// @vitest-environment happy-dom
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { SessionProvider } from "../session/types";
+import { speak, VOICES } from "../test/voices";
 import { ConnectScreen } from "./ConnectScreen";
+import { termFor } from "./shared/terms";
 
 const provider = (kind: string, title: string, available: boolean) =>
   ({ kind, title, description: `${title} description`, available: () => available }) as unknown as SessionProvider;
 
 function screen(providers: SessionProvider[] | null) {
-  return renderToStaticMarkup(
+  const page = document.createElement("div");
+  page.innerHTML = renderToStaticMarkup(
     <ConnectScreen
       providers={providers}
       attempt={null}
@@ -18,40 +22,60 @@ function screen(providers: SessionProvider[] | null) {
       onNewFile={() => {}}
     />,
   );
+  return page;
 }
 
-describe("connect screen", () => {
-  it("starts with one Connect keyboard card in plain words, before working on a file", () => {
-    const html = screen([provider("native", "USB (native)", false), provider("webhid", "USB (WebHID)", true), provider("webserial", "USB (Web Serial)", true)]);
-    expect(html).toContain("Connect keyboard");
-    expect(html).toContain("More ways to connect");
-    expect(html.indexOf("Connect keyboard")).toBeLessThan(html.indexOf("Or work on a file"));
-    // Only the subtitle and the cable's firmware name Rynk. The browser's own names are not what a first visit reads, and the rest waits under More.
-    expect(html).toContain("RMK Rynk Editor");
-    expect(html).toContain("USB cable. Needs RMK Rynk firmware.");
-    expect(html.replace("RMK Rynk Editor", "").replace("Needs RMK Rynk firmware", "")).not.toMatch(/WebHID|Web Serial|Rynk|desktop app/);
+const cards = (page: Element) => [...page.querySelectorAll("[data-card]")];
+const titles = (page: Element) => cards(page).map((card) => card.querySelector("button .text-title")?.textContent);
+const accented = (page: Element) => cards(page).map((card) => card.hasAttribute("data-accent"));
+
+const WORKING = [provider("native", "USB (native)", false), provider("webhid", "USB (WebHID)", true), provider("webserial", "USB (Web Serial)", true)];
+
+describe("start screen", () => {
+  it("shows Connect, Open and New in that order, with only Connect accented", () => {
+    const page = screen(WORKING);
+    expect(titles(page)).toEqual(["Connect keyboard", "Open a layout", "New layout"]);
+    expect(accented(page)).toEqual([true, false, false]);
+    expect(page.textContent).toContain("USB cable. Needs RMK Rynk firmware.");
+    expect(page.textContent).toContain("More ways to connect");
+    // Only the cable's firmware names Rynk. The browser's own names are not what a first visit reads.
+    expect(page.textContent!.replace("Needs RMK Rynk firmware", "")).not.toMatch(/WebHID|Web Serial|Rynk|desktop app/);
   });
 
-  it("says, when nothing connects first, what each way needs", () => {
-    const html = screen([provider("native", "USB (native)", false), provider("webhid", "USB (WebHID)", false)]);
-    expect(html).toContain("USB cable needs Chrome or Edge on a computer");
+  it("disables Connect and accents Open where no way of connecting works", () => {
+    const page = screen([provider("native", "USB (native)", false), provider("webhid", "USB (WebHID)", false)]);
+    expect(accented(page)).toEqual([false, true, false]);
+    expect(cards(page)[0].querySelector("button")!.disabled).toBe(true);
+    expect(page.textContent).toContain("This browser cannot reach a keyboard. Open it in Chrome or Edge on a computer.");
+    expect(page.textContent).toContain("USB cable needs Chrome or Edge on a computer");
   });
 
-  it("says what to do when nothing can reach a keyboard", () => {
-    const html = screen([provider("webhid", "USB (WebHID)", false)]);
-    expect(html).toContain("This browser cannot reach a keyboard");
-    expect(html).toContain("New Glove80 layout");
+  it("accents nothing while the ways of connecting load", () => {
+    const page = screen(null);
+    expect(accented(page)).toEqual([false, false, false]);
+    expect(cards(page)[0].textContent).toBe("Connect keyboardLoading…");
   });
 
-  it("offers a new layout for every board whose files open here, and one Open for a file or a link", () => {
-    const html = screen([]);
-    expect(html).toContain("Choose a file, or drop it here");
-    expect(html).toContain("Or paste a link");
-    expect(html).toContain("New Glove80 layout");
-    expect(html).toContain("New Go60 layout");
+  it("has no Open button while the link field is empty, and links the videos", () => {
+    const page = screen(WORKING);
+    expect(page.querySelector('button[type="submit"]')).toBeNull();
+    expect(page.querySelector("input[type=url]")!.getAttribute("placeholder")).toBe("Or paste a link");
+    const link = page.querySelector("a")!;
+    expect(link.getAttribute("aria-label")).toBe("How-to videos (opens in a new tab)");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(link.getAttribute("target")).toBe("_blank");
   });
 
-  it("offers to try the app with an example layout", () => {
-    expect(screen([])).toContain("Try without a keyboard");
+  it.each(VOICES)("shows the badge and the card words in the %s voice", (voice) => {
+    speak(voice);
+    const text = screen(WORKING).textContent!;
+    for (const id of ["connect.badge", "connect.keyboard", "open.titleOpen", "open.choose", "connect.new", "connect.newHint", "connect.credit"] as const) {
+      expect(text).toContain(termFor(id, voice));
+    }
+  });
+
+  it("is titled GLIDE · RMK", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("index.html", "utf8")).toContain("<title>GLIDE · RMK</title>");
   });
 });

@@ -108,10 +108,11 @@ export function TopBar({
           type="button"
           onClick={onKeymap}
           title="Back to the keymap"
-          className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1.5 -mx-1.5 py-1 transition-colors hover:bg-hover max-sm:hidden"
+          className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1.5 -mx-1.5 py-1 transition-colors hover:bg-hover"
         >
           {/* The name alone, never the logo: beside the bar's buttons a logo reads as one of them. */}
-          <span className="text-title font-bold uppercase tracking-widest text-ink">GLIDE</span>
+          <span className="text-title font-bold uppercase tracking-widest text-ink max-sm:hidden">GLIDE</span>
+          <span className="rounded bg-accent-fill px-1.5 text-caption font-semibold text-on-accent">RMK</span>
         </button>
         {onDrawer && (
           <button

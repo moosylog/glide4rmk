@@ -108,7 +108,7 @@ describe("Open", () => {
     await drop([new File(["x"], "a.toml")]);
     expect(fetch).toHaveBeenCalledOnce();
     const signal = fetch.mock.calls[0][1]!.signal!;
-    const cancel = [...tree.page.querySelectorAll("button")].find((one) => one.textContent === "Cancel download")!;
+    const cancel = [...tree.page.querySelectorAll("button")].find((one) => one.textContent === "Cancel")!;
     await act(async () => cancel.click());
     expect(signal.aborted).toBe(true);
     await act(async () => answer(new Response("x = 1")));
@@ -143,7 +143,8 @@ describe("Open", () => {
     await enter(tree.page);
     const text = tree.page.textContent ?? "";
     expect(text).toContain(termFor("open.choose", voice));
-    expect(text).toContain(termFor("open.linkLabel", voice));
+    expect(field(tree.page).placeholder).toBe(termFor("open.linkLabel", voice));
+    expect(field(tree.page).getAttribute("aria-label")).toBe(termFor("open.linkLabel", voice));
     expect(text).toContain(termFor("open.error.not-a-link", voice));
     tree.unmount();
   });

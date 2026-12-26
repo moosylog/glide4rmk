@@ -1,30 +1,25 @@
-// First impression: the connect screen. One "Connect keyboard" card, for the
-// first way of connecting that works here (the registry's order); every other
-// way is under "More ways to connect", with those that cannot work in this
-// browser listed in one line with what they need. Then working on a file
-// without a keyboard. A simulated board keeps its own card.
+// The start screen (ADR 0134), the same in GLIDE for ZMK: the wordmark and the
+// firmware badge over three cards, Connect, Open and New. The first card that
+// works carries the accent. Connect is the first way of connecting that works
+// here (the registry's order); every other way is under "More ways to connect",
+// with those that cannot work in this browser listed with what they need. A
+// simulated board keeps its own card.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SessionProvider, SessionTarget } from "../session/types";
-import {
-  UsbIcon,
-  BluetoothIcon,
-  FlaskIcon,
-  ChevronRightIcon,
-  ChevronDownIcon,
-  SpinnerIcon,
-  WarningIcon,
-} from "./shared/icons";
+import { UsbIcon, BluetoothIcon, FlaskIcon, ChevronDownIcon, PlusIcon, VideoIcon, WarningIcon } from "./shared/icons";
 import { Button } from "./shared/kit";
 import { cx } from "./shared/cx";
 import { UNAVAILABLE_REASON } from "./shared/session-labels";
 import { NEW_LAYOUT_BOARDS } from "../config/document-board";
 import { useTerms, type TermId } from "./shared/terms";
 import { OpenLayout } from "./OpenLayout";
+import { StartCard } from "./StartCard";
 import type { SourceError } from "../config/layout-source";
 import type { LayoutText } from "../config/url-import";
 import type { MoErgoBoard } from "../model/boards/transfer";
-import { profileById } from "../model/boards/profiles";
+
+const VIDEOS = "https://sites.google.com/view/glidelanding/guides/how-to-videos";
 
 export interface ConnectAttempt {
   providerIndex: number;
@@ -34,17 +29,8 @@ export interface ConnectAttempt {
 }
 
 function ProviderGlyph({ kind }: { kind: SessionProvider["kind"] }) {
-  const Icon =
-    kind === "mock"
-      ? FlaskIcon
-      : kind === "nativeble" || kind === "webbluetooth"
-        ? BluetoothIcon
-        : UsbIcon;
-  return (
-    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-line bg-raised text-mute transition-colors duration-150 group-hover:border-accent-deep group-hover:text-accent">
-      <Icon size={20} />
-    </div>
-  );
+  const Icon = kind === "mock" ? FlaskIcon : kind === "nativeble" || kind === "webbluetooth" ? BluetoothIcon : UsbIcon;
+  return <Icon size={20} />;
 }
 
 /** What each way of connecting is called here, and what to do for it. */
@@ -60,71 +46,37 @@ function ProviderCard({
   provider,
   attempt,
   onConnect,
-  disabled,
+  busy,
   primary = false,
 }: {
-  /** The one card a first visit starts with: named for what it does. */
+  /** The Connect keyboard card: named for what it does. */
   primary?: boolean;
   provider: SessionProvider;
   attempt: ConnectAttempt | null;
   onConnect: (targetId?: string) => void;
-  disabled: boolean;
+  /** Something is opening or connecting. */
+  busy: boolean;
 }) {
   const available = provider.available();
   const connecting = attempt?.status === "connecting";
   const selecting = attempt?.status === "selecting";
   const error = attempt?.status === "error" ? (attempt.message ?? "Connection failed") : null;
-  const clickable = available && !disabled;
   const term = useTerms();
   const way = WAYS[provider.kind];
   const title = primary ? term("connect.keyboard") : way ? term(way.name) : provider.title;
-  const description = way ? term(way.hint) : provider.description;
-
-  return (
-    <div>
-      <button
-        type="button"
-        disabled={!clickable}
-        onClick={() => onConnect()}
-        className={cx(
-          "group w-full rounded-2xl border bg-panel p-4 text-left transition-all duration-150",
-          clickable
-            ? "cursor-pointer border-line-soft hover:-translate-y-px hover:border-line-strong hover:bg-raised hover:shadow-xl"
-            : "cursor-not-allowed border-line-soft opacity-100",
-          error && "border-danger/40",
-        )}
-      >
-        <div className="flex items-center gap-4">
-          <ProviderGlyph kind={provider.kind} />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-title font-semibold text-ink">
-              {title}
-              {provider.kind === "mock" && (
-                <span className="rounded-full border border-line px-2 py-px text-caption font-medium uppercase tracking-wider text-faint">
-                  simulated
-                </span>
-              )}
-            </div>
-            <div className="mt-0.5 text-body leading-snug text-mute">{description}</div>
-          </div>
-          <div className="shrink-0 text-faint transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-accent">
-            {connecting ? <SpinnerIcon size={18} className="text-accent" /> : <ChevronRightIcon size={18} />}
-          </div>
-        </div>
-      </button>
-      {connecting && (
-        <div className="mt-1.5 px-1 text-body text-accent">Opening session…</div>
-      )}
+  const inside = (connecting || (selecting && attempt.targets) || error) && (
+    <>
+      {connecting && <div className="text-body text-accent">Opening session…</div>}
       {selecting && attempt.targets && (
-        <div className="mt-2 rounded-xl border border-line-soft bg-panel p-2">
-          <div className="px-2 pb-1.5 text-small text-mute">Choose a keyboard</div>
+        <div>
+          <div className="pb-1.5 text-small text-mute">Choose a keyboard</div>
           <div className="flex flex-col gap-1">
             {attempt.targets.map((target) => (
               <button
                 key={target.id}
                 type="button"
                 onClick={() => onConnect(target.id)}
-                className="cursor-pointer rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-raised"
+                className="min-h-11 cursor-pointer rounded-lg border border-line px-2.5 py-2 text-left transition-colors hover:bg-raised"
               >
                 <div className="text-body font-medium text-ink">{target.label}</div>
                 {target.detail && <div className="text-small text-faint">{target.detail}</div>}
@@ -134,29 +86,96 @@ function ProviderCard({
         </div>
       )}
       {error && (
-        <div className="mt-1.5 flex items-center gap-2 px-1 text-body text-danger">
+        <div role="alert" className="flex items-center gap-2 text-body text-danger">
           <WarningIcon size={14} className="shrink-0" />
           <span className="min-w-0 flex-1">{error}</span>
-          <button
-            type="button"
-            onClick={() => onConnect()}
-            className="cursor-pointer font-medium text-ink underline decoration-line-strong underline-offset-2 hover:decoration-ink"
-          >
+          <Button variant="ghost" className="min-h-11 font-medium text-ink underline" onClick={() => onConnect()}>
             Retry
-          </button>
+          </Button>
         </div>
       )}
-    </div>
+    </>
+  );
+
+  return (
+    <StartCard
+      icon={<ProviderGlyph kind={provider.kind} />}
+      title={
+        <>
+          {title}
+          {provider.kind === "mock" && (
+            <span className="rounded-full border border-line px-2 py-px text-caption font-medium uppercase tracking-wider text-faint">
+              simulated
+            </span>
+          )}
+        </>
+      }
+      line={way ? term(way.hint) : provider.description}
+      accent={primary}
+      disabled={!available || busy}
+      dimmed={busy && attempt === null}
+      busy={connecting}
+      tone={error ? "error" : undefined}
+      onClick={() => onConnect()}
+    >
+      {inside}
+    </StartCard>
   );
 }
 
-function Divider({ children }: { children: string }) {
+/** Connect keyboard before there is a way to use: still loading, or none works here. */
+function NoWayCard({ loading }: { loading: boolean }) {
+  const term = useTerms();
   return (
-    <div className="my-5 flex items-center gap-3 text-caption font-medium uppercase tracking-widest text-faint">
-      <span className="h-px flex-1 bg-line-soft" />
-      {children}
-      <span className="h-px flex-1 bg-line-soft" />
-    </div>
+    <StartCard
+      icon={<UsbIcon size={20} />}
+      title={term("connect.keyboard")}
+      line={loading ? "Loading…" : term("connect.unreachable")}
+      busy={loading}
+      disabled
+      dimmed={!loading}
+      onClick={() => {}}
+    />
+  );
+}
+
+/** A new layout: the card opens in place to one button for each keyboard. */
+function NewCard({ busy, onPick }: { busy: boolean; onPick: (board: MoErgoBoard) => void }) {
+  const term = useTerms();
+  const [open, setOpen] = useState(false);
+  const header = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      header.current?.focus();
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [open]);
+  return (
+    <StartCard
+      icon={<PlusIcon size={20} />}
+      title={term("connect.new")}
+      line={term("connect.newHint")}
+      expanded={open}
+      disabled={busy}
+      dimmed={busy}
+      buttonRef={header}
+      onClick={() => setOpen(!open)}
+    >
+      {open && (
+        // Four rows of two are in sight; more keyboards scroll.
+        <div className="grid max-h-[204px] grid-cols-2 gap-2 overflow-y-auto p-0.5">
+          {NEW_LAYOUT_BOARDS.map((board) => (
+            <Button key={board.id} className="min-h-11" disabled={busy} onClick={() => onPick(board.id)}>
+              {board.name}
+            </Button>
+          ))}
+        </div>
+      )}
+    </StartCard>
   );
 }
 
@@ -184,8 +203,6 @@ export function ConnectScreen({
   const [opening, setOpening] = useState(false);
   const term = useTerms();
   const connecting = attempt?.status === "connecting";
-  // "Try without a keyboard": the first board's starting layout, opened as a file of its own.
-  const example = profileById(NEW_LAYOUT_BOARDS[0]?.id)?.documents?.newLayout;
   const busy = connecting || offlineBusy || opening;
   const indexed = (providers ?? []).map((provider, index) => ({ provider, index }));
   const usable = indexed.filter(({ provider }) => provider.available());
@@ -213,7 +230,7 @@ export function ConnectScreen({
       provider={provider}
       primary={first}
       attempt={attempt?.providerIndex === index ? attempt : null}
-      disabled={busy}
+      busy={busy}
       onConnect={(targetId) => onConnect(index, targetId)}
     />
   );
@@ -227,29 +244,25 @@ export function ConnectScreen({
     </ul>
   );
   return (
-    <div className="relative flex min-h-full items-center justify-center overflow-y-auto px-6 py-12">
-      {/* backdrop: faint dot lattice + one restrained accent bloom */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: "radial-gradient(var(--color-line-soft) 1px, transparent 1px)",
-          backgroundSize: "26px 26px",
-          maskImage: "radial-gradient(ellipse 70% 60% at 50% 38%, black 30%, transparent 75%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[-180px] h-[380px] w-[640px] -translate-x-1/2 rounded-full opacity-[0.13]"
-        style={{ background: "radial-gradient(ellipse, var(--color-accent), transparent 65%)" }}
-      />
+    <div className="relative flex min-h-full flex-col items-center bg-bg px-6 pb-6 pt-8 sm:pt-18">
+      {/* A 36 px button in a 44 px target, 16 px from the edges. */}
+      <a
+        href={VIDEOS}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={term("connect.videos")}
+        title={term("connect.videos")}
+        className="group absolute right-3 top-3 flex size-11 items-center justify-center"
+      >
+        <span className="flex size-9 items-center justify-center rounded-xl border border-line-soft bg-panel text-mute group-hover:border-line-strong group-hover:text-ink">
+          <VideoIcon size={18} />
+        </span>
+      </a>
 
-      <div className="relative w-full max-w-md animate-fade-up">
-        <div className="mb-10 flex flex-col items-center text-center">
-          <h1 className="text-display font-semibold leading-none tracking-[-0.02em] text-ink">
-            GLIDE
-          </h1>
-          <p className="mt-2.5 text-ui text-mute">{term("connect.subtitle")}</p>
+      <div className="flex w-full max-w-md flex-1 animate-fade-up flex-col">
+        <div className="mb-12 flex flex-col items-center text-center">
+          <h1 className="text-display font-bold leading-none tracking-[-0.02em] text-ink">GLIDE</h1>
+          <p className="mt-4 rounded-full bg-accent-fill px-4.5 py-1.5 text-title font-bold text-on-accent">{term("connect.badge")}</p>
         </div>
 
         {notice && (
@@ -259,26 +272,22 @@ export function ConnectScreen({
           </div>
         )}
 
-        <Divider>Connect a keyboard</Divider>
         <div className="flex flex-col gap-3">
-          {providers === null && (
-            <div className="flex items-center justify-center gap-2.5 rounded-2xl border border-line-soft bg-panel py-8 text-ui text-mute">
-              <SpinnerIcon size={16} className="text-accent" />
-              Loading…
-            </div>
-          )}
-          {primary && card(primary, true)}
-          {simulated.map((entry) => card(entry))}
-          {providers !== null && usable.length === 0 && (
-            <div className="rounded-2xl border border-line-soft bg-panel px-5 py-6 text-center text-ui text-mute">
-              This browser cannot reach a keyboard. Open it in Chrome or Edge on a computer, or work on a file below.
-            </div>
-          )}
+          {primary ? card(primary, true) : <NoWayCard loading={providers === null} />}
+          <OpenLayout
+            mode="open"
+            onLayout={onOpenFile}
+            accent={providers !== null && !primary}
+            disabled={connecting || offlineBusy}
+            onRunning={setOpening}
+          />
+          <NewCard busy={busy} onPick={onNewFile} />
+
           {/* With no way that works, the reasons are the point: they are not folded away. */}
           {!primary && cannot}
           {primary && (others.length > 0 || cannot) && (
             <>
-              <Button variant="ghost" className="self-center text-small text-mute" aria-expanded={showMore} onClick={() => setMore(!showMore)}>
+              <Button variant="ghost" className="min-h-11 self-center text-small text-mute" aria-expanded={showMore} onClick={() => setMore(!showMore)}>
                 {term("connect.more")}
                 <ChevronDownIcon size={11} className={cx("transition-transform", showMore && "rotate-180")} />
               </Button>
@@ -286,43 +295,10 @@ export function ConnectScreen({
               {showMore && cannot}
             </>
           )}
+          {simulated.map((entry) => card(entry))}
         </div>
 
-        <Divider>Or work on a file or link</Divider>
-        <div className="grid grid-cols-2 gap-2.5">
-          {example !== undefined && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onOpenFile({ name: `${term("connect.exampleName")}.toml`, text: example })}
-              className="col-span-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-accent-deep bg-panel px-3 py-2.5 text-body font-semibold text-accent transition-colors hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <FlaskIcon size={15} />
-              {term("connect.try")}
-            </button>
-          )}
-          <div className="col-span-2">
-            <OpenLayout mode="open" onLayout={onOpenFile} disabled={connecting || offlineBusy} onRunning={setOpening} />
-          </div>
-          {NEW_LAYOUT_BOARDS.map((board) => (
-            <button
-              key={board.id}
-              type="button"
-              disabled={busy}
-              onClick={() => onNewFile(board.id)}
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 py-2.5 text-body font-medium text-ink transition-colors hover:border-line-strong hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {term("connect.newLayout", { board: board.name })}
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 px-1 text-small text-faint">
-          {term("connect.files", { boards: NEW_LAYOUT_BOARDS.map((board) => board.name).join(" and ") })}
-        </p>
-
-        <p className="mt-8 text-center text-small text-faint">
-          {term("connect.credit")}
-        </p>
+        <p className="mt-auto pt-8 text-center text-small text-mute">{term("connect.credit")}</p>
       </div>
     </div>
   );

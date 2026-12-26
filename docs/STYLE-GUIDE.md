@@ -18,8 +18,8 @@ How GLIDE4RMK looks and speaks, in one page. Each rule names the test that enfor
 | `text-body` | 12 px | Panels and lists, most buttons |
 | `text-ui` | 13 px | Inputs, tabs, row titles: what you click or type in |
 | `text-title` | 15 px | Window and dialog titles |
-| `text-heading` | 20 px | Start screen, result headlines |
-| `text-display` | 30 px | One large glyph; nothing else |
+| `text-heading` | 20 px | Result headlines |
+| `text-display` | 30 px | The start screen's wordmark, or one large glyph; nothing else |
 
 No other size, Tailwind's own (`text-xs`) or free (`text-[11px]`). Fonts: Inter for text, JetBrains Mono for code and key names, both shipped in `src/assets/fonts`. Key legends size themselves (`src/ui/shared/keyface/`).
 

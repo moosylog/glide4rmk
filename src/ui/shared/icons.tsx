@@ -66,6 +66,16 @@ export function FileConfigIcon(props: IconProps) {
   );
 }
 
+/** A screen with a play triangle: the how-to videos. */
+export function VideoIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="1.5" y="2.5" width="13" height="9.5" rx="1.6" />
+      <path d="M6.6 5.2v4.1L10 7.25zM5.5 14.3h5" />
+    </svg>
+  );
+}
+
 /** GLIDE's sliders: Properties (and the key editor's Other actions). */
 export function SlidersIcon(props: IconProps) {
   return (

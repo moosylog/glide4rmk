@@ -4,7 +4,7 @@ Opening or importing a layout (TOML or MoErgo JSON) from a file or a public link
 
 ## What it promises
 
-- **One Open** (`src/ui/OpenLayout.tsx`), on the start screen and in the dialog behind the top bar's **Open…** / **Import…** (`src/ui/OpenDialog.tsx`): **Choose a file, or drop it here**, and **Or paste a link**. Enter opens; pasting never does. A drop works on these two only; anywhere else a dropped file is ignored (`src/ui/useStrayDrops.ts`). Ctrl+V in the editor is untouched.
+- **One Open** (`src/ui/OpenLayout.tsx`), on the start screen and in the dialog behind the top bar's **Open…** / **Import…** (`src/ui/OpenDialog.tsx`): **Choose a file, or drop it here**, and **Or paste a link**, on the same card (ADR 0134). Enter opens; pasting never does. A drop works on these two only; anywhere else a dropped file is ignored (`src/ui/useStrayDrops.ts`). Ctrl+V in the editor is untouched.
 - **One source** (`readLayoutSource` in `src/config/layout-source.ts`): a file or a link becomes `{ name, text }` or an error with a stable code. It never throws and changes nothing.
   - The type is decided from name and content, the same way for both: a `.toml` or `.json` name, or no extension (a gist) and text; binary content is refused.
   - A download goes straight to the link's host, never through a proxy or third party; a simple `fetch` without custom headers. It stops after 30 seconds, stops reading past 5 MB, and can be cancelled; closing cancels, and a late answer is ignored. One open runs at a time.

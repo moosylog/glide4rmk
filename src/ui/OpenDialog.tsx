@@ -7,10 +7,8 @@ import { OpenLayout, type TakeLayout } from "./OpenLayout";
 import type { ImportSource } from "./shared/transfer-actions";
 import { cx } from "./shared/cx";
 import { Button } from "./shared/kit";
-import { useTerms } from "./shared/terms";
 
 export function OpenDialog({ mode, importSource, onClose }: { mode: "open" | "import"; importSource: ImportSource; onClose: () => void }) {
-  const term = useTerms();
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -48,10 +46,8 @@ export function OpenDialog({ mode, importSource, onClose }: { mode: "open" | "im
       )}
     >
       <div className="flex flex-col gap-4 p-5">
-        <h2 id={titleId} className="text-title font-semibold text-ink">
-          {term(mode === "open" ? "open.titleOpen" : "open.titleImport")}
-        </h2>
-        <OpenLayout mode={mode} onLayout={take} />
+        {/* The card's title names the dialog. */}
+        <OpenLayout mode={mode} onLayout={take} titleId={titleId} />
         <div className="flex justify-end">
           <Button variant="ghost" onClick={onClose}>
             Cancel
