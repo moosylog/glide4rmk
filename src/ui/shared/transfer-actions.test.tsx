@@ -1,4 +1,3 @@
-import type { ChangeEvent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testWorkbench } from "../../test/workbench";
@@ -64,7 +63,6 @@ describe("unregistered board document actions", () => {
       const bundle = await openBundle(session);
       bundle.boardProfile = undefined;
       const state = initialWorkbenchState(bundle);
-      const fileText = vi.fn().mockResolvedValue("not parsed");
       const fetchSpy = vi.spyOn(globalThis, "fetch");
       const download = vi.spyOn(URL, "createObjectURL");
       const readCatalog = vi.spyOn(session.lighting, "extensionParams");
@@ -84,11 +82,9 @@ describe("unregistered board document actions", () => {
       expect(transfer.migrationTarget).toBeNull();
       await transfer.exportFile("toml");
       await transfer.previewMigration();
-      await transfer.importFile({
-        target: { files: [{ name: "source.toml", text: fileText }], value: "source.toml" },
-      } as unknown as ChangeEvent<HTMLInputElement>);
-      await transfer.importUrl("https://github.com/owner/repo/blob/main/layout.toml");
-      expect(fileText).not.toHaveBeenCalled();
+      expect(await transfer.importSource({ name: "source.toml", text: "not parsed" })).toMatchObject({
+        error: { code: "unreadable" },
+      });
       expect(fetchSpy).not.toHaveBeenCalled();
       expect(readCatalog).not.toHaveBeenCalled();
       expect(writeKey).not.toHaveBeenCalled();

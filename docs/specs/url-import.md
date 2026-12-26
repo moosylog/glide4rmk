@@ -1,44 +1,40 @@
-# GitHub and URL import
+# Opening a file or a link
 
-Opening or importing a public TOML or MoErgo JSON layout file by pasting its link. Decisions it follows: ADR 0011, 0012, 0019, 0023 and 0047.
+Opening or importing a layout (TOML or MoErgo JSON) from a file or a public link. Decisions it follows: ADR 0011, 0012, 0019, 0023, 0047, 0104 and 0133.
 
 ## What it promises
 
-- **Pure link normalization and validation** (`parseLayoutUrl` in `src/config/url-import.ts`):
-  - `github.com/<owner>/<repo>/blob/<ref>/<path>` and `/raw/<ref>/<path>` normalize to `raw.githubusercontent.com/<owner>/<repo>/<ref>/<path>`.
-  - `raw.githubusercontent.com/<owner>/<repo>/<ref>/<path>` is accepted directly.
-  - `gist.github.com/<user>/<gistId>` (including revision links, `/raw` links, userless `/<gistId>`, and `#file-*-toml`/`#file-*-json` fragments) normalizes to `gist.githubusercontent.com/.../raw...`; `gist.githubusercontent.com` raw links are accepted directly.
-  - Direct public `http://` and `https://` links ending in `.toml` or `.json` are accepted.
-  - Empty input, malformed URLs, non-http(s) schemes, credentialed URLs, GitHub repo/folder pages, Gist profile pages, and non-`.toml`/`.json` files are rejected before any network request with consequence-first messages.
-- **Clean downloads** (`fetchLayoutFromUrl` in `src/config/url-import.ts`):
-  - Uses a simple `fetch` request without custom headers to avoid unnecessary CORS preflights.
-  - Rejects HTTP errors (404, 401/403, other status codes), network/CORS errors, HTML responses, empty files, and responses larger than 5 MB with consequence-first messages.
-  - Supports cancellation via `AbortSignal`; closing or cancelling the dialog aborts an in-flight download.
-- **One import path:**
-  - From the start screen (`src/ui/ConnectScreen.tsx`), **Open from link…** downloads the file and hands `{ name, text }` to `App.tsx`'s `openOffline`, opening it on its own board.
-  - From the top bar (`src/ui/FileMenus.tsx`), **Open ▾** / **Import ▾** → **From GitHub or a link…** downloads the file in `UrlImportDialog` and hands `{ name, text }` to `useDocumentTransfer().importSource` (`src/ui/shared/transfer-actions.ts`):
-    - Offline (no keyboard connected): opens the layout in place of the open one, asking first when the open layout has unsaved changes (ADR 0047, 0104).
-    - Connected keyboard: reads and commits the file once through `importLayoutFile` (`src/workbench/import-file.ts`, ADR 0079) and `io.importLayout`, Guard, Draft/Live, and `sync/` (ADR 0011, 0012, 0019, 0023), showing the result or parse/limit errors in `TransferReportPanel`. The `import_layout` call takes the same path.
-  - `useDocumentTransfer().importUrl` checks board document-tool support before touching the network.
-- **Two voices:** all dialog and menu copy comes from `src/ui/shared/terms.ts` (`urlImport.*`).
+- **One Open** (`src/ui/OpenLayout.tsx`), on the start screen and in the dialog behind the top bar's **Open…** / **Import…** (`src/ui/OpenDialog.tsx`): **Choose a file, or drop it here**, and **Or paste a link**. Enter opens; pasting never does. A drop works on these two only; anywhere else a dropped file is ignored (`src/ui/useStrayDrops.ts`). Ctrl+V in the editor is untouched.
+- **One source** (`readLayoutSource` in `src/config/layout-source.ts`): a file or a link becomes `{ name, text }` or an error with a stable code. It never throws and changes nothing.
+  - The type is decided from name and content, the same way for both: a `.toml` or `.json` name, or no extension (a gist) and text; binary content is refused.
+  - A download goes straight to the link's host, never through a proxy or third party; a simple `fetch` without custom headers. It stops after 30 seconds, stops reading past 5 MB, and can be cancelled; closing cancels, and a late answer is ignored. One open runs at a time.
+- **Which links** (`parseLayoutUrl` in `src/config/url-import.ts`):
+  - `github.com/<owner>/<repo>/blob/<ref>/<path>` and `/raw/<ref>/<path>` normalize to `raw.githubusercontent.com/<owner>/<repo>/<ref>/<path>`, which is also accepted directly.
+  - `gist.github.com/<user>/<gistId>` (revision links, `/raw` links, userless `/<gistId>` and `#file-*-toml`/`#file-*-json` fragments) normalizes to `gist.githubusercontent.com/.../raw...`, also accepted directly.
+  - Direct `http://` and `https://` links ending in `.toml` or `.json`.
+- **Error codes**, each worded in both voices in `src/ui/shared/terms-open.ts`, shown beside the field with what was typed kept: `empty`, `not-a-link`, `not-web`, `password`, `github-page`, `unsupported-type`, `not-found`, `denied`, `server`, `offline`, `blocked` (the browser says no more than that the download failed, as for a host without CORS), `timeout`, `too-large`, `empty-file`, `web-page`, `unreadable`, `wrong-board`, `not-one-file`, `cancelled`.
+- **Nothing changes until the layout is read.** `useDocumentTransfer().importSource` (`src/ui/shared/transfer-actions.ts`) checks it first:
+  - Offline, it is opened on its own board (`App.tsx`); only then, if the open layout has unsaved changes, it asks before replacing it (ADR 0047, 0104).
+  - Connected, it is read for this keyboard (`readLayoutFile`), converting from the other MoErgo board, then committed once through `importLayoutFile` (`src/workbench/import-file.ts`, ADR 0079), Guard, Draft/Live and `sync/`, with the result in `TransferReportPanel`. The `import_layout` call takes the same commit.
 
 ## Files
 
 | File | Job |
 |---|---|
-| `src/config/url-import.ts` | `parseLayoutUrl`, `fetchLayoutFromUrl`, `ResolvedLayoutUrl`, `FetchedLayout`, `LayoutText` |
-| `src/ui/UrlImportDialog.tsx` | Modal dialog for pasting a link, inline validation/download errors, abort on cancel |
-| `src/ui/FileMenus.tsx` | Split **Open ▾** / **Import ▾** menu with **From a file…** and **From GitHub or a link…** |
-| `src/ui/ConnectScreen.tsx` | **Open from link…** action beside **Open a layout file** |
-| `src/ui/shared/transfer-actions.ts` | `LayoutSource`, `importSource`, `importUrl` on `DocumentTransfer`: the picker and the report |
-| `src/workbench/import-file.ts` | `importLayoutFile`: a file's text read with the board's file tools and committed, for Open and `import_layout` |
-| `src/App.tsx` | `loadOffline`, `openOffline`, `reopenOffline` accepting local `File` or downloaded `LayoutText` |
+| `src/config/url-import.ts` | `parseLayoutUrl`, `LayoutText` |
+| `src/config/layout-source.ts` | `readLayoutSource`, `refusedLayout`, the error codes |
+| `src/ui/OpenLayout.tsx` | the one Open: choose, drop, paste, cancel, errors |
+| `src/ui/OpenDialog.tsx` | the same in a dialog, from the top bar |
+| `src/ui/useStrayDrops.ts` | a file dropped elsewhere is ignored |
+| `src/ui/shared/transfer-actions.ts` | `importSource`: check, ask, open or commit, report |
+| `src/workbench/import-file.ts` | `readLayoutFile`, `importLayoutFile` |
+| `src/App.tsx` | opening without a keyboard |
 
 ## Tests
 
-`src/config/url-import.test.ts`, `src/workbench/url-import.test.ts`, `src/ui/github-import.click.test.tsx`, `src/ui/shared/transfer-actions.test.tsx`, `src/ui/FileMenus.test.tsx`, `src/ui/ConnectScreen.test.tsx`.
+`src/config/url-import.test.ts`, `src/config/layout-source.test.ts`, `src/workbench/url-import.test.ts`, `src/ui/open-layout.click.test.tsx`, `src/ui/open-file.click.test.tsx`, `src/ui/shared/transfer-actions.test.tsx`, `src/ui/FileMenus.test.tsx`, `src/ui/ConnectScreen.test.tsx`.
 
 ## Known limits
 
-- Only public files on hosts that allow browser downloads (CORS) can be opened by link; private repositories and authenticated pages are refused.
-- Single layout files only (`.toml` or MoErgo `.json`); RMK's layout files have no includes to follow.
+- By link: only public files on hosts that allow browser downloads (CORS); no private repositories.
+- Single layout files only; RMK's layout files have no includes to follow.

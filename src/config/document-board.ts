@@ -28,8 +28,15 @@ export const NEW_LAYOUT_BOARDS: ReadonlyArray<{ id: MoErgoBoard; name: string }>
 /** A file too broken to tell is opened as the first board's, and its parse says what is wrong. */
 const FALLBACK = FILE_BOARDS[0].id as MoErgoBoard;
 
-const refuse = (board: string): Error =>
-  new Error(`this file is for ${board}; only ${FILE_BOARDS.map((profile) => profile.name).join(" and ")} layouts open here`);
+/** A file for a board that does not open here. */
+export class WrongBoardError extends Error {
+  readonly board: string;
+  constructor(board: string) {
+    super(`this file is for ${board}; only ${FILE_BOARDS.map((profile) => profile.name).join(" and ")} layouts open here`);
+    this.board = board;
+  }
+}
+const refuse = (board: string) => new WrongBoardError(board);
 
 type JsonObject = Record<string, unknown>;
 const isObject = (value: unknown): value is JsonObject =>

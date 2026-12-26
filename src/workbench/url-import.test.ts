@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { KeyAction } from "../model/wire";
 import { renderDocument, snapshotFromState } from "../config/document";
 import { layersInUse, readImport } from "../config/transfer";
-import { fetchLayoutFromUrl } from "../config/url-import";
+import { readLayoutSource } from "../config/layout-source";
 import { storedSegmentsOf } from "../session/mock/board";
 import { offlineGlove80Catalog, openOfflineGlove80 } from "../session/offline/glove80";
 import { openOfflineDocument } from "../session/offline/document";
@@ -14,6 +14,11 @@ import { withTestWorkbench, fixtureText } from "../test/harness";
 import { draftOf } from "./draft/base";
 
 const catalog = offlineGlove80Catalog();
+const read = async (link: string, fetch: typeof globalThis.fetch) => {
+  const result = await readLayoutSource(link, { fetch });
+  if (!result.ok) throw new Error(result.error.code);
+  return result.layout;
+};
 const letter = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 
 describe("workbench URL import", () => {
@@ -25,14 +30,11 @@ describe("workbench URL import", () => {
       const toml = renderDocument(snapshot, catalog, "toml");
 
       const fetchMock = vi.fn<typeof fetch>(async () => new Response(toml, { status: 200 }));
-      const fetched = await fetchLayoutFromUrl(
-        "https://github.com/moosylog/layouts/blob/main/travel.toml",
-        { fetch: fetchMock },
-      );
+      const fetched = await read("https://github.com/moosylog/layouts/blob/main/travel.toml", fetchMock);
 
       expect(fetchMock).toHaveBeenCalledWith(
         "https://raw.githubusercontent.com/moosylog/layouts/main/travel.toml",
-        undefined,
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
       expect(fetched.name).toBe("travel.toml");
 
@@ -64,10 +66,7 @@ describe("workbench URL import", () => {
       const fetchMock = vi.fn<typeof fetch>(async () =>
         new Response(json, { status: 200, headers: { "content-type": "application/json" } }),
       );
-      const fetched = await fetchLayoutFromUrl(
-        "https://raw.githubusercontent.com/moosylog/layouts/main/backup.json",
-        { fetch: fetchMock },
-      );
+      const fetched = await read("https://raw.githubusercontent.com/moosylog/layouts/main/backup.json", fetchMock);
       expect(fetched.name).toBe("backup.json");
 
       const { layout, written } = await io.importLayout(
@@ -95,10 +94,7 @@ describe("workbench URL import", () => {
       const toml = renderDocument(snapshot, catalog, "toml");
 
       const fetchMock = vi.fn<typeof fetch>(async () => new Response(toml, { status: 200 }));
-      const fetched = await fetchLayoutFromUrl(
-        "https://gist.github.com/octocat/0123456789abcdef0123456789abcdef",
-        { fetch: fetchMock },
-      );
+      const fetched = await read("https://gist.github.com/octocat/0123456789abcdef0123456789abcdef", fetchMock);
       const { written } = await io.importLayout(
         readImport({ text: fetched.text, bundle, state: state(), catalog }),
       );

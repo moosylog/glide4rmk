@@ -8,14 +8,14 @@
 // limits stand (config/transfer.ts, layersThatDoNotFit).
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import type { ChangeEvent } from "react";
 import { FORMAT_LABEL } from "../../config/formats";
 import type { ConfigFormat, ExtensionCatalog } from "../../config/document";
 import type { ImportedLayout, LayoutImport } from "../../config/transfer";
-import { fetchLayoutFromUrl, type LayoutText } from "../../config/url-import";
+import type { LayoutText } from "../../config/url-import";
+import { refusedLayout, type SourceError } from "../../config/layout-source";
 import { loadDocumentAdapter, NO_FILE_TOOLS } from "../../config/adapters";
 import { draftEditCount, pointingDraftDirty } from "../../workbench";
-import { importLayoutFile } from "../../workbench/import-file";
+import { importLayoutFile, readLayoutFile } from "../../workbench/import-file";
 import { renderSave } from "../../workbench/save-file";
 import { downloadSaved } from "./save-download";
 import { keptForCrash } from "./crash-kept";
@@ -61,15 +61,23 @@ function importReport(
   };
 }
 
-/** A local file picked by the user or layout text already downloaded from a link. */
-export type LayoutSource = File | LayoutText;
-
-/** Opens a file or downloaded layout in place of the open one, on its own board; throws when it cannot. */
-export type OpenFile = (source: LayoutSource) => Promise<void>;
-
-async function readSourceText(source: LayoutSource): Promise<string> {
-  return typeof source.text === "function" ? source.text() : source.text;
+/** A layout read and checked, waiting to be opened or imported: `run` does it
+ *  (asking first about unsaved changes), `discard` lets it go. */
+export interface PreparedLayout {
+  open: () => Promise<void>;
+  discard: () => Promise<void>;
 }
+
+/** Reads a layout on its own board, to take the open one's place; throws when
+ *  it cannot, leaving the open one as it is. */
+export type OpenFile = (layout: LayoutText) => Promise<PreparedLayout>;
+
+export type Prepared =
+  | { error: SourceError }
+  | { error: null; run: () => Promise<void>; discard: () => Promise<void> };
+
+/** The one way a layout from outside comes in. Nothing changes until `run`. */
+export type ImportSource = (layout: LayoutText) => Promise<Prepared>;
 
 export interface DocumentTransfer {
   /** Which direction is running, or null when idle. */
@@ -83,9 +91,7 @@ export interface DocumentTransfer {
   workspaceName: string;
   /** Renames it (Properties); a file saved later takes this name. */
   renameWorkspace: (name: string) => void;
-  importFile: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
-  importSource: (source: LayoutSource) => Promise<void>;
-  importUrl: (url: string) => Promise<void>;
+  importSource: ImportSource;
   exportFile: (format: ConfigFormat) => Promise<void>;
   /** Close: asks first when the file holds changes that are not saved. */
   closeFile: () => Promise<void>;
@@ -125,85 +131,59 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
     );
   };
 
-  const openInstead = async (source: LayoutSource, open: OpenFile) => {
+  const openInstead = async (name: string, prepared: PreparedLayout) => {
     if (unsaved && !(await askConfirm({
-      title: term("file.openAsk", { name: source.name }),
+      title: term("file.openAsk", { name }),
       body: term("file.openReplaces", { name: workspaceName }),
       confirmLabel: term("file.openConfirm"),
-    }))) return;
+    }))) return prepared.discard();
     setPhase("importing");
     setReport(null);
     try {
-      await open(source);
+      await prepared.open();
     } catch (error) {
-      setReport(errorReport(term("file.couldNotOpen", { name: source.name }), error));
+      setReport(errorReport(term("file.couldNotOpen", { name }), error));
     } finally {
       setPhase(null);
     }
   };
 
-  const importSource = async (source: LayoutSource) => {
-    if (offline && openFile) {
-      await openInstead(source, openFile);
-      return;
-    }
-    try {
-      requireDocumentTools();
-    } catch (error) {
-      setReport(errorReport("Could not import configuration", error));
-      return;
-    }
+  const commit = async ({ name, text }: LayoutText) => {
     setPhase("importing");
     setReport(null);
     try {
-      const text = await readSourceText(source);
       const drafting = inDraft(state);
       const result = await importLayoutFile({ bundle, state: () => state, io }, text);
       if (!result.ok) {
-        setReport({ outcome: "error", headline: `Could not import ${source.name}`, detail: result.message });
+        setReport({ outcome: "error", headline: `Could not import ${name}`, detail: result.message });
         return;
       }
       // A document for the other board cannot safely serve as this board's
       // later export template: its matrix and layer grids have a different
       // shape. Same-board imports still retain labels and editor-owned JSON.
       imported.current = result.file.converted ? null : text;
-      if (offline && !result.file.converted) setWorkspaceName(source.name);
-      setReport(importReport(source.name, result.file, result.layout, offline ? "this workspace" : drafting ? "the draft" : "the keyboard", drafting && !offline));
+      if (offline && !result.file.converted) setWorkspaceName(name);
+      setReport(importReport(name, result.file, result.layout, offline ? "this workspace" : drafting ? "the draft" : "the keyboard", drafting && !offline));
     } catch (error) {
-      setReport(errorReport(`Could not import ${source.name}`, error));
+      setReport(errorReport(`Could not import ${name}`, error));
     } finally {
       setPhase(null);
     }
   };
 
-  const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    await importSource(file);
-  };
-
-  const importUrl = async (url: string) => {
-    if (!(offline && openFile)) {
-      try {
-        requireDocumentTools();
-      } catch (error) {
-        setReport(errorReport("Could not import configuration", error));
-        return;
-      }
-    }
-    setPhase("importing");
-    setReport(null);
-    let fetched: LayoutText;
+  const importSource: ImportSource = async (layout) => {
     try {
-      fetched = await fetchLayoutFromUrl(url);
+      if (offline && openFile) {
+        const prepared = await openFile(layout);
+        return { error: null, run: () => openInstead(layout.name, prepared), discard: prepared.discard };
+      }
+      requireDocumentTools();
+      const read = await readLayoutFile({ bundle, state: () => state, io }, layout.text);
+      if (!read.ok) return { error: refusedLayout(layout, read.message) };
+      return { error: null, run: () => commit(layout), discard: async () => {} };
     } catch (error) {
-      setReport(errorReport("Could not open link", error));
-      setPhase(null);
-      return;
+      return { error: refusedLayout(layout, error instanceof Error ? error.message : String(error)) };
     }
-    setPhase(null);
-    await importSource(fetched);
   };
 
   const migrationTarget = documentTools?.migrationTarget?.name ?? null;
@@ -284,9 +264,7 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
     dismissReport: () => setReport(null),
     workspaceName,
     renameWorkspace: setWorkspaceName,
-    importFile,
     importSource,
-    importUrl,
     exportFile,
   };
 }

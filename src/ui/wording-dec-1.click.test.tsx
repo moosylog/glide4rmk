@@ -63,7 +63,7 @@ describe.each(VOICES)("in the %s voice", (voice) => {
   it("the start screen offers a new layout for each board whose files open here", () => {
     speak(voice);
     const html = renderToStaticMarkup(
-      <ConnectScreen providers={[]} attempt={null} notice={null} offlineBusy={false} onConnect={() => {}} onOpenFile={() => {}} onNewFile={() => {}} />,
+      <ConnectScreen providers={[]} attempt={null} notice={null} offlineBusy={false} onConnect={() => {}} onOpenFile={async () => null} onNewFile={() => {}} />,
     );
     const boards = NEW_LAYOUT_BOARDS.map((board) => board.name);
     speaks(html, voice, ...boards.map((board): [TermId, TermValues] => ["connect.newLayout", { board }]), ["connect.files", { boards: boards.join(" and ") }]);

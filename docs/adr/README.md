@@ -148,4 +148,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0130](0130-a-part-the-firmware-does-not-tell.md) | A part the firmware does not tell is absent | Accepted |
 | [0131](0131-type-check-only-what-changed.md) | The type check redoes only what changed | Accepted |
 | [0132](0132-a-key-the-keyboard-does-not-know.md) | A key the keyboard would take for another is left out | Accepted |
+| [0133](0133-one-open-for-a-file-or-a-link.md) | One Open takes a file or a link | Accepted |
 <!-- /adr-index -->

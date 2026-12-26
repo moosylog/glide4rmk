@@ -4,12 +4,12 @@
 // and a copy for the board's sibling. The work is the workbench's one
 // document transfer; FileReport shows how it went.
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { FORMAT_EXTENSION, FORMAT_LABEL } from "../config/formats";
 import { useSharedDocumentTransfer } from "./shared/transfer-actions";
 import { TransferReportPanel } from "./shared/TransferReport";
-import { UrlImportDialog } from "./UrlImportDialog";
+import { OpenDialog } from "./OpenDialog";
 import { useWorkbench } from "./shared/state";
 import { RowMenu, type MenuEntry } from "./shared/RowMenu";
 import { useTerms } from "./shared/terms";
@@ -66,12 +66,10 @@ export function FileMenus({ phone }: { phone?: PhoneMenu }) {
   const term = useTerms();
   const keyText = useKeyText();
   const transfer = useSharedDocumentTransfer();
-  const { documentTools, phase, importFile, importSource, exportFile, migrationTarget, previewMigration } =
+  const { documentTools, phase, importSource, exportFile, migrationTarget, previewMigration } =
     transfer;
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [openMenu, setOpenMenu] = useState<{ x: number; y: number } | null>(null);
+  const [openDialog, setOpenDialog] = useState(false);
   const [saveMenu, setSaveMenu] = useState<{ x: number; y: number } | null>(null);
-  const [urlDialogOpen, setUrlDialogOpen] = useState(false);
   const [moreMenu, setMoreMenu] = useState<{ x: number; y: number } | null>(null);
   // A keyboard without file tools still needs the phone's ⋮ menu.
   if (!documentTools && !phone) return null;
@@ -80,10 +78,7 @@ export function FileMenus({ phone }: { phone?: PhoneMenu }) {
   const busy = phase !== null || history.phase !== "idle";
   const formats = documentTools?.formats ?? [];
   const [mainFormat] = formats;
-  const openItems: MenuEntry[] = [
-    { id: "file", label: term("urlImport.fromFile") },
-    { id: "url", label: term("urlImport.fromLink"), hint: term("urlImport.fromLinkHint") },
-  ];
+  const openLabel = term(offline ? "open.barOpen" : "open.barImport");
   const items: MenuEntry[] = [
     { heading: "Save as" },
     ...formats.map((format) => ({
@@ -100,10 +95,6 @@ export function FileMenus({ phone }: { phone?: PhoneMenu }) {
       : []),
   ];
 
-  const onOpenItem = (id: string) => {
-    if (id === "file") fileInput.current?.click();
-    else if (id === "url") setUrlDialogOpen(true);
-  };
   const onSaveItem = (id: string) => {
     if (id === "migrate") void previewMigration();
     else if (id === "print") printLayer(state.view.uiLayer, keyText.layer(state.view.uiLayer));
@@ -116,38 +107,18 @@ export function FileMenus({ phone }: { phone?: PhoneMenu }) {
 
   return (
     <div className="flex items-center gap-1">
-      <input
-        ref={fileInput}
-        type="file"
-        accept={formats.map((format) => `.${FORMAT_EXTENSION[format]}`).join(",")}
-        className="hidden"
-        onChange={importFile}
-      />
       {!phone && (
-        <div className="flex items-center">
-          <BarButton
-            title={offline ? "Open a layout file" : (documentTools?.importHint ?? "")}
-            disabled={busy}
-            rounded="rounded-l-xl pl-3 pr-1"
-            onClick={() => fileInput.current?.click()}
-          >
-            <FolderIcon size={15} />
-            <span className="max-sm:hidden">{phase === "importing" ? "Opening…" : offline ? "Open" : "Import"}</span>
-          </BarButton>
-          <BarButton
-            title={term(offline ? "urlImport.moreOpen" : "urlImport.moreImport")}
-            disabled={busy}
-            expanded={openMenu !== null}
-            rounded="rounded-r-xl px-1.5"
-            onClick={(event) => {
-              const box = event.currentTarget.getBoundingClientRect();
-              setSaveMenu(null);
-              setOpenMenu(openMenu ? null : { x: box.left - 20, y: box.bottom + 8 });
-            }}
-          >
-            <ChevronDownIcon size={12} className="opacity-60" />
-          </BarButton>
-        </div>
+        <BarButton
+          title={offline ? "Open a layout file or link" : (documentTools?.importHint ?? "")}
+          disabled={busy}
+          onClick={() => {
+            setSaveMenu(null);
+            setOpenDialog(true);
+          }}
+        >
+          <FolderIcon size={15} />
+          <span className="max-sm:hidden">{phase === "importing" ? term("open.opening") : openLabel}</span>
+        </BarButton>
       )}
       {mainFormat && (
         <div className="flex items-center">
@@ -168,7 +139,6 @@ export function FileMenus({ phone }: { phone?: PhoneMenu }) {
               rounded="rounded-r-xl px-1.5"
               onClick={(event) => {
                 const box = event.currentTarget.getBoundingClientRect();
-                setOpenMenu(null);
                 setSaveMenu(saveMenu ? null : { x: box.left - 60, y: box.bottom + 8 });
               }}
             >
@@ -209,26 +179,15 @@ export function FileMenus({ phone }: { phone?: PhoneMenu }) {
             ...phone.items,
             "-",
             ...(documentTools
-              ? ([{ heading: offline ? "Open" : "Import" }, ...openItems, "-", ...items] as MenuEntry[])
+              ? ([{ id: "open", label: openLabel, disabled: busy }, "-", ...items] as MenuEntry[])
               : []),
           ]}
           onClose={() => setMoreMenu(null)}
           onAction={(id) => {
-            if (id === "file" || id === "url") onOpenItem(id);
+            if (id === "open") setOpenDialog(true);
             else if (id === "print" || id === "picture" || id === "migrate" || id.startsWith("format:")) onSaveItem(id);
             else phone.onAction(id);
           }}
-        />
-      )}
-      {openMenu && (
-        <RowMenu
-          x={openMenu.x}
-          y={openMenu.y}
-          width={264}
-          label={offline ? "Open" : "Import"}
-          items={openItems}
-          onClose={() => setOpenMenu(null)}
-          onAction={onOpenItem}
         />
       )}
       {saveMenu && (
@@ -242,12 +201,8 @@ export function FileMenus({ phone }: { phone?: PhoneMenu }) {
           onAction={onSaveItem}
         />
       )}
-      {urlDialogOpen && (
-        <UrlImportDialog
-          mode={offline ? "open" : "import"}
-          onClose={() => setUrlDialogOpen(false)}
-          onLoaded={(fetched) => void importSource({ name: fetched.name, text: fetched.text })}
-        />
+      {openDialog && (
+        <OpenDialog mode={offline ? "open" : "import"} importSource={importSource} onClose={() => setOpenDialog(false)} />
       )}
       <PrintHost />
     </div>

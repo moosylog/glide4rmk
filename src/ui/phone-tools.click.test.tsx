@@ -28,7 +28,7 @@ describe("the top bar on a phone", () => {
     await page.click(page.button("More"));
     expect(items()[0]).toBe("What do you want to do?");
     expect(items()).toEqual(
-      expect.arrayContaining(["Redo", "What do you want to do?", "Flows", "Settings", "Close file", "From a file…", "TOML (.toml)", "Print…"]),
+      expect.arrayContaining(["Redo", "What do you want to do?", "Flows", "Settings", "Close file", "Open…", "TOML (.toml)", "Print…"]),
     );
   });
 

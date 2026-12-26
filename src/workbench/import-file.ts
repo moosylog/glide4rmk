@@ -27,20 +27,30 @@ export type FileImported = { ok: true; went: ChangeDestination; file: LayoutImpo
 /** The error's own words, as the screen has always reported them. */
 const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** Imports a layout file's text onto the open layout, as Open does. */
-export async function importLayoutFile({ bundle, state, io }: ImportContext, text: string): Promise<FileImported> {
+/** Reads a layout file's text as this board would import it, changing nothing. */
+export async function readLayoutFile(
+  { bundle, state }: ImportContext,
+  text: string,
+): Promise<{ ok: true; file: LayoutImport } | Refusal> {
   const tools = bundle.boardProfile?.documents;
   if (!tools) return refused("unsupported", NO_FILE_TOOLS);
-  let file: LayoutImport;
   try {
     const codec = await loadDocumentAdapter(tools);
     const catalog = await codec.loadCatalog(bundle.session, state(), bundle.extensionEffectNames, bundle.extensionPaletteNames);
     const format = codec.detectFormat(text);
     if (!tools.formats.includes(format)) return refused("unsupported", NO_FILE_TOOLS);
-    file = codec.readImport({ text, bundle, state: state(), catalog });
+    return { ok: true, file: codec.readImport({ text, bundle, state: state(), catalog }) };
   } catch (error) {
     return refused("invalid", said(error));
   }
+}
+
+/** Imports a layout file's text onto the open layout, as Open does. */
+export async function importLayoutFile(context: ImportContext, text: string): Promise<FileImported> {
+  const read = await readLayoutFile(context, text);
+  if (!read.ok) return read;
+  const { io } = context;
+  const { file } = read;
   // The file's layout notes come with it; a file for the other board keeps its own.
   const notes = file.converted ? {} : notesFromFile(text, file.format);
   try {

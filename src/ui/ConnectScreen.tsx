@@ -4,8 +4,7 @@
 // browser listed in one line with what they need. Then working on a file
 // without a keyboard. A simulated board keeps its own card.
 
-import { useRef, useState } from "react";
-import type { ChangeEvent } from "react";
+import { useState } from "react";
 import type { SessionProvider, SessionTarget } from "../session/types";
 import {
   UsbIcon,
@@ -15,16 +14,15 @@ import {
   ChevronDownIcon,
   SpinnerIcon,
   WarningIcon,
-  FileConfigIcon,
-  LinkIcon,
 } from "./shared/icons";
 import { Button } from "./shared/kit";
 import { cx } from "./shared/cx";
 import { UNAVAILABLE_REASON } from "./shared/session-labels";
 import { NEW_LAYOUT_BOARDS } from "../config/document-board";
 import { useTerms, type TermId } from "./shared/terms";
-import type { LayoutSource } from "./shared/transfer-actions";
-import { UrlImportDialog } from "./UrlImportDialog";
+import { OpenLayout } from "./OpenLayout";
+import type { SourceError } from "../config/layout-source";
+import type { LayoutText } from "../config/url-import";
 import type { MoErgoBoard } from "../model/boards/transfer";
 import { profileById } from "../model/boards/profiles";
 
@@ -177,17 +175,18 @@ export function ConnectScreen({
   notice: string | null;
   offlineBusy: boolean;
   onConnect: (index: number, targetId?: string) => void;
-  onOpenFile: (source: LayoutSource) => void;
+  /** Opens a layout without a keyboard; why not, when it cannot be. */
+  onOpenFile: (layout: LayoutText, signal?: AbortSignal) => Promise<SourceError | null>;
   /** A new layout for one of the boards whose files open here. */
   onNewFile: (board: MoErgoBoard) => void;
 }) {
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [urlDialogOpen, setUrlDialogOpen] = useState(false);
+  // A file or link being opened holds the other ways in.
+  const [opening, setOpening] = useState(false);
   const term = useTerms();
   const connecting = attempt?.status === "connecting";
   // "Try without a keyboard": the first board's starting layout, opened as a file of its own.
   const example = profileById(NEW_LAYOUT_BOARDS[0]?.id)?.documents?.newLayout;
-  const busy = connecting || offlineBusy;
+  const busy = connecting || offlineBusy || opening;
   const indexed = (providers ?? []).map((provider, index) => ({ provider, index }));
   const usable = indexed.filter(({ provider }) => provider.available());
   const primary = usable.find(({ provider }) => provider.kind !== "mock");
@@ -227,11 +226,6 @@ export function ConnectScreen({
       ))}
     </ul>
   );
-  const openFile = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (file) onOpenFile(file);
-  };
   return (
     <div className="relative flex min-h-full items-center justify-center overflow-y-auto px-6 py-12">
       {/* backdrop: faint dot lattice + one restrained accent bloom */}
@@ -264,14 +258,6 @@ export function ConnectScreen({
             {notice}
           </div>
         )}
-
-        <input
-          ref={fileInput}
-          type="file"
-          accept=".toml,.json,application/json,application/toml"
-          className="hidden"
-          onChange={openFile}
-        />
 
         <Divider>Connect a keyboard</Divider>
         <div className="flex flex-col gap-3">
@@ -315,24 +301,9 @@ export function ConnectScreen({
               {term("connect.try")}
             </button>
           )}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => fileInput.current?.click()}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 py-2.5 text-body font-medium text-ink transition-colors hover:border-line-strong hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <FileConfigIcon size={15} />
-            {offlineBusy ? "Opening…" : "Open a layout file"}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setUrlDialogOpen(true)}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 py-2.5 text-body font-medium text-ink transition-colors hover:border-line-strong hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <LinkIcon size={15} />
-            {term("urlImport.openButton")}
-          </button>
+          <div className="col-span-2">
+            <OpenLayout mode="open" onLayout={onOpenFile} disabled={connecting || offlineBusy} onRunning={setOpening} />
+          </div>
           {NEW_LAYOUT_BOARDS.map((board) => (
             <button
               key={board.id}
@@ -345,13 +316,6 @@ export function ConnectScreen({
             </button>
           ))}
         </div>
-        {urlDialogOpen && (
-          <UrlImportDialog
-            mode="open"
-            onClose={() => setUrlDialogOpen(false)}
-            onLoaded={(fetched) => onOpenFile({ name: fetched.name, text: fetched.text })}
-          />
-        )}
         <p className="mt-2 px-1 text-small text-faint">
           {term("connect.files", { boards: NEW_LAYOUT_BOARDS.map((board) => board.name).join(" and ") })}
         </p>

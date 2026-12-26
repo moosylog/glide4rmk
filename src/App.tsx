@@ -13,7 +13,10 @@ import { SpinnerIcon } from "./ui/shared/icons";
 import { ReconnectStatus, type NotReconnected } from "./ui/ReconnectStatus";
 import { askOtherKeyboard } from "./ui/other-keyboard";
 import { useTerms } from "./ui/shared/terms";
-import type { LayoutSource } from "./ui/shared/transfer-actions";
+import type { PreparedLayout } from "./ui/shared/transfer-actions";
+import type { LayoutText } from "./config/url-import";
+import type { SourceError } from "./config/layout-source";
+import { useStrayDrops } from "./ui/useStrayDrops";
 import { setLink } from "./ui/draft/link";
 import type { ConnectedBundle } from "./session/bundle";
 import { errorMessage } from "./session/errors";
@@ -48,6 +51,7 @@ async function loadProviders(): Promise<SessionProvider[]> {
 
 export default function App() {
   const term = useTerms();
+  useStrayDrops();
   const [providers, setProviders] = useState<SessionProvider[] | null>(null);
   const [attempt, setAttempt] = useState<ConnectAttempt | null>(null);
   const [bundle, setBundle] = useState<ConnectedBundle | null>(null);
@@ -140,7 +144,7 @@ export default function App() {
   }, [stopRecovery]);
 
   /** A layout file, downloaded layout, or a new layout on a board, opened on its own board without a keyboard. */
-  const loadOffline = useCallback(async (source: LayoutSource | MoErgoBoard): Promise<ConnectedBundle> => {
+  const loadOffline = useCallback(async (source: LayoutText | MoErgoBoard): Promise<ConnectedBundle> => {
     void loadWorkbench();
     const [{ openOfflineLayout }, { initConfigWasm }, openBundle] = await Promise.all([
       import("./session/offline/document"),
@@ -148,12 +152,7 @@ export default function App() {
       loadOpenBundle(),
     ]);
     await initConfigWasm();
-    const opened = openOfflineLayout(
-      typeof source === "string"
-        ? source
-        : { name: source.name, text: typeof source.text === "function" ? await source.text() : source.text },
-      keptLimits,
-    );
+    const opened = openOfflineLayout(source, keptLimits);
     try {
       const loaded = await openBundle(opened.session);
       loaded.workspace = opened.workspace;
@@ -164,12 +163,12 @@ export default function App() {
     }
   }, []);
 
-  const openOffline = useCallback(
-    async (source: LayoutSource | MoErgoBoard) => {
+  const newLayout = useCallback(
+    async (board: MoErgoBoard) => {
       setNotice(null);
       setOfflineBusy(true);
       try {
-        adopt(await loadOffline(source), null);
+        adopt(await loadOffline(board), null);
       } catch (error) {
         setNotice(`Could not open configuration: ${errorMessage(error)}`);
       } finally {
@@ -179,14 +178,37 @@ export default function App() {
     [adopt, loadOffline],
   );
 
-  /** Open, with a file open and no keyboard: the file replaces it, as from the
-   *  start menu, so the open file's layers never limit the next one. A failure
-   *  throws to the workbench, which reports it and keeps the open file. */
+  /** A file or link opened from the start screen; why not, when it cannot be. */
+  const openFromStart = useCallback(
+    async (layout: LayoutText, signal?: AbortSignal): Promise<SourceError | null> => {
+      setNotice(null);
+      try {
+        const loaded = await loadOffline(layout);
+        if (signal?.aborted) await loaded.session.close().catch(() => {});
+        else adopt(loaded, null);
+        return null;
+      } catch (error) {
+        const { refusedLayout } = await import("./config/layout-source");
+        return refusedLayout(layout, errorMessage(error));
+      }
+    },
+    [adopt, loadOffline],
+  );
+
+  /** Open, with a file open and no keyboard: the file is read on its own board,
+   *  as from the start menu, so the open file's layers never limit the next
+   *  one; it takes the open one's place only when `open` is called. */
   const reopenOffline = useCallback(
-    async (source: LayoutSource) => {
-      const previous = bundleRef.current;
-      adopt(await loadOffline(source), null);
-      await previous?.session.close().catch(() => {});
+    async (layout: LayoutText): Promise<PreparedLayout> => {
+      const loaded = await loadOffline(layout);
+      return {
+        open: async () => {
+          const previous = bundleRef.current;
+          adopt(loaded, null);
+          await previous?.session.close().catch(() => {});
+        },
+        discard: () => loaded.session.close().catch(() => {}),
+      };
     },
     [adopt, loadOffline],
   );
@@ -274,8 +296,8 @@ export default function App() {
       notice={notice}
       offlineBusy={offlineBusy}
       onConnect={connect}
-      onOpenFile={(file) => void openOffline(file)}
-      onNewFile={(board) => void openOffline(board)}
+      onOpenFile={openFromStart}
+      onNewFile={(board) => void newLayout(board)}
     />
   );
 }

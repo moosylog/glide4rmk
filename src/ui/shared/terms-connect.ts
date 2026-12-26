@@ -7,7 +7,7 @@ export const CONNECT_TERMS = {
   "connect.try": { technical: "Try without a keyboard", friendly: "Try without a keyboard" },
   "connect.exampleName": { technical: "Example layout", friendly: "Example layout" },
   "connect.keyboard": { technical: "Connect keyboard", friendly: "Connect keyboard" },
-  "connect.usbHint": { technical: "Plug in the USB cable, then pick your keyboard.", friendly: "Plug in the USB cable, then pick your keyboard." },
+  "connect.usbHint": { technical: "USB cable. Needs RMK Rynk firmware.", friendly: "USB cable. Needs RMK Rynk firmware." },
   "connect.bluetoothHint": { technical: "Turn your keyboard on, then pick it over Bluetooth.", friendly: "Turn your keyboard on, then pick it over Bluetooth." },
   "connect.more": { technical: "More ways to connect", friendly: "More ways to connect" },
   "connect.usb": { technical: "USB cable", friendly: "USB cable" },

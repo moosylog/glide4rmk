@@ -62,7 +62,7 @@ async function clickNew(name: string): Promise<{ session: RynkSession; workspace
       notice={null}
       offlineBusy={false}
       onConnect={() => {}}
-      onOpenFile={() => {}}
+      onOpenFile={async () => null}
       onNewFile={(board) => {
         opened = openOfflineLayout(board);
       }}

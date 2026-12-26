@@ -17,13 +17,12 @@ describe("file menus", () => {
     expect(menus()).toBe("");
   });
 
-  it("open a file when no keyboard is attached, and import onto one that is", () => {
+  it("have one Open when no keyboard is attached, and one Import onto one that is", () => {
     const offline = menus("glove80", "offline");
     const connected = menus("glove80");
-    expect(offline).toContain(">Open<");
-    expect(offline).toContain("More ways to open");
-    expect(connected).toContain(">Import<");
-    expect(connected).toContain("More ways to import");
+    expect(offline).toContain(">Open…<");
+    expect(connected).toContain(">Import…<");
+    expect(offline + connected).not.toMatch(/More ways to (open|import)/);
   });
 
   it("save in the board's main format at one click", () => {

@@ -14,7 +14,7 @@ function screen(providers: SessionProvider[] | null) {
       notice={null}
       offlineBusy={false}
       onConnect={() => {}}
-      onOpenFile={() => {}}
+      onOpenFile={async () => null}
       onNewFile={() => {}}
     />,
   );
@@ -26,9 +26,10 @@ describe("connect screen", () => {
     expect(html).toContain("Connect keyboard");
     expect(html).toContain("More ways to connect");
     expect(html.indexOf("Connect keyboard")).toBeLessThan(html.indexOf("Or work on a file"));
-    // Only the subtitle names Rynk. The browser's own names are not what a first visit reads, and the rest waits under More.
+    // Only the subtitle and the cable's firmware name Rynk. The browser's own names are not what a first visit reads, and the rest waits under More.
     expect(html).toContain("RMK Rynk Editor");
-    expect(html.replace("RMK Rynk Editor", "")).not.toMatch(/WebHID|Web Serial|Rynk|desktop app/);
+    expect(html).toContain("USB cable. Needs RMK Rynk firmware.");
+    expect(html.replace("RMK Rynk Editor", "").replace("Needs RMK Rynk firmware", "")).not.toMatch(/WebHID|Web Serial|Rynk|desktop app/);
   });
 
   it("says, when nothing connects first, what each way needs", () => {
@@ -42,9 +43,10 @@ describe("connect screen", () => {
     expect(html).toContain("New Glove80 layout");
   });
 
-  it("offers a new layout for every board whose files open here, and opening from a link", () => {
+  it("offers a new layout for every board whose files open here, and one Open for a file or a link", () => {
     const html = screen([]);
-    expect(html).toContain("Open from link");
+    expect(html).toContain("Choose a file, or drop it here");
+    expect(html).toContain("Or paste a link");
     expect(html).toContain("New Glove80 layout");
     expect(html).toContain("New Go60 layout");
   });
